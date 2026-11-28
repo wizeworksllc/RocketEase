@@ -68,7 +68,7 @@ only — **LinkedIn Community Management came back granted**.
 | Meta (Facebook, Instagram, Messenger) | RocketEase — App ID `1488577546410666` | ✅ `META_APP_ID`, `META_APP_SECRET`, `META_WEBHOOK_VERIFY_TOKEN` | Configured, **Unpublished**. All 15 adapter scopes `Ready for testing` (fixed 2026-08-30). Dev-mode connect works for app-role users. Webhooks subscribed 2026-09-16 (test-only until published). |
 | Threads | separate App ID `1558790839312850` | ⚠ `THREADS_APP_ID` set in local `.env` 2026-09-18; `THREADS_APP_SECRET` still empty (and neither is in Key Vault) | **Configured 2026-09-18.** Display name, redirect callback, uninstall callback and delete callback are all saved and verified after a reload. All six scopes the adapter sends are on the use case; the four it does not send were removed. Only the secret is left. |
 | LinkedIn (unused) | RocketEase — client `86fk181ipt6rb5` (app `263549053`) | — | Company-verified, *Sign In with OpenID Connect* only. **Not the app RocketEase uses.** LinkedIn is not a sign-in provider here, and this app can never gain the Community Management API. |
-| **LinkedIn** | RocketEase Community Management — client `86jcpr1hj2u7hi` (app `263545132`) | ✅ `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` (local `.env` updated 2026-09-16; **Key Vault still points at the old app**) | **Development Tier GRANTED** (2026-09-16). Twelve organization scopes on the Auth tab; redirect URLs added for production and `localhost:5001`. This is the real LinkedIn app — not a throwaway. Standard Tier needs a screencast. |
+| **LinkedIn** | RocketEase Community Management — client `86jcpr1hj2u7hi` (app `263545132`) | ✅ `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` (local `.env` updated 2026-09-16; Key Vault updated 2026-11-28) | **Development Tier GRANTED** (2026-09-16). Twelve organization scopes on the Auth tab; redirect URLs added for production and `localhost:5001`. This is the real LinkedIn app — not a throwaway. Standard Tier needs a screencast. |
 | TikTok | RocketEase — app `7679511401195653138`, client key `aw0hmw00gt9blqwz` | ✅ `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` | **Production draft is EMPTY** — see the TikTok gotcha below. Domain `rocketease.com` verified. Sandbox `rocketease-dev` (id `7686179673482758151`) created and fully configured 2026-09-16. |
 | YouTube / Google Business / GA4 | Google Cloud project `rocketease` (`920126186446`), OAuth client `rocketease-providers` | ✅ `YOUTUBE_*`, `GOOGLE_BUSINESS_*`, `GA4_*` (one client serves all three) | APIs enabled. Consent screen in **Testing**. |
 | Pinterest | WizeWorks RocketEase — App id `1606292` | ❌ none until approved | **Trial access pending**, re-checked 2026-09-17. Redirect URI `https://app.rocketease.com/api/connect/pinterest/callback` is saved and verified; the app secret still reads "Unavailable while trial access pending". |
@@ -254,14 +254,9 @@ permanently unused — LinkedIn is not a sign-in provider in RocketEase, so noth
 
 Still to do:
 
-- **Key Vault is NOT updated** — re-checked 2026-09-17: both entries still carry their 2026-08-30 write
-  timestamp and `LINKEDIN-CLIENT-ID` still reads `86fk181ipt6rb5`, which cannot post to a Page. The local
-  `.env` *is* correct, which is the easy thing to mistake for the vault being correct:
-  ```
-  az keyvault secret set --vault-name kv-rocketease-prod-cus --name LINKEDIN-CLIENT-ID --value 86jcpr1hj2u7hi
-  az keyvault secret set --vault-name kv-rocketease-prod-cus --name LINKEDIN-CLIENT-SECRET --value '<secret>'
-  ```
-  Then redeploy so the pods pick up a new `platform-env` (see `deploy/README.md` on the env-hash annotation).
+- ~~Key Vault pointed at the old app~~ — **fixed 2026-11-28.** Both vault entries now hold app
+  `86jcpr1hj2u7hi`; deploy run `46193221817` rolled it out, and `printenv` in the platform and worker
+  pods reads the new id. A signed-in connect on production has not been tried yet.
 - Standard Tier on `263545132`: form plus a screencast of each use case.
 - Then request *Share on LinkedIn* if member posting ever needs more than `w_member_social`.
 
