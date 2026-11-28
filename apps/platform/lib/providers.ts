@@ -11,20 +11,25 @@ import { decryptJson, encryptJson } from "./crypto";
 import { log } from "./log";
 import { notifyChannelHealth } from "./notifications/health";
 
+// Trimmed: a pasted secret with a stray space is refused by the network as a bad client (TikTok, 2026-11-28).
+const env = (name: string) => (process.env[name] ?? "").trim();
+const oauthApp = (id: string, secret: string, extra?: Record<string, string>) =>
+  env(id) ? { clientId: env(id), clientSecret: env(secret), ...(extra ? { extra } : {}) } : undefined;
+
 const g = globalThis as unknown as { __misProviders?: Map<ProviderKey, ProviderAdapter> };
 
 export function providers(): Map<ProviderKey, ProviderAdapter> {
   if (!g.__misProviders) {
     g.__misProviders = createProviderRegistry({
       enableMock: process.env.PROVIDERS_ENABLE_MOCK === "1",
-      meta: process.env.META_APP_ID ? { clientId: process.env.META_APP_ID, clientSecret: process.env.META_APP_SECRET ?? "", extra: { webhookVerifyToken: process.env.META_WEBHOOK_VERIFY_TOKEN ?? "" } } : undefined,
-      linkedin: process.env.LINKEDIN_CLIENT_ID ? { clientId: process.env.LINKEDIN_CLIENT_ID, clientSecret: process.env.LINKEDIN_CLIENT_SECRET ?? "" } : undefined,
-      tiktok: process.env.TIKTOK_CLIENT_KEY ? { clientId: process.env.TIKTOK_CLIENT_KEY, clientSecret: process.env.TIKTOK_CLIENT_SECRET ?? "" } : undefined,
-      youtube: process.env.YOUTUBE_CLIENT_ID ? { clientId: process.env.YOUTUBE_CLIENT_ID, clientSecret: process.env.YOUTUBE_CLIENT_SECRET ?? "" } : undefined,
-      pinterest: process.env.PINTEREST_APP_ID ? { clientId: process.env.PINTEREST_APP_ID, clientSecret: process.env.PINTEREST_APP_SECRET ?? "" } : undefined,
-      x: process.env.X_CLIENT_ID ? { clientId: process.env.X_CLIENT_ID, clientSecret: process.env.X_CLIENT_SECRET ?? "" } : undefined,
-      google_business: process.env.GOOGLE_BUSINESS_CLIENT_ID ? { clientId: process.env.GOOGLE_BUSINESS_CLIENT_ID, clientSecret: process.env.GOOGLE_BUSINESS_CLIENT_SECRET ?? "" } : undefined,
-      threads: process.env.THREADS_APP_ID ? { clientId: process.env.THREADS_APP_ID, clientSecret: process.env.THREADS_APP_SECRET ?? "" } : undefined,
+      meta: oauthApp("META_APP_ID", "META_APP_SECRET", { webhookVerifyToken: env("META_WEBHOOK_VERIFY_TOKEN") }),
+      linkedin: oauthApp("LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"),
+      tiktok: oauthApp("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"),
+      youtube: oauthApp("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET"),
+      pinterest: oauthApp("PINTEREST_APP_ID", "PINTEREST_APP_SECRET"),
+      x: oauthApp("X_CLIENT_ID", "X_CLIENT_SECRET"),
+      google_business: oauthApp("GOOGLE_BUSINESS_CLIENT_ID", "GOOGLE_BUSINESS_CLIENT_SECRET"),
+      threads: oauthApp("THREADS_APP_ID", "THREADS_APP_SECRET"),
       // App passwords, not OAuth: nothing to configure but the switch (and, optionally, a self-hosted PDS).
       bluesky: process.env.PROVIDERS_ENABLE_BLUESKY === "1" ? { clientId: "bluesky", clientSecret: "", extra: { service: process.env.BLUESKY_SERVICE ?? "https://bsky.social" } } : undefined,
     });

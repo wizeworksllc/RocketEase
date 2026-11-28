@@ -16,15 +16,19 @@ import { fetchInbox, findReply, reply } from "./inbox";
 import { fetchInsights } from "./insights";
 import { parseTikTokWebhook, verifyTikTokWebhook } from "./webhooks";
 
-type TokenRes = { access_token?: string; refresh_token?: string; expires_in?: number; open_id?: string; scope?: string } & TtError;
+// /oauth/token/ reports errors as flat strings (error, error_description), unlike the rest of the API.
+type TokenErr = { error?: string | TtError["error"]; error_description?: string; log_id?: string };
+type TokenRes = { access_token?: string; refresh_token?: string; expires_in?: number; open_id?: string; scope?: string } & TokenErr;
 type User = { open_id: string; display_name?: string; username?: string; avatar_url?: string };
 
 const expiry = (s: number | undefined, fallback?: string) => (s ? new Date(Date.now() + s * 1000).toISOString() : fallback);
 
 async function tokenCall(body: Record<string, string>): Promise<TokenRes> {
   const res = await httpJson<TokenRes>(`${API}/oauth/token/`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form(body) });
-  if (res.status >= 400 || !res.body.access_token) throw mapTikTokError(res.status === 200 ? 401 : res.status, res.body, { headers: res.headers });
-  return res.body;
+  const b: TokenRes = res.body ?? {};
+  if (res.status < 400 && b.access_token) return b;
+  const err = typeof b.error === "string" ? { code: b.error, message: [b.error, b.error_description].filter(Boolean).join(": "), log_id: b.log_id } : b.error;
+  throw mapTikTokError(res.status === 200 ? 401 : res.status, { error: err }, { headers: res.headers });
 }
 
 const userInfo = (token: string) => tt<{ data?: { user?: User } }>("/user/info/?fields=open_id,display_name,username,avatar_url", token);
