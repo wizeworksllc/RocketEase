@@ -82,4 +82,9 @@ describe("TikTok inbox", () => {
     stub({ "/user/info/": () => ({ status: 401, body: { error: { code: "access_token_invalid", message: "bad" } } }) });
     expect(await tiktok.healthCheck!(full, chFor(full))).toMatchObject({ tokenOk: false });
   });
+
+  it("keeps the token endpoint's own reason when it refuses a code", async () => {
+    stub({ "/oauth/token/": () => ({ status: 401, body: { error: "invalid_client", error_description: "Client secret is invalid.", log_id: "L1" } }) });
+    await expect(tiktok.exchangeCode("code", "https://x/cb")).rejects.toMatchObject({ message: "invalid_client: Client secret is invalid.", providerCode: "invalid_client" });
+  });
 });

@@ -124,6 +124,10 @@ review fields, so it is where TikTok work belongs until the demo video exists.
   swapping `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET`, not reusing what is in `.env`.
 - Still needed: **Sandbox settings → Target Users → Add account.** A sandbox only answers for TikTok
   accounts added there, and adding one means signing in as that account — a person's job, not ours.
+- **2026-11-28: production Key Vault now holds the SANDBOX key and secret** (the consent screen reads
+  "RocketEase (Sandbox)"). The first connect failed with a bare `TikTok API error (401)`: the pasted
+  secret had a leading space (33 chars, not 32). The vault value was trimmed, the platform now trims every
+  provider credential it reads, and the token step now logs TikTok's own `error: error_description`.
 
 ### TikTok app-review write-up (B3), drafted, not reviewed
 
