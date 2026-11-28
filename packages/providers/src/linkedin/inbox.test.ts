@@ -5,7 +5,7 @@ import { ORG_CAPS } from "./client";
 
 const cfg = { clientId: "id", clientSecret: "secret" };
 const li = createLinkedInProvider(cfg);
-const cred: Credential = { accessToken: "tok", scopes: ["r_organization_social", "w_organization_social", "rw_organization_admin"], providerUserId: "me" };
+const cred: Credential = { accessToken: "tok", scopes: ["r_organization_social", "w_organization_social", "rw_organization_admin", "r_organization_social_feed", "w_organization_social_feed"], providerUserId: "me" };
 const org = "urn:li:organization:123";
 const ch: ChannelDescriptor = { remoteId: org, kind: "linkedin_organization", network: "linkedin", name: "Acme", capabilities: ORG_CAPS() };
 const POST = "urn:li:share:7001";
@@ -77,7 +77,7 @@ describe("LinkedIn inbox", () => {
 
   it("reports missing scopes and dead tokens via healthCheck", async () => {
     stub({ "/rest/organizations/123": () => ({ body: { localizedName: "Acme" } }) });
-    expect(await li.healthCheck!({ ...cred, scopes: ["r_organization_social"] }, ch)).toMatchObject({ tokenOk: true, permissionsOk: false, missingScopes: ["w_organization_social"] });
+    expect(await li.healthCheck!({ ...cred, scopes: ["r_organization_social"] }, ch)).toMatchObject({ tokenOk: true, permissionsOk: false, missingScopes: ["w_organization_social", "r_organization_social_feed", "w_organization_social_feed"] });
     stub({ "/rest/organizations/123": () => ({ status: 401, body: { message: "expired", serviceErrorCode: 65601 } }) });
     expect(await li.healthCheck!(cred, ch)).toMatchObject({ tokenOk: false });
   });

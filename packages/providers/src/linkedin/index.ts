@@ -14,7 +14,7 @@ import { findPublication, publicationStatus, publish } from "./publish";
 import { fetchInbox, findReply, reply } from "./inbox";
 import { fetchInsights } from "./insights";
 
-const DEFAULT_SCOPES = [...SCOPES.identity, ...SCOPES.member, ...SCOPES.orgRead, ...SCOPES.orgWrite, ...SCOPES.orgAdmin];
+const DEFAULT_SCOPES = [...SCOPES.identity, ...SCOPES.member, ...SCOPES.orgRead, ...SCOPES.orgWrite, ...SCOPES.orgAdmin, ...SCOPES.orgFeed];
 type TokenRes = { access_token?: string; expires_in?: number; refresh_token?: string; refresh_token_expires_in?: number; scope?: string } & LiError;
 type UserInfo = { sub?: string; name?: string; picture?: string };
 type Me = { id?: string; localizedFirstName?: string; localizedLastName?: string };
@@ -102,7 +102,7 @@ export function createLinkedInProvider(cfg: ProviderConfig): ProviderAdapter {
     },
 
     async healthCheck(cred, channel): Promise<HealthReport> {
-      const required = channel.kind === "linkedin_member" ? SCOPES.member : [...SCOPES.orgRead, ...SCOPES.orgWrite];
+      const required = channel.kind === "linkedin_member" ? SCOPES.member : [...SCOPES.orgRead, ...SCOPES.orgWrite, ...SCOPES.orgFeed];
       const read = channel.kind === "linkedin_member" ? () => userinfo(cred.accessToken) : () => li(`/organizations/${urnId(channel.remoteId)}`, cred.accessToken);
       return probe(required, cred.scopes, read);
     },
