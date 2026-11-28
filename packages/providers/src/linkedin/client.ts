@@ -11,7 +11,9 @@ import { retryAfterSeconds } from "../health";
 
 export const REST = "https://api.linkedin.com/rest";
 export const OAUTH = "https://www.linkedin.com/oauth/v2";
-export const VERSION = "202411";
+// Each version lives ~1 year; a sunset one is refused ("Requested version … is not active").
+// 202611 sunsets 2027-11-16 (learn.microsoft.com/linkedin/marketing/integrations/migrations).
+export const VERSION = "202611";
 export const now = () => new Date().toISOString();
 
 /*
