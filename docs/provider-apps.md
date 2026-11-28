@@ -256,7 +256,12 @@ Still to do:
 
 - ~~Key Vault pointed at the old app~~ — **fixed 2026-11-28.** Both vault entries now hold app
   `86jcpr1hj2u7hi`; deploy run `46193221817` rolled it out, and `printenv` in the platform and worker
-  pods reads the new id. A signed-in connect on production has not been tried yet.
+  pods reads the new id.
+- ~~First production connect~~ — **done 2026-11-28**, WizeWorks Page into the WizeLens workspace. It found
+  two bugs: `LinkedIn-Version` `202411` had sunset ("Requested version 20241101 is not active"; now
+  `202611`, sunset 2027-11-16), and reading comments needs `r_organization_social_feed` /
+  `w_organization_social_feed` — `r_organization_social` alone gets a 403 on
+  `partnerApiSocialActions.GET_ALL`. Both scopes are on the Auth tab; the adapter now asks for them.
 - Standard Tier on `263545132`: form plus a screencast of each use case.
 - Then request *Share on LinkedIn* if member posting ever needs more than `w_member_social`.
 

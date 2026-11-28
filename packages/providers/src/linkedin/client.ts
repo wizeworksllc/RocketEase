@@ -29,6 +29,9 @@ export const SCOPES = {
   orgRead: ["r_organization_social"],
   orgWrite: ["w_organization_social"],
   orgAdmin: ["rw_organization_admin"],
+  // Comments on a Page's posts. Without these, socialActions/comments answers 403
+  // "partnerApiSocialActions.GET_ALL" even with r/w_organization_social (comments-api docs).
+  orgFeed: ["r_organization_social_feed", "w_organization_social_feed"],
   member: ["w_member_social"],
 };
 
