@@ -305,3 +305,15 @@ server-side trace, because no request reaches the app.
 
 `pnpm dev` — web :5000, platform :5001, Postgres :5050, Mailpit :5026,
 MinIO :5090/:5091, worker. Nothing here touches Azure.
+
+## Upload malware scan (ClamAV)
+
+`deploy/k8s/base/clamav.yaml` runs Cisco Talos's `clamav/clamav:1.5` as Deployment + Service
+`clamav` (port 3310). The worker streams every upload to it (`worker/handlers/asset/scan.ts`).
+
+- It holds no database connection and no secret. Signatures update 6 times a day (freshclam).
+- `REQUIRE_ASSET_SCAN=1`: if `CLAMAV_HOST` is ever removed, uploads fail the scan instead of passing.
+- When clamd is down, an upload is `scan_status = error` and cannot publish. Restarting the pod
+  does not rescan it; enqueue `asset.process` for that asset again.
+- Memory: about 1.5 GB for the signatures. `ConcurrentDatabaseReload no` keeps it from doubling
+  during an update; scans wait for the reload instead.
