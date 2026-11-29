@@ -87,16 +87,19 @@ describe("Threads containers", () => {
     expect(containerParams(req({ settings: { replyControl: "followers_only", topicTag: "launch" } }))).toMatchObject({ reply_control: "followers_only", topic_tag: "launch" });
   });
 
-  it("publishes a text post: container, publish, permalink", async () => {
+  it("publishes a text post: container, wait until FINISHED, publish, permalink", async () => {
+    let polls = 0;
     const calls = stub({
       "/threads_publish": () => ({ body: { id: "media-1" } }),
       "/17841400000/threads": () => ({ body: { id: "container-1" } }),
+      "/v1.0/container-1": () => ({ body: { status: ++polls < 2 ? "IN_PROGRESS" : "FINISHED" } }),
       "/v1.0/media-1": () => ({ body: { id: "media-1", permalink: "https://www.threads.net/@acme/post/C1", timestamp: "2026-09-05T10:00:00+0000" } }),
     });
-    const r = await threads.publish(cred, ch, req());
+    const r = await publish(cred, ch, req(), async () => undefined);
     expect(r).toMatchObject({ remoteId: "media-1", url: "https://www.threads.net/@acme/post/C1", publishedAt: "2026-09-05T10:00:00+0000" });
     expect(bodyOf(calls[0])).toMatchObject({ media_type: "TEXT", text: "Shipping today." });
-    expect(bodyOf(calls[1])).toMatchObject({ creation_id: "container-1" });
+    expect(calls.map((x) => new URL(x.url).pathname)).toEqual(["/v1.0/17841400000/threads", "/v1.0/container-1", "/v1.0/container-1", "/v1.0/17841400000/threads_publish", "/v1.0/media-1"]);
+    expect(bodyOf(calls[3])).toMatchObject({ creation_id: "container-1" });
   });
 
   it("publishes a carousel as children first, then a CAROUSEL parent carrying the text", async () => {
@@ -105,12 +108,14 @@ describe("Threads containers", () => {
       "/threads_publish": () => ({ body: { id: "media-2" } }),
       "/17841400000/threads": () => ({ body: { id: `c${++n}` } }),
       "/v1.0/media-2": () => ({ body: { id: "media-2", permalink: "https://www.threads.net/@acme/post/C2" } }),
+      "/v1.0/c": () => ({ body: { status: "FINISHED" } }),
     });
     await threads.publish(cred, ch, req({ format: "carousel", media: [image, { ...image, url: "https://media.test/b.png" }] }));
     const posts = calls.filter((c) => c.url.endsWith("/17841400000/threads")).map(bodyOf);
     expect(posts[0]).toMatchObject({ is_carousel_item: "true", image_url: image.url });
     expect(posts[0].text).toBeUndefined();
     expect(posts[2]).toMatchObject({ media_type: "CAROUSEL", children: "c1,c2", text: "Shipping today." });
+    expect(calls.filter((c) => /\/v1\.0\/c\d\?/.test(c.url)).map((c) => new URL(c.url).pathname)).toEqual(["/v1.0/c1", "/v1.0/c2", "/v1.0/c3"]);
   });
 
   it("waits for a video container and fails plainly when Threads rejects it", async () => {
@@ -124,6 +129,7 @@ describe("Threads containers", () => {
   it("reconciles an ambiguous publish by the remembered attempt's text, and only that", async () => {
     stub({
       "/threads_publish": () => ({ status: 500, body: { error: { message: "unknown", code: 1 } } }),
+      "/v1.0/c9": () => ({ body: { status: "FINISHED" } }),
       "/17841400000/threads": (init) => (init?.method === "POST" ? { body: { id: "c9" } } : { body: { data: [{ id: "m9", text: "Reconcile me.", permalink: "https://www.threads.net/@acme/post/C9", timestamp: "2099-01-01T00:00:00+0000" }] } }),
     });
     await expect(threads.publish(cred, ch, req({ idempotencyKey: "amb-1", text: "Reconcile me." }))).rejects.toMatchObject({ ambiguous: true });
