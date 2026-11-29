@@ -5,6 +5,7 @@ import type { Channel } from "@/db/schema/connections";
 import type { ContentItem, PostVariant } from "@/db/schema/content";
 import { resolveVariant } from "@/lib/content";
 import { formatInZone } from "@/lib/time";
+import { sentAsDraft } from "@/lib/publishing/receipt-types";
 import { statusOf } from "./status";
 
 type Row = { v: PostVariant; ch: Channel };
@@ -24,8 +25,8 @@ export function Destinations({ item, variants, tz }: { item: ContentItem; varian
 
 function DestinationRow({ item, v, ch, tz }: { item: ContentItem; v: PostVariant; ch: Channel; tz: string }) {
   // A delivered draft is done on our side, but the owner still has to post it in the network's app.
-  const sentAsDraft = v.status === "published" && v.settings?.delivery === "draft";
-  const vs = sentAsDraft ? { label: "Sent to drafts", color: "info" as const } : statusOf(v.status);
+  const asDraft = sentAsDraft(v);
+  const vs = asDraft ? { label: "Sent to drafts", color: "info" as const } : statusOf(v.status);
   const r = resolveVariant(item, v);
   const blocking = v.validation?.issues.filter((i) => i.severity === "error") ?? [];
   return (
@@ -39,7 +40,7 @@ function DestinationRow({ item, v, ch, tz }: { item: ContentItem; v: PostVariant
         </div>
         <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-sm text-secondary">{r.text || <em>No text</em>}</p>
         {v.remoteUrl && (<a href={v.remoteUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm font-medium text-info hover:underline">View on {ch.network === "mock" ? "Demo network" : ch.network} ↗</a>)}
-        {sentAsDraft && DRAFT_SUPPORT[ch.network]?.draft && <p className="mt-1 text-xs text-secondary/70">Finish and post it from {(DRAFT_SUPPORT[ch.network] as { where: string }).where}.</p>}
+        {asDraft && DRAFT_SUPPORT[ch.network]?.draft && <p className="mt-1 text-xs text-secondary/70">Finish and post it from {(DRAFT_SUPPORT[ch.network] as { where: string }).where}.</p>}
         {blocking.length > 0 && v.status === "draft" && <p className="mt-1 text-xs text-error">{blocking[0].message}</p>}
       </div>
       <span className="text-xs text-secondary/70">{v.attempts > 0 ? `${v.attempts} attempt${v.attempts === 1 ? "" : "s"}` : ""}</span>

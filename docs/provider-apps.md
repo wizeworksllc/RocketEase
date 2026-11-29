@@ -138,6 +138,19 @@ review fields, so it is where TikTok work belongs until the demo video exists.
   after approval; asking for anything wider is refused before the call, never silently narrowed.
   `privacy_level` is also checked against `creator_info` first. Photo posts: title ≤ 90, caption in
   `description` (≤ 4000), no duet/stitch fields.
+- **2026-11-28/29, first live posts.** What each failure taught us:
+  - `unaudited_client_can_only_post_to_private_accounts` — SELF_ONLY is not enough: the TikTok account itself
+    must be **private** until the audit passes.
+  - `file_format_check_failed` — TikTok takes JPEG/WebP only. Every image that is not a small JPEG/WebP now
+    gets a WebP preview, and publishing sends that (`worker/handlers/asset/preview-rule.ts`).
+  - The post screen must follow TikTok's *Direct Post API — Developer Guidelines*: nickname from
+    `creator_info`, privacy with no default, interactions off by default, commercial disclosure, the Music
+    Usage declaration. Built in `components/composer/tiktok-post-settings.tsx`; see `docs/app-review-demo.md`.
+  - **Drafts** (`video.upload`): inbox video init or photo `MEDIA_UPLOAD`, ending at `SEND_TO_USER_INBOX`;
+    the publish id starts `p_inbox_url~`. A status read can answer a bare 403 straight after init while the
+    draft is delivered anyway, so a failed status read after a publish id is ambiguous, never a failure.
+    Photo drafts need TikTok app 31.8+. Only TikTok documents drafts (`packages/providers/src/drafts.ts`).
+  - Photo posts take **1–35** images; one photo is a post (`formats` includes `image`).
 
 ### TikTok app-review write-up (B3), drafted, not reviewed
 

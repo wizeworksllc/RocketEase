@@ -1,7 +1,7 @@
 /** Step builders for the publish receipt. Each returns null when its data doesn't exist. */
 import type { PublishJobRow } from "@/db/schema/content";
 import { failureSummary, shortId, shortKey } from "./receipt-copy";
-import type { ReceiptStep, ReceiptVariant, RemotePublicationRef } from "./receipt-types";
+import { sentAsDraft, type ReceiptStep, type ReceiptVariant, type RemotePublicationRef } from "./receipt-types";
 
 export function validatedStep(v: ReceiptVariant, net: string): ReceiptStep | null {
   const val = v.validation;
@@ -62,6 +62,7 @@ export function reconciledStep(v: ReceiptVariant, jobs: PublishJobRow[], net: st
 }
 
 export function outcomeStep(v: ReceiptVariant, jobs: PublishJobRow[], net: string): ReceiptStep | null {
+  if (sentAsDraft(v)) return { key: "sent_to_drafts", icon: "send", tone: "done", label: `Delivered to ${net} drafts`, detail: v.remoteId ? `id ${shortId(v.remoteId)}` : `${net} accepted the draft.`, fullId: v.remoteId, at: v.publishedAt };
   if (v.status === "published") {
     return {
       key: "confirmed",

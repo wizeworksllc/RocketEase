@@ -9,17 +9,17 @@
  */
 import { OUTCOME_LABEL, failureSummary, networkLabel, nextActionFor, shortId } from "./receipt-copy";
 import { approvedStep, livenessStep, outcomeStep, reconciledStep, sentStep, validatedStep } from "./receipt-steps";
-import type { PublishReceipt, ReceiptChip, ReceiptInput, ReceiptOutcome, ReceiptStep, ReceiptVariant } from "./receipt-types";
+import { sentAsDraft, type PublishReceipt, type ReceiptChip, type ReceiptInput, type ReceiptOutcome, type ReceiptStep, type ReceiptVariant } from "./receipt-types";
 
 export * from "./receipt-types";
 export { NETWORK_LABEL, networkLabel, shortId } from "./receipt-copy";
 
 const ICON_FOR: Record<ReceiptOutcome, ReceiptChip["icon"]> = {
-  draft: "dash", scheduled: "clock", in_flight: "sync", confirmed: "check",
+  draft: "dash", scheduled: "clock", in_flight: "sync", confirmed: "check", sent_to_drafts: "send",
   retrying: "clock", failed: "alert", removed: "alert", canceled: "dash",
 };
 const TONE_FOR: Record<ReceiptOutcome, ReceiptChip["tone"]> = {
-  draft: "pending", scheduled: "pending", in_flight: "pending", confirmed: "done",
+  draft: "pending", scheduled: "pending", in_flight: "pending", confirmed: "done", sent_to_drafts: "done",
   retrying: "pending", failed: "problem", removed: "problem", canceled: "pending",
 };
 
@@ -36,7 +36,7 @@ export function buildReceipt(input: ReceiptInput): PublishReceipt {
     sentStep(v, jobs, net),
     reconciled ? reconciledStep(v, jobs, net) : null,
     outcomeStep(v, jobs, net),
-    livenessStep(input.publication, net),
+    sentAsDraft(v) ? null : livenessStep(input.publication, net),
   ].filter((s): s is ReceiptStep => s !== null);
 
   return {
@@ -58,6 +58,7 @@ export function buildReceipt(input: ReceiptInput): PublishReceipt {
 
 function outcomeOf(v: ReceiptVariant, publicationState?: string): ReceiptOutcome {
   if (publicationState === "deleted") return "removed";
+  if (sentAsDraft(v)) return "sent_to_drafts";
   if (v.status === "published") return "confirmed";
   if (v.status === "failed") return "failed";
   if (v.status === "publishing") return "in_flight";
@@ -69,6 +70,7 @@ function outcomeOf(v: ReceiptVariant, publicationState?: string): ReceiptOutcome
 function headlineOf(outcome: ReceiptOutcome, v: ReceiptVariant, net: string): string {
   if (outcome === "confirmed") return v.remoteId ? `Confirmed by ${net} · id ${shortId(v.remoteId)}` : `Confirmed by ${net}`;
   if (outcome === "removed") return `Removed at ${net}`;
+  if (outcome === "sent_to_drafts") return `Sent to ${net} drafts`;
   if (outcome === "in_flight") return `Sending to ${net}`;
   if (outcome === "scheduled") return `Queued for ${net}`;
   return OUTCOME_LABEL[outcome];
@@ -81,6 +83,7 @@ function summaryOf(outcome: ReceiptOutcome, v: ReceiptVariant, net: string, reco
       : `${net} confirmed this post${v.remoteId ? " and returned an id" : ""}.`;
   }
   if (outcome === "removed") return `${net} no longer returns this post. It was there when we published it.`;
+  if (outcome === "sent_to_drafts") return `${net} has this post in the account's drafts. It goes live only when someone posts it from the ${net} app.`;
   if (v.lastError) return failureSummary(v.lastError);
   if (outcome === "in_flight") return `Sent to ${net}; waiting for the network to answer.`;
   if (outcome === "scheduled") return "Nothing has been sent to the network yet.";
