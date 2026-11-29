@@ -41,7 +41,8 @@ export function capsFor(cred: Credential): Capabilities {
   if (!has(SCOPES.reply)) reasons.reply = "Replying to comments needs the Business Account comment.list.manage scope.";
   if (!has(SCOPES.insights)) reasons.audience = "Daily account insights need the Business Account video.insights scope; only lifetime totals are available.";
   return {
-    formats: ["video", "carousel"],
+    // Photo posts take 1-35 images (content-posting-api-reference-photo-post), so one photo is a post too.
+    formats: ["video", "image", "carousel"],
     scheduling: "internal",
     limits: { textMaxChars: 2200, imagesMax: 35, videoMaxSeconds: 600, hashtagsMax: 30, mentions: true, firstComment: false, links: "none", altText: false, videoMaxBytes: 4 * 1024 * 1024 * 1024 },
     inbox: { comments: has(SCOPES.comments), mentions: false, messages: false, reviews: false, reply: has(SCOPES.reply), hide: false },

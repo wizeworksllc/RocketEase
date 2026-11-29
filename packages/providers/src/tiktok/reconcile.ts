@@ -22,8 +22,8 @@ export function rememberAttempt(key: string, a: Attempt) {
 }
 export const attemptFor = (key: string) => attempts.get(key);
 
-/** publish_ids look like `p_pub_url~v2.123` / `v_pub_file~…`; post ids are digits. */
-export const isPublishId = (id: string) => /^[a-z]_pub_/.test(id);
+/** publish_ids look like `p_pub_url~v2.123`, `v_pub_file~…`, or `p_inbox_url~…` for drafts; post ids are digits. */
+export const isPublishId = (id: string) => /^[a-z]_(pub|inbox)_/.test(id);
 
 export function postUrl(handle: string | undefined, id: string, photo: boolean): string | undefined {
   if (!handle || isPublishId(id)) return undefined;
