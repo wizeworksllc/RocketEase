@@ -16,12 +16,16 @@ export type ReceiptStep = {
   at: Date | null;
 };
 
-export type ReceiptOutcome = "draft" | "scheduled" | "in_flight" | "confirmed" | "retrying" | "failed" | "removed" | "canceled";
+/** "sent_to_drafts": delivered to the account's drafts (TikTok inbox); a person still posts it in the network's app. */
+export type ReceiptOutcome = "draft" | "scheduled" | "in_flight" | "confirmed" | "sent_to_drafts" | "retrying" | "failed" | "removed" | "canceled";
 
 export type ReceiptVariant = Pick<
   PostVariant,
   "id" | "status" | "scheduledAt" | "publishedAt" | "remoteId" | "remoteUrl" | "lastError" | "attempts" | "validation" | "idempotencyKey"
->;
+> & { settings?: PostVariant["settings"] | null };
+
+/** A published variant whose delivery was a draft (post_variant.settings.delivery). */
+export const sentAsDraft = (v: { status: string; settings?: Record<string, unknown> | null }) => v.status === "published" && v.settings?.delivery === "draft";
 
 export type RemotePublicationRef = { state: string; lastCheckedAt: Date | null };
 

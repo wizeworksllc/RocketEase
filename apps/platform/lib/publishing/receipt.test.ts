@@ -139,3 +139,15 @@ describe("receiptChip", () => {
     expect(receiptChip(buildReceipt(input()))).toMatchObject({ icon: "dash", tone: "pending", label: "Draft" });
   });
 });
+
+describe("draft delivery", () => {
+  it("a variant sent to TikTok drafts is not 'Confirmed' and has no liveness step", () => {
+    const v = { id: "v1", status: "published", scheduledAt: null, publishedAt: new Date("2026-11-29T05:17:46Z"), remoteId: "p_inbox_url~v2.77134550", remoteUrl: null, lastError: null, attempts: 1, validation: null, idempotencyKey: "k", settings: { delivery: "draft" } } as never;
+    const r = buildReceipt({ variant: v, channel: { name: "WizeWorks", network: "tiktok" }, publication: { state: "published", lastCheckedAt: new Date() } });
+    expect(r.outcome).toBe("sent_to_drafts");
+    expect(r.headline).toBe("Sent to TikTok drafts");
+    expect(r.steps.map((s) => s.key)).toContain("sent_to_drafts");
+    expect(r.steps.map((s) => s.key)).not.toContain("liveness");
+    expect(receiptChip(r).label).toBe("Sent to drafts");
+  });
+});

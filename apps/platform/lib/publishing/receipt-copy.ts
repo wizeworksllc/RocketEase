@@ -70,6 +70,7 @@ export const OUTCOME_LABEL = {
   scheduled: "Scheduled",
   in_flight: "Publishing",
   confirmed: "Confirmed",
+  sent_to_drafts: "Sent to drafts",
   retrying: "Retry scheduled",
   failed: "Not published",
   removed: "Removed at network",
