@@ -13,20 +13,26 @@ export type CspInput = {
   dev: boolean;
   /** Origins the browser uploads to and plays media from (object storage). */
   storage?: string[];
+  /** Google One Tap is on (NEXT_PUBLIC_GOOGLE_CLIENT_ID is set). */
+  googleSignIn?: boolean;
 };
 
-export function contentSecurityPolicy({ nonce, dev, storage = [] }: CspInput): string {
+/* https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid#content_security_policy */
+const GSI = "https://accounts.google.com/gsi/";
+
+export function contentSecurityPolicy({ nonce, dev, storage = [], googleSignIn = false }: CspInput): string {
+  const gsi = (path = "") => (googleSignIn ? [GSI + path] : []);
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     // React's development build evaluates code for its error overlay; production never does.
-    "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(dev ? ["'unsafe-eval'"] : [])],
-    "style-src": ["'self'", "'unsafe-inline'"],
+    "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...gsi("client"), ...(dev ? ["'unsafe-eval'"] : [])],
+    "style-src": ["'self'", "'unsafe-inline'", ...gsi("style")],
     "img-src": ["'self'", "data:", "blob:", "https:", ...storage],
     "media-src": ["'self'", "blob:", ...storage],
     "font-src": ["'self'", "data:"],
-    "connect-src": ["'self'", ...storage, ...(dev ? ["ws:"] : [])],
+    "connect-src": ["'self'", ...storage, ...gsi(), ...(dev ? ["ws:"] : [])],
     "worker-src": ["'self'", "blob:"],
-    "frame-src": ["'self'"],
+    "frame-src": ["'self'", ...gsi()],
     "frame-ancestors": ["'self'"],
     "form-action": ["'self'"],
     "base-uri": ["'self'"],

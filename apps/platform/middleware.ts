@@ -37,7 +37,12 @@ export function middleware(req: NextRequest) {
   // Correlation id for logs/audit (NFR-008). Honour an upstream one from the ingress.
   const requestId = req.headers.get("x-request-id") ?? crypto.randomUUID();
   const nonce = newNonce();
-  const csp = contentSecurityPolicy({ nonce, dev: process.env.NODE_ENV === "development", storage: storageOrigins() });
+  const csp = contentSecurityPolicy({
+    nonce,
+    dev: process.env.NODE_ENV === "development",
+    storage: storageOrigins(),
+    googleSignIn: Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID),
+  });
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-request-id", requestId);
   // Next.js reads the nonce from the request's CSP and stamps it on its own scripts.
