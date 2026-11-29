@@ -11,11 +11,11 @@
   },
   "dependencies": {
     "@rocketease/ui": "workspace:*",
-    "@wizeworks/lens-node": "0.3.0-alpha.10",
-    "@wizeworks/lens-react": "0.3.0-alpha.10",
+    "@wizeworks/lens-node": "0.3.0-alpha.14",
+    "@wizeworks/lens-react": "0.3.0-alpha.14",
     "@wizeworks/silicaui": "^0.55.0",
     "@wizeworks/silicaui-react": "^0.55.0",
-    "next": "15.5.28",
+    "next": "15.5.29",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

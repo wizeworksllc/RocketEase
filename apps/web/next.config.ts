@@ -5,6 +5,8 @@ const NODE_ONLY = ["@wizeworks/lens-node"];
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // No "x-powered-by: Next.js": it tells a scanner which software to look up.
+  poweredByHeader: false,
   output: "standalone",
   transpilePackages: ["@rocketease/ui"],
   serverExternalPackages: NODE_ONLY,
