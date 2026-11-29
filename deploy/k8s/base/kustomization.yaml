@@ -23,6 +23,7 @@ resources:
   - platform.yaml
   - worker.yaml
   - media-worker.yaml
+  - clamav.yaml
 labels:
   - pairs: { app.kubernetes.io/part-of: rocketease }
     includeSelectors: false

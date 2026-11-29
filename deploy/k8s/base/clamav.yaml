@@ -1,0 +1,57 @@
+# Malware scanner for uploads. The worker streams each asset to clamd (INSTREAM,
+# port 3310) from worker/handlers/asset/scan.ts; CLAMAV_HOST in the overlay points here.
+# Image: Cisco Talos's official ClamAV. CLAMD_CONF_* / FRESHCLAM_CHECKS are its
+# documented settings (github.com/Cisco-Talos/clamav-docker, README-alpine.md).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clamav
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: clamav } }
+  template:
+    metadata: { labels: { app: clamav } }
+    spec:
+      containers:
+        - name: clamav
+          image: clamav/clamav:1.5
+          ports:
+            - { name: clamd, containerPort: 3310 }
+          env:
+            # Uploads go up to 2 GB (lib/actions/assets.ts MAX_BYTES), so clamd must take that much.
+            - { name: CLAMD_CONF_StreamMaxLength, value: 2100M }
+            - { name: CLAMD_CONF_MaxFileSize, value: 2100M }
+            - { name: CLAMD_CONF_MaxScanSize, value: 2100M }
+            # No second copy of the signatures in memory during a reload; scans wait instead.
+            - { name: CLAMD_CONF_ConcurrentDatabaseReload, value: "no" }
+            # Signature updates per day.
+            - { name: FRESHCLAM_CHECKS, value: "6" }
+          startupProbe:
+            tcpSocket: { port: clamd }
+            periodSeconds: 10
+            failureThreshold: 60 # loading signatures takes about a minute
+          readinessProbe:
+            tcpSocket: { port: clamd }
+            periodSeconds: 15
+          livenessProbe:
+            tcpSocket: { port: clamd }
+            periodSeconds: 30
+            failureThreshold: 4
+          resources:
+            requests: { cpu: 100m, memory: 1536Mi }
+            limits: { cpu: 1, memory: 2560Mi }
+          volumeMounts:
+            # clamd writes each stream to a temp file before scanning it.
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 6Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clamav
+spec:
+  selector: { app: clamav }
+  ports:
+    - { name: clamd, port: 3310, targetPort: clamd }
