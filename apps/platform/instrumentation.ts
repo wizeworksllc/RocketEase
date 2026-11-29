@@ -23,8 +23,8 @@ export async function register() {
       import("@wizeworks/lens-node/next"),
       import("@wizeworks/lens-node"),
     ]);
-    // Probes hit /api/health/* every few seconds; they are not traffic.
-    const ignore = (path: string) => nextIgnore(path) || path.startsWith("/api/health");
+    // Probes (/api/health) are not traffic; /m/ carries a signed media token in its path, so it stays out of traces.
+    const ignore = (path: string) => nextIgnore(path) || path.startsWith("/api/health") || path.startsWith("/m/");
     const lens = registerWizeLens({ serviceName: "rocketease-platform", enabled: true, ignore });
     // db/index.ts calls this when it builds its postgres.js client (Drizzle on top).
     (globalThis as { __wizelensDb?: (db: unknown) => void }).__wizelensDb = (db) => instrumentDrizzle(lens, db);

@@ -253,6 +253,13 @@
       "when": 1788689179939,
       "tag": "0035_material_johnny_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1795931713574,
+      "tag": "0036_auth_issuer_optional",
+      "breakpoints": true
     }
   ]
 }

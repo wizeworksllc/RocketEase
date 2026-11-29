@@ -37,6 +37,8 @@ const deploymentId = process.env.DEPLOYMENT_ID;
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // No "x-powered-by: Next.js": it tells a scanner which software to look up.
+  poweredByHeader: false,
   output: "standalone",
   ...(deploymentId ? { deploymentId } : {}),
   transpilePackages: ["@rocketease/ui", "@rocketease/providers", "@rocketease/media"],

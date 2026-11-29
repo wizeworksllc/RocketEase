@@ -30,7 +30,7 @@ async function boot(serviceName: string) {
   const sdk = new NodeSDK({
     resource: resourceFromAttributes({ "service.name": process.env.OTEL_SERVICE_NAME ?? serviceName, "deployment.environment": process.env.NODE_ENV ?? "development" }),
     traceExporter: new OTLPTraceExporter({ url: `${endpoint}/v1/traces` }),
-    instrumentations: [new HttpInstrumentation({ ignoreIncomingRequestHook: (req) => (req.url ?? "").startsWith("/api/health") }), new PgInstrumentation()],
+    instrumentations: [new HttpInstrumentation({ ignoreIncomingRequestHook: (req) => /^\/(api\/health|m\/)/.test(req.url ?? "") }), new PgInstrumentation()],
   });
   sdk.start();
   const stop = () => void sdk.shutdown().catch(() => {});
