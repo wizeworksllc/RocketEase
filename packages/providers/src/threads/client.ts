@@ -105,12 +105,16 @@ export async function threads<T>(path: string, token: string, init: ThreadsInit 
   return res.body;
 }
 
-/** Token calls live on the bare host, without the version segment. POST, so the secret and token stay out of URLs. */
-export async function tokenCall<T>(path: string, params: Record<string, string | undefined>): Promise<T> {
-  const res = await httpJson<T & GraphError & { access_token?: string }>(`${TOKEN_HOST}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: form(params),
+/**
+ * Token calls live on the bare host, without the version segment. Only the code exchange takes POST;
+ * /access_token and /refresh_access_token answer POST with "Unsupported post request" (seen live 2026-11-29).
+ */
+export async function tokenCall<T>(path: string, params: Record<string, string | undefined>, method: "GET" | "POST" = "GET"): Promise<T> {
+  const url = method === "GET" ? `${TOKEN_HOST}${path}?${form(params)}` : `${TOKEN_HOST}${path}`;
+  const res = await httpJson<T & GraphError & { access_token?: string }>(url, {
+    method,
+    headers: method === "GET" ? undefined : { "Content-Type": "application/x-www-form-urlencoded" },
+    body: method === "GET" ? undefined : form(params),
   });
   if (res.status >= 400 || (res.body as GraphError)?.error || !res.body.access_token) throw mapGraphError(res.status === 200 ? 401 : res.status, res.body as GraphError);
   return res.body;

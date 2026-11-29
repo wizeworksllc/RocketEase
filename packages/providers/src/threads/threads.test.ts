@@ -50,8 +50,9 @@ describe("Threads OAuth", () => {
     expect(c).toMatchObject({ accessToken: "long", providerUserId: "17841400000", providerUserName: "@acme", scopes: DEFAULT_SCOPES });
     expect(new Date(c.expiresAt!).getTime()).toBeGreaterThan(Date.now() + 59 * 86_400_000);
     expect(bodyOf(calls[0])).toMatchObject({ grant_type: "authorization_code", client_secret: "th-secret", code: "code" });
-    expect(bodyOf(calls[1])).toMatchObject({ grant_type: "th_exchange_token", access_token: "short" });
-    expect(calls.map((x) => x.url).join(" ")).not.toMatch(/access_token=|client_secret=/);
+    expect(calls[0].url).not.toMatch(/client_secret=|code=/);
+    expect(calls[1].init?.method ?? "GET").toBe("GET");
+    expect(calls[1].url).toContain("grant_type=th_exchange_token");
   });
 
   it("refreshes with th_refresh_token and keeps the old expiry when none is returned", async () => {
