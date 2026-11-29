@@ -24,7 +24,8 @@ export function providers(): Map<ProviderKey, ProviderAdapter> {
       enableMock: process.env.PROVIDERS_ENABLE_MOCK === "1",
       meta: oauthApp("META_APP_ID", "META_APP_SECRET", { webhookVerifyToken: env("META_WEBHOOK_VERIFY_TOKEN") }),
       linkedin: oauthApp("LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"),
-      tiktok: oauthApp("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"),
+      // TIKTOK_APP_AUDITED=1 once TikTok approves the app; until then every post is SELF_ONLY.
+      tiktok: oauthApp("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", { audited: env("TIKTOK_APP_AUDITED") }),
       youtube: oauthApp("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET"),
       pinterest: oauthApp("PINTEREST_APP_ID", "PINTEREST_APP_SECRET"),
       x: oauthApp("X_CLIENT_ID", "X_CLIENT_SECRET"),

@@ -91,7 +91,7 @@ export function createTikTokProvider(cfg: ProviderConfig): ProviderAdapter {
       const errors = provider.validate(channel, req).filter((i) => i.severity === "error");
       if (errors.length) throw new ProviderError(errors[0].message, { category: "validation", providerCode: errors[0].code });
       const { request, emitted: disclosure } = applyDisclosure(channel, req);
-      return { ...(await publish(cred, channel, request)), disclosure };
+      return { ...(await publish(cred, channel, request, { audited: cfg.extra?.audited === "1" })), disclosure };
     },
     findPublication: (cred, _channel, key) => findPublication(cred, key),
     publicationStatus: (cred, _channel, remoteId) => publicationStatus(cred, remoteId),

@@ -128,6 +128,16 @@ review fields, so it is where TikTok work belongs until the demo video exists.
   "RocketEase (Sandbox)"). The first connect failed with a bare `TikTok API error (401)`: the pasted
   secret had a leading space (33 chars, not 32). The vault value was trimmed, the platform now trims every
   provider credential it reads, and the token step now logs TikTok's own `error: error_description`.
+- **2026-11-28: the sandbox verified `rocketease.com` itself** (URL properties → Domain → DNS TXT
+  `zINAZ…`, added in Cloudflare by hand next to production's `ftTd…`). A sandbox does not inherit
+  production's URL properties. A verified domain covers its subdomains, so `app.rocketease.com/m/…` counts.
+- **TikTok pulls media only from a verified domain**, and a storage URL is on `*.blob.core.windows.net`.
+  Publish media therefore also gets an `ownedUrl` on `app.rocketease.com/m/<signed token>`
+  (`lib/media/owned-url.ts`, 3 h), which streams the object with a 200 — TikTok treats any 3xx as invalid.
+- **Unaudited means SELF_ONLY.** Every TikTok post goes out as *Only me* until `TIKTOK_APP_AUDITED=1` is set
+  after approval; asking for anything wider is refused before the call, never silently narrowed.
+  `privacy_level` is also checked against `creator_info` first. Photo posts: title ≤ 90, caption in
+  `description` (≤ 4000), no duet/stitch fields.
 
 ### TikTok app-review write-up (B3), drafted, not reviewed
 

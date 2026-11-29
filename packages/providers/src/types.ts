@@ -94,6 +94,8 @@ export type ChannelDescriptor = {
 export type MediaInput = {
   /** Publicly fetchable (signed) URL the provider can pull from. */
   url: string;
+  /** The same bytes on the app's own domain, for a network that pulls only from a verified domain (TikTok). */
+  ownedUrl?: string;
   mimeType: string;
   bytes?: number;
   width?: number;
