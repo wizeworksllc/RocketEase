@@ -1,10 +1,11 @@
 /*
  * Image processing: dimensions plus thumb and preview renditions.
- * Unchanged behaviour from the original asset.process — only relocated.
+ * When the preview is skipped is decided in ./preview-rule.ts.
  */
 import sharp from "sharp";
 import type { asset, AssetProvenance, RenditionKind } from "@/db/schema/assets";
 import { writeRendition } from "./renditions";
+import { sendsOriginal } from "./preview-rule";
 
 type Patch = Partial<typeof asset.$inferInsert>;
 export type AssetRef = { id: string; organizationId: string; workspaceId: string; provenance?: AssetProvenance | null };
@@ -19,7 +20,7 @@ export async function processImage(row: AssetRef, buf: Buffer): Promise<Patch> {
   const patch: Patch = { width: meta.width ?? null, height: meta.height ?? null };
 
   for (const s of SPECS) {
-    if (meta.width && meta.width <= s.width && s.kind === "preview") continue; // don't upscale
+    if (s.kind === "preview" && sendsOriginal(meta.format, meta.width, s.width)) continue; // never upscaled either way
     const out = await sharp(buf).rotate().resize({ width: s.width, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
     await writeRendition({
       organizationId: row.organizationId,
