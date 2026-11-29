@@ -44,6 +44,9 @@ configMapGenerator:
       - MAIL_FROM=RocketEase <hello@rocketease.com>
       - LOG_LEVEL=info
       - STORAGE_DRIVER=azure
+      # The visitor address for every rate limit, session and audit row. Caddy SETS this header from
+      # its trusted Cloudflare ranges; X-Forwarded-For holds several addresses, the first one forgeable.
+      - CLIENT_IP_HEADER=x-client-ip
       # Bluesky signs in with app passwords, so there is no secret to hold; this flag is the whole switch.
       - PROVIDERS_ENABLE_BLUESKY=1
       - AZURE_STORAGE_CONTAINER=media

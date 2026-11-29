@@ -6,6 +6,7 @@ import { bioLink, bioPage } from "@/db/schema/bio";
 import { recordClick } from "@/lib/bio/clicks";
 import { isPublicLink } from "@/lib/bio/rules";
 import { rateLimit } from "@/lib/reports/rate-limit";
+import { clientIp } from "@/lib/client-ip";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string; linkId: string }> }) {
   const { slug, linkId } = await params;
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = clientIp(req.headers) ?? "unknown";
   if (!rateLimit(`bio-go:${ip}`, 240, 60_000).ok) return new NextResponse("Too many requests", { status: 429 });
   const [row] = await db
     .select({ link: bioLink, timezone: workspace.timezone })

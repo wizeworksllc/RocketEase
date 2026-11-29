@@ -7,6 +7,7 @@ import { db, schema } from "@/db";
 import { sendMail } from "./mail-queue";
 import { refuseSignupWhenClaimed } from "./self-hosted/signup-hook";
 import { blockPasswordWhenSsoEnforced } from "./sso/enforce-hook";
+import { CLIENT_IP_HEADER } from "./client-ip";
 
 /**
  * Extra column on the SSO provider row: "password sign-in is not allowed for
@@ -53,6 +54,8 @@ export const auth = betterAuth({
     // not), so a >24h-old login 500s the security page while guarding nothing.
     freshAge: 0,
   },
+  // Sign-in rate limits and session addresses read the same one-address header as our own limits.
+  advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },
   // Google/Apple sign-in only when credentials exist; the buttons follow NEXT_PUBLIC_AUTH_SOCIAL.
   socialProviders: socialProviders(),
   // Server-side enforcement: hiding the password field is not authorization.

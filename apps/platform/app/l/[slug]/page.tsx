@@ -5,6 +5,7 @@ import { cache } from "react";
 import { PublicBioPage } from "@/components/bio/public-page";
 import { loadPublicPage } from "@/lib/bio/queries";
 import { rateLimit } from "@/lib/reports/rate-limit";
+import { clientIp } from "@/lib/client-ip";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function LinkInBioPublicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = clientIp(h) ?? "unknown";
   if (!rateLimit(`bio:${ip}`, 120, 60_000).ok) return <main className="mx-auto max-w-100 px-6 py-12 text-sm text-secondary">Too many requests. Give it a minute and reload.</main>;
   const page = await load(slug);
   if (!page) notFound();

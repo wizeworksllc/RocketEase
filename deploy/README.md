@@ -41,6 +41,10 @@ Two consequences worth knowing before debugging a "routing" problem:
   `replicas: 1` on a `Recreate` rollout, so every boot has a window with no
   registered load-balancer backend and all startup issuance attempts fail inside
   it. On-demand defers issuance to the first request, which lands on a warm pod.
+- The visitor address is **`X-Client-IP`**, which Caddy sets from its trusted Cloudflare
+  ranges (`CLIENT_IP_HEADER=x-client-ip` in the platform ConfigMap). `X-Forwarded-For` holds a
+  chain whose first entry the client chose, and Better Auth skips a header with more than one
+  address, so reading it put every sign-in in ONE rate-limit bucket.
 
 ## Hostnames
 

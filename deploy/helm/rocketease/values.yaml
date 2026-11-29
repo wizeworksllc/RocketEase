@@ -29,6 +29,9 @@ app:
   storageDriver: s3
   # Operators who may open /staff (comma list). A `staff_user` row wins over this.
   staffEmails: ""
+  # The one header your proxy SETS (replacing any client value) to the visitor address, such as
+  # cf-connecting-ip behind Cloudflare. Empty = the first X-Forwarded-For entry, which a client can forge.
+  clientIpHeader: ""
   # Extra non-secret env (string values). NEXT_PUBLIC_* does NOT work here: it is baked at image build.
   extraConfig: {}
 

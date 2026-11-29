@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { resolveShare, type ShareAccess } from "@/lib/reports/access";
 import { rateLimit } from "@/lib/reports/rate-limit";
 import { passcodeCookieName, passcodeProof } from "@/lib/reports/share";
+import { clientIp } from "@/lib/client-ip";
 
 type Ok = Extract<ShareAccess, { status: "ok" }>;
 export type Guarded = { share: Ok; ip: string | null; userAgent: string | null } | { response: NextResponse };
@@ -14,8 +15,7 @@ export type Guarded = { share: Ok; ip: string | null; userAgent: string | null }
  */
 export async function guardShare(token: string, bucket: string, limit: number): Promise<Guarded> {
   const h = await headers();
-  const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-  const ip = forwarded || null;
+  const ip = clientIp(h);
   if (!rateLimit(`${bucket}:${ip ?? "unknown"}`, limit, 60_000).ok) {
     return { response: new NextResponse("Too many requests", { status: 429, headers: { "Retry-After": "60" } }) };
   }
