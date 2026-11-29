@@ -37,6 +37,9 @@ export { mockProvider, mockControl, mockInbox, mockInsights, mockAds, type MockB
 export { createMetaProvider } from "./meta";
 export { createLinkedInProvider } from "./linkedin";
 export { createTikTokProvider } from "./tiktok";
+export { fetchCreatorInfo as fetchTikTokCreatorInfo } from "./tiktok/creator";
+export { canDraft, draftIssue, DRAFT_SUPPORT, type DraftSupport } from "./drafts";
+export { tiktokSettingsIssues, type TikTokCreatorInfo, type TikTokPostSettings } from "./tiktok/post-fields";
 export { createYouTubeProvider } from "./youtube";
 export { createPinterestProvider } from "./pinterest";
 export { createXProvider } from "./x";

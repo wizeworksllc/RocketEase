@@ -30,7 +30,7 @@ export async function succeed(job: Job, v: Variant, item: Item, ch: { id: string
   await summarizeItem(item.id);
   await audit({ action: "publish.succeeded", organizationId: item.organizationId, workspaceId: item.workspaceId, targetType: "post_variant", targetId: v.id, summary: { after: { remoteId: result.remoteId, channel: ch.name, disclosure: result.disclosure?.method ?? "none" } } });
   await track("post_published", { organizationId: item.organizationId, workspaceId: item.workspaceId, surface: "job:publish.execute", props: { network: ch.network, format: v.format, attempt: job.attempt } });
-  l.info("published", { remoteId: result.remoteId });
+  l.info(result.delivery === "draft" ? "sent as draft" : "published", { remoteId: result.remoteId });
 }
 
 /** Retryable failure: record it and schedule the next attempt with backoff (rate limits wait ≥5 min). */
