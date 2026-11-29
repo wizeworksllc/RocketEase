@@ -11,7 +11,8 @@ import { form, httpJson } from "../http";
 import { probe } from "../health";
 import { validateAgainstCapabilities } from "../validate";
 import { API, capsFor, mapTikTokError, SCOPES, tt, type TtError } from "./client";
-import { findPublication, publicationStatus, publish } from "./publish";
+import { publish } from "./publish";
+import { findPublication, publicationStatus } from "./reconcile";
 import { fetchInbox, findReply, reply } from "./inbox";
 import { fetchInsights } from "./insights";
 import { parseTikTokWebhook, verifyTikTokWebhook } from "./webhooks";
@@ -93,8 +94,8 @@ export function createTikTokProvider(cfg: ProviderConfig): ProviderAdapter {
       const { request, emitted: disclosure } = applyDisclosure(channel, req);
       return { ...(await publish(cred, channel, request, { audited: cfg.extra?.audited === "1" })), disclosure };
     },
-    findPublication: (cred, _channel, key) => findPublication(cred, key),
-    publicationStatus: (cred, _channel, remoteId) => publicationStatus(cred, remoteId),
+    findPublication: (cred, channel, key) => findPublication(cred, channel, key),
+    publicationStatus: (cred, channel, remoteId) => publicationStatus(cred, channel, remoteId),
 
     fetchInbox: (cred, channel, opts) => fetchInbox(cred, channel, opts),
     reply: (cred, channel, req) => reply(cred, channel, req),
