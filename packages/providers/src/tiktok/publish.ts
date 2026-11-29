@@ -37,15 +37,30 @@ async function initPublish(cred: Credential, req: PublishRequest, opts: PublishO
   return { publishId, photo };
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/*
+ * Once TikTok has a publish_id the post exists, so a status read that fails (a draft
+ * answered 403 right after init, then SEND_TO_USER_INBOX) is ambiguous: reconcile, never "failed".
+ */
+async function readStatus(token: string, publishId: string): Promise<StatusBody> {
+  try {
+    return await tt<StatusBody>("/post/publish/status/fetch/", token, { publish_id: publishId });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "unknown error";
+    throw new ProviderError(`TikTok took the post but its status could not be read (${msg}).`, { category: "temporary", ambiguous: true, providerCode: e instanceof ProviderError ? e.providerCode : undefined });
+  }
+}
+
 /** SEND_TO_USER_INBOX is the end state of a draft: TikTok has notified the creator to finish it. */
 export async function publish(cred: Credential, channel: ChannelDescriptor, req: PublishRequest, opts: PublishOpts): Promise<PublishResult> {
   const { publishId, photo } = await initPublish(cred, req, opts);
   for (let i = 0; i < 30; i++) {
-    const st = await tt<StatusBody>("/post/publish/status/fetch/", cred.accessToken, { publish_id: publishId });
+    await sleep(i === 0 ? 3_000 : 10_000);
+    const st = await readStatus(cred.accessToken, publishId);
     const status = st.data?.status;
     if (status === "PUBLISH_COMPLETE" || status === "SEND_TO_USER_INBOX") return resultFrom(st, publishId, channel.handle, photo);
     if (status === "FAILED") throw new ProviderError(`TikTok rejected the post (${st.data?.fail_reason ?? "unknown"})`, { category: "validation", providerCode: st.data?.fail_reason });
-    await new Promise((r) => setTimeout(r, 10_000));
   }
   throw new ProviderError("TikTok publish is still processing", { category: "temporary", ambiguous: true });
 }

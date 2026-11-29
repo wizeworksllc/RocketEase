@@ -53,3 +53,10 @@ describe("tiktok drafts", () => {
     expect(r).toMatchObject({ remoteId: "p_pub_url~v2.5", url: undefined, delivery: "draft" });
   });
 });
+
+describe("tiktok draft ids", () => {
+  it("an inbox publish id is a publish id, not a post id", () => {
+    expect(isPublishId("p_inbox_url~v2.7713448815977793567")).toBe(true);
+    expect(postUrl("@wizeworks", "p_inbox_url~v2.1", true)).toBeUndefined();
+  });
+});
