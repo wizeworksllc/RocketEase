@@ -15,5 +15,22 @@
     "lint": "pnpm -r lint",
     "worker": "pnpm --filter @rocketease/platform worker",
     "test": "pnpm -r test"
+  },
+  "pnpm": {
+    "overrides": {
+      "@esbuild-kit/core-utils>esbuild": "0.25.12",
+      "@grpc/grpc-js@<1.14.5": "1.14.7",
+      "@hono/node-server@>=2 <2.1.6": "2.1.8",
+      "@modelcontextprotocol/sdk@<1.32.0": "1.32.1",
+      "body-parser@>=2 <2.4.0": "2.4.0",
+      "fast-uri@>=3 <3.1.9": "3.1.9",
+      "fast-xml-parser@>=5 <5.12.0": "5.12.1",
+      "hono@>=4 <4.13.16": "4.13.18",
+      "ip-address@>=10 <10.7.4": "10.7.6",
+      "postcss@<8.5.23": "8.5.26",
+      "proxy-addr@<2.0.8": "2.0.8",
+      "qs@>=6 <6.16.1": "6.17.1",
+      "source-map-js@<1.2.2": "1.2.2"
+    }
   }
 }
