@@ -46,13 +46,16 @@ async function create(token: string, userId: string, params: Params): Promise<st
   return res.id;
 }
 
-/** Poll the container until Threads reports it FINISHED (about five minutes at most). */
+/**
+ * Poll the container until Threads reports it FINISHED (about five minutes at most). Every container,
+ * text too: publishing one Threads has not finished answers 24/4279009 "resource does not exist".
+ */
 export async function waitForContainer(token: string, containerId: string, sleep: Sleep = defaultSleep) {
   for (let i = 0; i < 30; i++) {
     const s = await threads<{ status?: string; error_message?: string }>(`/${containerId}`, token, { params: { fields: "status,error_message" } });
     if (s.status === "FINISHED" || s.status === "PUBLISHED") return;
     if (s.status === "ERROR" || s.status === "EXPIRED") throw new ProviderError(`Threads could not process the media (${s.error_message ?? s.status})`, { category: "validation" });
-    await sleep(10_000);
+    await sleep(i < 3 ? 2_000 : 10_000);
   }
   throw new ProviderError("Threads media processing timed out", { category: "temporary", ambiguous: true });
 }
@@ -61,12 +64,14 @@ async function buildContainer(token: string, userId: string, req: PublishRequest
   if (req.format === "carousel") {
     const children: string[] = [];
     for (const m of req.media) children.push(await create(token, userId, containerParams(req, m, true)));
-    for (const [i, id] of children.entries()) if (isVideo(req.media[i])) await waitForContainer(token, id, sleep);
-    return create(token, userId, { ...postParams(req), media_type: "CAROUSEL", children: children.join(",") });
+    for (const id of children) await waitForContainer(token, id, sleep);
+    const parent = await create(token, userId, { ...postParams(req), media_type: "CAROUSEL", children: children.join(",") });
+    await waitForContainer(token, parent, sleep);
+    return parent;
   }
   const media = req.media[0];
   const id = await create(token, userId, containerParams(req, media));
-  if (media && isVideo(media)) await waitForContainer(token, id, sleep);
+  await waitForContainer(token, id, sleep);
   return id;
 }
 
