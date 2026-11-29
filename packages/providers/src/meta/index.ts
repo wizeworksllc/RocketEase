@@ -12,7 +12,7 @@ import { API, FB_CAPS, IG_CAPS, graph, mapGraphError, type GraphError } from "./
 import { findPublication, publicationStatus, publishToInstagram, publishToPage } from "./publish";
 import { fetchInbox, findReply, hideItem, reply } from "./inbox";
 import { fetchInsights } from "./insights";
-import { metaInboxItemsFromWebhook, parseMetaWebhook, verifyMetaWebhook } from "./webhooks";
+import { answerMetaHandshake, metaInboxItemsFromWebhook, parseMetaWebhook, verifyMetaWebhook } from "./webhooks";
 import { parseMetaSignedRequest } from "./signed-request";
 import { fetchPaidInsights, fetchPaidObjects, findPromotion, listAdAccounts, promote, setPaidObjectStatus } from "./ads";
 
@@ -21,8 +21,12 @@ const SCOPES = ["pages_show_list", "pages_read_engagement", "pages_manage_posts"
 type TokenRes = { access_token?: string; expires_in?: number } & GraphError;
 type PageNode = { id: string; name: string; access_token: string; picture?: { data?: { url?: string } }; instagram_business_account?: { id: string; username?: string; profile_picture_url?: string; name?: string } };
 
+/** The token endpoint takes its form as a POST body, so client_secret never sits in a URL. */
+const tokenCall = (params: Record<string, string>) =>
+  httpJson<TokenRes>(`${API}/oauth/access_token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form(params) });
+
 async function exchangeLongLived(cfg: ProviderConfig, shortToken: string) {
-  const r = await httpJson<TokenRes>(`${API}/oauth/access_token?${form({ grant_type: "fb_exchange_token", client_id: cfg.clientId, client_secret: cfg.clientSecret, fb_exchange_token: shortToken })}`);
+  const r = await tokenCall({ grant_type: "fb_exchange_token", client_id: cfg.clientId, client_secret: cfg.clientSecret, fb_exchange_token: shortToken });
   if (r.status >= 400 || !r.body.access_token) throw mapGraphError(r.status, r.body);
   return { token: r.body.access_token, expiresAt: r.body.expires_in ? new Date(Date.now() + r.body.expires_in * 1000).toISOString() : undefined };
 }
@@ -53,7 +57,7 @@ export function createMetaProvider(cfg: ProviderConfig): ProviderAdapter {
     },
 
     async exchangeCode(code, redirectUri): Promise<Credential> {
-      const short = await httpJson<TokenRes>(`${API}/oauth/access_token?${form({ client_id: cfg.clientId, client_secret: cfg.clientSecret, redirect_uri: redirectUri, code })}`);
+      const short = await tokenCall({ client_id: cfg.clientId, client_secret: cfg.clientSecret, redirect_uri: redirectUri, code });
       if (short.status >= 400 || !short.body.access_token) throw mapGraphError(short.status, short.body);
       const { token, expiresAt } = await exchangeLongLived(cfg, short.body.access_token);
       const me = await graph<{ id: string; name?: string }>("/me", cfg, token, { params: { fields: "id,name" } });
@@ -113,6 +117,7 @@ export function createMetaProvider(cfg: ProviderConfig): ProviderAdapter {
     setPaidObjectStatus: (cred, _account, remoteId, status) => setPaidObjectStatus(cfg, cred, remoteId, status),
     inboxItemsFromWebhook: metaInboxItemsFromWebhook,
     verifyWebhook: (req) => verifyMetaWebhook(cfg, req),
+    answerWebhookHandshake: (query) => answerMetaHandshake(cfg, query),
     parseWebhook: parseMetaWebhook,
     parseSignedRequest: (raw) => parseMetaSignedRequest(cfg, raw),
 

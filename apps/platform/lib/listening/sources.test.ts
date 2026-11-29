@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AD_SOURCES, LISTENING_COVERAGE, LISTENING_NETWORKS } from "./coverage";
-import { archivedAdToItem, searchMetaAds } from "./ads/meta";
+import { adSearchParams, archivedAdToItem, searchMetaAds } from "./ads/meta";
 import { bskyToItem, searchBluesky } from "./sources/bluesky";
 import { searchThreads, threadsToItem } from "./sources/threads";
 import { searchYouTube, ytToItem } from "./sources/youtube";
@@ -63,21 +63,36 @@ describe("threads and youtube", () => {
   });
 });
 
+/** Graph answers a read sent as a one-item batch: unwrap the read, wrap the answer. */
+function batchStub(answer: { status?: number; body: unknown }) {
+  return stub({ "graph.facebook.com": () => ({ body: [{ code: answer.status ?? 200, body: JSON.stringify(answer.body) }] }) });
+}
+
 describe("meta ad library", () => {
   it("asks ads_archive for all ad types that reached the country and maps the archived ad", async () => {
-    const calls = stub({ "/ads_archive": () => ({ body: { data: [{ id: "9", page_name: "Brew Bros", ad_creative_bodies: ["Cold brew subscriptions"], ad_snapshot_url: "https://www.facebook.com/ads/archive/render_ad/?id=9", ad_delivery_start_time: "2026-08-12", publisher_platforms: ["facebook", "instagram"], eu_total_reach: 41200 }], paging: { cursors: { after: "c" } } } }) });
+    stub({ "graph.facebook.com": () => ({ body: [{ code: 200, body: JSON.stringify({ data: [{ id: "9", page_name: "Brew Bros", ad_creative_bodies: ["Cold brew subscriptions"], ad_snapshot_url: "https://www.facebook.com/ads/archive/render_ad/?id=9", ad_delivery_start_time: "2026-08-12", publisher_platforms: ["facebook", "instagram"], eu_total_reach: 41200 }], paging: { cursors: { after: "c" } } }) }] }) });
     const page = await searchMetaAds("tok", "secret", { term: "brew bros", country: "DE", days: 90 });
     expect(page.items[0]).toMatchObject({ source: "meta", id: "9", advertiser: "Brew Bros", text: "Cold brew subscriptions", reach: 41200, platforms: ["facebook", "instagram"] });
-    const q = new URL(calls[0].url).searchParams;
-    expect([q.get("ad_reached_countries"), q.get("ad_type"), q.get("search_terms")]).toEqual(['["DE"]', "ALL", "brew bros"]);
-    expect(q.get("appsecret_proof")).toMatch(/^[0-9a-f]{64}$/);
+    const p = adSearchParams({ term: "brew bros", country: "DE", days: 90 });
+    expect([p.ad_reached_countries, p.ad_type, p.search_terms]).toEqual(['["DE"]', "ALL", "brew bros"]);
     expect(archivedAdToItem({})).toBeNull();
   });
 
+  it("keeps the token and the proof out of the URL", async () => {
+    const raw = batchStub({ body: { data: [] } });
+    await searchMetaAds("tok", "secret", { term: "x", country: "DE", days: 30 });
+    const calls = raw.map((c) => ({ url: c.url, init: c.init!, form: new URLSearchParams(String(c.init?.body)) }));
+    expect(calls[0].url).toBe("https://graph.facebook.com");
+    expect(calls[0].form.get("batch")).toContain("v21.0/ads_archive?");
+    expect(calls[0].form.get("batch")).not.toMatch(/access_token|appsecret_proof/);
+    expect(calls[0].form.get("appsecret_proof")).toMatch(/^[0-9a-f]{64}$/);
+    expect((calls[0].init.headers as Record<string, string>).Authorization).toBe("Bearer tok");
+  });
+
   it("surfaces Meta's refusal in its own words and treats 613 as a rate limit", async () => {
-    stub({ "/ads_archive": () => ({ status: 400, body: { error: { message: "(#10) Application does not have permission for this action", code: 10 } } }) });
+    batchStub({ status: 400, body: { error: { message: "(#10) Application does not have permission for this action", code: 10 } } });
     await expect(searchMetaAds("tok", undefined, { term: "x", country: "DE", days: 30 })).rejects.toMatchObject({ message: "(#10) Application does not have permission for this action" });
-    stub({ "/ads_archive": () => ({ status: 400, body: { error: { message: "Calls to this api have exceeded the rate limit.", code: 613 } } }) });
+    batchStub({ status: 400, body: { error: { message: "Calls to this api have exceeded the rate limit.", code: 613 } } });
     await expect(searchMetaAds("tok", undefined, { term: "x", country: "DE", days: 30 })).rejects.toMatchObject({ category: "rate_limit" });
   });
 });

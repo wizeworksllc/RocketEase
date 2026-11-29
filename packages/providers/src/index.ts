@@ -35,6 +35,7 @@ export { missingScopes, probe, retryAfterSeconds } from "./health";
 export { googleAuthorizeUrl, googleTokenCall, mapYouTubeError as mapGoogleError, type GoogleError, type GoogleTokenResponse } from "./youtube/client";
 export { mockProvider, mockControl, mockInbox, mockInsights, mockAds, type MockBehaviour } from "./mock";
 export { createMetaProvider } from "./meta";
+export { graphRead } from "./meta/read";
 export { createLinkedInProvider } from "./linkedin";
 export { createTikTokProvider } from "./tiktok";
 export { fetchCreatorInfo as fetchTikTokCreatorInfo } from "./tiktok/creator";

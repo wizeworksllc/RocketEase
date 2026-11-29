@@ -7,15 +7,14 @@ import { getAdapter, isProviderKey } from "@/lib/providers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Provider subscription handshake (Meta hub.challenge). */
+/** Subscription handshake. Only Meta sends one; every other network gets a 404, as if the route did not exist. */
 export async function GET(req: Request, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
-  if (!isProviderKey(provider)) return new NextResponse("unknown provider", { status: 404 });
-  const url = new URL(req.url);
-  const query = Object.fromEntries(url.searchParams.entries());
-  const adapter = getAdapter(provider);
-  if (adapter.verifyWebhook?.({ headers: {}, rawBody: "", query })) return new NextResponse(query["hub.challenge"] ?? "ok");
-  return new NextResponse("forbidden", { status: 403 });
+  const answer = isProviderKey(provider) ? getAdapter(provider).answerWebhookHandshake : undefined;
+  if (!answer) return new NextResponse("not found", { status: 404 });
+  const challenge = answer(Object.fromEntries(new URL(req.url).searchParams.entries()));
+  if (challenge === null) return new NextResponse("forbidden", { status: 403 });
+  return new NextResponse(challenge, { headers: { "content-type": "text/plain; charset=utf-8" } });
 }
 
 /** Fast-ack ingestion: verify, store one receipt per event (dedupe), enqueue processing. */

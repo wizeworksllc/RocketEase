@@ -96,7 +96,10 @@ export interface ProviderAdapter {
   /** Verify the token and required permissions with a cheap read; never throws for permission errors. */
   healthCheck?(cred: Credential, channel: ChannelDescriptor): Promise<HealthReport>;
 
-  verifyWebhook?(req: { headers: Record<string, string>; rawBody: string; query?: Record<string, string> }): boolean;
+  /** Check a delivered event's signature. */
+  verifyWebhook?(req: { headers: Record<string, string>; rawBody: string }): boolean;
+  /** GET subscription handshake: the body to echo, or null to refuse. Absent = the network sends none. */
+  answerWebhookHandshake?(query: Record<string, string>): string | null;
   parseWebhook?(rawBody: string): WebhookEvent[];
 
   /**

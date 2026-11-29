@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
+import { contentSecurityPolicy, newNonce, SECURITY_HEADERS } from "@rocketease/ui/security";
+import { storageOrigins } from "@/lib/storage/origins";
 
 /*
  * Optimistic redirect only. The cookie check proves nothing about validity —
@@ -19,6 +21,14 @@ const PUBLIC = ["/login", "/signup", "/api/auth", "/api/health", "/api/webhooks"
 /* Provider-signed callbacks: verified by app-secret HMAC in the route, never by a cookie. */
 const PROVIDER_CALLBACK = /^\/api\/connect\/[^/]+\/(deauthorize|data-deletion)$/;
 
+/** The headers every answer carries; the CSP's nonce is this request's own. */
+function secured(res: NextResponse, requestId: string, csp: string) {
+  res.headers.set("x-request-id", requestId);
+  res.headers.set("Content-Security-Policy", csp);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.headers.set(k, v);
+  return res;
+}
+
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isPublic = PUBLIC.some((p) => pathname.startsWith(p)) || PROVIDER_CALLBACK.test(pathname);
@@ -26,21 +36,22 @@ export function middleware(req: NextRequest) {
 
   // Correlation id for logs/audit (NFR-008). Honour an upstream one from the ingress.
   const requestId = req.headers.get("x-request-id") ?? crypto.randomUUID();
+  const nonce = newNonce();
+  const csp = contentSecurityPolicy({ nonce, dev: process.env.NODE_ENV === "development", storage: storageOrigins() });
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-request-id", requestId);
+  // Next.js reads the nonce from the request's CSP and stamps it on its own scripts.
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
 
   if (!hasSession && !isPublic) {
     const url = new URL("/login", req.url);
     if (pathname !== "/") url.searchParams.set("next", pathname);
-    const res = NextResponse.redirect(url);
-    res.headers.set("x-request-id", requestId);
-    return res;
+    return secured(NextResponse.redirect(url), requestId, csp);
   }
   // Signed-in users hitting /login or /signup are redirected by those pages
   // after a REAL session check — a stale cookie must not cause a loop here.
-  const res = NextResponse.next({ request: { headers: requestHeaders } });
-  res.headers.set("x-request-id", requestId);
-  return res;
+  return secured(NextResponse.next({ request: { headers: requestHeaders } }), requestId, csp);
 }
 
 export const config = {

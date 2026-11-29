@@ -3,7 +3,7 @@
  * inbox-relevant events onto InboxItem. Thread ids match fetchInbox:
  * DMs → the customer's PSID/IGSID, comments → root comment id.
  */
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { InboxItem } from "../inbox-types";
 import type { ProviderConfig, WebhookEvent } from "../types";
 
@@ -16,8 +16,18 @@ type IgMention = { media_id?: string; comment_id?: string };
 const secs = (t: number | undefined, fallback: string) => (t ? new Date(t > 1e12 ? t : t * 1000).toISOString() : fallback);
 const person = (f: From | undefined, fallback: string) => ({ remoteId: f?.id ?? fallback, name: f?.name ?? f?.username ?? "Unknown", handle: f?.username ? `@${f.username}` : undefined });
 
-export function verifyMetaWebhook(cfg: ProviderConfig, req: { headers: Record<string, string>; rawBody: string; query?: Record<string, string> }): boolean {
-  if (req.query?.["hub.mode"] === "subscribe") return Boolean(cfg.extra?.webhookVerifyToken) && req.query["hub.verify_token"] === cfg.extra?.webhookVerifyToken;
+// Equal-length digests, so the comparison takes the same time whatever was guessed.
+const digest = (s: string) => createHash("sha256").update(s).digest();
+const sameSecret = (a: string, b: string) => timingSafeEqual(digest(a), digest(b));
+
+/** Meta's subscription handshake (Graph webhooks "Verification Requests"): the challenge to echo, or null. */
+export function answerMetaHandshake(cfg: ProviderConfig, query: Record<string, string>): string | null {
+  const expected = cfg.extra?.webhookVerifyToken;
+  if (!expected || query["hub.mode"] !== "subscribe") return null;
+  return sameSecret(query["hub.verify_token"] ?? "", expected) ? (query["hub.challenge"] ?? "") : null;
+}
+
+export function verifyMetaWebhook(cfg: ProviderConfig, req: { headers: Record<string, string>; rawBody: string }): boolean {
   const sig = req.headers["x-hub-signature-256"] ?? req.headers["X-Hub-Signature-256"];
   if (!sig) return false;
   const expected = `sha256=${createHmac("sha256", cfg.clientSecret).update(req.rawBody).digest("hex")}`;
