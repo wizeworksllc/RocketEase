@@ -58,5 +58,5 @@ export async function finish(jobId: string, v: { id: string; channelId: string }
   await audit({ action: "publish.failed", organizationId: item.organizationId, workspaceId: item.workspaceId, targetType: "post_variant", targetId: v.id, result: "error", summary: { note: `${failure.category}: ${failure.message}` } });
   await track("post_failed", { organizationId: item.organizationId, workspaceId: item.workspaceId, surface: "job:publish.execute", outcome: "error", props: { network: ch?.network ?? null, category: failure.category, ambiguous: Boolean(failure.ambiguous) } });
   await notify({ workspaceId: item.workspaceId, organizationId: item.organizationId, userId: item.ownerUserId, kind: "publish.failed", title: `Post failed to publish to ${ch?.name ?? "a channel"}`, body: failure.message, href: `/app/${item.workspaceId}/posts/${item.id}`, email: true });
-  l.error("publish failed permanently", { category: failure.category, message: failure.message });
+  l.error("publish failed permanently", { category: failure.category, providerCode: failure.providerCode, message: failure.message });
 }

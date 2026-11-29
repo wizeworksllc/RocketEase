@@ -47,3 +47,12 @@ describe("tiktok privacy", () => {
     await expect(choosePrivacy("tok", undefined, { audited: true })).rejects.toMatchObject({ providerCode: "privacy_level_option_mismatch" });
   });
 });
+
+describe("tiktok errors in our words", () => {
+  it("says what to do when an unaudited app meets a public account", async () => {
+    const { mapTikTokError } = await import("./client");
+    const e = mapTikTokError(403, { error: { code: "unaudited_client_can_only_post_to_private_accounts", message: "Please review our integration guidelines" } });
+    expect(e).toMatchObject({ category: "permission", providerCode: "unaudited_client_can_only_post_to_private_accounts" });
+    expect(e.message).toMatch(/private TikTok account/);
+  });
+});
