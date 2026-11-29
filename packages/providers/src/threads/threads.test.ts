@@ -50,7 +50,8 @@ describe("Threads OAuth", () => {
     expect(c).toMatchObject({ accessToken: "long", providerUserId: "17841400000", providerUserName: "@acme", scopes: DEFAULT_SCOPES });
     expect(new Date(c.expiresAt!).getTime()).toBeGreaterThan(Date.now() + 59 * 86_400_000);
     expect(bodyOf(calls[0])).toMatchObject({ grant_type: "authorization_code", client_secret: "th-secret", code: "code" });
-    expect(calls[1].url).toContain("grant_type=th_exchange_token");
+    expect(bodyOf(calls[1])).toMatchObject({ grant_type: "th_exchange_token", access_token: "short" });
+    expect(calls.map((x) => x.url).join(" ")).not.toMatch(/access_token=|client_secret=/);
   });
 
   it("refreshes with th_refresh_token and keeps the old expiry when none is returned", async () => {
@@ -58,6 +59,16 @@ describe("Threads OAuth", () => {
     const c = await threads.refresh(cred);
     expect(c.accessToken).toBe("long2");
     expect(threads.revoke(cred)).resolves.toBeUndefined();
+  });
+
+  it("sends the token in the Authorization header and never in a URL", async () => {
+    const calls = stub({ "/v1.0/me": () => ({ body: { id: "17841400000", username: "acme", name: "Acme" } }) });
+    await threads.listChannels(cred).catch(() => undefined);
+    expect(calls.length).toBeGreaterThan(0);
+    for (const c of calls) {
+      expect(c.url).not.toContain("access_token");
+      expect(new Headers(c.init?.headers).get("authorization")).toBe("Bearer tok");
+    }
   });
 
   it("maps a Graph error envelope onto the taxonomy", async () => {

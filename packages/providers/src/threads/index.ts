@@ -63,7 +63,7 @@ export function createThreadsProvider(cfg: ProviderConfig): ProviderAdapter {
 
     /** Short-lived code exchange, then the long-lived swap; Threads reports no granted-permission list. */
     async exchangeCode(code, redirectUri): Promise<Credential> {
-      const short = await tokenCall<ShortToken>("/oauth/access_token", { client_id: cfg.clientId, client_secret: cfg.clientSecret, grant_type: "authorization_code", redirect_uri: redirectUri, code }, "POST");
+      const short = await tokenCall<ShortToken>("/oauth/access_token", { client_id: cfg.clientId, client_secret: cfg.clientSecret, grant_type: "authorization_code", redirect_uri: redirectUri, code });
       const long = await tokenCall<LongToken>("/access_token", { grant_type: "th_exchange_token", client_secret: cfg.clientSecret, access_token: short.access_token! });
       const cred: Credential = { accessToken: long.access_token!, expiresAt: expiry(long.expires_in), scopes: DEFAULT_SCOPES, providerUserId: String(short.user_id ?? "unknown") };
       const u = await me(cred.accessToken).catch(() => ({}) as Me);

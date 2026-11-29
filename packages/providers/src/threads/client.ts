@@ -89,14 +89,15 @@ export function capsFor(cred: Credential): Capabilities {
 
 export type ThreadsInit = { method?: "GET" | "POST"; params?: Record<string, string | undefined> };
 
-/** Graph-style call: GET carries params in the query, POST as a form body. Mutating 5xx is ambiguous. */
+/** Graph-style call: the token rides in the Authorization header, never a URL. GET params go in the query, POST as a form body. Mutating 5xx is ambiguous. */
 export async function threads<T>(path: string, token: string, init: ThreadsInit = {}): Promise<T> {
   const method = init.method ?? "GET";
-  const params = { ...(init.params ?? {}), access_token: token };
-  const url = method === "GET" ? `${API}${path}?${form(params)}` : `${API}${path}`;
+  const params = init.params ?? {};
+  const query = method === "GET" ? form(params) : "";
+  const url = `${API}${path}${query ? `?${query}` : ""}`;
   const res = await httpJson<T & GraphError>(url, {
     method,
-    headers: method === "GET" ? undefined : { "Content-Type": "application/x-www-form-urlencoded" },
+    headers: { Authorization: `Bearer ${token}`, ...(method === "GET" ? {} : { "Content-Type": "application/x-www-form-urlencoded" }) },
     body: method === "GET" ? undefined : form(params),
     timeoutMs: method === "GET" ? 20_000 : 60_000,
   });
@@ -104,13 +105,12 @@ export async function threads<T>(path: string, token: string, init: ThreadsInit 
   return res.body;
 }
 
-/** Token calls live on the bare host, without the version segment. */
-export async function tokenCall<T>(path: string, params: Record<string, string | undefined>, method: "GET" | "POST" = "GET"): Promise<T> {
-  const url = method === "GET" ? `${TOKEN_HOST}${path}?${form(params)}` : `${TOKEN_HOST}${path}`;
-  const res = await httpJson<T & GraphError & { access_token?: string }>(url, {
-    method,
-    headers: method === "GET" ? undefined : { "Content-Type": "application/x-www-form-urlencoded" },
-    body: method === "GET" ? undefined : form(params),
+/** Token calls live on the bare host, without the version segment. POST, so the secret and token stay out of URLs. */
+export async function tokenCall<T>(path: string, params: Record<string, string | undefined>): Promise<T> {
+  const res = await httpJson<T & GraphError & { access_token?: string }>(`${TOKEN_HOST}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: form(params),
   });
   if (res.status >= 400 || (res.body as GraphError)?.error || !res.body.access_token) throw mapGraphError(res.status === 200 ? 401 : res.status, res.body as GraphError);
   return res.body;
