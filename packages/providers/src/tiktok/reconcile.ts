@@ -34,7 +34,8 @@ export function postUrl(handle: string | undefined, id: string, photo: boolean):
 export function resultFrom(st: StatusBody, publishId: string, handle: string | undefined, photo: boolean): PublishResult {
   const publicId = st.data?.publicaly_available_post_id?.[0];
   const remoteId = publicId !== undefined ? String(publicId) : publishId;
-  return { remoteId, url: postUrl(handle, remoteId, photo), publishedAt: now() };
+  const draft = st.data?.status === "SEND_TO_USER_INBOX" ? { delivery: "draft" as const } : {};
+  return { remoteId, url: postUrl(handle, remoteId, photo), publishedAt: now(), ...draft };
 }
 
 const fetchStatus = (token: string, publishId: string) => tt<StatusBody>("/post/publish/status/fetch/", token, { publish_id: publishId });
@@ -61,6 +62,7 @@ export async function publicationStatus(cred: Credential, channel: ChannelDescri
   if (isPublishId(remoteId)) {
     const st = await fetchStatus(cred.accessToken, remoteId).catch(() => null);
     const s = st?.data?.status;
+    if (s === "SEND_TO_USER_INBOX") return { state: "published" };
     if (s === "PUBLISH_COMPLETE") return { state: "published", url: resultFrom(st!, remoteId, channel.handle, remoteId.startsWith("p_")).url };
     if (s === "FAILED") return { state: "deleted" };
     return s ? { state: "processing" } : { state: "unknown" };

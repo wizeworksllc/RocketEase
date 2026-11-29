@@ -12,6 +12,7 @@ import { probe } from "../health";
 import { validateAgainstCapabilities } from "../validate";
 import { API, capsFor, mapTikTokError, SCOPES, tt, type TtError } from "./client";
 import { publish } from "./publish";
+import { tiktokSettingsIssues, type TikTokPostSettings } from "./post-fields";
 import { findPublication, publicationStatus } from "./reconcile";
 import { fetchInbox, findReply, reply } from "./inbox";
 import { fetchInsights } from "./insights";
@@ -85,7 +86,7 @@ export function createTikTokProvider(cfg: ProviderConfig): ProviderAdapter {
     },
 
     validate(channel, req): ValidationIssue[] {
-      return validateAgainstCapabilities(channel.capabilities, req);
+      return [...validateAgainstCapabilities(channel.capabilities, req), ...tiktokSettingsIssues((req.settings ?? {}) as TikTokPostSettings)];
     },
 
     async publish(cred, channel, req: PublishRequest) {

@@ -10,6 +10,7 @@ import { ChannelOverride } from "./channel-override";
 import { HashtagSets } from "./hashtag-sets";
 import { AiCaption } from "./ai-caption";
 import { DisclosureSection } from "./disclosure";
+import { TikTokSection } from "./tiktok-section";
 import { EMPTY_OVERRIDE, type ComposerChannel } from "./types";
 import type { ComposerState } from "./use-composer";
 import { lightboxMedia, NETWORK_LABEL } from "./types";
@@ -34,6 +35,7 @@ export function PrimaryContent({ s, channels, workspaceId, onPickMedia }: Props)
           <ChannelOverride channel={channels.find((c) => c.id === tab)!} shared={s.text} sharedLink={Boolean(s.link)} value={s.overrides[tab] ?? EMPTY_OVERRIDE} onChange={(v) => s.setOverrides((o) => ({ ...o, [tab]: v }))} issues={s.validation[tab] ?? []} />
         )}
       </div>
+      <TikTokSection s={s} channels={channels} workspaceId={workspaceId} />
       <DisclosureSection s={s} channels={channels} />
       <div className="border-t border-base-300">
         <button type="button" className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold" onClick={() => setAdvanced((v) => !v)} aria-expanded={advanced}>Advanced options <span className="text-secondary/70">{advanced ? "▴" : "▾"}</span></button>

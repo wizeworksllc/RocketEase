@@ -46,3 +46,10 @@ describe("tiktok reconcile", () => {
     expect(await publicationStatus(cred, ch, "p_pub_url~v2.9")).toEqual({ state: "published", url: undefined });
   });
 });
+
+describe("tiktok drafts", () => {
+  it("a post sent to the inbox is a delivered draft with no link", () => {
+    const r = resultFrom({ data: { status: "SEND_TO_USER_INBOX" } }, "p_pub_url~v2.5", "@wizeworks", true);
+    expect(r).toMatchObject({ remoteId: "p_pub_url~v2.5", url: undefined, delivery: "draft" });
+  });
+});

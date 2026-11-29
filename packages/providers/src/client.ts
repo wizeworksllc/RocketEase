@@ -11,3 +11,5 @@ export { PROVIDER_COST_NOTES, estimatePublishCost, isFreeToPublish, type CapWind
 export * from "./disclosure";
 export { CAPABILITY_PATHS, capabilitySupported, extraNotes, reasonFor, type CapabilityPath, type CatalogEntry } from "./capability-paths";
 export { ACTION_TYPES, BUTTON_LABEL, TOPIC_LABEL, TOPIC_TYPES, type ActionType, type GbpPostSettings, type TopicType } from "./google-business/post-fields";
+export { canDraft, draftIssue, DRAFT_SUPPORT, type DraftSupport } from "./drafts";
+export { commercialLabel, declarationNeedsBrandedPolicy, isDraft, PRIVACY_LABEL, TIKTOK_LINKS, TIKTOK_TEXT, tiktokSettingsIssues, type TikTokCreatorInfo, type TikTokPostSettings } from "./tiktok/post-fields";

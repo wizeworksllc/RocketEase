@@ -148,6 +148,8 @@ export type PublishResult = {
   publishedAt: string;
   /** How AI disclosure was actually emitted for this publication. */
   disclosure?: DisclosureEmission;
+  /** "draft": sent to the account's drafts for the owner to finish in the network's app (DRAFT_SUPPORT). */
+  delivery?: "draft";
 };
 
 export type PublicationStatus = { state: "published" | "processing" | "deleted" | "unknown"; url?: string };

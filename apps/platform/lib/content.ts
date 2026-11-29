@@ -2,7 +2,7 @@
  * Shared content helpers used by actions, pages, and the worker.
  */
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import type { MediaInput, PublishFormat, ValidationIssue } from "@rocketease/providers";
+import { draftIssue, type MediaInput, type PublishFormat, type ValidationIssue } from "@rocketease/providers";
 import { db } from "@/db";
 import { asset, assetRendition } from "@/db/schema/assets";
 import { channel } from "@/db/schema/connections";
@@ -111,6 +111,8 @@ export async function validateVariant(item: ContentItem, v: PostVariant): Promis
     try {
       const adapter = getAdapter(ch.provider);
       issues.push(...adapter.validate(toDescriptor(ch), { format: v.format, text: r.text, media, link: r.link, firstComment: r.firstComment, settings: v.settings, disclosure: toDisclosureInput(item.syntheticMedia) }));
+      const draft = draftIssue(ch.network, v.settings);
+      if (draft) issues.push(draft);
       const required = readRequireAiDisclosure(settings);
       const gap = disclosureGap(ch.capabilities, item.syntheticMedia, { required, channelName: ch.name });
       if (gap) issues.push({ ...gap, field: "settings" });
