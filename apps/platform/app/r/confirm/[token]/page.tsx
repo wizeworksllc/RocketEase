@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { rateLimit } from "@/lib/reports/rate-limit";
 import { confirmExternalRecipient } from "@/lib/reports/verify";
+import { clientIp } from "@/lib/client-ip";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Confirm report emails", robots: { index: false, follow: false } };
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Confirm report emails", robots: { in
 export default async function ConfirmRecipientPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = clientIp(h) ?? "unknown";
   const limited = !rateLimit(`confirm:${ip}`, 20, 60_000).ok;
   const result = limited ? ({ status: "invalid" } as const) : await confirmExternalRecipient(token, { ip: ip === "unknown" ? null : ip, userAgent: h.get("user-agent") });
 

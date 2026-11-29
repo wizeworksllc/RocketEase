@@ -6,6 +6,7 @@ import { rateLimit } from "@/lib/reports/rate-limit";
 import { passcodeCookieName, passcodeProof } from "@/lib/reports/share";
 import { PasscodeForm } from "./passcode-form";
 import { ReportView } from "./report-view";
+import { clientIp } from "@/lib/client-ip";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Report", robots: { index: false, follow: false } };
@@ -22,7 +23,7 @@ async function passcodeSatisfied(share: Extract<ShareAccess, { status: "ok" }>) 
 export default async function SharedReportPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = clientIp(h) ?? "unknown";
   if (!rateLimit(`share:${ip}`, 60, 60_000).ok) {
     return (
       <Shell>

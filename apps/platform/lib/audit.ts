@@ -1,5 +1,6 @@
 import { db } from "@/db";
 import { auditEvent } from "@/db/schema/app";
+import { clientIp } from "@/lib/client-ip";
 
 type AuditInput = {
   action: string;
@@ -36,7 +37,7 @@ export async function audit(input: AuditInput) {
       summary: input.summary,
       result: input.result ?? "ok",
       requestId: h.get("x-request-id"),
-      ipAddress: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+      ipAddress: clientIp(h) ?? null,
       userAgent: h.get("user-agent"),
     });
   } catch (err) {
