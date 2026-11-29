@@ -72,8 +72,15 @@ export function mapTikTokError(status: number, body: TtError | null, opts: { hea
   if (code && POLICY.has(code)) category = "policy";
   if (code === "internal_error") category = "temporary";
   const retryAfter = category === "rate_limit" ? retryAfterSeconds(opts.headers, 60) : undefined;
-  return new ProviderError(body?.error?.message ?? `TikTok API error (${status})`, { category, providerCode: code, ambiguous: opts.ambiguous ?? false, retryAfterSeconds: retryAfter });
+  const message = (code && OUR_WORDS[code]) ?? body?.error?.message ?? `TikTok API error (${status})`;
+  return new ProviderError(message, { category, providerCode: code, ambiguous: opts.ambiguous ?? false, retryAfterSeconds: retryAfter });
 }
+
+/* Where TikTok's own text only points at a guidelines page, say what to do. */
+const OUR_WORDS: Record<string, string> = {
+  unaudited_client_can_only_post_to_private_accounts: "TikTok has not reviewed RocketEase yet, so it can only post to a private TikTok account. Make the account private in TikTok, then retry.",
+  url_ownership_unverified: "TikTok could not match the media address to a domain verified for this app.",
+};
 
 /** business-api.tiktok.com numeric codes → taxonomy (0 = ok, 401xx = auth, 40001 = params, 5xxxx = server). */
 export function mapBusinessError(status: number, body: BizBody<unknown> | null, opts: { headers?: Headers; ambiguous?: boolean } = {}): ProviderError {
