@@ -17,6 +17,7 @@ import { getAdapter, toDescriptor } from "./providers";
 import { grantsForUse, rightsAssets } from "./rights/queries";
 import { rightsProblemsForPublish } from "./rights/rules";
 import { presignGet } from "./storage";
+import { ownedMediaUrl } from "./media/owned-url";
 import { isEnabled } from "./flags";
 
 export const RULESET_VERSION = "2026-09-05.1";
@@ -75,6 +76,7 @@ export async function mediaForAssets(assetIds: string[], opts: { forPublish?: bo
     if (a.generatedByAi) generated.push(a.fileName);
     media.push({
       url: await presignGet(key, 3600),
+      ...(opts.forPublish ? { ownedUrl: ownedMediaUrl(key) } : {}),
       mimeType: sending ? sending.mimeType : a.mimeType,
       bytes: sending ? (sending.bytes ?? undefined) : (a.bytes ?? undefined),
       width: sending ? (sending.width ?? undefined) : (a.width ?? undefined),

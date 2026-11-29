@@ -13,7 +13,8 @@ import { getSessionCookie } from "better-auth/cookies";
 // "/capabilities" is the public capability contract (app/(public)/capabilities): no tenant data, readable signed out.
 // "/data-deletion" is the status page a provider hands the requester; the code in the URL is the only credential.
 // "/l/" is the public link-in-bio page (M14.5): a live page is meant to be opened by anyone; an unknown or hidden one is a 404.
-const PUBLIC = ["/login", "/signup", "/api/auth", "/api/health", "/api/webhooks", "/api/connect/mock/authorize", "/invite", "/r/", "/l/", "/api/scim", "/api/v1", "/capabilities", "/data-deletion"];
+// "/m/" serves publish media from our own domain to a network that pulls it (TikTok); a signed, expiring token is the credential.
+const PUBLIC = ["/login", "/signup", "/api/auth", "/api/health", "/api/webhooks", "/api/connect/mock/authorize", "/invite", "/r/", "/l/", "/m/", "/api/scim", "/api/v1", "/capabilities", "/data-deletion"];
 
 /* Provider-signed callbacks: verified by app-secret HMAC in the route, never by a cookie. */
 const PROVIDER_CALLBACK = /^\/api\/connect\/[^/]+\/(deauthorize|data-deletion)$/;
