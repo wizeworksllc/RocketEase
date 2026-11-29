@@ -17,7 +17,12 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const { startOtel } = await import("./lib/otel");
   await startOtel("rke-platform");
-  if (!WIZELENS) return;
+  if (WIZELENS) await startWizeLens();
+  const { keepQueriesOutOfNextSpans } = await import("./lib/trace-paths");
+  keepQueriesOutOfNextSpans();
+}
+
+async function startWizeLens() {
   try {
     const [{ registerWizeLens, nextIgnore }, { instrumentDrizzle }] = await Promise.all([
       import("@wizeworks/lens-node/next"),

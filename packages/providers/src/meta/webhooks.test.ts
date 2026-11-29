@@ -46,8 +46,13 @@ const IG_BODY = JSON.stringify({
 
 describe("Meta webhook verification", () => {
   it("answers the subscription handshake only with the configured verify token", () => {
-    expect(meta.verifyWebhook!({ headers: {}, rawBody: "", query: { "hub.mode": "subscribe", "hub.verify_token": "verify-me", "hub.challenge": "42" } })).toBe(true);
-    expect(meta.verifyWebhook!({ headers: {}, rawBody: "", query: { "hub.mode": "subscribe", "hub.verify_token": "nope" } })).toBe(false);
+    expect(meta.answerWebhookHandshake!({ "hub.mode": "subscribe", "hub.verify_token": "verify-me", "hub.challenge": "42" })).toBe("42");
+    expect(meta.answerWebhookHandshake!({ "hub.mode": "subscribe", "hub.verify_token": "nope", "hub.challenge": "42" })).toBeNull();
+    expect(meta.answerWebhookHandshake!({ "hub.mode": "subscribe", "hub.challenge": "42" })).toBeNull();
+    expect(meta.answerWebhookHandshake!({ "hub.mode": "unsubscribe", "hub.verify_token": "verify-me" })).toBeNull();
+  });
+  it("never treats a handshake query as a signed delivery", () => {
+    expect(meta.verifyWebhook!({ headers: {}, rawBody: "" })).toBe(false);
   });
   it("accepts a valid X-Hub-Signature-256 and rejects tampering or missing signatures", () => {
     expect(meta.verifyWebhook!({ headers: sign(PAGE_BODY), rawBody: PAGE_BODY })).toBe(true);

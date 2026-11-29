@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { connection } from "next/server";
 import "./globals.css";
 import { AppProviders } from "@/components/app-providers";
 import { WizeLens } from "@/components/wizelens";
@@ -13,7 +14,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// Rendered per request: Next.js stamps this request's CSP nonce on its scripts, and a prebuilt page has none.
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await connection();
   return (
     <html lang="en" data-theme="rke" className={inter.variable}>
       <body className="min-h-dvh bg-base-100 text-base-content antialiased">

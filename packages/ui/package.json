@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./icons": "./src/icons.tsx",
-    "./brand": "./src/brand.tsx"
+    "./brand": "./src/brand.tsx",
+    "./security": "./src/security.ts"
   },
   "peerDependencies": {
     "react": ">=19"

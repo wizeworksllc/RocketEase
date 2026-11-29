@@ -1,9 +1,9 @@
-import { createHmac } from "node:crypto";
 import type { Capabilities, ProviderConfig } from "../types";
 import { ProviderError } from "../types";
 import { categoryFromStatus, form, httpJson } from "../http";
+import { appSecretProof, GRAPH_HOST, GRAPH_VERSION, graphRead } from "./read";
 
-export const API = "https://graph.facebook.com/v21.0";
+export const API = `${GRAPH_HOST}/${GRAPH_VERSION}`;
 export const now = () => new Date().toISOString();
 
 export type GraphError = { error?: { message?: string; type?: string; code?: number; error_subcode?: number; fbtrace_id?: string } };
@@ -24,19 +24,18 @@ export function mapGraphError(status: number, body: GraphError, ambiguous = fals
 
 type Init = { method?: "GET" | "POST" | "DELETE"; params?: Record<string, string | undefined> };
 
-/** Graph call with appsecret_proof; mutating 5xx responses are flagged ambiguous. */
+/** Graph call with appsecret_proof, never in a URL; mutating 5xx responses are flagged ambiguous. */
 export async function graph<T>(path: string, cfg: ProviderConfig, token: string, init: Init = {}): Promise<T> {
-  const proof = createHmac("sha256", cfg.clientSecret).update(token).digest("hex");
-  const params = { ...(init.params ?? {}), appsecret_proof: proof };
   const method = init.method ?? "GET";
-  const url = method === "GET" ? `${API}${path}?${form(params)}` : `${API}${path}`;
-  const auth = { Authorization: `Bearer ${token}` };
-  const res = await httpJson<T & GraphError>(url, {
-    method,
-    headers: method === "GET" ? auth : { ...auth, "Content-Type": "application/x-www-form-urlencoded" },
-    body: method === "GET" ? undefined : form(params),
-    timeoutMs: method === "GET" ? 20_000 : 60_000,
-  });
+  const res =
+    method === "GET"
+      ? await graphRead<T & GraphError>(path, init.params ?? {}, token, cfg.clientSecret)
+      : await httpJson<T & GraphError>(`${API}${path}`, {
+          method,
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/x-www-form-urlencoded" },
+          body: form({ ...(init.params ?? {}), appsecret_proof: appSecretProof(cfg.clientSecret, token) }),
+          timeoutMs: 60_000,
+        });
   if (res.status >= 400 || (res.body as GraphError)?.error) throw mapGraphError(res.status, res.body as GraphError, method !== "GET" && res.status >= 500);
   return res.body;
 }
