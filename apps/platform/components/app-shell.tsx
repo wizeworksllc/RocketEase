@@ -30,7 +30,8 @@ export function WorkspaceShell({ workspace, workspaces, user, badges = {}, unrea
 
   return (
     <AppShell className="min-h-dvh">
-      <AppShellSidebar className="hidden md:block">
+      {/* Sticky at viewport height: the page scrolls, the sidebar and its footer stay in view. */}
+      <AppShellSidebar className="hidden md:sticky md:top-0 md:block md:h-dvh md:self-start">
         <div data-theme="rke-dark" className="flex h-full w-64 flex-col bg-base-100 text-base-content">
           <Sidebar className="h-full w-full border-0 bg-transparent">
             <SidebarHeader className="flex-col items-stretch gap-3 px-3 pt-4 pb-2">
