@@ -16,7 +16,7 @@ export const now = () => new Date().toISOString();
 export const pinUrl = (id: string) => `https://www.pinterest.com/pin/${id}/`;
 
 export const SCOPES = {
-  boards: ["boards:read", "boards:write"],
+  boards: ["boards:read"],
   pins: ["pins:read", "pins:write"],
   account: ["user_accounts:read"],
 };

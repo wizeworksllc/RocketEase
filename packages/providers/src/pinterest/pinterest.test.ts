@@ -7,7 +7,7 @@ import { INBOX } from "./inbox";
 import type { ChannelDescriptor, Credential, PublishRequest } from "../types";
 
 const pinterest = createPinterestProvider({ clientId: "id", clientSecret: "secret" });
-const SCOPES = ["boards:read", "boards:write", "pins:read", "pins:write", "user_accounts:read"];
+const SCOPES = ["boards:read", "pins:read", "pins:write", "user_accounts:read"];
 const cred: Credential = { accessToken: "tok", scopes: SCOPES, providerUserId: "acct-1" };
 const board: ChannelDescriptor = { remoteId: "board-1", kind: "pinterest_board", network: "pinterest", name: "Recipes", capabilities: boardCaps(cred) };
 const acct: ChannelDescriptor = { remoteId: "acct-1", kind: "pinterest_account", network: "pinterest", name: "Acme", capabilities: accountCaps(cred) };

@@ -107,7 +107,7 @@ Threading: the review **is** the thread. `starRating` (`ONE`…`FIVE`) maps to `
 - Available but not imported: `estimatedMinutesWatched` (watch time). The report returns it, but the platform's canonical metric registry has no watch-time metric, so no fact is emitted rather than mapping it onto something it is not. Adding it needs a registry decision.
 
 ### Pinterest
-- Product: **Pinterest API v5**. Scopes: `boards:read`, `boards:write`, `pins:read`, `pins:write`, `user_accounts:read`.
+- Product: **Pinterest API v5**. Scopes: `boards:read`, `pins:read`, `pins:write`, `user_accounts:read`.
 - Prerequisites: a Pinterest developer app moved from trial to **standard access** through Pinterest's app review, and — for anything under `/v5/*/analytics` — the connected account must be a **Pinterest business account**.
 - Channel model: one authorization yields a `pinterest_account` channel and one `pinterest_board` channel per board. Pins are always created on a board, so boards carry publishing; Pinterest only reports analytics **account-wide, never per board**, so account series hang off the account channel where they are counted once instead of once per board. The account channel therefore declares `formats: []` with a reason, and board channels declare `insights.audience: false` with a reason.
 - Video pins are a three-step flow (`POST /v5/media` → upload to the returned S3 form endpoint → poll `GET /v5/media/{id}`) and **require a cover image** alongside the video; the adapter validates that up front.

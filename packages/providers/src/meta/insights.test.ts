@@ -115,3 +115,42 @@ describe("fetchInsights — a retired Meta metric", () => {
     expect(graph).toHaveBeenCalledTimes(1); // not retried metric-by-metric
   });
 });
+
+describe("fetchInsights — Instagram", () => {
+  const ig = { id: "c2", remoteId: "17841", kind: "instagram_business" } as never;
+  const twoDays = { since: "2026-08-01", until: "2026-08-03", postRemoteIds: ["p1"] };
+  const paramsOf = (args: unknown[]) => (args[3] as { params?: Record<string, string> } | undefined)?.params ?? {};
+
+  /** Instagram's real answer: views and website_clicks only with metric_type=total_value. */
+  const igGraph = async (...args: unknown[]) => {
+    const p = paramsOf(args);
+    const asked = askedIn(args);
+    if (!p.metric) return { followers_count: 9 };
+    if (p.metric_type === "total_value") return { data: asked.map((name, i) => ({ name, total_value: { value: i + 5 } })) };
+    if (asked.includes("views") && args[0] === "/17841/insights") throw mapGraphError(400, { error: { message: "(#100) The following metrics (views) should be specified with parameter metric_type=total_value", code: 100 } });
+    return replyWith({ reach: [3, 4], views: [2] })(...args);
+  };
+
+  it("asks for views and link taps as one total per day", async () => {
+    graph.mockImplementation(igGraph);
+
+    const out = await fetchInsights(cfg, cred, ig, twoDays);
+
+    const totals = graph.mock.calls.map(paramsOf).filter((p) => p.metric_type === "total_value");
+    expect(totals.map((p) => [p.since, p.until])).toEqual([["2026-08-01", "2026-08-02"], ["2026-08-02", "2026-08-03"]]);
+    const views = out.facts.filter((f) => f.entity === "channel" && f.metric === "impressions");
+    expect(views.map((f) => [f.day, f.value])).toEqual([["2026-08-01", 5], ["2026-08-02", 5]]);
+    expect(out.facts.some((f) => f.metric === "link_clicks" && f.value === 6)).toBe(true);
+    expect(out.unsupportedMetrics).toBeUndefined();
+  });
+
+  it("never asks a post for the retired video_views", async () => {
+    graph.mockImplementation(igGraph);
+
+    await fetchInsights(cfg, cred, ig, twoDays);
+
+    const post = graph.mock.calls.filter((c) => c[0] === "/p1/insights").flatMap(askedIn);
+    expect(post).toContain("views");
+    expect(post).not.toContain("video_views");
+  });
+});
