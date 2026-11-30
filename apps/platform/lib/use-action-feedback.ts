@@ -3,6 +3,7 @@
 import { useCallback, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@wizeworks/silicaui-react";
+import { isStaleBuildError, markUpdate } from "@/lib/release";
 
 export type ActionState = { error?: string; ok?: string };
 
@@ -19,6 +20,9 @@ export type ActionState = { error?: string; ok?: string };
  *
  * The toast handle goes through a ref rather than a useCallback dependency,
  * so this stays stable even if the provider hands back a new object.
+ *
+ * An action from a build that is no longer deployed did not run: `run` shows
+ * the update card instead of letting the page crash (images/update-prompt.png).
  */
 export function useActionFeedback() {
   const toast = useToast();
@@ -36,7 +40,14 @@ export function useActionFeedback() {
   const run = useCallback(
     <T extends ActionState>(fn: () => Promise<T>, after?: (r: T) => void) =>
       start(async () => {
-        const r = await fn();
+        let r: T;
+        try {
+          r = await fn();
+        } catch (e) {
+          if (!isStaleBuildError(e)) throw e;
+          markUpdate("failed");
+          return;
+        }
         notify(r);
         after?.(r);
         router.refresh();

@@ -264,6 +264,10 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   two lines on hover and focus — pass plain text, never `text-secondary`/`text-xs` (grey made for white pages
   disappears on the black tooltip). Longer help is a `HelpPanel` (click "i", white, 14px, works on touch);
   a missing number is `MissingValue`, never a bare "—". Native `title=` only shows the full text of a cut-off label.
+- **New releases never crash an open tab** (`lib/release.ts`, `components/shell/update-prompt.tsx`, mockup
+  `images/update-prompt.png`): the build is stamped with the release sha (`DEPLOYMENT_ID`), the tab compares it with
+  `/api/version` every 5 minutes and on return, and shows a card — only Refresh reloads. A Server Action from a gone
+  build is caught in `useActionFeedback.run` and shows the same card ("did not run"); call mutations through `run`.
 - **No arbitrary Tailwind values** (`text-[11px]`, `max-w-[520px]`, `bg-[#hex]`, `rounded-[10px]`…). Use the built-in scale and Silica tokens (`text-xs`, `max-w-130`, `text-secondary`, `rounded-field/box`, `bg-error/10`). The only accepted exceptions: CSS grid templates (`grid-cols-[1fr_240px]`), platform brand colors inside `NetMark`/`PlatformIcon`, and hero type in `globals.css`.
 
 ## Silica UI conventions (apps/web)

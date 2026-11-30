@@ -25,13 +25,10 @@ const NODE_ONLY = [
 const NEVER_BUNDLE = ["@azure/storage-blob"];
 
 /*
- * Version skew. During a rolling deploy an open tab still holds the previous
- * build's Server Action ids; the new pods do not have them, so the action 404s
- * with UnrecognizedActionError. Setting this stamps the build so a mismatch is
- * identifiable rather than anonymous — it does NOT make old ids resolvable, so
- * the designed recovery lives in app/app/[workspaceId]/error.tsx, which is what
- * actually turns the crash into "reload and try again". Opt-in: set
- * DEPLOYMENT_ID (e.g. the release sha) to enable it.
+ * Version skew. DEPLOYMENT_ID (the release sha, a Docker build arg) stamps the
+ * build: Next hard-navigates when a page move meets a newer build, and the
+ * "new version" card compares NEXT_PUBLIC_RELEASE with /api/version
+ * (lib/release.ts). Old Server Action ids still 404 — the card catches those.
  */
 const deploymentId = process.env.DEPLOYMENT_ID;
 
@@ -41,6 +38,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: "standalone",
   ...(deploymentId ? { deploymentId } : {}),
+  env: { NEXT_PUBLIC_RELEASE: deploymentId ?? "" },
   transpilePackages: ["@rocketease/ui", "@rocketease/providers", "@rocketease/media"],
   serverExternalPackages: [...NODE_ONLY, ...NEVER_BUNDLE],
   webpack(config, { nextRuntime }) {

@@ -136,5 +136,6 @@
 .toast[data-type="error"] { --toast-bg: #b42318; --toast-fg: #ffffff; }
 .toast[data-type="warning"] { --toast-bg: #9a6700; --toast-fg: #ffffff; }
 .toast[data-type="info"] { --toast-bg: #175cd3; --toast-fg: #ffffff; }
-.toast-viewport, [data-base-ui-toast-viewport] { z-index: 70; }
-@media (width < 48rem) { .toast-viewport, [data-base-ui-toast-viewport] { bottom: 5.5rem; } }
+/* --update-offset: the "new version" card's height while it shows (components/shell/update-prompt.tsx). */
+.toast-viewport, [data-base-ui-toast-viewport] { z-index: 70; bottom: calc(1rem + var(--update-offset, 0px)); }
+@media (width < 48rem) { .toast-viewport, [data-base-ui-toast-viewport] { bottom: calc(5.5rem + var(--update-offset, 0px)); } }

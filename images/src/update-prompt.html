@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New version prompt</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --black:#0a0a0a; --g50:#fafafa; --g100:#f5f5f5; --g200:#e5e5e5; --g300:#d4d4d4; --g500:#737373; --g600:#525252; --g700:#404040; --ok:#15803d; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Inter, system-ui, sans-serif; color: var(--black); background: #fff; width: 1440px; padding: 40px 48px; }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .lede { margin-top: 6px; font-size: 14px; color: var(--g600); max-width: 940px; line-height: 1.5; }
+  .row { display: grid; grid-template-columns: 1fr 340px; gap: 32px; margin-top: 28px; align-items: start; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; border: 1px solid var(--g300); border-radius: 6px; padding: 2px 6px; margin-bottom: 10px; }
+  h2 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  p.note { font-size: 13px; color: var(--g600); margin-bottom: 16px; line-height: 1.5; }
+
+  /* desktop app frame */
+  .app { position: relative; display: grid; grid-template-columns: 200px 1fr; height: 560px; border: 1px solid var(--g200); border-radius: 14px; overflow: hidden; }
+  .side { background: var(--black); color: #e5e5e5; padding: 18px 12px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+  .side .brand { font-weight: 700; color: #fff; margin-bottom: 14px; padding: 0 8px; }
+  .side .it { padding: 7px 8px; border-radius: 6px; }
+  .side .it.on { background: #262626; color: #fff; }
+  .main { padding: 24px 28px; background: #fff; }
+  .main .t { font-size: 20px; font-weight: 700; }
+  .main .bar { height: 12px; border-radius: 4px; background: var(--g100); margin-top: 14px; }
+  .main .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+  .main .grid div { height: 120px; border: 1px solid var(--g200); border-radius: 10px; }
+
+  /* the card */
+  .stack { position: absolute; right: 20px; bottom: 20px; width: 340px; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: #fff; border: 1px solid var(--g300); border-radius: 10px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.08); padding: 14px 16px; }
+  .card .head { display: flex; gap: 10px; align-items: flex-start; }
+  .card .ico { flex: none; width: 28px; height: 28px; border-radius: 999px; background: var(--g100); display: inline-flex; align-items: center; justify-content: center; }
+  .card .ttl { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .card .body { font-size: 13px; line-height: 1.45; color: var(--g700); margin-top: 2px; }
+  .card .acts { display: flex; gap: 8px; margin-top: 12px; padding-left: 38px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500; border: 1px solid var(--g300); background: #fff; color: var(--black); }
+  .btn.primary { background: var(--black); border-color: var(--black); color: #fff; }
+  .toast { background: #fff; border: 1px solid var(--g300); border-radius: 10px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.08); padding: 12px 14px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+  .toast svg { color: var(--ok); flex: none; }
+
+  /* side column */
+  .phone { position: relative; width: 300px; height: 560px; border: 1px solid var(--g200); border-radius: 18px; overflow: hidden; background: #fff; }
+  .phone .top { height: 48px; border-bottom: 1px solid var(--g200); display: flex; align-items: center; padding: 0 14px; font-size: 14px; font-weight: 600; }
+  .phone .dock { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; border-top: 1px solid var(--g200); display: grid; grid-template-columns: repeat(5, 1fr); font-size: 10px; color: var(--g600); text-align: center; align-items: center; }
+  .phone .card { position: absolute; left: 10px; right: 10px; bottom: 66px; }
+  .phone .card .acts { padding-left: 0; }
+
+  .rules { margin-top: 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; font-size: 13px; line-height: 1.5; color: var(--g700); }
+  .rules b { color: var(--black); display: block; margin-bottom: 4px; }
+  .fallback { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+</style>
+</head>
+<body>
+  <h1>New version prompt</h1>
+  <p class="lede">When we deploy, open tabs keep working. The tab checks the live version every 5 minutes and when you come back to it. If a newer version is live, a card shows at the bottom right. Nothing reloads until you click Refresh.</p>
+
+  <div class="row">
+    <div>
+      <span class="tag">Desktop</span>
+      <h2>A card, bottom right, above any toasts</h2>
+      <p class="note">White, like the help panel. It stays until you click Refresh or Later. Toasts stack above it, so neither one covers the other.</p>
+      <div class="app">
+        <div class="side">
+          <div class="brand">RocketEase</div>
+          <div class="it">Home</div><div class="it">Calendar</div><div class="it">Grid</div><div class="it on">Create</div><div class="it">Inbox</div><div class="it">Campaigns</div><div class="it">Analytics</div>
+        </div>
+        <div class="main">
+          <div class="t">Create</div>
+          <div class="bar" style="width:60%"></div><div class="bar" style="width:45%"></div>
+          <div class="grid"><div></div><div></div><div></div></div>
+        </div>
+        <div class="stack">
+          <div class="toast">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            Draft saved
+          </div>
+          <div class="card" role="status">
+            <div class="head">
+              <span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>
+              <div>
+                <div class="ttl">A new version of RocketEase is ready</div>
+                <div class="body">Refresh to get it. Save anything you are working on first.</div>
+              </div>
+            </div>
+            <div class="acts"><span class="btn primary">Refresh</span><span class="btn">Later</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <span class="tag">Phone</span>
+      <h2>Full width, above the dock</h2>
+      <p class="note">Same card. It sits above the bottom nav, so the nav stays usable.</p>
+      <div class="phone">
+        <div class="top">Calendar</div>
+        <div class="card" role="status">
+          <div class="head">
+            <span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>
+            <div>
+              <div class="ttl">A new version of RocketEase is ready</div>
+              <div class="body">Refresh to get it. Save anything you are working on first.</div>
+            </div>
+          </div>
+          <div class="acts"><span class="btn primary">Refresh</span><span class="btn">Later</span></div>
+        </div>
+        <div class="dock"><span>Home</span><span>Calendar</span><span>Create</span><span>Inbox</span><span>More</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fallback">
+    <div>
+      <span class="tag">Safety net</span>
+      <h2>A click hits the old version before the card shows</h2>
+      <p class="note">The same card shows, with a different line: "Your last action did not run. Nothing was saved, sent or published. Refresh, then try again." The page stays on screen. Today this is a full-page error.</p>
+    </div>
+    <div>
+      <span class="tag">Safety net</span>
+      <h2>You move to another page after a deploy</h2>
+      <p class="note">The app loads the new version for that page by itself. No card, no error. (Next.js does this when the build has a version stamp.)</p>
+    </div>
+  </div>
+
+  <div class="rules">
+    <div><b>When it checks</b>Every 5 minutes while the tab is open, and each time you come back to the tab. One tiny request to /api/version.</div>
+    <div><b>Later</b>Hides the card for 1 hour. If you still have not refreshed, it shows again.</div>
+    <div><b>Never forced</b>The app never reloads by itself while you are on a page. Only Refresh reloads.</div>
+    <div><b>Readable</b>Title 14px, text 13px, black on white. Screen readers hear it once (role="status").</div>
+  </div>
+</body>
+</html>

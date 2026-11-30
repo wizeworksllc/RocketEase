@@ -38,6 +38,9 @@ ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 ENV NEXT_PUBLIC_AUTH_SOCIAL=$NEXT_PUBLIC_AUTH_SOCIAL
 ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
 ENV NEXT_PUBLIC_AI_ENABLED=$NEXT_PUBLIC_AI_ENABLED
+# The release sha stamps the build for version-skew handling (next.config.ts, lib/release.ts).
+ARG GIT_SHA=
+ENV DEPLOYMENT_ID=$GIT_SHA
 # DATABASE_URL is only read at runtime; a placeholder keeps the build from throwing.
 ENV DATABASE_URL=postgres://build:build@localhost:5432/build
 RUN pnpm --filter @rocketease/platform build
