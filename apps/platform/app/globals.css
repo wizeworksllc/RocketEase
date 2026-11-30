@@ -61,6 +61,9 @@
   --font-sans: var(--font-inter), "Geist Sans", ui-sans-serif, system-ui, sans-serif;
   --container-page: 80rem;   /* 1280px */
   --container-wide: 85rem;   /* 1360px */
+  /* 13px: Silica's tooltip size, reused for detail rows in help panels (components/shared/hint.tsx). */
+  --text-hint: 0.8125rem;
+  --text-hint--line-height: 1.45;
 }
 
 /* Layout helpers that follow the landing spec, not one-off values. */

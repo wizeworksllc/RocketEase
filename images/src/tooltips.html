@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tooltips and help panels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --black:#0a0a0a; --g50:#fafafa; --g100:#f5f5f5; --g200:#e5e5e5; --g300:#d4d4d4; --g500:#737373; --g600:#525252; --g700:#404040; --warn:#b45309; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Inter, system-ui, sans-serif; color: var(--black); background: #fff; width: 1440px; padding: 40px 48px; }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .lede { margin-top: 6px; font-size: 14px; color: var(--g600); max-width: 900px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 28px; }
+  .col h2 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .col p.note { font-size: 13px; color: var(--g600); margin-bottom: 16px; }
+  .stage { position: relative; border: 1px solid var(--g200); border-radius: 14px; padding: 24px; height: 500px; background: #fff; }
+  .card { width: 200px; border: 1px solid var(--g300); border-radius: 10px; padding: 16px; }
+  .card .label { display: flex; align-items: center; font-size: 14px; color: var(--g600); }
+  .i { margin-left: 6px; width: 18px; height: 18px; border-radius: 999px; border: 1px solid var(--g300); font-size: 11px; display: inline-flex; align-items: center; justify-content: center; color: var(--g600); }
+  .i.open { background: var(--g100); border-color: var(--black); color: var(--black); }
+  .card .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .card .sub { font-size: 12px; color: var(--g600); margin-top: 4px; }
+
+  /* BEFORE: what ships today */
+  .old { position: absolute; left: 150px; top: 64px; width: 230px; background: #0a0a0a; color: #fff; border-radius: 6px; padding: 8px 10px; font-size: 11px; line-height: 1.55; }
+  .old .t { font-weight: 600; }
+  .old .dim { color: #525252; }
+  .old .dimmer { color: #3a3a3a; }
+
+  /* AFTER: the help panel (click "i") */
+  .panel { position: absolute; left: 150px; top: 60px; width: 340px; background: #fff; border: 1px solid var(--g300); border-radius: 10px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.08); padding: 16px; }
+  .panel .t { font-size: 14px; font-weight: 600; }
+  .panel .body { font-size: 14px; line-height: 1.5; margin-top: 4px; }
+  .panel dl { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--g200); display: grid; grid-template-columns: 88px 1fr; gap: 6px 12px; font-size: 13px; line-height: 1.45; }
+  .panel dt { color: var(--g600); }
+  .panel dd { color: var(--black); }
+  .panel .caveat { margin-top: 12px; display: flex; gap: 8px; font-size: 13px; line-height: 1.45; color: var(--black); background: var(--g50); border: 1px solid var(--g200); border-radius: 6px; padding: 8px 10px; }
+  .panel .caveat svg { flex: none; margin-top: 2px; color: var(--warn); }
+  .panel .foot { margin-top: 12px; font-size: 12px; color: var(--g600); }
+  .x { position: absolute; right: 12px; top: 12px; font-size: 16px; color: var(--g600); }
+
+  /* AFTER: the short hint (hover or focus) */
+  .btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500; border: 1px solid var(--g300); color: #a3a3a3; background: var(--g50); }
+  .hint { position: absolute; background: var(--black); color: #fff; font-size: 13px; line-height: 1.45; border-radius: 6px; padding: 8px 10px; max-width: 280px; }
+  .hint::after { content: ""; position: absolute; left: 20px; bottom: -5px; width: 10px; height: 10px; background: var(--black); transform: rotate(45deg); }
+  .dash { color: var(--g500); text-decoration: underline dotted; text-underline-offset: 3px; }
+  table { border-collapse: collapse; font-size: 14px; width: 300px; }
+  td { padding: 8px 0; border-bottom: 1px solid var(--g200); }
+  td:last-child { text-align: right; font-weight: 600; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; text-transform: none; border: 1px solid var(--g300); border-radius: 6px; padding: 2px 6px; margin-bottom: 10px; }
+  .rules { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; font-size: 13px; line-height: 1.5; color: var(--g700); }
+  .rules b { color: var(--black); display: block; margin-bottom: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h1>Tooltips and help panels</h1>
+  <p class="lede">Two kinds, one rule each. Long help (a metric's definition, formula, sources) opens in a white panel when you click "i". A short hint (why a button is off, why a value is missing) shows on hover or keyboard focus, as white text on black. Every browser <code>title=</code> tooltip that explains something moves to the short hint.</p>
+
+  <div class="row">
+    <div class="col">
+      <span class="tag">Today</span>
+      <h2>Gray text on a black box, 11–12px</h2>
+      <p class="note">The grays are made for a white page. On black they fade out. Hover only, so it does not open on a phone.</p>
+      <div class="stage">
+        <div class="card"><div class="label">Engagement<span class="i">i</span></div><div class="value">0</div><div class="sub">no change vs Oct 4 – Oct 31</div></div>
+        <div class="old">
+          <div class="t">Engagement</div>
+          <div>All interactions: reactions + comments + shares + saves (+ clicks where the network counts them).</div>
+          <div class="dim">Formula: Σ provider engagement (or the sum of its parts when a network has no total)</div>
+          <div class="dim">Sources: mock.*, insights API, organizationalEntityShareStatistics, business insights</div>
+          <div class="dim">Freshness: expected within 24h · last update Nov 29, 2026, 9:48 PM</div>
+          <div class="dimmer">Definitions v2026.08.3</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <span class="tag">New · help panel</span>
+      <h2>Click "i": a white panel, 14px, stays open</h2>
+      <p class="note">Opens on click, Enter or Space. Closes on Esc, a click outside, or ×. Text can be selected and copied.</p>
+      <div class="stage">
+        <div class="card"><div class="label">Engagement<span class="i open">i</span></div><div class="value">0</div><div class="sub">no change vs Oct 4 – Oct 31</div></div>
+        <div class="panel">
+          <span class="x">×</span>
+          <div class="t">Engagement</div>
+          <div class="body">All interactions: reactions + comments + shares + saves (+ clicks where the network counts them).</div>
+          <dl>
+            <dt>Formula</dt><dd>Σ provider engagement (or the sum of its parts when a network has no total)</dd>
+            <dt>Sources</dt><dd>LinkedIn, Facebook, Instagram, TikTok, YouTube, Google Business Profile</dd>
+            <dt>Freshness</dt><dd>Within 24 h · last update Nov 29, 2026, 9:48 PM</dd>
+          </dl>
+          <div class="caveat">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+            <span>Networks count engagement differently. Compare within one network.</span>
+          </div>
+          <div class="foot">Definitions v2026.08.3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <span class="tag">New · short hint</span>
+      <h2>Hover or focus: white on black, 13px, one or two lines</h2>
+      <p class="note">For a disabled button: the reason it is off. Same look everywhere.</p>
+      <div class="stage" style="height: 200px;">
+        <div class="hint" style="left: 24px; top: 40px;">Publishing needs the w_organization_social permission. Reconnect LinkedIn to grant it.</div>
+        <div style="position:absolute; left:24px; top:120px;"><span class="btn">Publish now</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <span class="tag">New · short hint</span>
+      <h2>A missing value says why</h2>
+      <p class="note">"—" gets a dotted underline, so you can see there is a reason to read.</p>
+      <div class="stage" style="height: 200px;">
+        <table style="position:absolute; left:24px; top:110px;">
+          <tr><td>Link clicks</td><td>0</td></tr>
+          <tr><td>Conversions</td><td><span class="dash">—</span></td></tr>
+        </table>
+        <div class="hint" style="left: 150px; top: 40px;">Needs a conversion tracking source. Connect one in Settings → Tracking.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rules">
+    <div><b>Contrast</b>Panel text #0a0a0a on white (19:1); labels #525252 (7.8:1). Hint text white on #0a0a0a (19:1). Every pair passes WCAG AA, most pass AAA.</div>
+    <div><b>Size</b>Panel body 14px, details 13px. Hints 13px. Nothing under 12px. Panel 340px wide, hint at most 280px.</div>
+    <div><b>Works everywhere</b>Panels open by click or keyboard, so they work on a phone. Hints open on hover and on keyboard focus. The text is also given to screen readers.</div>
+  </div>
+</body>
+</html>

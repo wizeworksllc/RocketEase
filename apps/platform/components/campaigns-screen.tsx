@@ -12,6 +12,7 @@ import { workspacePath } from "@/lib/nav";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { CampaignForm } from "./campaigns/campaign-form";
 import { NetMark } from "./net-mark";
+import { MissingValue } from "@/components/shared/hint";
 
 function Row({ r, workspaceId, canManage }: { r: CampaignListRow; workspaceId: string; canManage: boolean }) {
   const { run, pending } = useActionFeedback();
@@ -23,7 +24,7 @@ function Row({ r, workspaceId, canManage }: { r: CampaignListRow; workspaceId: s
       <td className="py-2 text-xs text-secondary">{r.start && r.end ? `${r.start} – ${r.end}` : r.start ? `From ${r.start}` : r.end ? `Until ${r.end}` : "—"}</td>
       <td className="py-2 text-xs text-secondary">{r.owner ?? "—"}</td>
       <td className="py-2"><span className="flex items-center gap-1">{r.networks.map((n) => (<NetMark key={n} network={n} size={14} />))}{r.networks.length === 0 && <span className="text-xs text-secondary/70">{r.contentCount ? `${r.contentCount} item${r.contentCount > 1 ? "s" : ""}` : "—"}</span>}</span></td>
-      <td className="py-2 text-right text-sm font-semibold">{r.spend === null ? <span className="text-secondary/50" title="No linked ad campaign">—</span> : formatMoney(r.spend, r.currency, { compact: true })}</td>
+      <td className="py-2 text-right text-sm font-semibold">{r.spend === null ? <MissingValue reason="No linked ad campaign" label="Spend" /> : formatMoney(r.spend, r.currency, { compact: true })}</td>
       <td className="py-2 text-right text-sm">{r.conversions !== null ? `${formatMetric(METRICS.conversions, r.conversions)} conv.` : r.engagement !== null ? `${formatMetric(METRICS.engagement, r.engagement)} eng.` : <span className="text-secondary/50">—</span>}</td>
       <td className="py-2 text-right">{canManage && <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => archiveCampaign(workspaceId, r.id, r.archived))}>{r.archived ? "Restore" : "Archive"}</Button>}</td>
     </tr>

@@ -14,6 +14,7 @@ import { TikTokSection } from "./tiktok-section";
 import { EMPTY_OVERRIDE, type ComposerChannel } from "./types";
 import type { ComposerState } from "./use-composer";
 import { lightboxMedia, NETWORK_LABEL } from "./types";
+import { Hint } from "@/components/shared/hint";
 
 type Props = { s: ComposerState; channels: ComposerChannel[]; workspaceId: string; onPickMedia: () => void };
 
@@ -58,9 +59,13 @@ function ChannelRow({ s, channels, workspaceId, onCustomize }: { s: ComposerStat
           const on = s.selected.includes(c.id);
           const off = c.formats.length === 0;
           return (
-            <button key={c.id} type="button" onClick={() => !off && s.toggleChannel(c.id)} aria-pressed={on} disabled={off} title={off ? `${c.name} is read-only` : `${c.name} (${NETWORK_LABEL[c.network] ?? c.network})`} className={`rounded-full p-0.5 transition ${on ? "ring-2 ring-base-content ring-offset-2" : "opacity-40 hover:opacity-80"} ${off ? "cursor-not-allowed" : ""}`}>
-              <NetMark network={c.network} size={30} />
-            </button>
+            <Hint key={c.id} text={off ? `${c.name} is read-only` : `${c.name} (${NETWORK_LABEL[c.network] ?? c.network})`}>
+              <span tabIndex={off ? 0 : undefined} className="inline-flex">
+                <button type="button" onClick={() => !off && s.toggleChannel(c.id)} aria-pressed={on} disabled={off} aria-label={`${c.name} (${NETWORK_LABEL[c.network] ?? c.network})${off ? ", read-only" : ""}`} className={`rounded-full p-0.5 transition ${on ? "ring-2 ring-base-content ring-offset-2" : "opacity-40 hover:opacity-80"} ${off ? "cursor-not-allowed" : ""}`}>
+                  <NetMark network={c.network} size={30} />
+                </button>
+              </span>
+            </Hint>
           );
         })}
         <Link href={workspacePath(workspaceId, "accounts")} className="flex h-8 w-8 items-center justify-center rounded-full border border-base-300 text-secondary/70" aria-label="Connect another account">+</Link>
@@ -94,8 +99,8 @@ function SharedFields({ s, workspaceId, onPickMedia }: { s: ComposerState; works
         <Textarea id="post-text" value={s.text} onChange={(e) => s.setText(e.target.value)} rows={8} placeholder="What do you want to say?" className="w-full resize-y border-0 bg-transparent px-4 py-3 text-base leading-relaxed focus:outline-none" />
         <div className="flex items-center justify-between border-t border-base-300 px-3 py-2 text-xs text-secondary/70">
           <div className="flex items-center gap-2">
-            <button type="button" className="rounded p-1 hover:bg-base-200" title="Add media" onClick={onPickMedia} aria-label="Add media">🖼</button>
-            <button type="button" className="rounded p-1 hover:bg-base-200" title="Insert hashtag" onClick={() => s.setText((t) => (t.endsWith(" ") || t === "" ? t + "#" : t + " #"))} aria-label="Insert hashtag">#</button>
+            <Hint text="Add media"><button type="button" className="rounded p-1 hover:bg-base-200" onClick={onPickMedia} aria-label="Add media">🖼</button></Hint>
+            <Hint text="Insert hashtag"><button type="button" className="rounded p-1 hover:bg-base-200" onClick={() => s.setText((t) => (t.endsWith(" ") || t === "" ? t + "#" : t + " #"))} aria-label="Insert hashtag">#</button></Hint>
             <HashtagSets
               workspaceId={workspaceId}
               channels={s.selectedChannels.map((c) => ({ id: c.id, name: c.name, hashtagsMax: c.hashtagsMax }))}

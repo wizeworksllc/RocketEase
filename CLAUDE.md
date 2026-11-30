@@ -260,6 +260,10 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   has a definition. `connection.health` fires on the TRANSITION into a broken state only
   (`health-rules.ts`), never on every sync of a channel that is already broken.
 - **Feedback is toasts, not inline alerts.** `useActionFeedback()` (`lib/use-action-feedback.ts`) wraps a server action: error → red toast, ok → green toast, then `router.refresh()`. Server-derived one-shot messages use `<QueryToast>`. Keep `Alert` only for persistent/blocking states (e.g. a connection that must be fixed before continuing).
+- **Explaining something** (`components/shared/hint.tsx`, mockup `images/tooltips.png`): a `Hint` is one or
+  two lines on hover and focus — pass plain text, never `text-secondary`/`text-xs` (grey made for white pages
+  disappears on the black tooltip). Longer help is a `HelpPanel` (click "i", white, 14px, works on touch);
+  a missing number is `MissingValue`, never a bare "—". Native `title=` only shows the full text of a cut-off label.
 - **No arbitrary Tailwind values** (`text-[11px]`, `max-w-[520px]`, `bg-[#hex]`, `rounded-[10px]`…). Use the built-in scale and Silica tokens (`text-xs`, `max-w-130`, `text-secondary`, `rounded-field/box`, `bg-error/10`). The only accepted exceptions: CSS grid templates (`grid-cols-[1fr_240px]`), platform brand colors inside `NetMark`/`PlatformIcon`, and hero type in `globals.css`.
 
 ## Silica UI conventions (apps/web)

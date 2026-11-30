@@ -8,6 +8,7 @@ import { filtersToQuery, type AnalyticsFilters } from "@/lib/analytics/periods";
 import { workspacePath } from "@/lib/nav";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import type { AnalyticsData } from "@/lib/analytics/screen";
+import { HelpPanel } from "@/components/shared/hint";
 import { SourceHealth } from "./source-health";
 
 export function AnalyticsFilterBar({ data }: { data: AnalyticsData }) {
@@ -46,10 +47,27 @@ export function AnalyticsFilterBar({ data }: { data: AnalyticsData }) {
           {data.refreshedLabel ? `Data refreshed ${data.refreshedLabel}` : "No insights ingested yet"}
           <SourceHealth workspaceId={data.workspaceId} stale={data.stale} />
           {/* Info-level findings (e.g. a definition break) are notes, not problems: they never colour the header. */}
-          {data.quality.open > 0 && <span className={data.quality.issues.some((i) => i.severity !== "info") ? "text-warning" : undefined} title={data.quality.issues.map((i) => `${i.severity}: ${i.message}`).join("\n")}>· {data.quality.open} data quality note{data.quality.open > 1 ? "s" : ""}</span>}
+          {data.quality.open > 0 && <QualityNotes issues={data.quality.issues} count={data.quality.open} />}
           <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => refreshInsightsNow(data.workspaceId))}>Refresh</Button>
         </span>
       </div>
     </div>
+  );
+}
+
+/** Several notes, each a sentence or two: a click panel, not a hover hint. */
+function QualityNotes({ issues, count }: { issues: AnalyticsData["quality"]["issues"]; count: number }) {
+  const warn = issues.some((i) => i.severity !== "info");
+  const trigger = (
+    <button type="button" className={`cursor-pointer underline decoration-dotted underline-offset-4 hover:text-base-content ${warn ? "text-warning" : ""}`}>
+      · {count} data quality note{count > 1 ? "s" : ""}
+    </button>
+  );
+  return (
+    <HelpPanel title="Data quality notes" trigger={trigger}>
+      <ul className="mt-2 flex flex-col gap-2 text-hint">
+        {issues.map((i) => (<li key={i.kind + i.message}><span className="font-semibold capitalize">{i.severity}:</span> {i.message}</li>))}
+      </ul>
+    </HelpPanel>
   );
 }

@@ -4,6 +4,7 @@ import { describeLayout } from "@/lib/grid/layouts";
 import { MIN_LIVE_FOR_RHYTHM } from "@/lib/grid/tiles";
 import { GRID_DEFINITIONS, type GridData } from "@/lib/grid/types";
 import { NETWORK_LABEL, time12 } from "./format";
+import { Hint } from "@/components/shared/hint";
 
 /** Four numbers, each with its definition on hover, and the layout facts beside them. */
 export function StatsRow({ data }: { data: GridData }) {
@@ -19,10 +20,12 @@ export function StatsRow({ data }: { data: GridData }) {
       <div className="grid gap-3 lg:grid-cols-[1fr_300px]">
         <dl className="grid grid-cols-2 divide-base-300 rounded-box border border-base-300 sm:grid-cols-4 sm:divide-x">
           {cells.map(([label, n, def]) => (
-            <div key={label} className="flex items-center gap-3 px-4 py-3" title={def}>
-              <dd className="order-first text-2xl font-bold leading-none">{n}</dd>
-              <dt className="text-sm text-secondary">{label}</dt>
-            </div>
+            <Hint key={label} text={def}>
+              <div tabIndex={0} className="flex cursor-help items-center gap-3 px-4 py-3">
+                <dd className="order-first text-2xl font-bold leading-none">{n}</dd>
+                <dt className="text-sm text-secondary underline decoration-dotted underline-offset-4">{label}</dt>
+              </div>
+            </Hint>
           ))}
         </dl>
         <div className="rounded-box border border-base-300 px-4 py-3">
@@ -31,11 +34,13 @@ export function StatsRow({ data }: { data: GridData }) {
           <div className="mt-0.5 text-xs leading-relaxed text-secondary">{layout.excludes} {layout.pinnedNote} Layout checked {layout.checkedAt}{layout.verified ? "" : ", observed rather than published"}.</div>
         </div>
       </div>
-      <p className="text-xs text-secondary" title={GRID_DEFINITIONS.rhythm}>
+      <Hint text={GRID_DEFINITIONS.rhythm}>
+      <p tabIndex={0} className="cursor-help text-xs text-secondary">
         {rhythm.cadenceDays
           ? `Rhythm: a post every ${rhythm.cadenceDays === 1 ? "day" : `${rhythm.cadenceDays} days`}, from your last ${rhythm.liveSample} live posts here. Usual time ${time12(rhythm.usualTime)}. A gap is a stretch longer than that with nothing planned.`
           : `Publish ${MIN_LIVE_FOR_RHYTHM} posts to this profile and Grid learns your rhythm. Gaps appear after that.`}
       </p>
+      </Hint>
     </div>
   );
 }

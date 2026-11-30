@@ -3,6 +3,7 @@
 import { Badge } from "@wizeworks/silicaui-react";
 import { ExpandButton, PlayBadge, useMediaLightbox } from "../shared/media-lightbox";
 import { FIELD_LABEL, TIMELINE_DOT, anchorKey, type Anchor, type ApprovalDetailData, type CommentRow } from "./types";
+import { Hint } from "@/components/shared/hint";
 
 type AnchorProps = { comments: CommentRow[]; anchor: Anchor; onAnchor: (a: Anchor) => void };
 
@@ -13,9 +14,11 @@ function AnchorButton({ a, comments, anchor, onAnchor, label }: AnchorProps & { 
   const n = openAt(comments, a).length;
   const active = anchorKey(anchor) === anchorKey(a);
   return (
-    <button type="button" onClick={() => onAnchor(a)} aria-pressed={active} title={`Comment on ${label}`} className={`flex items-center gap-1 rounded-field px-1.5 py-0.5 text-xs ${active ? "bg-base-content text-base-100" : "text-secondary hover:bg-base-200"}`}>
-      💬{n > 0 && <span className="font-semibold">{n}</span>}
-    </button>
+    <Hint text={`Comment on ${label}`}>
+      <button type="button" onClick={() => onAnchor(a)} aria-pressed={active} aria-label={`Comment on ${label}${n > 0 ? ` (${n})` : ""}`} className={`flex items-center gap-1 rounded-field px-1.5 py-0.5 text-xs ${active ? "bg-base-content text-base-100" : "text-secondary hover:bg-base-200"}`}>
+        💬{n > 0 && <span className="font-semibold">{n}</span>}
+      </button>
+    </Hint>
   );
 }
 

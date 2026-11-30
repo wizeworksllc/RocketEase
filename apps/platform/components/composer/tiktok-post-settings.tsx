@@ -7,6 +7,7 @@ import { tiktokCreatorInfo, type CreatorInfoResult } from "@/lib/actions/tiktok"
 import { DeliveryChoice } from "./delivery-choice";
 import { TikTokCommercial, TikTokDeclaration } from "./tiktok-commercial";
 import type { ComposerChannel } from "./types";
+import { Hint } from "@/components/shared/hint";
 
 type Props = { workspaceId: string; channel: ComposerChannel; video: boolean; value: TikTokPostSettings; onChange: (v: TikTokPostSettings) => void };
 
@@ -30,9 +31,10 @@ function Privacy({ id, info, audited, value, onChange }: { id: string; info: Tik
         <option value="" disabled>Choose who can see this</option>
         {info.privacyOptions.map((p) => {
           const locked = (!audited && p !== "SELF_ONLY") || (branded && p === "SELF_ONLY");
-          return (<option key={p} value={p} disabled={locked} title={branded && p === "SELF_ONLY" ? TIKTOK_TEXT.brandedNotPrivate : undefined}>{PRIVACY_LABEL[p] ?? p}</option>);
+          return (<option key={p} value={p} disabled={locked}>{PRIVACY_LABEL[p] ?? p}</option>);
         })}
       </select>
+      {branded && <p className="text-xs text-secondary">{TIKTOK_TEXT.brandedNotPrivate}</p>}
       {!audited && <p className="text-xs text-secondary/70">TikTok has not reviewed RocketEase yet, so posts can only be Only me, and the TikTok account must be private.</p>}
     </div>
   );
@@ -48,9 +50,11 @@ function Interactions({ info, video, value, onChange }: { info: TikTokCreatorInf
       <legend className="mb-1 text-sm font-semibold">Allow people to</legend>
       <div className="flex flex-wrap gap-4">
         {rows.map((r) => (
-          <label key={r.key} className={`flex items-center gap-2 ${r.off ? "opacity-50" : ""}`} title={r.off ? `${r.label} is turned off for this account in TikTok.` : undefined}>
-            <Checkbox checked={!r.off && Boolean(value[r.key])} disabled={r.off} onChange={() => onChange({ ...value, [r.key]: !value[r.key] })} />{r.label}
-          </label>
+          <Hint key={r.key} text={r.off ? `${r.label} is turned off for this account in TikTok.` : undefined}>
+            <label className={`flex items-center gap-2 ${r.off ? "opacity-50" : ""}`}>
+              <Checkbox checked={!r.off && Boolean(value[r.key])} disabled={r.off} onChange={() => onChange({ ...value, [r.key]: !value[r.key] })} />{r.label}
+            </label>
+          </Hint>
         ))}
       </div>
     </fieldset>

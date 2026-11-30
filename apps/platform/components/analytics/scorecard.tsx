@@ -1,29 +1,27 @@
 "use client";
 
-import { Tooltip } from "@wizeworks/silicaui-react";
+import { HelpNote, HelpPanel, HelpRows } from "@/components/shared/hint";
 import type { MetricContract } from "@/lib/analytics/metrics";
 import { DEFINITIONS_VERSION, formatMetric } from "@/lib/analytics/metrics";
 import type { ScoreCard } from "@/lib/analytics/screen";
-import { breakLabel } from "@/lib/analytics/breaks";
+import { breakLabel, PROVIDER_LABEL } from "@/lib/analytics/breaks";
+
+/** Network names, not API names. The mock provider is a development tool, never a source a customer sees. */
+function sourceNames(m: MetricContract): string {
+  const names = Object.keys(m.providers).flatMap((k) => (k === "mock" ? [] : k === "meta" ? ["Facebook", "Instagram"] : [PROVIDER_LABEL[k as keyof typeof PROVIDER_LABEL]]));
+  return names.join(", ") || "None connected";
+}
 
 /** Every metric carries its contract (ANA-002): definition, formula, freshness, caveats. */
 export function MetricInfo({ m, freshness }: { m: MetricContract; freshness: string | null }) {
-  const content = (
-    <div className="max-w-70 text-left text-xs leading-relaxed">
-      <div className="font-semibold">{m.name}</div>
-      <p>{m.definition}</p>
-      <p className="mt-1 text-secondary">Formula: {m.formula}</p>
-      <p className="text-secondary">Sources: {Object.values(m.providers).join(", ") || "none connected"}</p>
-      <p className="text-secondary">Freshness: expected within {m.freshnessHours}h · last update {freshness ?? "never"}</p>
-      {m.caveat && <p className="mt-1 text-warning">{m.caveat}</p>}
-      {m.breaks?.map((b) => (<p key={b.effectiveFrom + b.provider} className="mt-1 text-secondary">{breakLabel(b)} on {b.effectiveFrom}: {b.previous.name} → {b.next.name}. Series are split here, never joined.</p>))}
-      <p className="mt-1 text-secondary/70">Definitions v{DEFINITIONS_VERSION}</p>
-    </div>
-  );
   return (
-    <Tooltip content={content} delay={150}>
-      <button type="button" className="ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full border border-base-300 text-xs text-secondary hover:bg-base-200" aria-label={`About ${m.name}`}>i</button>
-    </Tooltip>
+    <HelpPanel title={m.name}>
+      <p className="mt-1 leading-relaxed">{m.definition}</p>
+      <HelpRows rows={[["Formula", m.formula], ["Sources", sourceNames(m)], ["Freshness", `Within ${m.freshnessHours} h · last update ${freshness ?? "never"}`]]} />
+      {m.caveat && <HelpNote>{m.caveat}</HelpNote>}
+      {m.breaks?.map((b) => (<HelpNote key={b.effectiveFrom + b.provider}>{breakLabel(b)} on {b.effectiveFrom}: {b.previous.name} → {b.next.name}. Series are split here, never joined.</HelpNote>))}
+      <p className="mt-3 text-xs text-secondary">Definitions v{DEFINITIONS_VERSION}</p>
+    </HelpPanel>
   );
 }
 

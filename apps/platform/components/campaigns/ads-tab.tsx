@@ -13,6 +13,7 @@ import { NetMark } from "../net-mark";
 import type { TabNav } from "./detail-screen";
 import { Empty, Panel, PeriodBar } from "./period-bar";
 import { PromoteDialog } from "./promote-dialog";
+import { MissingValue } from "@/components/shared/hint";
 
 function AccountsPanel({ data, ads, nav }: { data: CampaignDetailData; ads: AdsData; nav: TabNav }) {
   const { run, pending } = useActionFeedback();
@@ -41,7 +42,7 @@ function AccountsPanel({ data, ads, nav }: { data: CampaignDetailData; ads: AdsD
 
 function CampaignRow({ r, data, ads }: { r: AdCampaignRow; data: CampaignDetailData; ads: AdsData }) {
   const { run, pending } = useActionFeedback();
-  const m = (v: number | null, k: keyof typeof METRICS) => (v === null ? <span className="text-secondary/50" title="Not reported by the provider for this period">—</span> : k === "spend" || k === "cpm" || k === "cpc" ? formatMoney(v, r.currency) : formatMetric(METRICS[k], v));
+  const m = (v: number | null, k: keyof typeof METRICS) => (v === null ? <MissingValue reason="Not reported by the provider for this period" /> : k === "spend" || k === "cpm" || k === "cpc" ? formatMoney(v, r.currency) : formatMetric(METRICS[k], v));
   return (
     <tr>
       <td className="py-2"><span className="flex items-center gap-2"><NetMark network={r.network ?? "mock"} size={14} /><span className="min-w-0"><span className="block truncate font-medium">{r.name}</span><span className="block text-xs text-secondary/70">{r.accountName} · {r.budget}{r.fromPromotion ? " · from promotion" : ""}</span></span></span></td>
