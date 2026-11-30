@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Hint } from "./hint";
 
 export type LightboxMedia = { id: string; kind: "image" | "video"; src: string | null; alt?: string | null; caption?: React.ReactNode };
 
@@ -112,14 +113,15 @@ export function PlayBadge() {
  */
 export function ExpandButton({ onClick, label, className = "" }: { onClick: () => void; label: string; className?: string }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className={`flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black/85 ${className}`}
-    >
-      {Icon.expand}
-    </button>
+    <Hint text={label}>
+      <button
+        type="button"
+        aria-label={label}
+        onClick={onClick}
+        className={`flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black/85 ${className}`}
+      >
+        {Icon.expand}
+      </button>
+    </Hint>
   );
 }

@@ -2,6 +2,7 @@ import type { Capabilities, CapabilityPath, CatalogEntry } from "@rocketease/pro
 import { capabilitySupported, reasonFor } from "@rocketease/providers/client";
 import { NetMark } from "@/components/net-mark";
 import { CAPABILITY_COLUMNS as COLUMNS } from "@/lib/capabilities";
+import { Hint } from "@/components/shared/hint";
 
 const FORMATS: Record<string, string> = { text: "Text", image: "Image", carousel: "Carousel", video: "Video", reel: "Reel", story: "Story", document: "Document" };
 const SCHEDULING: Record<Capabilities["scheduling"], string> = { native: "Network", internal: "RocketEase", none: "No" };
@@ -60,14 +61,15 @@ function Cell({ entry, path, label }: { entry: CatalogEntry; path: CapabilityPat
   const ok = capabilitySupported(entry.capabilities, path);
   if (!ok) return <Missing reason={reasonFor(entry.capabilities, path)} label={label} />;
   const condition = entry.conditional[path] ?? reasonFor(entry.capabilities, path);
-  if (condition) return <span title={condition} className="cursor-help">✓<span className="text-secondary/70">*</span><span className="sr-only"> {label}: yes, with a condition. {condition}</span></span>;
+  if (condition) return <Hint text={condition}><span tabIndex={0} className="cursor-help underline decoration-dotted underline-offset-4">✓<span className="text-secondary">*</span><span className="sr-only"> {label}: yes, with a condition. {condition}</span></span></Hint>;
   return <span>✓<span className="sr-only"> {label}: yes</span></span>;
 }
 
 function Missing({ reason, label }: { reason?: string; label?: string }) {
-  return (
-    <span title={reason} className={reason ? "cursor-help text-secondary" : "text-secondary"}>
+  const dash = (
+    <span tabIndex={reason ? 0 : undefined} className={reason ? "cursor-help text-secondary underline decoration-dotted underline-offset-4" : "text-secondary"}>
       —<span className="sr-only"> {label ? `${label}: ` : ""}no. {reason ?? "Not available on this network."}</span>
     </span>
   );
+  return <Hint text={reason}>{dash}</Hint>;
 }

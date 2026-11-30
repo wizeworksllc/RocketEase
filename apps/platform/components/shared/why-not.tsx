@@ -1,7 +1,7 @@
 "use client";
 
 import { cloneElement, type ReactElement } from "react";
-import { Tooltip } from "@wizeworks/silicaui-react";
+import { Hint } from "./hint";
 
 type Disableable = { disabled?: boolean; "aria-disabled"?: boolean };
 
@@ -20,11 +20,11 @@ export type WhyNotProps = {
 export function WhyNot({ reason, children, side = "top" }: WhyNotProps) {
   if (!reason) return children;
   return (
-    <Tooltip content={<span className="block max-w-70 text-xs leading-relaxed">{reason}</span>} side={side} delay={150}>
+    <Hint text={reason} side={side}>
       <span tabIndex={0} aria-label={reason} className="inline-flex cursor-not-allowed">
         {cloneElement(children, { disabled: true, "aria-disabled": true })}
       </span>
-    </Tooltip>
+    </Hint>
   );
 }
 
@@ -42,11 +42,10 @@ export function CapabilityList({ items, className }: { items: CapabilityItem[]; 
 }
 
 function Unsupported({ label, reason }: { label: string; reason?: string | null }) {
-  const text = <span className="text-secondary/60">— {label}</span>;
-  if (!reason) return text;
+  if (!reason) return <span className="text-secondary">— {label}</span>;
   return (
-    <Tooltip content={<span className="block max-w-70 text-xs leading-relaxed">{reason}</span>} delay={150}>
-      <span tabIndex={0} aria-disabled className="cursor-help" aria-label={`${label} unavailable: ${reason}`}>{text}</span>
-    </Tooltip>
+    <Hint text={reason}>
+      <span tabIndex={0} aria-disabled className="cursor-help text-secondary underline decoration-dotted underline-offset-4" aria-label={`${label} unavailable: ${reason}`}>— {label}</span>
+    </Hint>
   );
 }

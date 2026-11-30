@@ -9,6 +9,7 @@ import { workspacePath } from "@/lib/nav";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { NetMark } from "../net-mark";
 import { StepIntro } from "./frame";
+import { Hint } from "@/components/shared/hint";
 
 type Channel = { id: string; name: string; network: string };
 
@@ -36,7 +37,7 @@ export function FirstPostStep({ workspaceId, channels, doneHref }: { workspaceId
       <div className="rounded-box border border-base-300 p-3">
         <div className="flex items-center gap-1.5" aria-label="Channels">
           {channels.map((c) => (
-            <button key={c.id} type="button" onClick={() => toggle(c.id)} aria-pressed={selected.includes(c.id)} title={c.name} className={`rounded-full p-0.5 ${selected.includes(c.id) ? "ring-2 ring-primary ring-offset-1" : "opacity-40"}`}><NetMark network={c.network} size={18} /></button>
+            <Hint key={c.id} text={c.name}><button type="button" onClick={() => toggle(c.id)} aria-pressed={selected.includes(c.id)} aria-label={c.name} className={`rounded-full p-0.5 ${selected.includes(c.id) ? "ring-2 ring-primary ring-offset-1" : "opacity-40"}`}><NetMark network={c.network} size={18} /></button></Hint>
           ))}
           {channels.length === 0 && <span className="text-xs text-secondary">No channels connected yet — you can still draft.</span>}
         </div>

@@ -4,6 +4,7 @@ import { Button } from "@wizeworks/silicaui-react";
 import { useState } from "react";
 import type { ImageAspect } from "@/lib/ai/generator/image-spec";
 import type { GeneratorApi } from "./use-generator";
+import { Hint } from "@/components/shared/hint";
 
 /**
  * The aspect a generated image is actually rendered at.
@@ -36,18 +37,18 @@ export function ImageControls({ api, conceptId, estimate, onGenerate }: Props) {
     <div className="flex flex-wrap items-center gap-2">
       <div className="flex items-center gap-1" role="group" aria-label="Image shape">
         {ASPECTS.map((a) => (
-          <Button
-            key={a.key}
-            size="xs"
-            variant={aspect === a.key ? "solid" : "ghost"}
-            color="neutral"
-            disabled={busy}
-            aria-pressed={aspect === a.key}
-            title={a.hint}
-            onClick={() => setAspect(a.key)}
-          >
-            {a.label}
-          </Button>
+          <Hint key={a.key} text={a.hint}>
+            <Button
+              size="xs"
+              variant={aspect === a.key ? "solid" : "ghost"}
+              color="neutral"
+              disabled={busy}
+              aria-pressed={aspect === a.key}
+              onClick={() => setAspect(a.key)}
+            >
+              {a.label}
+            </Button>
+          </Hint>
         ))}
       </div>
       <Button size="sm" variant="ghost" color="neutral" disabled={busy} onClick={() => onGenerate(aspect)}>

@@ -11,6 +11,7 @@ import { workspacePath } from "@/lib/nav";
 import { NetMark } from "../net-mark";
 import { Donut, Legend, LineChart, StackedBars } from "./charts";
 import { MetricInfo } from "./scorecard";
+import { MissingValue } from "@/components/shared/hint";
 
 export function Panel({ title, info, action, children }: { title: string; info?: keyof typeof METRICS; action?: { label: string; href: string }; children: React.ReactNode }) {
   return (
@@ -29,14 +30,15 @@ export function OrganicVsPaid({ data }: { data: AnalyticsData }) {
   const noSource = trackingUnavailable("conversions", data.conversions, {});
   const paidNote = hasPaid ? undefined : "No paid facts in this period. Connect an ad account from a campaign's Ads tab.";
   const value = (k: (typeof ROWS)[number], t: AnalyticsData["organic"], has: boolean) => (k === "engagement" ? engagementOf(t) : t[k]) ?? (has ? 0 : null);
-  const cell = (v: number | null, m: keyof typeof METRICS) => (v === null ? <span className="text-secondary/70" title={paidNote}>—</span> : formatMetric(METRICS[m], v));
+  const organicNote = "No organic insights in this period. They arrive with the first sync of a connected channel.";
+  const cell = (v: number | null, m: keyof typeof METRICS, why = paidNote) => (v === null ? <MissingValue reason={why} label={METRICS[m].name} /> : formatMetric(METRICS[m], v));
   return (
     <Panel title="Organic vs Paid performance" info="engagement">
       <table className="w-full text-sm">
         <thead className="text-xs text-secondary"><tr><th className="pb-2 text-left font-medium">Metric</th><th className="pb-2 text-right font-medium">Organic</th><th className="pb-2 text-right font-medium">Paid</th></tr></thead>
         <tbody className="divide-y divide-base-300">
-          {ROWS.map((k) => (<tr key={k}><td className="py-2">{METRICS[k].name}</td><td className="py-2 text-right font-semibold">{cell(value(k, data.organic, data.hasData), k)}</td><td className="py-2 text-right font-semibold">{cell(value(k, data.paid, hasPaid), k)}</td></tr>))}
-          <tr><td className="py-2">Conversions</td><td className="py-2 text-right font-semibold">{noSource ? <span className="text-secondary/70" title={noSource}>—</span> : cell(data.organic.conversions ?? 0, "conversions")}</td><td className="py-2 text-right font-semibold">{cell(data.paid.conversions ?? (hasPaid ? 0 : null), "conversions")}</td></tr>
+          {ROWS.map((k) => (<tr key={k}><td className="py-2">{METRICS[k].name}</td><td className="py-2 text-right font-semibold">{cell(value(k, data.organic, data.hasData), k, organicNote)}</td><td className="py-2 text-right font-semibold">{cell(value(k, data.paid, hasPaid), k)}</td></tr>))}
+          <tr><td className="py-2">Conversions</td><td className="py-2 text-right font-semibold">{noSource ? <MissingValue reason={noSource} label="Conversions" /> : cell(data.organic.conversions ?? 0, "conversions")}</td><td className="py-2 text-right font-semibold">{cell(data.paid.conversions ?? (hasPaid ? 0 : null), "conversions")}</td></tr>
           <tr><td className="py-2">Spend</td><td className="py-2 text-right text-secondary/70">n/a</td><td className="py-2 text-right font-semibold">{cell(data.paid.spend ?? null, "spend")}</td></tr>
         </tbody>
       </table>
@@ -139,7 +141,7 @@ export function FunnelPanel({ data }: { data: AnalyticsData }) {
               <span className="h-8 rounded-field bg-base-300" style={{ width: `${width}%` }} aria-hidden="true" />
               <span className="flex-1 text-secondary">{METRICS[s.k].name}</span>
               {rate && <span className="text-xs text-secondary/70">{rate}</span>}
-              <span className="font-semibold">{s.v === null ? <span className="text-secondary/50" title={s.why ?? METRICS[s.k].unavailable}>—</span> : formatMetric(METRICS[s.k], s.v)}</span>
+              <span className="font-semibold">{s.v === null ? <MissingValue reason={s.why ?? METRICS[s.k].unavailable} label={METRICS[s.k].name} /> : formatMetric(METRICS[s.k], s.v)}</span>
             </li>
           );
         })}

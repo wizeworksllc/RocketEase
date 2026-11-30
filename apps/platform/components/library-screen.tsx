@@ -14,6 +14,7 @@ import { LibIcon } from "./library/icons";
 import { CollectionsRail } from "./library/rail";
 import { fmtBytes, fmtDate, type LibraryData } from "./library/types";
 import { useUploads } from "./library/use-uploads";
+import { Hint } from "@/components/shared/hint";
 
 export type { AssetCard, CollectionRow, LibraryData } from "./library/types";
 export { NetMark } from "./net-mark";
@@ -91,10 +92,12 @@ function Tabs({ data, nav }: { data: LibraryData; nav: Nav }) {
         // Drafts lives on the Calendar, not in this collection. It is a link out
         // of the section, so it says so rather than looking like a sibling tab.
         return t.href ? (
-          <Link key={t.key} href={t.href} className={cls} role="link" title="Drafts are listed on the Calendar">
-            {inner}
-            <span aria-hidden className="text-xs text-secondary">↗</span>
-          </Link>
+          <Hint key={t.key} text="Drafts are listed on the Calendar">
+            <Link href={t.href} className={cls} role="link">
+              {inner}
+              <span aria-hidden className="text-xs text-secondary">↗</span>
+            </Link>
+          </Hint>
         ) : (
           <button key={t.key} type="button" role="tab" aria-selected={active} className={cls} onClick={() => nav({ tab: t.key === "all" ? null : t.key })}>{inner}</button>
         );

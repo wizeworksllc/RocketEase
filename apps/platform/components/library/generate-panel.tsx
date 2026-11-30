@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button, Textarea, useToast } from "@wizeworks/silicaui-react";
 import { generateImage } from "@/lib/actions/generator";
 import type { ImageAspect } from "@/lib/ai/generator/image-spec";
+import { Hint } from "@/components/shared/hint";
 
 /**
  * Generating an image WITHOUT a concept.
@@ -56,9 +57,11 @@ export function GeneratePanel({ workspaceId, estimate }: Props) {
       />
       <div className="mt-2 flex items-center gap-1" role="group" aria-label="Image shape">
         {ASPECTS.map((a) => (
-          <Button key={a.key} size="xs" variant={aspect === a.key ? "solid" : "ghost"} color="neutral" disabled={busy} aria-pressed={aspect === a.key} title={a.hint} onClick={() => setAspect(a.key)}>
-            {a.label}
-          </Button>
+          <Hint key={a.key} text={a.hint}>
+            <Button size="xs" variant={aspect === a.key ? "solid" : "ghost"} color="neutral" disabled={busy} aria-pressed={aspect === a.key} onClick={() => setAspect(a.key)}>
+              {a.label}
+            </Button>
+          </Hint>
         ))}
       </div>
       <Button className="mt-2 w-full" size="sm" color="primary" loading={busy} disabled={prompt.trim().length < 3} onClick={submit}>

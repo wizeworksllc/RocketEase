@@ -64,7 +64,7 @@ export function ReplyComposer({ d, workspaceId, canHandle }: { d: ConversationDe
             {mode === "reply" ? (
               <>
                 <Button size="sm" color="primary" loading={pending} disabled={over || closed || !text.trim()} onClick={() => send(false)}>Send</Button>
-                <Button size="sm" variant="outline" color="neutral" disabled={pending || over || closed || !text.trim()} onClick={() => send(true)} title="Send and resolve">Send &amp; resolve</Button>
+                <Button size="sm" variant="outline" color="neutral" disabled={pending || over || closed || !text.trim()} onClick={() => send(true)}>Send &amp; resolve</Button>
               </>
             ) : (
               <Button size="sm" color="primary" loading={pending} disabled={!text.trim()} onClick={() => run(() => addInternalNote(workspaceId, d.id, text), (r) => { clear(r); if (!r.error) toast.add({ title: "Note added", type: "success" }); })}>Add note</Button>

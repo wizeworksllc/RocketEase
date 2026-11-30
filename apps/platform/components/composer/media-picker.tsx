@@ -161,7 +161,6 @@ function AssetGrid({ assets, local, toggle, pending, uploading }: GridProps) {
               type="button"
               onClick={() => a.scanClean && toggle(a.id)}
               disabled={!a.scanClean}
-              title={a.scanClean ? a.fileName : `${a.fileName} — still being checked`}
               className={`relative block aspect-square w-full overflow-hidden rounded-lg border-2 ${idx >= 0 ? "border-base-content" : "border-transparent"} ${a.scanClean ? "" : "opacity-40"}`}
               aria-pressed={idx >= 0}
               aria-label={a.fileName}
@@ -177,6 +176,7 @@ function AssetGrid({ assets, local, toggle, pending, uploading }: GridProps) {
               )}
               {a.kind === "video" && <PlayBadge />}
             </button>
+            {!a.scanClean && <span className="pointer-events-none absolute inset-x-1 top-1 rounded-field bg-base-100 px-1.5 py-0.5 text-center text-xs text-secondary">Being checked</span>}
             <ExpandButton onClick={() => open(i)} label={`View ${a.fileName} larger`} className="absolute bottom-2 right-2" />
           </li>
         );

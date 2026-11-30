@@ -12,6 +12,7 @@ import { Scorecards } from "../analytics/scorecard";
 import { NetMark } from "../net-mark";
 import type { TabNav } from "./detail-screen";
 import { Empty, Panel, PeriodBar } from "./period-bar";
+import { MissingValue } from "@/components/shared/hint";
 
 const ROWS = ["reach", "impressions", "engagement", "link_clicks"] as const;
 
@@ -62,7 +63,7 @@ function OrganicVsPaid({ data }: { data: CampaignDetailData }) {
           {ROWS.map((k) => (<tr key={k}><td className="py-2">{METRICS[k].name}</td><td className="py-2 text-right font-semibold">{cell(p.organic, k, hasOrganic)}</td><td className="py-2 text-right font-semibold">{cell(p.paid, k, hasPaid)}</td></tr>))}
           <tr>
             <td className="py-2">Conversions</td>
-            <td className="py-2 text-right font-semibold">{why ? <span className="text-secondary/70" title={why}>—</span> : formatMetric(METRICS.conversions, p.organic.conversions ?? 0)}</td>
+            <td className="py-2 text-right font-semibold">{why ? <MissingValue reason={why} label="Conversions" /> : formatMetric(METRICS.conversions, p.organic.conversions ?? 0)}</td>
             <td className="py-2 text-right font-semibold">{p.paid.conversions == null ? <span className="text-secondary/50">—</span> : formatMetric(METRICS.conversions, p.paid.conversions)}</td>
           </tr>
           <tr><td className="py-2">Spend</td><td className="py-2 text-right text-secondary/70">n/a</td><td className="py-2 text-right font-semibold">{p.paid.spend == null ? <span className="text-secondary/50">—</span> : formatMetric(METRICS.spend, p.paid.spend)}</td></tr>

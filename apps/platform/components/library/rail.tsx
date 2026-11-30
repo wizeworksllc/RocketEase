@@ -10,6 +10,7 @@ import { GeneratePanel } from "./generate-panel";
 import { GenerationStatus } from "./generation-status";
 import { LibIcon } from "./icons";
 import type { LibraryData } from "./types";
+import { Hint } from "@/components/shared/hint";
 
 type Nav = (patch: Record<string, string | null>) => void;
 
@@ -68,11 +69,13 @@ export function CollectionsRail({ data, nav }: { data: LibraryData; nav: Nav }) 
 
 function RailItem({ label, n, active, onClick, icon, hint }: { label: string; n?: number; active: boolean; onClick: () => void; icon?: React.ReactNode; hint?: string }) {
   return (
-    <button type="button" onClick={onClick} className={`flex w-full items-center gap-2 rounded-field px-2 py-1.5 text-left text-sm ${active ? "bg-base-200 font-semibold" : "text-secondary hover:bg-base-200"}`} title={hint}>
+    <Hint text={hint} side="right">
+    <button type="button" onClick={onClick} className={`flex w-full items-center gap-2 rounded-field px-2 py-1.5 text-left text-sm ${active ? "bg-base-200 font-semibold" : "text-secondary hover:bg-base-200"}`}>
       {icon && <span className="text-secondary/70">{icon}</span>}
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {n !== undefined && <span className="text-xs text-secondary/70">{n}</span>}
-      {hint && <span className="text-xs text-secondary/50">soon</span>}
+      {hint && <span className="text-xs text-secondary">soon</span>}
     </button>
+    </Hint>
   );
 }
