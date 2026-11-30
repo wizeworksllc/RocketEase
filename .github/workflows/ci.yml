@@ -317,7 +317,7 @@ jobs:
             CLAMAV_URL REPORT_CHROMIUM_PATH
             OTEL_EXPORTER_OTLP_ENDPOINT OTEL_SERVICE_NAME
             # WizeLens ingest keys, one per Deployment (vault wizelens-key-<app>).
-            # Each Deployment maps only its own to WIZELENS_HUB_TOKEN. Missing =
+            # Each Deployment maps only its own to WIZELENS_TOKEN. Missing =
             # that app runs untraced; nothing else changes.
             WIZELENS_KEY_WEB WIZELENS_KEY_PLATFORM
             WIZELENS_KEY_WORKER WIZELENS_KEY_MEDIA_WORKER

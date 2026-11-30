@@ -99,7 +99,7 @@ WizeLens, put one ingest key per Deployment in your Secret
 
     helm upgrade rocketease deploy/helm/rocketease -n rocketease -f values.yaml --set wizelens.enabled=true
 
-`wizelens.hub` points at another hub, for example your own. A missing key leaves
+`wizelens.endpoint` points at another hub, for example your own. A missing key leaves
 that pod running and untraced.
 
 ## Migrations and database roles

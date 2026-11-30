@@ -109,7 +109,7 @@ dashboard or read API, and keeps 25% of traces (`WIZELENS_SAMPLE_RATE`). Each
 Deployment has its own ingest key (`wl_ik_…`), so one can be revoked without the
 others. The vault name is `wizelens-key-<app>`; the release reads it as
 `WIZELENS_KEY_<APP>` into `platform-env`, and each Deployment maps only its own
-to `WIZELENS_HUB_TOKEN`:
+to `WIZELENS_TOKEN`:
 
     az keyvault secret set --vault-name kv-rocketease-prod-cus --name wizelens-key-platform --value '<wl_ik_…>'
     az keyvault secret set --vault-name kv-rocketease-prod-cus --name wizelens-key-worker --value '<wl_ik_…>'
