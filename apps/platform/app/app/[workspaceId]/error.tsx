@@ -2,17 +2,15 @@
 
 import { useEffect } from "react";
 import { Button } from "@wizeworks/silicaui-react";
+import { isStaleBuildError } from "@/lib/release";
 
 /**
- * A rolling deploy invalidates the Server Action ids an open tab is holding, so
- * the next click fails with UnrecognizedActionError. Without a boundary Next
- * renders a bare "Application error" page, which tells the user nothing and, on
- * a Publish button, leaves them unsure whether it happened.
+ * The last resort. A stale action through `useActionFeedback` shows the update
+ * card and keeps the page; one thrown from a form action lands here instead.
  */
-const isStaleBuild = (e: Error) => /server action|failed to find server action|unrecognizedaction/i.test(`${e.name} ${e.message}`);
 
 export default function WorkspaceError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  const stale = isStaleBuild(error);
+  const stale = isStaleBuildError(error);
 
   useEffect(() => {
     // The digest is the only handle support has on a server-side failure.
