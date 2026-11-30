@@ -13,7 +13,7 @@ import type { CanonicalMetric, InsightFact, InsightsPage, InsightsRequest } from
 import { ProviderError, type ChannelDescriptor, type Credential, type ProviderConfig } from "../types";
 import { graph } from "./graph";
 
-type Series = { name: string; period?: string; values?: { value: number | Record<string, number>; end_time?: string }[] };
+type Series = { name: string; period?: string; values?: { value: number | Record<string, number>; end_time?: string }[]; total_value?: { value: number } };
 const token = (cred: Credential, ch: ChannelDescriptor) => ch.channelToken ?? cred.accessToken;
 const dayOf = (endTime: string | undefined, fallback: string) => (endTime ? new Date(new Date(endTime).getTime() - 1).toISOString().slice(0, 10) : fallback);
 const num = (v: number | Record<string, number>) => (typeof v === "number" ? v : Object.values(v).reduce((s, x) => s + x, 0));
@@ -26,9 +26,13 @@ const num = (v: number | Record<string, number>) => (typeof v === "number" ? v :
  */
 const PAGE_MAP: Record<string, CanonicalMetric> = { page_media_view: "impressions", page_total_media_view_unique: "viewers", page_post_engagements: "engagement", page_video_views: "video_views", page_follows: "followers" };
 const POST_FB_MAP: Record<string, CanonicalMetric> = { post_media_view: "impressions", post_total_media_view_unique: "viewers", post_reactions_by_type_total: "reactions", post_clicks: "link_clicks", post_video_views: "video_views" };
-/** IG dropped `impressions` for media created after 1 Jul 2024; `views` is its replacement. Untested live — no IG channel is connected yet. */
-const IG_MAP: Record<string, CanonicalMetric> = { views: "impressions", reach: "reach", follower_count: "follower_gain", website_clicks: "link_clicks" };
-const POST_IG_MAP: Record<string, CanonicalMetric> = { views: "impressions", reach: "reach", likes: "reactions", comments: "comments", shares: "shares", saved: "saves", video_views: "video_views" };
+/** IG account metrics that still come as a daily series. */
+const IG_MAP: Record<string, CanonicalMetric> = { reach: "reach", follower_count: "follower_gain" };
+/* IG answers these only with metric_type=total_value: one total for the window, no series
+ * ("(#100) … should be specified with parameter metric_type=total_value", checked live 2026-11-29). */
+const IG_TOTAL_MAP: Record<string, CanonicalMetric> = { views: "impressions", website_clicks: "link_clicks" };
+/** Post `video_views` is gone (IG lists `views` as its replacement, checked live 2026-11-29). */
+const POST_IG_MAP: Record<string, CanonicalMetric> = { views: "impressions", reach: "reach", likes: "reactions", comments: "comments", shares: "shares", saved: "saves" };
 
 /** page_fan_adds was retired with no replacement. Net growth is follows − unfollows; gross follows alone is a different number. */
 const FOLLOWS = "page_daily_follows_unique";
@@ -82,6 +86,23 @@ async function seriesFor(cfg: ProviderConfig, t: string, path: string, metrics: 
   }
 }
 
+const nextDay = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+
+/** A total over a one-day window is that day's value, so ask once per day. */
+async function igDailyTotals(cfg: ProviderConfig, t: string, ch: ChannelDescriptor, req: InsightsRequest): Promise<{ facts: InsightFact[]; unsupported: string[] }> {
+  const facts: InsightFact[] = [];
+  const unsupported = new Set<string>();
+  for (let day = req.since; day < req.until; day = nextDay(day)) {
+    const r = await seriesFor(cfg, t, `/${ch.remoteId}/insights`, Object.keys(IG_TOTAL_MAP), { period: "day", metric_type: "total_value", since: day, until: nextDay(day) });
+    for (const s of r.series) {
+      const metric = IG_TOTAL_MAP[s.name];
+      if (metric && s.total_value) facts.push({ entity: "channel", metric, day, value: s.total_value.value, source: `meta.${s.name}` });
+    }
+    r.unsupported.forEach((m) => unsupported.add(m));
+  }
+  return { facts, unsupported: [...unsupported] };
+}
+
 async function channelSeries(cfg: ProviderConfig, t: string, ch: ChannelDescriptor, req: InsightsRequest): Promise<{ facts: InsightFact[]; unsupported: string[] }> {
   const ig = ch.kind === "instagram_business";
   const map = ig ? IG_MAP : PAGE_MAP;
@@ -90,6 +111,9 @@ async function channelSeries(cfg: ProviderConfig, t: string, ch: ChannelDescript
   const facts = toFacts(series, map, "channel", undefined, req.until);
   if (!ig) facts.push(...netFollowerGain(series, req.until));
   if (ig) {
+    const totals = await igDailyTotals(cfg, t, ch, req);
+    facts.push(...totals.facts);
+    unsupported.push(...totals.unsupported);
     const acct = await graph<{ followers_count?: number }>(`/${ch.remoteId}`, cfg, t, { params: { fields: "followers_count" } }).catch(() => ({ followers_count: undefined }));
     if (acct.followers_count != null) facts.push({ entity: "channel", metric: "followers", day: req.until, value: acct.followers_count, source: "meta.followers_count" });
   }
