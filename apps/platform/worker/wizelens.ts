@@ -5,7 +5,7 @@
  *
  * On in development, dashboard at http://localhost:5011/_wizelens (media role
  * :5012, or WIZELENS_PORT). In production only with WIZELENS_ENABLED=true, then
- * SEND-ONLY to WIZELENS_HUB. A failure to start is logged and never stops the worker.
+ * SEND-ONLY to WIZELENS_ENDPOINT. A failure to start is logged and never stops the worker.
  */
 import { createServer } from "node:http";
 import { join } from "node:path";
@@ -20,7 +20,8 @@ const FLAG = process.env.WIZELENS_ENABLED;
 const ENABLED = FLAG === "true" || (FLAG !== "false" && DEVELOPMENT);
 
 let lens: WizeLens | undefined;
-let category = "wizelens.category";
+// The attribute WizeLens files a span under; lens-node exports it only from /internal.
+const CATEGORY = "wizelens.category";
 
 export async function startWizeLens(role: WorkerRole): Promise<void> {
   if (!ENABLED) return;
@@ -29,8 +30,7 @@ export async function startWizeLens(role: WorkerRole): Promise<void> {
     const name = role === "media" ? "media-worker" : "worker";
     // Its own file: the Next app keeps .wizelens/traces.db in the same folder.
     const storagePath = join(process.cwd(), ".wizelens", `${name}.db`);
-    lens = mod.createWizeLens({ serviceName: `rocketease-${name}`, enabled: true, storagePath });
-    category = mod.CATEGORY_ATTR;
+    lens = mod.createWizeLens({ service: `rocketease-${name}`, enabled: true, storagePath });
     // The handlers already imported the client; patching it now covers every later query.
     const { db } = await import("@/db");
     mod.instrumentDrizzle(lens, db);
@@ -56,7 +56,7 @@ export function traceJob<T>(queue: string, jobId: string, attributes: Attributes
   if (!lens) return fn();
   const attrs: Attributes = {
     ...attributes,
-    [category]: "messaging",
+    [CATEGORY]: "messaging",
     "messaging.system": "pg-boss",
     "messaging.operation.type": "process",
     "messaging.destination.name": queue,

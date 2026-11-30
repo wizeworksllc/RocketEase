@@ -53,9 +53,9 @@ tolerations:
 {{- define "rocketease.wizelensEnv" -}}
 {{- if .root.Values.wizelens.enabled }}
 - { name: WIZELENS_ENABLED, value: "true" }
-- { name: WIZELENS_HUB, value: {{ .root.Values.wizelens.hub | quote }} }
+- { name: WIZELENS_ENDPOINT, value: {{ .root.Values.wizelens.endpoint | quote }} }
 - { name: WIZELENS_SAMPLE_RATE, value: {{ .root.Values.wizelens.sampleRate | quote }} }
-- name: WIZELENS_HUB_TOKEN
+- name: WIZELENS_TOKEN
   valueFrom:
     secretKeyRef: { name: {{ .root.Values.secrets.existingSecret | quote }}, key: {{ .key | quote }}, optional: true }
 {{- end }}

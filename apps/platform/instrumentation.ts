@@ -7,7 +7,7 @@ import type { Instrumentation } from "next";
  * WizeLens traces each request with Next's render, route and fetch spans inside
  * it. On in development (dashboard at /_wizelens). In production only with
  * WIZELENS_ENABLED=true (deploy/k8s/base/platform.yaml), and then SEND-ONLY to
- * WIZELENS_HUB. A failure to start is logged and never stops the app.
+ * WIZELENS_ENDPOINT. A failure to start is logged and never stops the app.
  */
 // WIZELENS_ENABLED=true turns it on anywhere; =false turns it off in development too.
 const FLAG = process.env.WIZELENS_ENABLED;
@@ -30,7 +30,7 @@ async function startWizeLens() {
     ]);
     // Probes (/api/health) are not traffic; /m/ carries a signed media token in its path, so it stays out of traces.
     const ignore = (path: string) => nextIgnore(path) || path.startsWith("/api/health") || path.startsWith("/m/");
-    const lens = registerWizeLens({ serviceName: "rocketease-platform", enabled: true, ignore });
+    const lens = registerWizeLens({ service: "rocketease-platform", enabled: true, ignore });
     // db/index.ts calls this when it builds its postgres.js client (Drizzle on top).
     (globalThis as { __wizelensDb?: (db: unknown) => void }).__wizelensDb = (db) => instrumentDrizzle(lens, db);
   } catch (err) {
