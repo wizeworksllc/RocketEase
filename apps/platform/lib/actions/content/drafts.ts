@@ -12,7 +12,7 @@ import { audit } from "@/lib/audit";
 import { track } from "@/lib/telemetry";
 import { inferFormat, summarizeItem, validateVariant } from "@/lib/content";
 import { createContentItem, ownedAssetIds } from "@/lib/authoring";
-import { deriveTitle, isAutoTitle } from "@/lib/content-title";
+import { TITLE_REQUIRED, isAutoTitle, nextTitle, titleKind, titleProblem } from "@/lib/content-title";
 import { requireCapability } from "@/lib/session";
 import { workspacePath } from "@/lib/nav";
 import { fail, guard, type ActionState } from "./shared";
@@ -23,7 +23,7 @@ const variantSchema = z.object({
   firstComment: z.string().max(2200).nullable().optional(), linkOverride: z.string().max(2048).nullable().optional(), settings: z.record(z.string(), z.unknown()).optional(),
 });
 const draftSchema = z.object({
-  workspaceId: z.string().min(1), itemId: z.string().min(1), title: z.string().trim().max(200).optional(), sharedText: z.string().max(10_000).default(""),
+  workspaceId: z.string().min(1), itemId: z.string().min(1), title: z.string().max(200).refine((t) => !titleProblem(t), TITLE_REQUIRED).optional(), sharedText: z.string().max(10_000).default(""),
   sharedAssetIds: z.array(z.string()).max(35).default([]), link: z.string().trim().url().max(2048).nullable().optional().or(z.literal("")),
   channelIds: z.array(z.string()).max(20).default([]), variants: z.record(z.string(), variantSchema).default({}),
   syntheticFlag: z.enum(SYNTHETIC_FLAGS).optional(), syntheticNote: z.string().trim().max(280).optional(),
@@ -36,7 +36,7 @@ export async function createDraft(workspaceId: string): Promise<{ itemId: string
   return guard(async () => {
     const ctx = await requireCapability(workspaceId, "content.create");
     const actor = { userId: ctx.session.user.id, organizationId: ctx.workspace.organizationId, workspaceId };
-    const { item } = await createContentItem(actor, {}, "action:createDraft");
+    const { item } = await createContentItem(actor, { timeZone: ctx.workspace.timezone }, "action:createDraft");
     return { itemId: item.id };
   });
 }
@@ -54,10 +54,12 @@ export async function saveDraft(input: DraftInput) {
     const disclosure = nextDisclosure(item.syntheticMedia, d, ctx.session.user.id);
     const sharedAssetIds = await ownedAssetIds(d.workspaceId, d.sharedAssetIds);
     const assetRows = sharedAssetIds.length ? await db.select({ id: asset.id, kind: asset.kind }).from(asset).where(inArray(asset.id, sharedAssetIds)) : [];
+    // An auto title follows the text; one a person typed is never changed.
+    const named = nextTitle({ sent: d.title, stored: item.title, storedText: item.sharedText, text: d.sharedText, ctx: { kind: titleKind(assetRows.map((a) => a.kind)), at: item.createdAt, timeZone: ctx.workspace.timezone } });
+    if ("error" in named) return fail(named.error);
+    const { title } = named;
     await db.transaction(async (tx) => {
       const approvalState = item.approvalState === "approved" ? "superseded" : item.approvalState;
-      // Keep an auto-derived name tracking the text; never touch one a person set.
-      const title = d.title || (isAutoTitle(item.title, item.sharedText) ? deriveTitle(d.sharedText) : item.title);
       await tx.update(contentItem).set({ title, sharedText: d.sharedText, sharedAssetIds, link: d.link ? d.link : null, approvalState, ...(disclosure ? { syntheticMedia: disclosure } : {}), updatedAt: new Date() }).where(eq(contentItem.id, item.id));
       const stale = d.channelIds.length ? and(eq(postVariant.contentItemId, item.id), notInArray(postVariant.channelId, d.channelIds), inArray(postVariant.status, EDITABLE)) : and(eq(postVariant.contentItemId, item.id), inArray(postVariant.status, EDITABLE));
       await tx.delete(postVariant).where(stale);
@@ -121,7 +123,7 @@ export async function duplicateItem(workspaceId: string, itemId: string): Promis
     if (!item) return fail("Post not found.");
     const vs = await db.select().from(postVariant).where(eq(postVariant.contentItemId, item.id));
     const newId = await db.transaction(async (tx) => {
-      const [row] = await tx.insert(contentItem).values({ organizationId: item.organizationId, workspaceId, title: `${item.title} (copy)`, sharedText: item.sharedText, sharedAssetIds: item.sharedAssetIds, link: item.link, tagIds: item.tagIds, ownerUserId: ctx.session.user.id, createdByUserId: ctx.session.user.id }).returning({ id: contentItem.id });
+      const [row] = await tx.insert(contentItem).values({ organizationId: item.organizationId, workspaceId, title: isAutoTitle(item.title, item.sharedText) ? item.title : `${item.title} (copy)`, sharedText: item.sharedText, sharedAssetIds: item.sharedAssetIds, link: item.link, tagIds: item.tagIds, ownerUserId: ctx.session.user.id, createdByUserId: ctx.session.user.id }).returning({ id: contentItem.id });
       for (const v of vs) await tx.insert(postVariant).values({ organizationId: item.organizationId, workspaceId, contentItemId: row.id, channelId: v.channelId, format: v.format, textOverride: v.textOverride, assetIdsOverride: v.assetIdsOverride, firstComment: v.firstComment, linkOverride: v.linkOverride, settings: v.settings });
       return row.id;
     });

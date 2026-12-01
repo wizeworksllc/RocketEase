@@ -12,6 +12,7 @@ import { matchPolicy } from "@/lib/approvals";
 import { audit } from "@/lib/audit";
 import { track } from "@/lib/telemetry";
 import { validateVariant } from "@/lib/content";
+import { titleProblem } from "@/lib/content-title";
 import { emit } from "@/lib/jobs/outbox";
 import { schedulingBlock } from "@/lib/billing/gate";
 
@@ -54,6 +55,8 @@ export async function approvalBlock(item: typeof contentItem.$inferSelect, role:
 export async function scheduleItemCore(actor: ScheduleActor, itemId: string, when: Date | "now", surface: string): Promise<ScheduleResult> {
   const item = await db.query.contentItem.findFirst({ where: (c, { and, eq, isNull }) => and(eq(c.id, itemId), eq(c.workspaceId, actor.workspaceId), isNull(c.deletedAt)) });
   if (!item) return { error: "Draft not found." };
+  const untitled = titleProblem(item.title);
+  if (untitled) return { error: untitled };
   const blocked = await approvalBlock(item, actor.role);
   if (blocked) return { error: blocked };
   // Billing may pause NEW scheduling; anything already queued still publishes.

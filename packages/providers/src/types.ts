@@ -123,6 +123,8 @@ export type PublishRequest = {
   /** Stable key; the same key must never create a second remote object. */
   idempotencyKey: string;
   format: PublishFormat;
+  /** The post's own title; networks with a title field (YouTube) use it. */
+  title?: string;
   text: string;
   media: MediaInput[];
   link?: string;

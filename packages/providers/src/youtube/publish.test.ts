@@ -54,13 +54,30 @@ describe("mapYouTubeError", () => {
   });
 });
 
-describe("YouTube publish request shaping", () => {
-  it("takes the title from the first line and caps the description", () => {
+describe("YouTube titles", () => {
+  it("takes the title from the first line and caps it at 100", () => {
     expect(titleFor(req())).toBe("Launch day");
+    expect(titleFor(req({ text: "\n  \nSecond line first" }))).toBe("Second line first");
     expect(titleFor(req({ text: "", settings: { title: "x".repeat(150) } }))).toHaveLength(100);
     expect(titleFor(req({ text: "" }))).toBe("Untitled");
   });
 
+  it("prefers a YouTube-only title, then the post title, then the text", () => {
+    expect(titleFor(req({ title: "Our launch, start to finish", settings: { title: "Launch day | Acme" } }))).toBe("Launch day | Acme");
+    expect(titleFor(req({ title: "Our launch, start to finish" }))).toBe("Our launch, start to finish");
+    expect(titleFor(req({ title: "   ", settings: { title: " " } }))).toBe("Launch day");
+    expect(titleFor(req({ title: "y".repeat(140) }))).toHaveLength(100);
+  });
+
+  it("warns only when there is no title anywhere, or one too long to fit", () => {
+    const codes = (r: PublishRequest) => yt.validate(ch, r).map((i) => i.code);
+    expect(codes(req({ title: "Launch" }))).not.toContain("title_missing");
+    expect(codes(req({ text: "" }))).toContain("title_missing");
+    expect(codes(req({ title: "y".repeat(140) }))).toContain("title_too_long");
+  });
+});
+
+describe("YouTube publish request shaping", () => {
   it("forces privacyStatus private when publishAt is set (the API rejects a scheduled public video)", () => {
     const scheduled = videoBody(req({ settings: { publishAt: "2026-09-01T10:00:00Z", privacy: "public" } }));
     expect(scheduled.status).toMatchObject({ privacyStatus: "private", publishAt: "2026-09-01T10:00:00Z" });
