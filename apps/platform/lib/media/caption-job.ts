@@ -13,12 +13,13 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { asset, type Asset } from "@/db/schema/assets";
 import { captionTrack } from "@/db/schema/voice";
-import { loadBrandKit } from "@/lib/brand/load";
+import { loadWorkspaceSettings } from "@/lib/brand/load";
+import { readBrandKit } from "@/lib/brand/read";
 import { isPlacement, specFor } from "@/lib/media/canvas/specs";
-import { swatch } from "@/lib/media/compose/spec";
 import { getObjectBuffer } from "@/lib/storage";
-import { styleForPlacement } from "./captions/ass";
+import { brandCaptionStyle } from "./captions/brand-style";
 import { burnCaptions } from "./captions/burn";
+import { brandCaptionLook } from "./captions/look";
 import { buildCues, tooFastToRead } from "./captions/cues";
 import { writeDerivedAsset } from "./render-store";
 
@@ -31,14 +32,23 @@ const extensionOf = (fileName: string, mimeType: string) => {
   return mimeType === "video/quicktime" ? ".mov" : ".mp4";
 };
 
-/** Caption type follows the brand's body face and text colour, like every other overlay. */
+/** Brand face and colours, in the workspace's chosen caption look. */
 async function styleFor(placement: Parameters<typeof specFor>[0], workspaceId: string) {
-  const kit = await loadBrandKit(workspaceId);
-  return styleForPlacement(specFor(placement), {
-    fontFamily: kit.visual?.typography?.bodyFamily?.trim() || "",
-    textHex: swatch(kit, "surface"),
-    outlineHex: swatch(kit, "primary"),
-  });
+  const settings = (await loadWorkspaceSettings(workspaceId)) ?? {};
+  return brandCaptionStyle(specFor(placement), readBrandKit(settings), brandCaptionLook(settings));
+}
+
+/** What a person should know about the burned file. */
+function notesFor(cues: ReturnType<typeof buildCues>, source: Pick<Asset, "width" | "height">): string[] {
+  const notes: string[] = [];
+  const fast = tooFastToRead(cues);
+  if (fast.length) {
+    notes.push(`${fast.length} caption${fast.length === 1 ? "" : "s"} may go by too quickly to read comfortably.`);
+  }
+  if (source.width == null || source.height == null) {
+    notes.push("This video's dimensions were never probed, so the caption margins used the placement's nominal size.");
+  }
+  return notes;
 }
 
 export async function burnCaptionTrack(input: CaptionBurnInput): Promise<CaptionBurnResult> {
@@ -70,15 +80,7 @@ export async function burnCaptionTrack(input: CaptionBurnInput): Promise<Caption
   });
   if (!result.ok) return { error: result.reason };
 
-  const notes: string[] = [];
-  const fast = tooFastToRead(cues);
-  if (fast.length) {
-    notes.push(`${fast.length} caption${fast.length === 1 ? "" : "s"} may go by too quickly to read comfortably.`);
-  }
-  if (source.width == null || source.height == null) {
-    notes.push("This video's dimensions were never probed, so the caption margins used the placement's nominal size.");
-  }
-
+  const notes = notesFor(cues, source);
   const assetId = await writeDerivedAsset({
     actor: { organizationId: source.organizationId, workspaceId: source.workspaceId, userId: track.createdByUserId },
     base: source as Asset,

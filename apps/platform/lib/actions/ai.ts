@@ -2,11 +2,14 @@
 
 import { z } from "zod";
 import { AI_UNCONFIGURED, aiConfigured, aiGenerator } from "@/lib/ai/client";
-import { loadBrandContext, loadDraftChannels, loadReplyContext } from "@/lib/ai/context";
+import { EMPTY_BRAND_VOICE } from "@/lib/ai/brand-voice";
+import { loadBrandContext, loadDraftChannels, loadReplyContext, loadTitleSubject } from "@/lib/ai/context";
 import { captionDrafts, repurposeDrafts, replyDrafts, type AiDraftState } from "@/lib/ai/drafts";
+import { suggestTitleWith, type TitleSuggestion } from "@/lib/ai/title";
+import { titleKind } from "@/lib/content-title";
 import { requireCapability } from "@/lib/session";
 import { track } from "@/lib/telemetry";
-import { guard } from "./content/shared";
+import { guard, type ActionState } from "./content/shared";
 
 /* ai.* isn't in PRODUCT_EVENTS yet (that list lives in db/schema); the column is free text. */
 
@@ -14,6 +17,7 @@ const workspaceId = z.string().min(1);
 const captionSchema = z.object({ workspaceId, text: z.string().trim().min(1).max(5_000), channels: z.array(z.string().min(1)).min(1).max(10) });
 const repurposeSchema = z.object({ workspaceId, sourceText: z.string().trim().min(1).max(20_000), targets: z.array(z.string().min(1)).min(1).max(10) });
 const replySchema = z.object({ workspaceId, conversationId: z.string().min(1) });
+const titleSchema = z.object({ workspaceId, itemId: z.string().min(1), text: z.string().max(10_000), current: z.string().max(200).optional() });
 
 const NO_CHANNELS = "Pick a connected channel to draft for.";
 
@@ -62,8 +66,27 @@ export async function draftReply(input: z.input<typeof replySchema>): Promise<Ai
   });
 }
 
+/** A short title for the post; the first line of its text when AI is off or fails. */
+export async function suggestTitle(input: z.input<typeof titleSchema>): Promise<TitleSuggestion | ActionState> {
+  const parsed = titleSchema.safeParse(input);
+  if (!parsed.success) return { error: "Open a post first." };
+  const { workspaceId: ws, itemId, text, current } = parsed.data;
+  return guard(async () => {
+    const ctx = await requireCapability(ws, "content.edit");
+    const subject = await loadTitleSubject(ws, itemId);
+    if (!subject) return { error: "Post not found." };
+    const titleCtx = { kind: titleKind(subject.assetKinds), at: subject.createdAt, timeZone: ctx.workspace.timezone };
+    const offline = { text, current, voice: EMPTY_BRAND_VOICE, ctx: titleCtx };
+    if (!text.trim()) return suggestTitleWith(offline, null);
+    if (!aiConfigured()) return { ...(await suggestTitleWith(offline, null)), note: AI_UNCONFIGURED };
+    const brand = await loadBrandContext(ws, ctx.workspace.timezone);
+    await requested(ctx, ws, "title", 1);
+    return suggestTitleWith({ text, current, ...brand, ctx: titleCtx }, metered(ctx, ws, "title"));
+  });
+}
+
 type Ctx = Awaited<ReturnType<typeof requireCapability>>;
-type DraftKind = "caption" | "repurpose" | "reply";
+type DraftKind = "caption" | "repurpose" | "reply" | "title";
 
 /* Every completion is billed to this workspace and person, and refused at the
    monthly credit cap (lib/ai/usage). Draft kinds are AI usage kinds. */

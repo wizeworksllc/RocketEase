@@ -28,7 +28,7 @@ export type LibraryData = {
   smart: { expiring: number; review: number; unused: number; used: number };
   assets: AssetCard[]; selected: AssetCard | null; matched: number; page: number; pageSize: number;
   recent: RecentRow[]; allTags: string[]; query: LibraryQuery; brand: BrandSummary;
-  /** Generating an image here needs no concept and no text model — see generate-panel.tsx. */
+  /** Generating an image needs no concept and no text model (Make with AI, Picture). */
   imageGeneration: { enabled: boolean; estimate: string | null };
   /** Separate from images: a different model, a different vendor bill, and it may be off on its own. */
   /** Only whether video CAN generate here — the rail shows a pointer to the

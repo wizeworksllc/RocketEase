@@ -7,6 +7,7 @@
  * lives in the library's own panels, not here.
  */
 import { DEFAULT_AUDIO, DEFAULT_CAPTIONS } from "@/lib/media/plan/types";
+import { CaptionLookControls } from "./caption-look-controls";
 import type { PlanEditorState } from "./use-plan-editor";
 import type { EditorData } from "./types";
 
@@ -45,6 +46,9 @@ export function AudioPanel({ state, data }: { state: PlanEditorState; data: Edit
           Language
           <input className="input input-sm w-16" value={captions.language} onChange={(e) => state.setCaptions({ language: e.target.value })} />
         </label>
+      </div>
+      <div className="mt-3">
+        <CaptionLookControls look={captions.look} disabled={!captions.burnIn} onChange={(look) => state.setCaptions({ look })} />
       </div>
     </section>
   );

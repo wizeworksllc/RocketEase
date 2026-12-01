@@ -13,7 +13,7 @@ import { contentItem, postVariant, type ContentItem, type PostVariant } from "@/
 import { audit } from "@/lib/audit";
 import { track } from "@/lib/telemetry";
 import { inferFormat, summarizeItem, validateVariant } from "@/lib/content";
-import { deriveTitle } from "@/lib/content-title";
+import { deriveTitle, titleKind } from "@/lib/content-title";
 
 export type Actor = { userId: string; organizationId: string; workspaceId: string };
 
@@ -27,6 +27,8 @@ export type NewItemInput = {
   scheduledAt?: Date | null;
   /** Idempotency-Key from the public API; null for the UI. */
   apiIdempotencyKey?: string | null;
+  /** Dates the fallback title when there is no title and no text. */
+  timeZone?: string;
 };
 
 export type NewItemResult = {
@@ -76,7 +78,7 @@ export async function createContentItem(actor: Actor, input: NewItemInput, surfa
       .values({
         organizationId: actor.organizationId,
         workspaceId: actor.workspaceId,
-        title: input.title?.trim() || deriveTitle(input.text ?? ""),
+        title: input.title?.trim() || deriveTitle(input.text ?? "", { kind: titleKind(assetRows.map((a) => a.kind)), timeZone: input.timeZone }),
         sharedText: input.text ?? "",
         sharedAssetIds: assetIds,
         link: input.link ?? null,

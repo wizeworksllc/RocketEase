@@ -48,7 +48,7 @@ export function Composer(props: ComposerProps) {
       {s.submitError && (<Alert color="error" role="alert" className="mt-4"><AlertContent>{s.submitError}</AlertContent></Alert>)}
       {item.approvalState === "changes_requested" && (<Alert color="warning" className="mt-4"><AlertContent>Changes were requested on this post. Address them, then request approval again.</AlertContent></Alert>)}
       <div className="mt-6 grid gap-5 xl:grid-cols-[1fr_360px_260px]">
-        <PrimaryContent s={s} channels={channels} workspaceId={workspaceId} onPickMedia={() => setPicker(true)} />
+        <PrimaryContent s={s} channels={channels} workspaceId={workspaceId} itemId={item.id} onPickMedia={() => setPicker(true)} />
         <LivePreview s={s} channels={channels} />
         <DestinationPanel s={s} channels={channels} approval={approval} reviewers={reviewers} timezone={timezone} />
       </div>

@@ -142,6 +142,9 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   silent. `lib/media/rights-merge.ts` takes the narrowest of EVERY ingredient across four
   independent axes (scope, expiry, licence, per-network clearance) — inheriting from one "base"
   asset gets three of them wrong. Still-vs-cut is routed from what the shots ARE, not a flag.
+- **Make with AI** (`/create/make`, `docs/plans/m12.8-ugc.md`): the ONE door for Picture, Video and
+  Person talking; ready-made faces ship in `public/faces/`; "Use in a post" opens Create post with
+  the media attached and never publishes.
 - **UGC video** (M12.8, `docs/plans/m12.8-ugc.md`): a script is lines; each line is a TAKE found by
   a content key (`lib/ugc/keys.ts`) and judged by `decideTake` — never stored — so making again
   spends only on changed lines. **Every shot carries its own sound** (a lip-synced clip, or a cutaway

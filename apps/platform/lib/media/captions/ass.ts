@@ -7,13 +7,15 @@
  * worker image (verified: --enable-libass --enable-libfontconfig).
  *
  * The reason this file exists rather than a drawtext filtergraph: ASS carries
- * its own style block, so ONE filter renders every cue, and the vertical margin
- * is a number. That number comes from the placement's safe zone — which means
- * burned-in captions sit clear of the Reels UI **by construction**, the same
- * property the ad compositor gets from owning its overlays.
+ * its own style block, so ONE filter renders every cue, and the margins are
+ * numbers. Those numbers come from the placement's safe zone — so captions sit
+ * clear of the Reels UI **by construction**, at every position a person picks.
  */
 import type { CanvasSpec } from "@/lib/media/canvas/specs";
+import { DEFAULT_CAPTION_LOOK, type CaptionLook, type CaptionPosition, type CaptionStyleKey } from "@/lib/media/plan/types";
+import { assOverrideColour, wordEvents, type TimedText } from "./ass-words";
 import type { Cue } from "./cues";
+import { CAPTION_ALIGNMENT, CAPTION_SIZE_SCALE } from "./look";
 
 /** ASS colours are &HAABBGGRR — BGR order, and alpha is INVERTED (00 = opaque). */
 export function assColour(hex: string, alpha = 0): string {
@@ -29,31 +31,63 @@ export type CaptionStyle = {
   fontSizePx: number;
   textHex: string;
   outlineHex: string;
-  /** `outline` reads on any footage; `box` is a solid plate behind the words. */
+  /** `outline` reads on any footage; `box` is a plate behind the words. */
   border: "outline" | "box";
+  /** Outline width, or the box's padding when `border` is `box`. */
   outlinePx: number;
-  /** Pixels from the bottom of the frame. Set from the safe zone, not by taste. */
-  marginBottomPx: number;
-  marginSidePx: number;
+  /** The box fill; null uses the outline colour. */
+  plateHex: string | null;
+  /** ASS alpha of the box: 0 opaque, 255 invisible. */
+  plateAlpha: number;
+  /** ASS numpad: 8 top, 5 middle, 2 bottom — always centred. */
+  alignment: 2 | 5 | 8;
+  /** From the safe zone's inset on the chosen edge; 0 in the middle. */
+  marginVerticalPx: number;
+  marginLeftPx: number;
+  marginRightPx: number;
   bold: boolean;
+  uppercase: boolean;
+  /** Word-by-word: the colour of the word being said. Null shows whole cues. */
+  highlightHex: string | null;
 };
 
-/**
- * A style that respects the placement. `marginBottomPx` is the safe-zone bottom
- * inset, so on Reels the captions clear the 35% band the platform draws over.
- */
-export function styleForPlacement(spec: CanvasSpec, over: Partial<CaptionStyle> = {}): CaptionStyle {
+/** The conventional caption highlight, for a kit with no usable accent. */
+export const DEFAULT_HIGHLIGHT = "#ffd400";
+
+type Traits = Pick<CaptionStyle, "border" | "outlinePx" | "plateHex" | "plateAlpha" | "bold" | "uppercase" | "highlightHex">;
+
+function traitsFor(style: CaptionStyleKey, fontSizePx: number, short: number): Traits {
+  const outline = Math.max(2, Math.round(short * 0.004));
+  if (style === "clean") {
+    // A translucent dark plate: readable on any footage without shouting.
+    return { border: "box", outlinePx: Math.max(4, Math.round(fontSizePx * 0.3)), plateHex: "#000000", plateAlpha: 0x60, bold: false, uppercase: false, highlightHex: null };
+  }
+  const bold: Traits = { border: "outline", outlinePx: outline, plateHex: null, plateAlpha: 0x28, bold: true, uppercase: true, highlightHex: null };
+  return style === "word" ? { ...bold, highlightHex: DEFAULT_HIGHLIGHT } : bold;
+}
+
+/** The vertical margin is the safe-zone inset on the edge the captions sit against. */
+function placementMargins(spec: CanvasSpec, position: CaptionPosition) {
+  const inset = { top: spec.safeZone.top, middle: 0, bottom: spec.safeZone.bottom }[position];
+  return {
+    alignment: CAPTION_ALIGNMENT[position],
+    marginVerticalPx: Math.round(spec.height * inset),
+    marginLeftPx: Math.round(spec.width * spec.safeZone.left),
+    marginRightPx: Math.round(spec.width * spec.safeZone.right),
+  };
+}
+
+/** A style that respects the placement's safe zone, in the look a person chose. */
+export function styleForPlacement(spec: CanvasSpec, over: Partial<CaptionStyle> = {}, look: CaptionLook = DEFAULT_CAPTION_LOOK): CaptionStyle {
   const short = Math.min(spec.width, spec.height);
+  const fontSizePx = Math.round(short * 0.045 * CAPTION_SIZE_SCALE[look.size]);
   return {
     fontFamily: "",
-    fontSizePx: Math.round(short * 0.045),
+    fontSizePx,
     textHex: "#ffffff",
     outlineHex: "#000000",
-    border: "outline",
-    outlinePx: Math.max(2, Math.round(short * 0.004)),
-    marginBottomPx: Math.round(spec.height * spec.safeZone.bottom),
-    marginSidePx: Math.round(spec.width * spec.safeZone.left),
-    bold: true,
+    ...traitsFor(look.style, fontSizePx, short),
+    ...placementMargins(spec, look.position),
     ...over,
   };
 }
@@ -62,27 +96,30 @@ export function styleForPlacement(spec: CanvasSpec, over: Partial<CaptionStyle> 
 export const escapeAss = (s: string): string =>
   s.replace(/\\/g, "\\\\").replace(/\{/g, "\\{").replace(/\}/g, "\\}").replace(/\n/g, "\\N");
 
-const styleLine = (s: CaptionStyle) =>
-  [
+function styleLine(s: CaptionStyle): string {
+  const box = s.border === "box";
+  // libass fills a BorderStyle 3 box from OutlineColour; BackColour matches for VSFilter.
+  const edge = box ? assColour(s.plateHex ?? s.outlineHex, s.plateAlpha) : assColour(s.outlineHex);
+  return [
     "Style: Default",
     s.fontFamily || "sans",
     s.fontSizePx,
     assColour(s.textHex),
     assColour(s.textHex),
-    assColour(s.outlineHex),
-    // BackColour doubles as the box fill when BorderStyle is 3.
-    assColour(s.outlineHex, s.border === "box" ? 40 : 0),
+    edge,
+    box ? edge : assColour(s.outlineHex),
     s.bold ? -1 : 0,
     0, 0, 0,          // Italic, Underline, StrikeOut
     100, 100,         // ScaleX, ScaleY
     0, 0,             // Spacing, Angle
-    s.border === "box" ? 3 : 1,
+    box ? 3 : 1,
     s.outlinePx,
     0,                // Shadow — flat, so it renders identically every time
-    2,                // Alignment: bottom centre
-    s.marginSidePx, s.marginSidePx, s.marginBottomPx,
+    s.alignment,
+    s.marginLeftPx, s.marginRightPx, s.marginVerticalPx,
     1,                // Encoding
   ].join(",");
+}
 
 /** `H:MM:SS.cc` — ASS keeps CENTISECONDS, not milliseconds. */
 export function assTime(ms: number): string {
@@ -96,13 +133,25 @@ export function assTime(ms: number): string {
 
 export type AssInput = { cues: Cue[]; style: CaptionStyle; width: number; height: number };
 
+/** One cue → its events: a single block, or one per word when highlighting. */
+function cueEvents(cue: Cue, style: CaptionStyle): TimedText[] {
+  const word = (t: string) => escapeAss(style.uppercase ? t.toUpperCase() : t);
+  if (style.highlightHex) {
+    const lit = assOverrideColour(style.highlightHex);
+    const perWord = wordEvents(cue, { word, highlight: (t) => `{\\c${lit}}${word(t)}{\\r}` });
+    if (perWord) return perWord;
+  }
+  return [{ startMs: cue.startMs, endMs: cue.endMs, text: word(cue.lines.join("\n")) }];
+}
+
 /**
  * PlayResX/PlayResY MUST match the video, or libass scales the margins and the
  * safe-zone guarantee quietly stops being true.
  */
 export function toAss(input: AssInput): string {
   const events = input.cues
-    .map((c) => `Dialogue: 0,${assTime(c.startMs)},${assTime(c.endMs)},Default,,0,0,0,,${escapeAss(c.lines.join("\n"))}`)
+    .flatMap((c) => cueEvents(c, input.style))
+    .map((e) => `Dialogue: 0,${assTime(e.startMs)},${assTime(e.endMs)},Default,,0,0,0,,${e.text}`)
     .join("\n");
 
   return [

@@ -4,10 +4,12 @@
  * reply belongs to. Read-only — drafting never writes.
  */
 import "server-only";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { workspace } from "@/db/schema/app";
+import { asset } from "@/db/schema/assets";
 import { channel } from "@/db/schema/connections";
+import { contentItem } from "@/db/schema/content";
 import { conversationDetail } from "@/lib/engagement/detail";
 import { brandKitPrompt } from "@/lib/brand/prompt";
 import { loadBrandKit } from "@/lib/brand/store";
@@ -74,4 +76,12 @@ export async function loadReplyContext(workspaceId: string, conversationId: stri
     savedReplies: d.savedReplies.map((r) => ({ title: r.title, body: r.body })),
     textMax: d.textMax,
   };
+}
+
+/** What a title suggestion needs from the post: when it was made and its media kinds. */
+export async function loadTitleSubject(workspaceId: string, itemId: string): Promise<{ createdAt: Date; assetKinds: string[] } | null> {
+  const [item] = await db.select({ createdAt: contentItem.createdAt, assetIds: contentItem.sharedAssetIds }).from(contentItem).where(and(eq(contentItem.id, itemId), eq(contentItem.workspaceId, workspaceId), isNull(contentItem.deletedAt)));
+  if (!item) return null;
+  const kinds = item.assetIds.length ? await db.select({ kind: asset.kind }).from(asset).where(and(inArray(asset.id, item.assetIds), eq(asset.workspaceId, workspaceId))) : [];
+  return { createdAt: item.createdAt, assetKinds: kinds.map((k) => k.kind) };
 }

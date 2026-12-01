@@ -10,6 +10,7 @@ import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { asset } from "@/db/schema/assets";
 import { contentItem } from "@/db/schema/content";
+import { fallbackTitle, isAutoTitle } from "@/lib/content-title";
 import { hasFeature } from "@/lib/features";
 import { buildCues, cueText } from "@/lib/media/captions/cues";
 import { tracksForAsset } from "@/lib/media/captions/store";
@@ -80,7 +81,19 @@ async function logoUrlsOf(kit: Awaited<ReturnType<typeof loadBrandKit>>): Promis
   return logoUrls;
 }
 
-export type EditorLoad = { kind: "ok"; data: EditorData } | { kind: "no_feature" } | { kind: "not_found" };
+/** A generated title names the ad but is no headline; only a person's title is. */
+function starterFor(item: typeof contentItem.$inferSelect, kit: Awaited<ReturnType<typeof loadBrandKit>>, timeZone: string): AdPlan {
+  const title = item.title.trim();
+  return starterPlan({
+    objective: "sales",
+    title: title || fallbackTitle({ kind: "Ad", at: item.createdAt, timeZone }),
+    placements: ["meta_reels_9x16", "meta_feed_4x5"],
+    headline: title && !isAutoTitle(title, item.sharedText) ? title : "Your headline",
+    kit,
+  });
+}
+
+export type EditorLoad ={ kind: "ok"; data: EditorData } | { kind: "no_feature" } | { kind: "not_found" };
 
 export async function loadPlanEditor(workspaceId: string, contentItemId: string): Promise<EditorLoad> {
   const ctx = await requireWorkspace(workspaceId);
@@ -93,15 +106,7 @@ export async function loadPlanEditor(workspaceId: string, contentItemId: string)
 
   const kit = await loadBrandKit(workspaceId);
   const stored = readPlan(item.adPlan);
-  const plan =
-    stored ??
-    starterPlan({
-      objective: "sales",
-      title: item.title?.trim() || "Untitled ad",
-      placements: ["meta_reels_9x16", "meta_feed_4x5"],
-      headline: item.title?.trim() || "Your headline",
-      kit,
-    });
+  const plan = stored ?? starterFor(item, kit, ctx.workspace.timezone);
 
   // Preflight and render statuses exist only for a STORED plan — reviewPlan
   // reads the row, and an unsaved starter has nothing to review yet.

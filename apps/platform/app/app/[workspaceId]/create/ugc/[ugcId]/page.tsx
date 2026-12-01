@@ -1,14 +1,8 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { UgcEditor } from "@/components/ugc/editor";
-import { loadUgcEditor } from "./load";
+import { redirect } from "next/navigation";
+import { workspacePath } from "@/lib/nav";
 
-export const metadata: Metadata = { title: "UGC video" };
-
-export default async function UgcEditorPage({ params }: { params: Promise<{ workspaceId: string; ugcId: string }> }) {
+/** Old address of a talking video; it now lives under Make with AI. */
+export default async function OldUgcPage({ params }: { params: Promise<{ workspaceId: string; ugcId: string }> }) {
   const { workspaceId, ugcId } = await params;
-  const loaded = await loadUgcEditor(workspaceId, ugcId);
-  // Outside the beta the route is absent, not locked; a missing video is a 404.
-  if (loaded.kind !== "ok") notFound();
-  return <UgcEditor data={loaded.data} />;
+  redirect(workspacePath(workspaceId, `create/make/talking/${ugcId}`));
 }

@@ -45,9 +45,11 @@ async function maxLumaAt(video: Buffer, seconds: string, band = false): Promise<
     await run(ffmpegPath(), ["-hide_banner", "-nostdin", "-y", "-ss", seconds, "-i", "v.mp4", "-frames:v", "1", "f.png"], { cwd: dir, timeoutMs: 60_000 });
     const png = await readFile(join(dir, "f.png"));
     if (!band) return (await sharp(png).stats()).channels[0].max;
-    const top = Math.max(0, H - style.marginBottomPx - style.fontSizePx * 3);
+    const top = Math.max(0, H - style.marginVerticalPx - style.fontSizePx * 3);
     const height = Math.min(style.fontSizePx * 3, H - top);
-    return (await sharp(png).extract({ left: 0, top, width: W, height }).stats()).channels[0].max;
+    // Crop to a buffer first: `stats()` reads the input, not the extract.
+    const crop = await sharp(png).extract({ left: 0, top, width: W, height }).png().toBuffer();
+    return (await sharp(crop).stats()).channels[0].max;
   });
 }
 

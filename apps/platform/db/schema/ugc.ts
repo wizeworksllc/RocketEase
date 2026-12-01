@@ -11,7 +11,8 @@
  * so editing one line re-spends on that line only.
  */
 import { sql } from "drizzle-orm";
-import { index, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import type { CaptionLook } from "@/lib/media/plan/types";
 import { organization, user } from "./auth";
 import { workspace } from "./app";
 import { asset } from "./assets";
@@ -41,6 +42,8 @@ export const presenter = pgTable(
     /** The stock voice this presenter speaks in by default. */
     voiceModelKey: text("voice_model_key"),
     vendorVoice: text("vendor_voice"),
+    /** A ready-made face RocketEase ships ("sam"), seeded once per workspace. Null for your own. */
+    stockKey: text("stock_key"),
 
     /* --- consent: null for a synthetic presenter, all required for a likeness --- */
     consentPersonName: text("consent_person_name"),
@@ -56,7 +59,7 @@ export const presenter = pgTable(
     createdAt: now("created_at"),
     updatedAt: now("updated_at"),
   },
-  (t) => [index("presenter_ws_idx").on(t.workspaceId)],
+  (t) => [index("presenter_ws_idx").on(t.workspaceId), uniqueIndex("presenter_stock_uq").on(t.workspaceId, t.stockKey)],
 );
 
 export type Presenter = typeof presenter.$inferSelect;
@@ -70,6 +73,9 @@ export type UgcLine = { id: string; speaker: "presenter" | "cutaway"; text: stri
 /** What the script was written from, kept so it can be written again. */
 export type UgcBrief = { product: string; audience: string; angle: string; seconds: number };
 
+/** Burned-in captions for one video: on or off, and how they look. */
+export type UgcCaptions = { on: boolean; look: CaptionLook };
+
 export const ugcVideo = pgTable(
   "ugc_video",
   {
@@ -82,6 +88,8 @@ export const ugcVideo = pgTable(
     vendorVoice: text("vendor_voice"),
     lines: jsonb("lines").$type<UgcLine[]>().notNull().default([]),
     brief: jsonb("brief").$type<UgcBrief | null>(),
+    /** Null means the brand's default look, captions on. */
+    captions: jsonb("captions").$type<UgcCaptions | null>(),
     /** Who may see the finished ad. Paid needs paid-scope consent. */
     usage: text("usage").$type<"organic" | "paid">().notNull().default("organic"),
     state: text("state").$type<UgcState>().notNull().default("draft"),

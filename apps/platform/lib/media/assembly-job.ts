@@ -14,15 +14,14 @@ import { captionTrack } from "@/db/schema/voice";
 import { contentItem } from "@/db/schema/content";
 import { loadBrandKit } from "@/lib/brand/load";
 import { isPlacement, specFor, type Placement } from "@/lib/media/canvas/specs";
-import { styleForPlacement } from "@/lib/media/captions/ass";
 import { toAss } from "@/lib/media/captions/ass";
+import { brandCaptionStyle } from "@/lib/media/captions/brand-style";
 import { buildCues } from "@/lib/media/captions/cues";
 import { fingerprint } from "@/lib/media/compose/fingerprint";
 import { renderOverlayLayer } from "@/lib/media/compose/render";
 import { resolveRenderSpec } from "@/lib/media/compose/spec";
-import { swatch } from "@/lib/media/compose/spec";
 import { readPlan } from "@/lib/media/plan/schema";
-import type { AdPlan } from "@/lib/media/plan/types";
+import { DEFAULT_CAPTION_LOOK, type AdPlan } from "@/lib/media/plan/types";
 import { variantById } from "@/lib/media/plan/variants";
 import { getObjectBuffer } from "@/lib/storage";
 import { describeNarrowing, mergeRights } from "./rights-merge";
@@ -54,17 +53,21 @@ const fetchClip = async (a: Asset | undefined): Promise<ClipBytes | undefined> =
   }
 };
 
+type CaptionInput = { workspaceId: string; plan: AdPlan; spec: ReturnType<typeof specFor>; kit: Awaited<ReturnType<typeof loadBrandKit>> };
+
 /** Captions come from whatever is being SAID: the named source, else the voice-over. */
-async function captionsFor(workspaceId: string, voiceoverAssetId: string | undefined, language: string, spec: ReturnType<typeof specFor>, bodyFamily: string, textHex: string, outlineHex: string) {
-  if (!voiceoverAssetId) return undefined;
+async function captionsFor({ workspaceId, plan, spec, kit }: CaptionInput) {
+  const sourceId = plan.captions?.sourceAssetId ?? plan.audio?.voiceoverAssetId;
+  if (plan.captions?.burnIn === false || !sourceId) return undefined;
+  const language = plan.captions?.language ?? "en";
   const [track] = await db
     .select()
     .from(captionTrack)
-    .where(and(eq(captionTrack.assetId, voiceoverAssetId), eq(captionTrack.workspaceId, workspaceId), eq(captionTrack.language, language)));
+    .where(and(eq(captionTrack.assetId, sourceId), eq(captionTrack.workspaceId, workspaceId), eq(captionTrack.language, language)));
   if (!track) return undefined;
   const cues = buildCues(track.words);
   if (!cues.length) return undefined;
-  const style = styleForPlacement(spec, { fontFamily: bodyFamily, textHex, outlineHex });
+  const style = brandCaptionStyle(spec, kit, plan.captions?.look ?? DEFAULT_CAPTION_LOOK);
   return toAss({ cues, style, width: spec.width, height: spec.height });
 }
 
@@ -135,7 +138,7 @@ export async function assemblePlanVariant(input: AssemblyInput): Promise<Assembl
 
   const renderSpec = resolveRenderSpec({ variant, placement, kit });
   const overlay = renderSpec.texts.length || renderSpec.logos.length ? await renderOverlayLayer(renderSpec) : null;
-  const ass = plan.captions?.burnIn === false ? undefined : await captionsFor(item.workspaceId, plan.captions?.sourceAssetId ?? audio?.voiceoverAssetId, plan.captions?.language ?? "en", canvas, kit.visual?.typography?.bodyFamily?.trim() || "", swatch(kit, "surface"), swatch(kit, "primary"));
+  const ass = await captionsFor({ workspaceId: item.workspaceId, plan, spec: canvas, kit });
   const result = await assembleVideo({ spec, clips: await clipsFor(spec, assets), voiceover: await fetchClip(audio?.voiceoverAssetId ? assets.get(audio.voiceoverAssetId) : undefined), music: await fetchClip(audio?.musicAssetId ? assets.get(audio.musicAssetId) : undefined), overlay: overlay?.bytes, ass });
   if (!result.ok) return { error: result.reason };
 

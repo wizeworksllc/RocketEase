@@ -5,7 +5,7 @@ import { Badge } from "@wizeworks/silicaui-react";
 import { buttonClasses } from "@wizeworks/silicaui-react/server";
 import { NetMark } from "@/components/library-screen";
 import { OverviewCard as Card, OverviewEmpty as Empty } from "@/components/overview-card";
-import { GenerateLink } from "@/components/generator/entry";
+import { MakeLink } from "@/components/make/entry";
 import { db } from "@/db";
 import { contentItem, postVariant } from "@/db/schema/content";
 import { channel } from "@/db/schema/connections";
@@ -52,7 +52,7 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
         </div>
         {canCreate && (
           <div className="flex flex-wrap items-center gap-2">
-            <GenerateLink workspaceId={workspaceId} />
+            <MakeLink workspaceId={workspaceId} organizationId={workspace.organizationId} />
             <Link href={workspacePath(workspaceId, "create")} className={buttonClasses({ color: "primary" })}>{hasPosts ? "Create post" : "Create your first post"}</Link>
           </div>
         )}

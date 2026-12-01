@@ -9,6 +9,7 @@ import { comparisonPeriod, delta, periodLabel } from "@/lib/analytics/periods";
 import { channelMix, freshness, revisedFactsInPeriod, seriesByNetwork, topPosts, totals, type Totals } from "@/lib/analytics/queries";
 import { conversionState, type ConversionState } from "@/lib/tracking/conversions";
 import { trackingUnavailable } from "@/lib/tracking/availability";
+import { fallbackTitle } from "@/lib/content-title";
 import { formatInZone } from "@/lib/time";
 import { log } from "@/lib/log";
 import { loadBranding, logoDataUri, parseClientBrand } from "./branding";
@@ -67,7 +68,7 @@ function scorecardRows(cur: Totals, prev: Totals, paid: Totals, hasData: boolean
 
 const postRows = (rows: Awaited<ReturnType<typeof topPosts>>, tz: string): PostRow[] =>
   rows.map((p) => ({
-    title: p.title || "Untitled post",
+    title: p.title || fallbackTitle({ at: p.publishedAt, timeZone: tz }),
     network: p.network,
     channelName: p.channelName,
     publishedAt: formatInZone(p.publishedAt, tz, { dateStyle: "medium" }),

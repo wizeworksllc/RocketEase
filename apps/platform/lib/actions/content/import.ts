@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { contentItem, postVariant } from "@/db/schema/content";
 import { audit } from "@/lib/audit";
+import { deriveTitle } from "@/lib/content-title";
 import { can } from "@/lib/authz";
 import { publishableChannels, summarizeItem } from "@/lib/content";
 import { checkRow, MAX_IMPORT_ROWS, parsePostsCsv, rowBlocked, type CheckedRow, type ImportChannel } from "@/lib/importing/csv";
@@ -38,11 +39,11 @@ const view = (r: CheckedRow): ImportRow => ({
   problems: r.problems.map((p) => ({ severity: p.severity, message: p.message, channelName: p.channelName })),
 });
 
-async function createDraftRow(ws: { id: string; organizationId: string }, r: CheckedRow, userId: string) {
+async function createDraftRow(ws: { id: string; organizationId: string; timeZone: string }, r: CheckedRow, userId: string) {
   const [row] = await db.transaction(async (tx) => {
     const [item] = await tx
       .insert(contentItem)
-      .values({ organizationId: ws.organizationId, workspaceId: ws.id, title: r.text.slice(0, 80) || "Imported post", sharedText: r.text, link: r.link, importNote: r.mediaUrls.length ? `Media from CSV (not fetched): ${r.mediaUrls.join(" ")}` : null, ownerUserId: userId, createdByUserId: userId })
+      .values({ organizationId: ws.organizationId, workspaceId: ws.id, title: deriveTitle(r.text, { timeZone: ws.timeZone }), sharedText: r.text, link: r.link, importNote: r.mediaUrls.length ? `Media from CSV (not fetched): ${r.mediaUrls.join(" ")}` : null, ownerUserId: userId, createdByUserId: userId })
       .returning({ id: contentItem.id });
     for (const channelId of r.channelIds)
       await tx.insert(postVariant).values({ organizationId: ws.organizationId, workspaceId: ws.id, contentItemId: item.id, channelId, firstComment: r.firstComment }).onConflictDoNothing();
@@ -87,7 +88,7 @@ export async function importPostsCsv(input: ImportPostsInput): Promise<ImportRes
     let created = 0;
     let scheduled = 0;
     for (const r of importable) {
-      const itemId = await createDraftRow({ id: workspaceId, organizationId: ctx.workspace.organizationId }, r, ctx.session.user.id);
+      const itemId = await createDraftRow({ id: workspaceId, organizationId: ctx.workspace.organizationId, timeZone: ctx.workspace.timezone }, r, ctx.session.user.id);
       created++;
       if (!mayPublish || !r.scheduledAtIso || new Date(r.scheduledAtIso) <= now) continue;
       const when = utcToZonedInput(new Date(r.scheduledAtIso), ctx.workspace.timezone);
