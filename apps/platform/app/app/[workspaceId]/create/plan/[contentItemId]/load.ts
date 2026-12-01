@@ -14,6 +14,8 @@ import { hasFeature } from "@/lib/features";
 import { buildCues, cueText } from "@/lib/media/captions/cues";
 import { tracksForAsset } from "@/lib/media/captions/store";
 import { acceptanceStatuses } from "@/lib/media/plan/acceptance";
+import { perJobCeiling } from "@/lib/media/ceiling";
+import { takeLengths } from "@/lib/media/plan/duration";
 import { starterPlan } from "@/lib/media/plan/starter";
 import { readPlan } from "@/lib/media/plan/schema";
 import type { AdPlan } from "@/lib/media/plan/types";
@@ -118,7 +120,7 @@ export async function loadPlanEditor(workspaceId: string, contentItemId: string)
       issues,
       voices: Array.isArray(voices) ? voices.filter((v) => v.usable).map((v) => ({ id: v.id, label: v.label, kind: v.kind })) : [],
       regenEnabled: canGenerate("scene_still") || canGenerate("hero_shot"),
-      takeSeconds: modelsAvailableFor("hero_shot")[0]?.io.outputs.duration?.allowed ?? [5, 10],
+      takeSeconds: takeLengths(modelsAvailableFor("hero_shot")[0], perJobCeiling()),
     },
   };
 }

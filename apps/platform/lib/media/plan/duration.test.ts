@@ -4,8 +4,9 @@
  * is reversible in spirit — the longer one brings the count straight back.
  */
 import { describe, expect, it } from "vitest";
+import { modelByKey } from "@rocketease/media";
 import { starterPlan } from "./starter";
-import { planShotDurations, plannedSeconds, reshapeShots } from "./duration";
+import { planShotDurations, plannedSeconds, reshapeShots, takeLengths } from "./duration";
 
 const KLING = [5, 10];
 
@@ -53,5 +54,27 @@ describe("reshapeShots", () => {
     const shorter = reshapeShots(p, [10, 5]);
     expect(shorter).toHaveLength(2);
     expect(plannedSeconds({ ...p, shots: shorter })).toBe(15);
+  });
+});
+
+describe("takeLengths", () => {
+  const kling4 = modelByKey("fal-kling-4-t2v")!;
+  const kling25 = modelByKey("fal-kling-25-pro-t2v")!;
+
+  it("offers the round lengths inside a model's range", () => {
+    expect(takeLengths(kling4, null)).toEqual([5, 10, 15]);
+  });
+
+  it("leaves out a take the per-job ceiling would refuse — 10 s of Kling 4.0 is $2.35", () => {
+    expect(takeLengths(kling4, 1.5)).toEqual([5]);
+    expect(takeLengths(kling4, 3)).toEqual([5, 10]);
+  });
+
+  it("keeps a model's fixed lengths", () => {
+    expect(takeLengths(kling25, 1.5)).toEqual([5, 10]);
+  });
+
+  it("falls back to the old default when nothing is routed", () => {
+    expect(takeLengths(undefined, 1.5)).toEqual([5, 10]);
   });
 });

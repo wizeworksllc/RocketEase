@@ -10,6 +10,7 @@
  * [10, 10, 2], and the 2s shot is generated as a 5s take and trimmed —
  * generation rounds up (shot-spec.ts), the plan does not lie about length.
  */
+import type { ModelDescriptor } from "@rocketease/media";
 import type { AdPlan, Shot } from "./types";
 import { overlayId } from "./starter";
 
@@ -59,3 +60,21 @@ export function reshapeShots(plan: AdPlan, segments: number[]): Shot[] {
 
 /** The plan's current video length — what the length buttons highlight. */
 export const plannedSeconds = (plan: AdPlan): number => plan.shots.reduce((sum, s) => sum + (s.durationSeconds ?? 0), 0);
+
+/** Take lengths a plan may cut into, before the per-job ceiling is applied. */
+const PREFERRED_TAKES = [5, 10, 15];
+
+/**
+ * The take lengths to offer for a model. A model with fixed lengths offers
+ * those; a model with a range offers the round lengths inside it. Either way,
+ * a take that would cost more than the per-job ceiling is left out — offering
+ * it would plan a video whose every take is refused at the last step.
+ */
+export function takeLengths(model: ModelDescriptor | undefined, perJobUsd: number | null): number[] {
+  const d = model?.io.outputs.duration;
+  if (!model || !d) return [5, 10];
+  const candidates = d.allowed ?? PREFERRED_TAKES.filter((n) => n >= d.min && n <= d.max);
+  const rate = model.cost.verified ? model.cost.amountUsd : null;
+  const affordable = rate === null || perJobUsd === null ? candidates : candidates.filter((n) => n * rate <= perJobUsd);
+  return affordable.length > 0 ? affordable : candidates.slice(0, 1);
+}

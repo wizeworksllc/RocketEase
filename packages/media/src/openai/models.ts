@@ -101,6 +101,10 @@ export const OPENAI_MODELS: ModelDescriptor[] = [
     // stay null - unlike the Azure entry below, which was verified today.
     terms: { commercialUse: true, indemnity: null, trainingOptOut: null, sourceUrl: TERMS },
     checkedAt: CHECKED_AT,
+    // OpenAI's deprecations page (read 2026-11-30): the direct API ends
+    // gpt-image-2 on 2027-02-10. Azure's deployment of the same weights is a
+    // separate entry with its own schedule.
+    retiredAt: "2027-02-10",
   },
   {
     key: "gpt-image-1",
