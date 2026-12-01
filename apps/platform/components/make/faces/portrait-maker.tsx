@@ -22,12 +22,12 @@ function NameIt({ data, p }: { data: PresentersData; p: PendingPortrait }) {
   return (
     <li className="flex flex-col gap-2 rounded-box border border-base-300 p-2">
       <span className="block aspect-9/16 w-full overflow-hidden rounded-field bg-base-200">{p.url && <img src={p.url} alt="Generated portrait" className="h-full w-full object-cover" />}</span>
-      <Input size="sm" aria-label="Presenter name" placeholder="Name, e.g. Maya" maxLength={80} value={label} onChange={(e) => setLabel(e.target.value)} />
+      <Input size="sm" aria-label="Face name" placeholder="Name, e.g. Maya" maxLength={80} value={label} onChange={(e) => setLabel(e.target.value)} />
       <NativeSelect size="sm" aria-label="Voice" value={voice} onChange={(e) => setVoice(e.target.value)}>
         <option value="">Voice: pick later</option>
         {data.voices.map((o) => <optgroup key={o.modelKey} label={o.label}>{o.voices.map((v) => <option key={v} value={`${o.modelKey}|${v}`}>{v}</option>)}</optgroup>)}
       </NativeSelect>
-      <Button size="sm" color="primary" onClick={save} disabled={pending || !label.trim()}>Save presenter</Button>
+      <Button size="sm" color="primary" onClick={save} disabled={pending || !label.trim()}>Save face</Button>
     </li>
   );
 }
@@ -47,8 +47,8 @@ export function PortraitMaker({ data }: { data: PresentersData }) {
   const { run, pending } = useActionFeedback();
   const [look, setLook] = useState("");
   return (
-    <section className="rounded-box border border-base-300 p-5" aria-label="Make a presenter">
-      <h2 className="text-base font-semibold">Make a presenter</h2>
+    <section className="rounded-box border border-base-300 p-5" aria-label="Make a face">
+      <h2 className="text-base font-semibold">Make a face with AI</h2>
       <p className="mt-1 text-xs text-secondary">Describe a person who does not exist. We make a portrait; you give it a name and a voice. Each portrait costs one image.</p>
       {data.canPortrait ? (
         <div className="mt-3 flex flex-col gap-2">

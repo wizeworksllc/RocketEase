@@ -14,9 +14,8 @@ import { presignGet } from "@/lib/storage";
 import { listPresenters } from "@/lib/ugc/presenters";
 import { PORTRAIT_KEY_PREFIX } from "@/lib/ugc/portrait";
 import { voiceOptions } from "@/lib/ugc/voices";
-import type { LibraryPick } from "@/components/ugc/types";
-import type { PendingPortrait, PresentersData } from "@/components/ugc/presenters/types";
-import { presenterCards } from "../[ugcId]/load";
+import type { PendingPortrait, PresentersData } from "@/components/make/faces/types";
+import { faceCards } from "../talking/[ugcId]/cards";
 
 const RECENT_MS = 30 * 24 * 3600 * 1000;
 /** A failure is news for a day, then clutter. */
@@ -43,29 +42,18 @@ async function portraits(workspaceId: string, used: Set<string>): Promise<Pendin
   return out;
 }
 
-async function pictures(workspaceId: string): Promise<LibraryPick[]> {
-  const rows = await db
-    .select({ id: asset.id, fileName: asset.fileName, kind: asset.kind, key: asset.storageKey })
-    .from(asset)
-    .where(and(eq(asset.workspaceId, workspaceId), eq(asset.kind, "image"), eq(asset.uploadStatus, "ready"), isNull(asset.deletedAt)))
-    .orderBy(desc(asset.createdAt))
-    .limit(60);
-  return Promise.all(rows.map(async (r) => ({ id: r.id, fileName: r.fileName, kind: "image" as const, url: await url(r.key) })));
-}
-
 export async function loadPresenters(workspaceId: string): Promise<PresentersData | null> {
   const ctx = await requireWorkspace(workspaceId);
   if (!(await hasFeature(ctx.workspace.organizationId, "media.generation"))) return null;
   const rows = await listPresenters(workspaceId);
   const used = new Set(rows.map((r) => r.portraitAssetId));
-  const [cards, pending, library] = await Promise.all([presenterCards(workspaceId, rows.filter((r) => !r.revokedAt), "organic"), portraits(workspaceId, used), pictures(workspaceId)]);
+  const [faces, pending] = await Promise.all([faceCards(workspaceId, rows, "organic"), portraits(workspaceId, used)]);
   return {
     workspaceId,
     isOwner: ctx.workspace.role === "owner",
-    presenters: cards,
+    faces,
     retired: rows.filter((r) => r.revokedAt).map((r) => ({ id: r.id, label: r.label, reason: r.revokedReason })),
     pending,
-    library,
     voices: voiceOptions(),
     canPortrait: canGenerate("scene_still"),
   };

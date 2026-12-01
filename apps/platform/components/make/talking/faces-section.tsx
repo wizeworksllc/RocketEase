@@ -55,7 +55,7 @@ export function FacesSection({ data, state }: { data: TalkingData; state: Talkin
       <h2 id="mk-faces" className="text-base font-semibold">2. Who says it?</h2>
       <div role="radiogroup" aria-label="Face" className="flex flex-wrap gap-3">
         {data.faces.map((f) => <Face key={f.id} face={f} on={f.id === state.presenterId} disabled={state.rendering} onPick={() => pick(f)} />)}
-        <AddFaceDialog data={data} onAdded={() => undefined} disabled={state.rendering} />
+        <AddFaceDialog workspaceId={data.workspaceId} isOwner={data.isOwner} disabled={state.rendering} />
       </div>
       {chosen && !chosen.usable && <p className="text-sm text-error" role="alert">{chosen.reason}</p>}
       <Voice data={data} state={state} />
