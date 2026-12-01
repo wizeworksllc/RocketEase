@@ -142,6 +142,15 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   silent. `lib/media/rights-merge.ts` takes the narrowest of EVERY ingredient across four
   independent axes (scope, expiry, licence, per-network clearance) — inheriting from one "base"
   asset gets three of them wrong. Still-vs-cut is routed from what the shots ARE, not a flag.
+- **UGC video** (M12.8, `docs/plans/m12.8-ugc.md`): a script is lines; each line is a TAKE found by
+  a content key (`lib/ugc/keys.ts`) and judged by `decideTake` — never stored — so making again
+  spends only on changed lines. **Every shot carries its own sound** (a lip-synced clip, or a cutaway
+  muxed with its line), and captions come from a separate track padded to each shot's EXACT
+  probed length. `ugc.advance` (media worker) re-queues itself until every take lands; every spend
+  goes through `createMediaJob`. **"Synthetic" is checked, never claimed**: only a text-only
+  portrait generated here (`portraitOrigin`); anything uploaded is a likeness, owner-only with full
+  consent. The presenter never speaks as a customer (FTC). The cut is an AdPlan accepted in the plan
+  editor, like any other.
 - **Grid** (M13, `docs/plans/m13-grid.md`): the profile page as the network renders it, per SURFACE
   (`lib/grid/layouts.ts` — observed and dated, `verified: false`; no API exposes pinned state, so
   order is by date and the page says so). **A move is a reschedule**: swapping tiles re-queues both

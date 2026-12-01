@@ -16,7 +16,7 @@ import sharp from "sharp";
 /** Paper-ish neutral, used only when a workspace has recorded no palette. */
 export const FALLBACK_PAD = "#ece6da";
 
-export type FitInput = { bytes: Buffer; width: number; height: number; padHex?: string };
+export type FitInput = { bytes: Buffer; width: number; height: number; padHex?: string; format?: "png" | "jpeg" };
 
 const HEX = /^#?([0-9a-f]{6})$/i;
 
@@ -33,10 +33,20 @@ export function padColour(hex: string | undefined): { r: number; g: number; b: n
  * PNG rather than JPEG because this is one frame that will be re-encoded by the
  * model anyway, and a generation loses nothing to being handed clean pixels.
  */
-export async function fitReference({ bytes, width, height, padHex }: FitInput): Promise<Buffer> {
-  return sharp(bytes)
-    .resize({ width, height, fit: "contain", background: padColour(padHex) })
-    .flatten({ background: padColour(padHex) })
-    .png()
-    .toBuffer();
+export async function fitReference({ bytes, width, height, padHex, format = "png" }: FitInput): Promise<Buffer> {
+  const fitted = sharp(bytes).resize({ width, height, fit: "contain", background: padColour(padHex) }).flatten({ background: padColour(padHex) });
+  return (format === "jpeg" ? fitted.jpeg({ quality: 92, mozjpeg: true }) : fitted.png()).toBuffer();
+}
+
+/**
+ * Vendors take references inline, capped near 4 MB. A PHOTO as a 1080x1920
+ * PNG passes that (a portrait measured 4.3 MB on 2026-11-30); as a JPEG it is
+ * a few hundred KB, so a fitted PNG over this falls back to JPEG.
+ */
+export const INLINE_REFERENCE_BYTES = 3 * 1024 * 1024;
+
+export async function fitForInline(input: Omit<FitInput, "format">): Promise<{ bytes: Buffer; mimeType: "image/png" | "image/jpeg" }> {
+  const png = await fitReference(input);
+  if (png.byteLength <= INLINE_REFERENCE_BYTES) return { bytes: png, mimeType: "image/png" };
+  return { bytes: await fitReference({ ...input, format: "jpeg" }), mimeType: "image/jpeg" };
 }

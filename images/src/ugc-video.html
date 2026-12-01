@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UGC video</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --black:#0a0a0a; --g50:#fafafa; --g100:#f5f5f5; --g200:#e5e5e5; --g300:#d4d4d4; --g500:#737373; --g600:#525252; --g700:#404040; --ok:#15803d; --warn:#b45309; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Inter, system-ui, sans-serif; color: var(--black); background: #fff; width: 1440px; display: grid; grid-template-columns: 256px 1fr; min-height: 1180px; }
+  .side { background: var(--black); color: #e5e5e5; padding: 20px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+  .side .brand { font-weight: 700; color: #fff; font-size: 17px; padding: 0 8px; margin-bottom: 16px; }
+  .side .ws { border: 1px solid #262626; border-radius: 10px; padding: 8px 10px; margin-bottom: 18px; font-size: 13px; color: #fff; font-weight: 600; }
+  .side .ws small { display: block; color: #a3a3a3; font-weight: 400; }
+  .side .it { padding: 8px 10px; border-radius: 6px; font-weight: 500; }
+  .side .it.on { background: #262626; color: #fff; }
+  .main { padding: 28px 32px; }
+  .crumbs { font-size: 13px; color: var(--g600); }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6px; }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { font-size: 14px; color: var(--g600); margin-top: 4px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 6px; font-size: 14px; font-weight: 600; border: 1px solid var(--g300); background: #fff; color: var(--black); }
+  .btn.primary { background: var(--black); border-color: var(--black); color: #fff; }
+  .btn.sm { height: 30px; font-size: 13px; padding: 0 10px; font-weight: 500; }
+  .cols { display: grid; grid-template-columns: 1fr 380px; gap: 24px; margin-top: 24px; align-items: start; }
+  .card { border: 1px solid var(--g200); border-radius: 14px; padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  .card h2 { font-size: 16px; font-weight: 600; }
+  .card .hint { font-size: 12px; color: var(--g600); margin-top: 4px; line-height: 1.45; }
+  .field { margin-top: 14px; }
+  .label { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+  .input { border: 1px solid var(--g300); border-radius: 6px; padding: 9px 12px; font-size: 14px; }
+  .line { display: grid; grid-template-columns: 28px 1fr 150px; gap: 12px; border: 1px solid var(--g200); border-radius: 10px; padding: 12px; margin-top: 10px; align-items: start; }
+  .line .n { font-size: 12px; color: var(--g600); padding-top: 9px; text-align: center; }
+  .line .text { border: 1px solid var(--g300); border-radius: 6px; padding: 9px 12px; font-size: 14px; line-height: 1.45; min-height: 44px; }
+  .line .meta { font-size: 11px; color: var(--g600); margin-top: 6px; display: flex; gap: 10px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--g300); border-radius: 6px; overflow: hidden; font-size: 12px; font-weight: 600; }
+  .seg span { padding: 7px 0; text-align: center; }
+  .seg .on { background: var(--black); color: #fff; }
+  .pick { margin-top: 8px; border: 1px dashed var(--g300); border-radius: 6px; padding: 8px; font-size: 12px; color: var(--g600); display: flex; gap: 8px; align-items: center; }
+  .thumb { width: 36px; height: 64px; border-radius: 4px; background: var(--g200); flex: none; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .face { border: 1px solid var(--g200); border-radius: 10px; padding: 6px; font-size: 12px; font-weight: 600; }
+  .face.on { border: 2px solid var(--black); }
+  .face .img { height: 120px; border-radius: 6px; background: linear-gradient(#d4d4d4, #a3a3a3); margin-bottom: 6px; }
+  .face small { display: block; font-weight: 400; color: var(--g600); }
+  .select { border: 1px solid var(--g300); border-radius: 6px; padding: 9px 12px; font-size: 14px; display: flex; justify-content: space-between; }
+  .kv { display: flex; justify-content: space-between; font-size: 13px; margin-top: 8px; }
+  .kv b { font-weight: 600; }
+  .steps { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .steps div { display: flex; justify-content: space-between; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .wait { color: var(--g600); font-weight: 600; }
+  .phone { margin-top: 12px; width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; background: #171717; position: relative; overflow: hidden; }
+  .phone .cap { position: absolute; left: 20px; right: 20px; bottom: 26%; text-align: center; color: #fff; font-weight: 700; font-size: 22px; line-height: 1.2; text-shadow: 0 0 6px #000; }
+  .phone .play { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 999px; background: rgb(255 255 255 / 0.9); }
+  .note { font-size: 12px; color: var(--g600); margin-top: 10px; line-height: 1.45; }
+  .ai { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+</style>
+</head>
+<body>
+  <aside class="side">
+    <div class="brand">RocketEase</div>
+    <div class="ws">WizeLens<small>WizeWorks</small></div>
+    <div class="it">Home</div><div class="it">Calendar</div><div class="it">Grid</div><div class="it on">Create</div><div class="it">Inbox</div><div class="it">Campaigns</div><div class="it">Analytics</div><div class="it">Content</div><div class="it">Brand</div><div class="it">Approvals</div>
+  </aside>
+  <main class="main">
+    <div class="crumbs">Create › UGC videos</div>
+    <div class="head">
+      <div><h1>Find the slow query in two minutes</h1><p class="sub">UGC video · 6 lines · about 24 seconds · not made yet</p></div>
+      <div class="row"><span class="btn">Presenters</span><span class="btn">Save</span></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <section class="card">
+          <h2>Draft the script with AI</h2>
+          <p class="hint">The draft replaces the lines below. Read every line before you make the video. A presenter never speaks as a customer.</p>
+          <div class="field"><div class="label">What are you selling?</div><div class="input">WizeLens: see every request, query and error in one trace, so you find why the app is slow.</div></div>
+          <div class="ai field">
+            <div><div class="label">Who is it for?</div><div class="input">Developers on small teams</div></div>
+            <div><div class="label">Angle · length</div><div class="select">Problem and fix · 30 s <span>▾</span></div></div>
+          </div>
+          <div class="field"><span class="btn sm">Draft script</span></div>
+        </section>
+
+        <section class="card">
+          <h2>Script</h2>
+          <p class="hint">On camera: the presenter says it. Cutaway: a picture or clip from your library shows while the line is said.</p>
+          <div class="line"><div class="n">1</div><div><div class="text">Your app is slow and nobody can tell you why.</div><div class="meta"><span>about 4 s</span><span>Hook · said to camera</span></div></div><div class="seg"><span class="on">On camera</span><span>Cutaway</span></div></div>
+          <div class="line"><div class="n">2</div><div><div class="text">The logs say everything is fine. The users say otherwise.</div><div class="meta"><span>about 4 s</span></div></div><div class="seg"><span class="on">On camera</span><span>Cutaway</span></div></div>
+          <div class="line"><div class="n">3</div><div><div class="text">WizeLens puts every request, query and error into one trace.</div><div class="meta"><span>about 4 s</span></div><div class="pick"><div class="thumb"></div>trace-view.png · slow push-in <span class="btn sm" style="margin-left:auto">Change</span></div></div><div class="seg"><span>On camera</span><span class="on">Cutaway</span></div></div>
+          <div class="line"><div class="n">4</div><div><div class="text">You click the slow request and the slow query is right there.</div><div class="meta"><span>about 5 s</span></div><div class="pick"><div class="thumb"></div>slow-query.mp4 <span class="btn sm" style="margin-left:auto">Change</span></div></div><div class="seg"><span>On camera</span><span class="on">Cutaway</span></div></div>
+          <div class="line"><div class="n">5</div><div><div class="text">No sampling, so the one bad request is not the one you lost.</div><div class="meta"><span>about 4 s</span></div></div><div class="seg"><span class="on">On camera</span><span>Cutaway</span></div></div>
+          <div class="line"><div class="n">6</div><div><div class="text">Try it free on your own app this week.</div><div class="meta"><span>about 3 s</span><span>Call to action</span></div></div><div class="seg"><span class="on">On camera</span><span>Cutaway</span></div></div>
+          <div class="field row"><span class="btn sm">+ Add line</span><span class="note" style="margin:0">12 lines at most · under 60 seconds in total</span></div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <h2>Presenter</h2>
+          <div class="faces">
+            <div class="face on"><div class="img"></div>Maya<small>Synthetic</small></div>
+            <div class="face"><div class="img"></div>Jordan<small>Synthetic</small></div>
+            <div class="face"><div class="img"></div>Brandon<small>Real person · consent to 2027-06</small></div>
+          </div>
+          <div class="field"><div class="label">Voice</div><div class="select">ElevenLabs v4 · Jessica <span>▾</span></div></div>
+          <div class="field"><div class="label">Use</div><div class="select">Organic posts and ads <span>▾</span></div></div>
+        </section>
+
+        <section class="card">
+          <h2>Make the video</h2>
+          <div class="kv"><span>Length</span><b>about 24 s</b></div>
+          <div class="kv"><span>On camera</span><b>4 lines · about 15 s</b></div>
+          <div class="kv"><span>Estimated cost</span><b>about 190 credits</b></div>
+          <p class="note">Charged per take. Lines you have not changed are reused, not paid for again.</p>
+          <div class="field"><span class="btn primary" style="width:100%;justify-content:center">Make video</span></div>
+        </section>
+
+        <section class="card">
+          <h2>Takes</h2>
+          <div class="steps">
+            <div><span>1 · voice, on camera</span><span class="ok">✓ Done</span></div>
+            <div><span>2 · voice, on camera</span><span class="ok">✓ Done</span></div>
+            <div><span>3 · voice, cutaway</span><span class="ok">✓ Done</span></div>
+            <div><span>4 · voice, cutaway</span><span class="ok">✓ Done</span></div>
+            <div><span>5 · on camera</span><span class="wait">◌ Rendering</span></div>
+            <div><span>6 · on camera</span><span class="wait">◌ Rendering</span></div>
+          </div>
+          <div class="phone"><div class="play"></div><div class="cap">THE SLOW QUERY IS RIGHT THERE</div></div>
+          <div class="field row"><span class="btn sm">Download</span><span class="btn sm">Open in plan editor</span></div>
+          <p class="note">AI-generated presenter. The post is labelled as AI content when you publish.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

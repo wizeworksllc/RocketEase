@@ -75,6 +75,7 @@ const audioSchema = z.object({
 const captionPlanSchema = z.object({
   burnIn: z.boolean().default(true),
   language: z.string().trim().min(1).max(20).default("en"),
+  sourceAssetId: id.optional(),
 });
 
 const variantAxisSchema = z.object({

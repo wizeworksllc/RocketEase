@@ -14,7 +14,7 @@ import type { MediaAdapter } from "../adapter";
 import { estimate } from "../cost";
 import { MediaError, type GenerationSpec, type MediaJobState, type RawOutput } from "../types";
 import { DEFAULT_VOICE, SPEECH_MODELS, SPEECH_VOICES, type SpeechVoice } from "./models";
-import { normalizeWords, textFromWords, type Transcript } from "../transcribe";
+import { normalizeWords, textFromWords, type TranscribeRequest, type Transcript } from "../transcribe";
 import { speak, transcribeAudio, type SpeechConfig } from "./transport";
 
 const attempted = new Set<string>();
@@ -30,7 +30,8 @@ const config = (): SpeechConfig | null => {
 
 /** A stock voice, or a refusal naming the ones that exist. */
 export function voiceFor(spec: GenerationSpec): SpeechVoice {
-  const asked = spec.voiceId;
+  // voiceId is a platform consent row; the vendor reads its own voice name.
+  const asked = spec.vendorVoice;
   if (!asked) return DEFAULT_VOICE;
   if (!(SPEECH_VOICES as readonly string[]).includes(asked)) {
     throw new MediaError(`No such voice "${asked}". This model reads in ${SPEECH_VOICES.join(", ")}.`, { category: "validation" });
@@ -40,6 +41,36 @@ export function voiceFor(spec: GenerationSpec): SpeechVoice {
 
 /** What we were billed for: the characters we sent, counted here. */
 export const charactersOf = (spec: GenerationSpec): number => spec.prompt.trim().length;
+
+/**
+ * Word timings for captions.
+ *
+ * A SEPARATE deployment from the voice, on the same account: whisper is the
+ * model where word-level timestamps are documented, and it is quota'd per
+ * request rather than per token. Absent that deployment this is simply not
+ * offered, and the transcribe handler falls through to the next adapter
+ * rather than failing.
+ */
+async function transcribe(req: TranscribeRequest): Promise<Transcript> {
+  const c = config();
+  const deployment = process.env.AZURE_OPENAI_TRANSCRIBE_DEPLOYMENT;
+  if (!c || !deployment) throw new MediaError("Transcription is not configured.", { category: "unconfigured" });
+
+  const raw = await transcribeAudio(c, deployment, { bytes: req.bytes, mimeType: req.mimeType, language: req.language });
+  // Seconds on the wire, milliseconds everywhere in this codebase.
+  const words = normalizeWords(
+    (raw.words ?? []).map((w) => ({ text: w.word ?? "", startMs: Math.round((w.start ?? 0) * 1000), endMs: Math.round((w.end ?? 0) * 1000) })),
+  );
+  const transcript: Transcript = {
+    language: raw.language ?? req.language ?? "und",
+    // Derived from the words, never the vendor's separate text field: the
+    // words are what the captions are built from, so the two cannot drift.
+    text: words.length ? textFromWords(words) : (raw.text ?? "").trim(),
+    words,
+    durationSeconds: raw.duration,
+  };
+  return transcript;
+}
 
 export function speechAdapter(): MediaAdapter {
   return {
@@ -79,35 +110,7 @@ export function speechAdapter(): MediaAdapter {
       return [{ bytes: bytes.audio, claimedMimeType: "audio/mpeg" }];
     },
 
-    /**
-     * Word timings for captions.
-     *
-     * A SEPARATE deployment from the voice, on the same account: whisper is the
-     * model where word-level timestamps are documented, and it is quota'd per
-     * request rather than per token. Absent that deployment this is simply not
-     * offered, and the transcribe handler falls through to the next adapter
-     * rather than failing.
-     */
-    async transcribe(req) {
-      const c = config();
-      const deployment = process.env.AZURE_OPENAI_TRANSCRIBE_DEPLOYMENT;
-      if (!c || !deployment) throw new MediaError("Transcription is not configured.", { category: "unconfigured" });
-
-      const raw = await transcribeAudio(c, deployment, { bytes: req.bytes, mimeType: req.mimeType, language: req.language });
-      // Seconds on the wire, milliseconds everywhere in this codebase.
-      const words = normalizeWords(
-        (raw.words ?? []).map((w) => ({ text: w.word ?? "", startMs: Math.round((w.start ?? 0) * 1000), endMs: Math.round((w.end ?? 0) * 1000) })),
-      );
-      const transcript: Transcript = {
-        language: raw.language ?? req.language ?? "und",
-        // Derived from the words, never the vendor's separate text field: the
-        // words are what the captions are built from, so the two cannot drift.
-        text: words.length ? textFromWords(words) : (raw.text ?? "").trim(),
-        words,
-        durationSeconds: raw.duration,
-      };
-      return transcript;
-    },
+    transcribe,
 
     async reconcile(idempotencyKey) {
       if (!attempted.has(idempotencyKey)) return null;

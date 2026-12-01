@@ -52,8 +52,9 @@ function rejectionFor(m: ModelDescriptor, spec: GenerationSpec, policy: RoutingP
   if (spec.aspect && m.io.outputs.aspects.length && !m.io.outputs.aspects.includes(spec.aspect)) {
     return `it renders ${m.io.outputs.aspects.join(", ")}, not ${spec.aspect}`;
   }
-  const refs = spec.references?.filter((r) => r.role !== "source" && r.role !== "driving").length ?? 0;
+  const refs = spec.references?.filter((r) => r.role !== "source" && r.role !== "driving" && r.role !== "speech").length ?? 0;
   if (refs > 0 && (m.io.inputs.referenceImages?.max ?? 0) === 0) return "it takes no reference images";
+  if (spec.references?.some((r) => r.role === "speech") && !m.io.inputs.referenceAudio) return "it takes no speech audio";
   if (spec.references?.some((r) => r.role === "source") && !m.io.inputs.sourceVideo) return "it cannot edit existing footage";
   if (spec.references?.some((r) => r.role === "driving") && !m.io.inputs.drivingPerformance) return "it takes no driving performance";
   if (spec.count && spec.count > m.io.outputs.count.max) return `it returns at most ${m.io.outputs.count.max} per request`;

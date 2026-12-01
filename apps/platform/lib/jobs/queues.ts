@@ -70,6 +70,8 @@ export type JobPayloads = {
   "media.transcribe": { assetId: string; language?: string; force?: boolean };
   /** Candidate cover frames for a video (Grid's cover picker), spaced across the clip. */
   "asset.frames": { assetId: string; count?: number };
+  /** One step of a UGC video: start the takes that are due, or make the cut. Re-queues itself. */
+  "ugc.advance": { ugcId: string };
 };
 
 export type MediaRenderPayload =
@@ -151,6 +153,9 @@ export const QUEUES: Record<JobName, QueuePolicy> = {
   // — so the handler reconciles against that row before calling a vendor again,
   // which makes an ordinary retry safe without a stately queue.
   "media.transcribe": { ...STANDARD, retryLimit: 3, expireInSeconds: 1800, role: "media" },
+  // Every spend inside it is keyed, so a retry finds the takes already paid for.
+  // `stately` keeps one step per video in flight; 30 minutes covers the final cut.
+  "ugc.advance": { policy: "stately", retryLimit: 2, retryDelay: 30, retryBackoff: true, expireInSeconds: 1800, role: "media" },
 };
 
 export const JOB_NAMES = Object.keys(QUEUES) as JobName[];

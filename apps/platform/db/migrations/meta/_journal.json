@@ -260,6 +260,13 @@
       "when": 1795931713574,
       "tag": "0036_auth_issuer_optional",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796085920534,
+      "tag": "0037_ugc_video",
+      "breakpoints": true
     }
   ]
 }

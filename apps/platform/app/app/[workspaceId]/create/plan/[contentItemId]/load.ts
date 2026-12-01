@@ -33,6 +33,7 @@ const referencedAssetIds = (plan: AdPlan): string[] => {
   for (const s of plan.shots) if (s.assetId) ids.add(s.assetId);
   if (plan.audio?.voiceoverAssetId) ids.add(plan.audio.voiceoverAssetId);
   if (plan.audio?.musicAssetId) ids.add(plan.audio.musicAssetId);
+  if (plan.captions?.sourceAssetId) ids.add(plan.captions.sourceAssetId);
   return [...ids];
 };
 
@@ -65,6 +66,20 @@ async function loadCues(voiceoverAssetId: string | undefined, language: string):
   return buildCues(track.words).map((c) => ({ startMs: c.startMs, endMs: c.endMs, text: cueText(c) }));
 }
 
+/**
+ * Keyed by STORAGE KEY — the render spec's logo locator carries the key,
+ * not the role (brand logos are objects, not assets: lib/media/locator.ts).
+ */
+async function logoUrlsOf(kit: Awaited<ReturnType<typeof loadBrandKit>>): Promise<Record<string, string>> {
+  const logoUrls: Record<string, string> = {};
+  for (const logo of kit?.visual?.logos ?? []) {
+    if (!logo.key) continue;
+    const url = await presignGet(logo.key).catch(() => null);
+    if (url) logoUrls[logo.key] = url;
+  }
+  return logoUrls;
+}
+
 export type EditorLoad = { kind: "ok"; data: EditorData } | { kind: "no_feature" } | { kind: "not_found" };
 
 export async function loadPlanEditor(workspaceId: string, contentItemId: string): Promise<EditorLoad> {
@@ -94,15 +109,7 @@ export async function loadPlanEditor(workspaceId: string, contentItemId: string)
   const issues = review && !("error" in review) ? review.issues : [];
   const statuses = review && !("error" in review) ? review.statuses : [];
 
-  // Keyed by STORAGE KEY — the render spec's logo locator carries the key,
-  // not the role (brand logos are objects, not assets: lib/media/locator.ts).
-  const logoUrls: Record<string, string> = {};
-  for (const logo of kit?.visual?.logos ?? []) {
-    if (!logo.key) continue;
-    const url = await presignGet(logo.key).catch(() => null);
-    if (url) logoUrls[logo.key] = url;
-  }
-
+  const logoUrls = await logoUrlsOf(kit);
   const voices = await listWorkspaceVoices(workspaceId);
   return {
     kind: "ok",
@@ -114,7 +121,7 @@ export async function loadPlanEditor(workspaceId: string, contentItemId: string)
       kit,
       assets: await loadAssets(workspaceId, referencedAssetIds(plan)),
       logoUrls,
-      cues: await loadCues(plan.audio?.voiceoverAssetId, plan.captions?.language ?? "en"),
+      cues: await loadCues(plan.captions?.sourceAssetId ?? plan.audio?.voiceoverAssetId, plan.captions?.language ?? "en"),
       statuses,
       acceptance: acceptanceStatuses(plan, kit),
       issues,

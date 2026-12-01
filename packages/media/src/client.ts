@@ -9,3 +9,4 @@ export { MODELS, modelByKey, modelLabel, modelsForJob, availableModels, describe
 export { routeJob, isRouted, type RoutingPolicy, type RoutingResult, type RoutingRejection } from "./routing";
 export { estimate, quantityFor, parseRates, totalEstimate } from "./cost";
 export * from "./transcribe";
+export { STOCK_VOICES, stockVoicesFor, isStockVoice } from "./voices";

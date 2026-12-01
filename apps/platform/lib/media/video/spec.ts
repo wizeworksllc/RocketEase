@@ -52,6 +52,9 @@ export type SourceDuration = (assetId: string) => number | null;
  * after the trim; the default. Each step is a fact before the one after it is a
  * guess.
  */
+/** asset.duration_seconds is Math.round of the probe: at most half a second off. */
+const ROUNDING_MS = 500;
+
 export function layOutShots(shots: Shot[], sourceMs: SourceDuration): AssemblyShot[] {
   const out: AssemblyShot[] = [];
   let offsetMs = 0;
@@ -69,8 +72,11 @@ export function layOutShots(shots: Shot[], sourceMs: SourceDuration): AssemblySh
       DEFAULT_SHOT_MS;
 
     // Never ask for more than the source has: ffmpeg would silently hold the
-    // last frame, which reads as a freeze rather than as an error.
-    const durationMs = Math.round(remaining === null ? wanted : Math.min(wanted, remaining));
+    // last frame, which reads as a freeze rather than as an error. Source
+    // lengths are stored in WHOLE seconds, so an exact trimDurationMs that
+    // passes the rounded figure by less than the rounding is believed.
+    const rounding = remaining !== null && shot.trimDurationMs != null && wanted > remaining && wanted - remaining < ROUNDING_MS;
+    const durationMs = Math.round(remaining === null || rounding ? wanted : Math.min(wanted, remaining));
     if (durationMs <= 0) continue;
 
     out.push({ shotId: shot.id, assetId: shot.assetId, trimStartMs, durationMs, offsetMs });

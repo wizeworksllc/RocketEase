@@ -43,7 +43,7 @@ describe("voices", () => {
   });
 
   it("refuses an unknown voice by NAMING the ones that exist", () => {
-    expect(() => voiceFor(spec({ voiceId: "morgan" }))).toThrow(/alloy, echo, fable/);
+    expect(() => voiceFor(spec({ vendorVoice: "morgan" }))).toThrow(/alloy, echo, fable/);
   });
 });
 
