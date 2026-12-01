@@ -76,6 +76,9 @@ export type UgcBrief = { product: string; audience: string; angle: string; secon
 /** Burned-in captions for one video: on or off, and how they look. */
 export type UgcCaptions = { on: boolean; look: CaptionLook };
 
+/** This video's end card. Null: the brand's (on or off as set in Brand). `cta` null: the brand's line. */
+export type UgcEndCard = { on: boolean; cta: string | null };
+
 export const ugcVideo = pgTable(
   "ugc_video",
   {
@@ -90,6 +93,7 @@ export const ugcVideo = pgTable(
     brief: jsonb("brief").$type<UgcBrief | null>(),
     /** Null means the brand's default look, captions on. */
     captions: jsonb("captions").$type<UgcCaptions | null>(),
+    endCard: jsonb("end_card").$type<UgcEndCard | null>(),
     /** Who may see the finished ad. Paid needs paid-scope consent. */
     usage: text("usage").$type<"organic" | "paid">().notNull().default("organic"),
     state: text("state").$type<UgcState>().notNull().default("draft"),

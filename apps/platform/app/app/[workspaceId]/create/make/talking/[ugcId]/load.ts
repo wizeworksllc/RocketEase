@@ -10,7 +10,9 @@ import { aiConfigured } from "@/lib/ai/client";
 import { aiUsageSummary } from "@/lib/ai/usage/meter";
 import { loadBrandKit } from "@/lib/brand/load";
 import { hasFeature } from "@/lib/features";
+import { readBrandKit } from "@/lib/brand/read";
 import { brandCaptionLook } from "@/lib/media/captions/look";
+import { END_CARD_FADE_MS, readEndCard } from "@/lib/media/end-card/settings";
 import { canGenerate, modelsAvailableFor } from "@/lib/media/jobs";
 import { requireWorkspace } from "@/lib/session";
 import { listPresenters } from "@/lib/ugc/presenters";
@@ -47,6 +49,7 @@ export async function loadTalking(workspaceId: string, ugcId: string): Promise<T
     faceCards(workspaceId, presenters, row.usage), libraryPicks(workspaceId), lineStatuses(row, face), cutOf(row.contentItemId), credits(workspaceId), brandBrief(workspaceId),
     db.select({ settings: workspace.settings }).from(workspace).where(eq(workspace.id, workspaceId)),
   ]);
+  const card = readEndCard(ws?.settings, readBrandKit(ws?.settings ?? {}));
   return {
     kind: "ok",
     data: {
@@ -55,6 +58,8 @@ export async function loadTalking(workspaceId: string, ugcId: string): Promise<T
       presenterId: row.presenterId, voiceModelKey: row.voiceModelKey, vendorVoice: row.vendorVoice, usage: row.usage,
       brief: row.brief ?? null, brandBrief: brief,
       captions: row.captions ?? { on: true, look: brandCaptionLook(ws?.settings) },
+      endCard: row.endCard ?? { on: card.on, cta: null },
+      brandEndCard: { cta: card.cta, holdSeconds: card.holdMs / 1000, totalSeconds: (END_CARD_FADE_MS + card.holdMs) / 1000 },
       faces, voices: voiceOptions(), library, statuses,
       estimate: estimateUgc(row.lines, row.voiceModelKey, modelsAvailableFor("performance")[0]?.key ?? null),
       credits: budget, cut, contentItemId: row.contentItemId,

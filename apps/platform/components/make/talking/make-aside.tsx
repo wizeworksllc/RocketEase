@@ -58,11 +58,13 @@ export function MakeAside({ data, state }: { data: TalkingData; state: TalkingSt
     if (stock) { state.setPresenterId(stock.id); if (stock.voice) state.setVoice(stock.voice); }
   };
   const faceLines = state.lines.filter((l) => l.speaker === "presenter" || !l.cutawayAssetId).length;
+  const card = state.endCard.on ? data.brandEndCard.totalSeconds : 0;
   return (
     <aside aria-label="Make it" className="flex flex-col gap-3 self-start rounded-box border border-base-300 p-5 xl:sticky xl:top-6">
       <h2 className="text-base font-semibold">Ready to make</h2>
-      <Row k="Length">about {data.estimate.seconds} s</Row>
+      <Row k="Length">about {Math.round(data.estimate.seconds + card)} s</Row>
       <Row k="Face on screen">{faceLines} {faceLines === 1 ? "line" : "lines"} · about {data.estimate.cameraSeconds} s</Row>
+      <Row k="End card">{card ? `${data.brandEndCard.holdSeconds} s · no cost` : "Off"}</Row>
       <Row k="Cost">{data.estimate.credits === null ? <MissingValue reason="This deployment has no credit rate for these models yet." /> : `about ${n(data.estimate.credits)} credits`}</Row>
       <CreditsBar data={data} />
       {list.map((p) => <ProblemCard key={p.title} p={p} onFix={onFix} pending={state.pending} />)}

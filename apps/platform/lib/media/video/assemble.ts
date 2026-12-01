@@ -15,6 +15,7 @@ import { FFMPEG_UNAVAILABLE, MediaToolError, ffmpegPath, run, toolsAvailable } f
 import { probeBuffer } from "@/lib/media/probe";
 import { withScratch } from "@/lib/media/scratch";
 import { buildAudioGraph, isSilent, videoNormalizeFilter } from "./audio";
+import { endCardGraph, endCardInputArgs, padAudio, type EndCardClip } from "./end-card";
 import type { AssemblySpec } from "./spec";
 
 /** A long assembly is a long render. Fifteen minutes, then it dies. */
@@ -33,6 +34,8 @@ export type AssembleInput = {
   overlay?: Buffer;
   /** ASS subtitles to burn in. */
   ass?: string;
+  /** Held after the last shot, with no captions on it. */
+  endCard?: EndCardClip;
 };
 
 export type AssembleResult =
@@ -79,7 +82,7 @@ async function concat(dir: string, files: string[]) {
 type FinalPass = { args: string[]; notes: string[] };
 
 /** Build the last pass: overlay, captions, audio mix. Input order decides labels. */
-function finalPassArgs(input: AssembleInput, hasBodyAudio: boolean): FinalPass {
+function finalPassArgs(input: AssembleInput, hasBodyAudio: boolean, bodyMs: number): FinalPass {
   const notes: string[] = [];
   const args = ["-hide_banner", "-nostdin", "-y", "-i", "body.mp4"];
   let next = 1;
@@ -90,6 +93,8 @@ function finalPassArgs(input: AssembleInput, hasBodyAudio: boolean): FinalPass {
   if (voIndex !== null) args.push("-i", `vo${input.voiceover!.extension}`);
   const musicIndex = input.music ? next++ : null;
   if (musicIndex !== null) args.push("-i", `music${input.music!.extension}`);
+  const cardIndex = input.endCard ? next++ : null;
+  if (cardIndex !== null) args.push(...endCardInputArgs(input.endCard!, bodyMs, input.spec.fps));
 
   const chains: string[] = [];
   let videoLabel = "0:v";
@@ -101,17 +106,31 @@ function finalPassArgs(input: AssembleInput, hasBodyAudio: boolean): FinalPass {
     chains.push(`[${videoLabel}]subtitles=subs.ass[vout]`);
     videoLabel = "vout";
   }
+  const card = cardIndex !== null ? endCardGraph(videoLabel, cardIndex, bodyMs, input.endCard!) : null;
+  if (card) {
+    chains.push(...card.chains);
+    videoLabel = card.videoLabel;
+  }
 
   const audio = buildAudioGraph(
     { body: hasBodyAudio ? "0:a" : undefined, voiceover: voIndex === null ? undefined : `${voIndex}:a`, music: musicIndex === null ? undefined : `${musicIndex}:a` },
     { duckDb: input.spec.audio.duckDb, musicGainDb: input.spec.audio.musicGainDb, targetLufs: input.spec.targetLufs },
   );
-  if (!isSilent(audio)) chains.push(audio.filter);
-  else notes.push("This cut has no audio at all — no shot carried sound and no voice-over or music was added.");
+  let audioLabel: string | null = null;
+  if (!isSilent(audio)) {
+    chains.push(audio.filter);
+    audioLabel = audio.outLabel;
+  } else notes.push("This cut has no audio at all — no shot carried sound and no voice-over or music was added.");
+  if (audioLabel && card) {
+    const pad = padAudio(audioLabel);
+    chains.push(pad.chain);
+    audioLabel = pad.label;
+  }
 
   if (chains.length) args.push("-filter_complex", chains.join(";"));
   args.push("-map", chains.length && videoLabel !== "0:v" ? `[${videoLabel}]` : "0:v");
-  if (!isSilent(audio)) args.push("-map", `[${audio.outLabel}]`);
+  if (audioLabel) args.push("-map", `[${audioLabel}]`);
+  if (card) args.push("-t", (card.totalMs / 1000).toFixed(3));
 
   args.push(
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
@@ -135,6 +154,7 @@ export async function assembleVideo(input: AssembleInput): Promise<AssembleResul
     const notes: string[] = [];
     const files: string[] = [];
     let hasBodyAudio = false;
+    let bodyMs = 0;
 
     try {
       for (const [i, shot] of input.spec.shots.entries()) {
@@ -145,6 +165,7 @@ export async function assembleVideo(input: AssembleInput): Promise<AssembleResul
         }
         const segment = await writeSegment(dir, i, clip, shot, input.spec);
         files.push(segment.file);
+        bodyMs += shot.durationMs;
         hasBodyAudio = hasBodyAudio || segment.hadAudio;
       }
       if (!files.length) return { ok: false, reason: "None of this plan's clips could be read." };
@@ -154,8 +175,9 @@ export async function assembleVideo(input: AssembleInput): Promise<AssembleResul
       if (input.ass) await writeFile(join(dir, "subs.ass"), input.ass, "utf8");
       if (input.voiceover) await writeFile(join(dir, `vo${input.voiceover.extension}`), input.voiceover.bytes);
       if (input.music) await writeFile(join(dir, `music${input.music.extension}`), input.music.bytes);
+      if (input.endCard) await writeFile(join(dir, "card.png"), input.endCard.png);
 
-      const pass = finalPassArgs(input, hasBodyAudio);
+      const pass = finalPassArgs(input, hasBodyAudio, bodyMs);
       await run(ffmpegPath(), pass.args, { cwd: dir, timeoutMs: ASSEMBLE_TIMEOUT_MS });
 
       return { ok: true, bytes: await readFile(join(dir, "out.mp4")), mimeType: "video/mp4", extension: ".mp4", notes: [...notes, ...pass.notes] };

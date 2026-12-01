@@ -117,6 +117,7 @@ export const adPlanSchema = z.object({
   acceptances: z.array(acceptanceSchema).max(20).default([]),
   audio: audioSchema.optional(),
   captions: captionPlanSchema.optional(),
+  endCard: z.object({ cta: z.string().trim().max(32).optional() }).optional(),
 });
 
 export type AdPlanInput = z.input<typeof adPlanSchema>;

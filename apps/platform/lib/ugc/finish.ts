@@ -16,7 +16,9 @@ import { db } from "@/db";
 import { asset, type Asset } from "@/db/schema/assets";
 import { contentItem } from "@/db/schema/content";
 import { ugcVideo, type UgcLine, type UgcVideo } from "@/db/schema/ugc";
+import { loadWorkspaceSettings } from "@/lib/brand/load";
 import { assemblePlanVariant } from "@/lib/media/assembly-job";
+import { readEndCard, videoEndCard } from "@/lib/media/end-card/settings";
 import { upsertCaptionTrack } from "@/lib/media/captions/store";
 import { probeBuffer } from "@/lib/media/probe";
 import { mergeRights } from "@/lib/media/rights-merge";
@@ -156,7 +158,8 @@ async function speechTrack(ctx: Ctx, takes: Measured[], shots: CutShot[]): Promi
  */
 async function savePlan(ctx: Ctx, shots: CutShot[], speech: Speech): Promise<string> {
   const v = ctx.video;
-  const plan = buildUgcPlan({ title: v.title, shots, captionSourceAssetId: speech.assetId, language: speech.language, captions: v.captions });
+  const endCard = videoEndCard(v.endCard, readEndCard(await loadWorkspaceSettings(v.workspaceId), null));
+  const plan = buildUgcPlan({ title: v.title, shots, captionSourceAssetId: speech.assetId, language: speech.language, captions: v.captions, endCard });
   const text = v.lines.map((l) => l.text.trim()).join(" ");
   if (v.contentItemId) {
     const [kept] = await db.update(contentItem).set({ adPlan: plan, updatedAt: new Date() }).where(and(eq(contentItem.id, v.contentItemId), eq(contentItem.workspaceId, v.workspaceId), eq(contentItem.status, "draft"), isNull(contentItem.deletedAt))).returning({ id: contentItem.id });

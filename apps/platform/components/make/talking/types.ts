@@ -1,5 +1,5 @@
 /* Data the "Person talking" screens receive. Plain values only: no keys, no rows. */
-import type { UgcBrief, UgcCaptions, UgcLine, UgcState } from "@/db/schema/ugc";
+import type { UgcBrief, UgcCaptions, UgcEndCard, UgcLine, UgcState } from "@/db/schema/ugc";
 import type { LineStatus, UgcEstimate } from "@/lib/ugc/status";
 import type { VoiceOption } from "@/lib/ugc/voices";
 
@@ -37,6 +37,9 @@ export type TalkingData = {
   /** What the brand kit says the business is, to start the brief with. */
   brandBrief: string;
   captions: UgcCaptions;
+  /** This video's end card, and the brand's line and length it falls back to. */
+  endCard: UgcEndCard;
+  brandEndCard: { cta: string; holdSeconds: number; totalSeconds: number };
   faces: FaceCard[];
   voices: VoiceOption[];
   library: LibraryPick[];

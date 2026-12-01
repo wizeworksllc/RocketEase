@@ -18,6 +18,7 @@ import { toAss } from "@/lib/media/captions/ass";
 import { brandCaptionStyle } from "@/lib/media/captions/brand-style";
 import { buildCues } from "@/lib/media/captions/cues";
 import { fingerprint } from "@/lib/media/compose/fingerprint";
+import { endCardClip } from "@/lib/media/end-card/clip";
 import { renderOverlayLayer } from "@/lib/media/compose/render";
 import { resolveRenderSpec } from "@/lib/media/compose/spec";
 import { readPlan } from "@/lib/media/plan/schema";
@@ -139,7 +140,8 @@ export async function assemblePlanVariant(input: AssemblyInput): Promise<Assembl
   const renderSpec = resolveRenderSpec({ variant, placement, kit });
   const overlay = renderSpec.texts.length || renderSpec.logos.length ? await renderOverlayLayer(renderSpec) : null;
   const ass = await captionsFor({ workspaceId: item.workspaceId, plan, spec: canvas, kit });
-  const result = await assembleVideo({ spec, clips: await clipsFor(spec, assets), voiceover: await fetchClip(audio?.voiceoverAssetId ? assets.get(audio.voiceoverAssetId) : undefined), music: await fetchClip(audio?.musicAssetId ? assets.get(audio.musicAssetId) : undefined), overlay: overlay?.bytes, ass });
+  const endCard = await endCardClip({ workspaceId: item.workspaceId, plan, placement, kit });
+  const result = await assembleVideo({ spec, clips: await clipsFor(spec, assets), voiceover: await fetchClip(audio?.voiceoverAssetId ? assets.get(audio.voiceoverAssetId) : undefined), music: await fetchClip(audio?.musicAssetId ? assets.get(audio.musicAssetId) : undefined), overlay: overlay?.bytes, ass, endCard });
   if (!result.ok) return { error: result.reason };
 
   const assetId = await writeDerivedAsset({
@@ -152,11 +154,11 @@ export async function assemblePlanVariant(input: AssemblyInput): Promise<Assembl
     kind: "video",
     width: spec.canvas.width,
     height: spec.canvas.height,
-    durationSeconds: Math.round(spec.totalMs / 1000),
+    durationSeconds: Math.round((spec.totalMs + (endCard ? endCard.fadeMs + endCard.holdMs : 0)) / 1000),
     fileName: `ad-${placement}-${variant.id.replace(/[^a-z0-9]+/gi, "-")}${result.extension}`,
     altText: renderSpec.texts.map((t) => t.text).join(". ") || null,
     action: `assembled for ${canvas.label}`,
-    extraChain: overlay ? ["type composited from the brand kit"] : [],
+    extraChain: [...(overlay ? ["type composited from the brand kit"] : []), ...(endCard ? ["end card composited from the brand kit"] : [])],
   });
   await recordRender(item.id, { placement, variantId: variant.id, assetId, fingerprint: fingerprint(renderSpec) });
   return { assetId, notes: [...notes, ...result.notes] };

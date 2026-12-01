@@ -3,6 +3,7 @@
 /* "Person talking", start to finish on one page: brief, face, script, captions, and the Make column. */
 import { BriefSection } from "./brief-section";
 import { CaptionsSection } from "./captions-section";
+import { EndCardSection } from "./end-card-section";
 import { FacesSection } from "./faces-section";
 import { MakeAside } from "./make-aside";
 import { ScriptSection } from "./script-section";
@@ -18,6 +19,7 @@ export function TalkingEditor({ data, state }: { data: TalkingData; state: Talki
         <FacesSection data={data} state={state} />
         <ScriptSection data={data} state={state} />
         <CaptionsSection state={state} portraitUrl={face?.portraitUrl ?? null} />
+        <EndCardSection data={data} state={state} />
       </div>
       <MakeAside data={data} state={state} />
     </div>

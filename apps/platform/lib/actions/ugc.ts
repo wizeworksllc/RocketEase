@@ -51,6 +51,7 @@ const saveSchema = base.extend({
   lines: z.array(lineSchema).max(MAX_LINES),
   brief: z.object({ product: z.string().trim().max(1200), audience: z.string().trim().max(300).default(""), angle: z.string().max(40).default("problem_solution"), seconds: z.coerce.number().int().min(5).max(60) }).nullable().optional(),
   captions: z.object({ on: z.boolean(), look: z.unknown() }).optional(),
+  endCard: z.object({ on: z.boolean(), cta: z.string().trim().max(32).nullable() }).optional(),
 });
 
 /** The row, in this workspace, or null. */
@@ -101,6 +102,7 @@ export async function saveUgcVideo(input: z.input<typeof saveSchema>): Promise<A
         title: videoTitle(d.title, titleSource(row.lines, row.brief), titleSource(d.lines, d.brief === undefined ? row.brief : d.brief)), presenterId: d.presenterId, voiceModelKey: d.voiceModelKey, vendorVoice: d.vendorVoice, usage: d.usage, lines: d.lines,
         ...(d.brief !== undefined ? { brief: d.brief } : {}),
         ...(d.captions ? { captions: { on: d.captions.on, look: readCaptionLook(d.captions.look) } } : {}),
+        ...(d.endCard ? { endCard: { on: d.endCard.on, cta: d.endCard.cta || null } } : {}),
         updatedAt: new Date(),
       })
       .where(eq(ugcVideo.id, row.id));

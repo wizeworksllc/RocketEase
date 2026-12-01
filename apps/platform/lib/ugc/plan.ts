@@ -11,7 +11,7 @@ import { UGC_PLACEMENTS } from "./rules";
 
 export type CutShot = { lineId: string; text: string; assetId: string; ms: number; onCamera: boolean };
 
-export function buildUgcPlan(input: { title: string; shots: CutShot[]; captionSourceAssetId: string | null; language: string; captions?: UgcCaptions | null }): AdPlan {
+export function buildUgcPlan(input: { title: string; shots: CutShot[]; captionSourceAssetId: string | null; language: string; captions?: UgcCaptions | null; endCard?: { cta?: string } | null }): AdPlan {
   const captions = input.captions ?? { on: true, look: DEFAULT_CAPTION_LOOK };
   const shots: Shot[] = input.shots.map((c) => ({
     id: `ugc-${c.lineId}`,
@@ -37,6 +37,7 @@ export function buildUgcPlan(input: { title: string; shots: CutShot[]; captionSo
     acceptances: [],
     audio: { ...DEFAULT_AUDIO },
     captions: { burnIn: captions.on, look: captions.look, language: input.language, ...(input.captionSourceAssetId ? { sourceAssetId: input.captionSourceAssetId } : {}) },
+    ...(input.endCard ? { endCard: input.endCard } : {}),
   };
 }
 
