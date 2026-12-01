@@ -45,7 +45,7 @@ export async function writeUgcScript(input: z.input<typeof schema>): Promise<Act
       kind: "generate_video",
     });
     if ("error" in res) return fail(res.error);
-    const script = readUgcScript(res.text);
+    const script = readUgcScript(res.text, brief.seconds);
     if (!script) return fail(AI_UNAVAILABLE);
 
     await db.update(ugcVideo).set({ title: script.title, lines: script.lines, brief, updatedAt: new Date() }).where(eq(ugcVideo.id, row.id));

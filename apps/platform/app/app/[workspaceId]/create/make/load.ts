@@ -2,6 +2,7 @@
  * Loader for "Make with AI" › Picture and Video: what is offered here, what
  * it costs in credits, the brand's brief, library photos, and a job's result.
  */
+import { notStockPortrait } from "@/lib/ugc/stock-filter";
 import "server-only";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
@@ -26,7 +27,7 @@ async function photos(workspaceId: string) {
   const rows = await db
     .select({ id: asset.id, fileName: asset.fileName, key: asset.storageKey })
     .from(asset)
-    .where(and(eq(asset.workspaceId, workspaceId), eq(asset.kind, "image"), eq(asset.uploadStatus, "ready"), isNull(asset.deletedAt)))
+    .where(and(eq(asset.workspaceId, workspaceId), eq(asset.kind, "image"), eq(asset.uploadStatus, "ready"), isNull(asset.deletedAt), notStockPortrait(workspaceId)))
     .orderBy(desc(asset.createdAt))
     .limit(24);
   return Promise.all(rows.map(async (r) => ({ id: r.id, fileName: r.fileName, kind: "image" as const, url: await presignGet(r.key).catch(() => null) })));

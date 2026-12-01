@@ -22,6 +22,7 @@ import { probeBuffer } from "@/lib/media/probe";
 import { mergeRights } from "@/lib/media/rights-merge";
 import { writeDerivedAsset } from "@/lib/media/render-store";
 import { captionsFor } from "@/lib/media/voice/captions";
+import { scriptWords, type LineSpan } from "./caption-words";
 import { getObjectBuffer } from "@/lib/storage";
 import { joinSpeech, makeCutaway, type Piece } from "./media";
 import { sameRun, stillRunning, type RunToken } from "./run";
@@ -110,6 +111,12 @@ async function cutaway(ctx: Ctx, take: Measured): Promise<CutShot | { error: str
   return { lineId: take.line.id, text: take.line.text, assetId, ms: take.voiceMs, onCamera: false };
 }
 
+/** Where each line sits on the joined track: shots are padded end to end. */
+function spansOf(shots: CutShot[]): LineSpan[] {
+  let at = 0;
+  return shots.map((s) => ({ id: s.lineId, text: s.text, startMs: at, endMs: (at += s.ms) }));
+}
+
 /** One track, timed to the picture, transcribed for captions. Captions degrade; they never block. */
 type Speech = { assetId: string; language: string };
 
@@ -135,7 +142,8 @@ async function speechTrack(ctx: Ctx, takes: Measured[], shots: CutShot[]): Promi
 
   const caption = await captionsFor({ bytes: joined.bytes, mimeType: "audio/mpeg", source: FRAME, registry: buildRegistry(), workspaceId: ctx.video.workspaceId });
   if (caption) {
-    await upsertCaptionTrack({ ...ctx.actor, assetId, language: caption.language, source: "generated", words: caption.words, text: caption.words.map((w) => w.text).join(" ") });
+    const words = scriptWords(caption.words, spansOf(shots));
+    await upsertCaptionTrack({ ...ctx.actor, assetId, language: caption.language, source: "generated", words, text: words.map((w) => w.text).join(" ") });
   }
   // The plan reads the track back by language, so it takes the transcriber's word for it.
   return { assetId, language: caption?.language ?? "en" };

@@ -1,4 +1,5 @@
 import "server-only";
+import { notStockPortrait } from "@/lib/ugc/stock-filter";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { ComposerAsset, ComposerChannel, ComposerItem, ComposerProps } from "@/components/composer";
 import { db } from "@/db";
@@ -62,7 +63,7 @@ export async function loadComposer(ctx: WorkspaceContext, sp: CreateSearch, base
 }
 
 async function loadAssets(workspaceId: string): Promise<ComposerAsset[]> {
-  const rows = await db.select().from(asset).where(and(eq(asset.workspaceId, workspaceId), isNull(asset.deletedAt), eq(asset.uploadStatus, "ready"), inArray(asset.kind, ["image", "video"]))).orderBy(desc(asset.createdAt)).limit(200);
+  const rows = await db.select().from(asset).where(and(eq(asset.workspaceId, workspaceId), isNull(asset.deletedAt), eq(asset.uploadStatus, "ready"), inArray(asset.kind, ["image", "video"]), notStockPortrait(workspaceId))).orderBy(desc(asset.createdAt)).limit(200);
   const rends = rows.length ? await db.select().from(assetRendition).where(and(inArray(assetRendition.assetId, rows.map((a) => a.id)), eq(assetRendition.kind, "thumb"))) : [];
   return Promise.all(
     rows.map(async (a) => {

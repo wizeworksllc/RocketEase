@@ -2,6 +2,7 @@
  * The pieces of the "Person talking" page that read storage: face cards,
  * library thumbnails and the finished cut, each with a presigned URL.
  */
+import { notStockPortrait } from "@/lib/ugc/stock-filter";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { asset } from "@/db/schema/assets";
@@ -44,7 +45,7 @@ export async function libraryPicks(workspaceId: string): Promise<LibraryPick[]> 
   const rows = await db
     .select({ id: asset.id, fileName: asset.fileName, kind: asset.kind, key: asset.storageKey })
     .from(asset)
-    .where(and(eq(asset.workspaceId, workspaceId), inArray(asset.kind, ["image", "video"]), eq(asset.uploadStatus, "ready"), isNull(asset.deletedAt)))
+    .where(and(eq(asset.workspaceId, workspaceId), inArray(asset.kind, ["image", "video"]), eq(asset.uploadStatus, "ready"), isNull(asset.deletedAt), notStockPortrait(workspaceId)))
     .orderBy(desc(asset.createdAt))
     .limit(40);
   return Promise.all(rows.map(async (r) => ({ id: r.id, fileName: r.fileName, kind: r.kind as LibraryPick["kind"], url: await url(r.key) })));
