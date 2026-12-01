@@ -14,6 +14,7 @@ const KIND_LABEL: Record<AiUsageKind, string> = {
   caption: "Captions",
   repurpose: "Repurposed posts",
   reply: "Reply suggestions",
+  title: "Post titles",
   generate_post: "Generated posts",
   generate_ad: "Generated ads",
   generate_image: "Generated images",

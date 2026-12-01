@@ -11,14 +11,16 @@ import { HashtagSets } from "./hashtag-sets";
 import { AiCaption } from "./ai-caption";
 import { DisclosureSection } from "./disclosure";
 import { TikTokSection } from "./tiktok-section";
+import { TitleField } from "./title-field";
+import { YouTubeSection } from "./youtube-section";
 import { EMPTY_OVERRIDE, type ComposerChannel } from "./types";
 import type { ComposerState } from "./use-composer";
 import { lightboxMedia, NETWORK_LABEL } from "./types";
 import { Hint } from "@/components/shared/hint";
 
-type Props = { s: ComposerState; channels: ComposerChannel[]; workspaceId: string; onPickMedia: () => void };
+type Props = { s: ComposerState; channels: ComposerChannel[]; workspaceId: string; itemId: string; onPickMedia: () => void };
 
-export function PrimaryContent({ s, channels, workspaceId, onPickMedia }: Props) {
+export function PrimaryContent({ s, channels, workspaceId, itemId, onPickMedia }: Props) {
   const [tab, setTab] = useState("shared");
   const [advanced, setAdvanced] = useState(false);
   const shared = tab === "shared" || !s.customize;
@@ -26,6 +28,7 @@ export function PrimaryContent({ s, channels, workspaceId, onPickMedia }: Props)
     <section className="rounded-box border border-base-300" aria-labelledby="primary-h">
       <div className="px-5 pt-5">
         <h2 id="primary-h" className="text-base font-semibold">Primary content</h2>
+        <div className="mt-4"><TitleField s={s} workspaceId={workspaceId} itemId={itemId} /><YouTubeSection s={s} /></div>
         <ChannelRow s={s} channels={channels} workspaceId={workspaceId} onCustomize={(v) => { s.setCustomize(v); if (!v) setTab("shared"); }} />
         {s.customize && s.selected.length > 0 && <OverrideTabs s={s} tab={tab} setTab={setTab} />}
       </div>
@@ -42,7 +45,6 @@ export function PrimaryContent({ s, channels, workspaceId, onPickMedia }: Props)
         <button type="button" className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold" onClick={() => setAdvanced((v) => !v)} aria-expanded={advanced}>Advanced options <span className="text-secondary/70">{advanced ? "▴" : "▾"}</span></button>
         {advanced && (
           <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5"><Label htmlFor="title">Internal title</Label><Input id="title" value={s.title} onChange={(e) => s.setTitle(e.target.value)} placeholder="How this post appears in the calendar" /></div>
             <div className="flex flex-col gap-1.5"><Label htmlFor="link">Link</Label><Input id="link" type="url" value={s.link} onChange={(e) => s.setLink(e.target.value)} placeholder="https://" /></div>
           </div>
         )}

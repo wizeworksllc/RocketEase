@@ -6,6 +6,7 @@ import { workspacePath } from "@/lib/nav";
 import { NetMark } from "../../net-mark";
 import { PlayBadge, useMediaLightbox } from "../../shared/media-lightbox";
 import { LivePreview } from "../live-preview";
+import { TitleField } from "../title-field";
 import { lightboxMedia, NETWORK_LABEL, type Approval, type ComposerChannel, type Method, type Reviewer } from "../types";
 import type { ComposerState } from "../use-composer";
 
@@ -42,15 +43,18 @@ export function ChannelStep({ s, channels, workspaceId }: { s: ComposerState; ch
   );
 }
 
-export function TextStep({ s }: { s: ComposerState }) {
+export function TextStep({ s, workspaceId, itemId }: { s: ComposerState; workspaceId: string; itemId: string }) {
   const textMax = Math.min(...s.selectedChannels.map((c) => c.textMax ?? Infinity), 63_206);
   return (
-    <Section title="Post caption" aside={<span className={s.text.length > textMax ? "font-semibold text-error" : ""}>{s.text.length.toLocaleString()} / {Number.isFinite(textMax) ? textMax.toLocaleString() : "∞"}</span>}>
-      <Textarea value={s.text} onChange={(e) => s.setText(e.target.value)} rows={8} placeholder="What do you want to say?" className="w-full text-base leading-relaxed" aria-label="Post caption" autoFocus />
-      <div className="flex items-center gap-2"><button type="button" className="rounded-field border border-base-300 px-2 py-1 text-xs" onClick={() => s.setText((t) => (t.endsWith(" ") || t === "" ? t + "#" : t + " #"))}># Hashtag</button></div>
-      <Input type="url" size="sm" value={s.link} onChange={(e) => s.setLink(e.target.value)} placeholder="Link (optional) https://" aria-label="Link" />
-      {s.issues.length > 0 && <ul className="flex flex-col gap-1 text-xs">{s.issues.map((i, n) => (<li key={n} className={i.severity === "error" ? "text-error" : "text-secondary"}>{i.message}</li>))}</ul>}
-    </Section>
+    <div className="flex flex-col gap-4">
+      <TitleField s={s} workspaceId={workspaceId} itemId={itemId} />
+      <Section title="Post caption" aside={<span className={s.text.length > textMax ? "font-semibold text-error" : ""}>{s.text.length.toLocaleString()} / {Number.isFinite(textMax) ? textMax.toLocaleString() : "∞"}</span>}>
+        <Textarea value={s.text} onChange={(e) => s.setText(e.target.value)} rows={8} placeholder="What do you want to say?" className="w-full text-base leading-relaxed" aria-label="Post caption" autoFocus />
+        <div className="flex items-center gap-2"><button type="button" className="rounded-field border border-base-300 px-2 py-1 text-xs" onClick={() => s.setText((t) => (t.endsWith(" ") || t === "" ? t + "#" : t + " #"))}># Hashtag</button></div>
+        <Input type="url" size="sm" value={s.link} onChange={(e) => s.setLink(e.target.value)} placeholder="Link (optional) https://" aria-label="Link" />
+        {s.issues.length > 0 && <ul className="flex flex-col gap-1 text-xs">{s.issues.map((i, n) => (<li key={n} className={i.severity === "error" ? "text-error" : "text-secondary"}>{i.message}</li>))}</ul>}
+      </Section>
+    </div>
   );
 }
 

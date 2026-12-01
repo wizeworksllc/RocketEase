@@ -110,7 +110,7 @@ export async function validateVariant(item: ContentItem, v: PostVariant): Promis
     issues.push(...(await publishRightsIssues(item.workspaceId, ch.id, r.assetIds, v.scheduledAt)));
     try {
       const adapter = getAdapter(ch.provider);
-      issues.push(...adapter.validate(toDescriptor(ch), { format: v.format, text: r.text, media, link: r.link, firstComment: r.firstComment, settings: v.settings, disclosure: toDisclosureInput(item.syntheticMedia) }));
+      issues.push(...adapter.validate(toDescriptor(ch), { format: v.format, title: item.title, text: r.text, media, link: r.link, firstComment: r.firstComment, settings: v.settings, disclosure: toDisclosureInput(item.syntheticMedia) }));
       const draft = draftIssue(ch.network, v.settings);
       if (draft) issues.push(draft);
       const required = readRequireAiDisclosure(settings);

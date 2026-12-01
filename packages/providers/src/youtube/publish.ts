@@ -16,11 +16,20 @@ export const TITLE_MAX = 100;
 type VideoRow = { id?: string; snippet?: { title?: string; description?: string; publishedAt?: string }; status?: { uploadStatus?: string; privacyStatus?: string; publishAt?: string; rejectionReason?: string } };
 type Settings = { title?: string; privacy?: "public" | "unlisted" | "private"; publishAt?: string; categoryId?: string; tags?: string[]; madeForKids?: boolean; notifySubscribers?: boolean };
 
-/** Title defaults to the first line of the body text; YouTube rejects an empty title. */
-export function titleFor(req: PublishRequest): string {
+export const FALLBACK_TITLE = "Untitled";
+export type TitleSource = "youtube" | "post" | "text" | "none";
+
+/** Where the title comes from: a YouTube-only title, the post's title, then the text's first line. */
+export function titleSource(req: Pick<PublishRequest, "title" | "text" | "settings">): { source: TitleSource; title: string } {
   const s = (req.settings ?? {}) as Settings;
-  const first = (s.title ?? req.text.split("\n")[0] ?? "").trim();
-  return (first || "Untitled").slice(0, TITLE_MAX);
+  const candidates: [TitleSource, string | undefined][] = [["youtube", s.title], ["post", req.title], ["text", req.text.split("\n").find((l) => l.trim())]];
+  for (const [source, value] of candidates) if (value?.trim()) return { source, title: value.trim() };
+  return { source: "none", title: FALLBACK_TITLE };
+}
+
+/** YouTube rejects an empty title and one over TITLE_MAX characters. */
+export function titleFor(req: Pick<PublishRequest, "title" | "text" | "settings">): string {
+  return titleSource(req).title.slice(0, TITLE_MAX);
 }
 
 export function videoBody(req: PublishRequest) {

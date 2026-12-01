@@ -12,7 +12,7 @@ import { form, httpJson } from "../http";
 import { probe } from "../health";
 import { validateAgainstCapabilities } from "../validate";
 import { capsFor, googleAuthorizeUrl, googleTokenCall, isShortEligible, OAUTH_REVOKE, SCOPES, yt } from "./client";
-import { findPublication, publicationStatus, publish, TITLE_MAX, titleFor } from "./publish";
+import { findPublication, publicationStatus, publish, TITLE_MAX, titleSource } from "./publish";
 import { fetchInbox, findReply, hideItem, reply } from "./inbox";
 import { fetchInsights } from "./insights";
 
@@ -43,22 +43,19 @@ async function myChannels(cred: Credential): Promise<ChannelDescriptor[]> {
 /** Title/Shorts rules the generic capability validator cannot express. */
 function youtubeIssues(req: Omit<PublishRequest, "idempotencyKey">): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  const title = titleFor(req as PublishRequest);
-  if (title === "Untitled") issues.push({ severity: "warning", code: "title_missing", message: `YouTube needs a title; the first line of your text is used (max ${TITLE_MAX} characters).`, field: "text" });
+  const { source, title } = titleSource(req);
+  if (source === "none") issues.push({ severity: "warning", code: "title_missing", message: `YouTube needs a title. Give the post a title; YouTube uses it (max ${TITLE_MAX} characters).`, field: "settings" });
+  else if (title.length > TITLE_MAX) issues.push({ severity: "warning", code: "title_too_long", message: `YouTube titles stop at ${TITLE_MAX} characters; the ${source === "youtube" ? "YouTube" : "post"} title is cut to fit.`, field: source === "text" ? "text" : "settings" });
   const video = req.media.find((m) => m.mimeType.startsWith("video/"));
   if (req.format === "reel" && video && !isShortEligible(video.durationSeconds, video.width, video.height))
     issues.push({ severity: "error", code: "shorts_aspect_ratio", message: "A Short must be 3 minutes or shorter and square or vertical (width ≤ height).", field: "media" });
   return issues;
 }
 
-export function createYouTubeProvider(cfg: ProviderConfig): ProviderAdapter {
-  const provider: ProviderAdapter = {
-    key: "youtube",
-    displayName: "YouTube",
-    networks: ["youtube"],
-    accessSummary: ["See the YouTube channel you choose", "Upload videos and Shorts to that channel", "Read and reply to comments on your videos", "Read your channel and video analytics"],
-    defaultScopes: DEFAULT_SCOPES,
+type GoogleAuth = Pick<ProviderAdapter, "authorizationUrl" | "exchangeCode" | "refresh" | "revoke">;
 
+function googleAuth(cfg: ProviderConfig): GoogleAuth {
+  return {
     /** access_type=offline + prompt=consent is what makes Google return a refresh token. */
     authorizationUrl({ state, redirectUri, scopes: extra }: AuthorizeParams) {
       return googleAuthorizeUrl({ clientId: cfg.clientId, redirectUri, state, scopes: [...DEFAULT_SCOPES, ...(extra ?? [])] });
@@ -83,6 +80,17 @@ export function createYouTubeProvider(cfg: ProviderConfig): ProviderAdapter {
     async revoke(cred) {
       await httpJson(OAUTH_REVOKE, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form({ token: cred.refreshToken ?? cred.accessToken }) }).catch(() => undefined);
     },
+  };
+}
+
+export function createYouTubeProvider(cfg: ProviderConfig): ProviderAdapter {
+  const provider: ProviderAdapter = {
+    key: "youtube",
+    displayName: "YouTube",
+    networks: ["youtube"],
+    accessSummary: ["See the YouTube channel you choose", "Upload videos and Shorts to that channel", "Read and reply to comments on your videos", "Read your channel and video analytics"],
+    defaultScopes: DEFAULT_SCOPES,
+    ...googleAuth(cfg),
 
     listChannels: (cred) => myChannels(cred),
 

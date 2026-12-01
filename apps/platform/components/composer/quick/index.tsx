@@ -22,7 +22,7 @@ export function QuickCompose(props: ComposerProps) {
   const [step, setStep] = useState(item.channelIds.length ? 1 : 0);
   const [picker, setPicker] = useState(false);
   const last = step === STEPS.length - 1;
-  const nextDisabled = (step === 0 && s.selected.length === 0) || (step === 1 && !s.text.trim() && s.assetIds.length === 0);
+  const nextDisabled = (step === 0 && s.selected.length === 0) || (step === 1 && ((!s.text.trim() && s.assetIds.length === 0) || Boolean(s.titleError)));
   const blocking = s.issues.filter((i) => i.severity === "error");
 
   return (
@@ -44,7 +44,7 @@ export function QuickCompose(props: ComposerProps) {
       {s.submitError && (<Alert color="error" role="alert"><AlertContent>{s.submitError}</AlertContent></Alert>)}
 
       {step === 0 && <ChannelStep s={s} channels={channels} workspaceId={workspaceId} />}
-      {step === 1 && <TextStep s={s} />}
+      {step === 1 && <TextStep s={s} workspaceId={workspaceId} itemId={item.id} />}
       {step === 2 && <MediaStep s={s} onPick={() => setPicker(true)} />}
       {step === 3 && <ScheduleStep s={s} channels={channels} approval={approval} reviewers={reviewers} timezone={timezone} canPublish={canPublish} />}
 

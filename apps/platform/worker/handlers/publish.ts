@@ -61,7 +61,7 @@ async function tryPublish(conn: Parameters<typeof loadCredential>[0], ch: Parame
     const cover = await coverForPublish(v.settings, r.assetIds);
     l.info("publishing", { format: v.format, media: media.length, coverOffsetMs: cover?.offsetMs ?? null });
     try {
-      const result = await adapter.publish(cred, descriptor, { idempotencyKey: v.idempotencyKey, format: v.format, text: r.text, media, cover, link: r.link, firstComment: r.firstComment, settings: v.settings, disclosure: toDisclosureInput(item.syntheticMedia) });
+      const result = await adapter.publish(cred, descriptor, { idempotencyKey: v.idempotencyKey, format: v.format, title: item.title, text: r.text, media, cover, link: r.link, firstComment: r.firstComment, settings: v.settings, disclosure: toDisclosureInput(item.syntheticMedia) });
       return { result, failure: null, retryable: false };
     } catch (e) {
       if (!(e instanceof ProviderError && e.ambiguous)) throw e;
