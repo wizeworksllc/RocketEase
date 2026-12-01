@@ -17,7 +17,8 @@ import { canGenerate, modelsAvailableFor } from "@/lib/media/jobs";
 import { requireWorkspace } from "@/lib/session";
 import { listPresenters } from "@/lib/ugc/presenters";
 import { ensureStockFaces } from "@/lib/ugc/stock-faces";
-import { estimateUgc, lineStatuses } from "@/lib/ugc/status";
+import { estimateUgc } from "@/lib/ugc/estimate";
+import { lineStatuses } from "@/lib/ugc/status";
 import { voiceOptions } from "@/lib/ugc/voices";
 import type { Credits, TalkingData } from "@/components/make/talking/types";
 import { cutOf, faceCards, libraryPicks } from "./cards";
@@ -61,7 +62,7 @@ export async function loadTalking(workspaceId: string, ugcId: string): Promise<T
       endCard: row.endCard ?? { on: card.on, cta: null },
       brandEndCard: { cta: card.cta, holdSeconds: card.holdMs / 1000, totalSeconds: (END_CARD_FADE_MS + card.holdMs) / 1000 },
       faces, voices: voiceOptions(), library, statuses,
-      estimate: estimateUgc(row.lines, row.voiceModelKey, modelsAvailableFor("performance")[0]?.key ?? null),
+      estimate: estimateUgc(row.lines, row.voiceModelKey, modelsAvailableFor("performance")[0]?.key ?? null, statuses),
       credits: budget, cut, contentItemId: row.contentItemId,
       isOwner: ctx.workspace.role === "owner",
       aiReady: aiConfigured(), canPerform: canGenerate("performance"), canPortrait: canGenerate("scene_still"),
