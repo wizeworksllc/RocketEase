@@ -119,6 +119,9 @@ export const LOGO_LABEL: Record<LogoRole, string> = {
   favicon: "Favicon / avatar",
 };
 
+/** "Mono on dark" is a light logo, so it is shown on a dark tile. */
+export const showsOnDark = (role: LogoRole) => role === "mono_dark";
+
 export const SWATCH_LABEL: Record<SwatchRole, string> = {
   primary: "Primary",
   secondary: "Secondary",

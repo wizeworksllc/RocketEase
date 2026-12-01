@@ -1,6 +1,6 @@
 import { OverviewCard, OverviewEmpty } from "@/components/overview-card";
 import { brandPath } from "@/lib/brand/sections";
-import { LOGO_LABEL, type Visual } from "@/lib/brand/types";
+import { LOGO_LABEL, showsOnDark, type Visual } from "@/lib/brand/types";
 import type { AssetView, LogoView } from "@/lib/brand/view-types";
 import { Meta, plural } from "./chip";
 
@@ -19,7 +19,7 @@ export function LogosCard({ workspaceId, logos }: Base & { logos: LogoView[] }) 
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {shown.map((l) => (
               <li key={l.role} className="flex flex-col gap-1">
-                <span className={`flex h-16 items-center justify-center rounded-field p-2 ${l.role === "mono_light" ? "bg-neutral" : "bg-base-200"}`}>
+                <span className={`flex h-16 items-center justify-center rounded-field p-2 ${showsOnDark(l.role) ? "bg-neutral" : "bg-base-200"}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={l.url} alt={`${LOGO_LABEL[l.role]} logo`} className="max-h-12 max-w-full" />
                 </span>
