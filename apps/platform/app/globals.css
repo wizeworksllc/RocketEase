@@ -29,7 +29,8 @@
   --radius-selector: 0.375rem;
   --radius-field: 0.5rem;
   --radius-box: 0.875rem;
-  --size-field: 0.3rem;
+  /* 0.24rem: a default button is 38px, the size btn-sm was at 0.3rem. Scales every field size. */
+  --size-field: 0.24rem;
   --border: 1px;
   --depth: 0;
   --duration: 200ms;
