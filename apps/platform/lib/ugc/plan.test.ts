@@ -1,3 +1,4 @@
+import { DEFAULT_CAPTION_LOOK } from "@/lib/media/plan/types";
 import { describe, expect, it, vi } from "vitest";
 import { parsePlan } from "@/lib/media/plan/schema";
 import { cutawayArgs, speechArgs } from "./media";
@@ -29,10 +30,16 @@ describe("buildUgcPlan", () => {
   });
 
   it("burns captions from the padded speech track, with no composited type", () => {
-    expect(plan.captions).toEqual({ burnIn: true, language: "en", sourceAssetId: "speech1" });
+    expect(plan.captions).toEqual({ burnIn: true, look: DEFAULT_CAPTION_LOOK, language: "en", sourceAssetId: "speech1" });
     expect(plan.overlays).toEqual([]);
     expect(plan.hook).toBe("Your app is slow.");
     expect(plan.placements).toContain("meta_reels_9x16");
+  });
+
+  it("carries the video's caption choice: off means no burn-in, and the look is kept", () => {
+    const look = { style: "word", position: "top", size: "large" } as const;
+    const plan = buildUgcPlan({ title: "T", shots: [], captionSourceAssetId: null, language: "en", captions: { on: false, look } });
+    expect(plan.captions).toEqual({ burnIn: false, look, language: "en" });
   });
 });
 

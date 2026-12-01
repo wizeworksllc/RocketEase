@@ -10,6 +10,7 @@ import type { Presenter } from "@/db/schema/ugc";
 import { readPlan } from "@/lib/media/plan/schema";
 import { presignGet } from "@/lib/storage";
 import { presenterConsent } from "@/lib/ugc/rules";
+import { STOCK_FACES } from "@/lib/ugc/stock-faces";
 import { validVoice } from "@/lib/ugc/voices";
 import type { FaceCard, LibraryPick, TalkingData } from "@/components/make/talking/types";
 
@@ -25,7 +26,8 @@ function noteFor(p: Presenter): string {
 
 /** Ready-made faces first, then the workspace's own, newest first. Retired faces are left out. */
 export async function faceCards(workspaceId: string, rows: Presenter[], usage: "organic" | "paid"): Promise<FaceCard[]> {
-  const live = rows.filter((p) => !p.revokedAt).sort((a, b) => Number(Boolean(b.stockKey)) - Number(Boolean(a.stockKey)));
+  const rank = (p: Presenter) => (p.stockKey ? STOCK_FACES.findIndex((f) => f.key === p.stockKey) : STOCK_FACES.length);
+  const live = rows.filter((p) => !p.revokedAt).sort((a, b) => rank(a) - rank(b));
   const ids = live.map((r) => r.portraitAssetId);
   const portraits = ids.length ? await db.select({ id: asset.id, key: asset.storageKey }).from(asset).where(and(eq(asset.workspaceId, workspaceId), inArray(asset.id, ids))) : [];
   const keyOf = new Map(portraits.map((p) => [p.id, p.key]));

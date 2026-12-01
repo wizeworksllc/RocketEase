@@ -34,7 +34,7 @@ function Form({ workspaceId, close }: { workspaceId: string; close: () => void }
       </div>
       <Choice label="They agreed to" value={f.scope} options={[{ value: "both", label: "Posts and ads" }, { value: "organic", label: "Posts only" }]} onChange={(v) => setF({ ...f, scope: v as "both" | "organic" })} />
       <label className="flex items-start gap-2 text-sm">
-        <Checkbox checked={f.agreed} onCheckedChange={(v: boolean) => setF({ ...f, agreed: v })} />
+        <Checkbox checked={f.agreed} onChange={(e) => setF({ ...f, agreed: e.target.checked })} />
         <span>This person signed the release above and agrees to have their face and voice made by AI.</span>
       </label>
       <div className="flex flex-wrap items-center justify-between gap-3">

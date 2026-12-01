@@ -12,13 +12,17 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { ugcVideo } from "@/db/schema/ugc";
+import { ugcVideo, type UgcVideo } from "@/db/schema/ugc";
+import { fallbackTitle } from "@/lib/content-title";
+import { titleSource, videoTitle } from "@/lib/ugc/title";
 import { audit } from "@/lib/audit";
 import { hasFeature } from "@/lib/features";
 import { emit } from "@/lib/jobs/outbox";
 import { requireCapability } from "@/lib/session";
 import { fail, guard, type ActionState } from "@/lib/actions/content/shared";
-import { readCaptionLook } from "@/lib/media/captions/look";
+import { brandCaptionLook, readCaptionLook } from "@/lib/media/captions/look";
+import { loadWorkspaceSettings } from "@/lib/brand/load";
+import { saveBrandCaptionLook } from "@/lib/actions/caption-look";
 import { checkPresenter, listPresenters } from "@/lib/ugc/presenters";
 import { ensureStockFaces } from "@/lib/ugc/stock-faces";
 import { MAX_LINE_CHARS, MAX_LINES, scriptIssues } from "@/lib/ugc/rules";
@@ -70,6 +74,7 @@ export async function createUgcVideo(input: { workspaceId: string }): Promise<Ac
       .values({
         organizationId: ctx.workspace.organizationId,
         workspaceId: input.workspaceId,
+        title: fallbackTitle({ kind: "Video" }),
         presenterId: face?.id ?? null,
         voiceModelKey: voice?.modelKey ?? null,
         vendorVoice: voice?.vendorVoice ?? null,
@@ -93,7 +98,7 @@ export async function saveUgcVideo(input: z.input<typeof saveSchema>): Promise<A
     await db
       .update(ugcVideo)
       .set({
-        title: d.title, presenterId: d.presenterId, voiceModelKey: d.voiceModelKey, vendorVoice: d.vendorVoice, usage: d.usage, lines: d.lines,
+        title: videoTitle(d.title, titleSource(row.lines, row.brief), titleSource(d.lines, d.brief === undefined ? row.brief : d.brief)), presenterId: d.presenterId, voiceModelKey: d.voiceModelKey, vendorVoice: d.vendorVoice, usage: d.usage, lines: d.lines,
         ...(d.brief !== undefined ? { brief: d.brief } : {}),
         ...(d.captions ? { captions: { on: d.captions.on, look: readCaptionLook(d.captions.look) } } : {}),
         updatedAt: new Date(),
@@ -135,8 +140,17 @@ export async function makeUgcVideo(input: z.input<typeof base>): Promise<ActionS
       targetId: row.id,
       summary: { note: "ugc:make", after: { lines: row.lines.length, presenter: face.presenter.label, kind: face.presenter.kind, usage: row.usage } },
     });
+    await rememberLook(workspaceId, row.captions);
     return { ok: "Making your video. Lines that have not changed are reused." };
   });
+}
+
+/** The look of the last video made becomes the brand's default, so the next one starts with it. */
+async function rememberLook(workspaceId: string, captions: UgcVideo["captions"]) {
+  if (!captions?.on) return;
+  const brand = brandCaptionLook(await loadWorkspaceSettings(workspaceId));
+  const same = brand.style === captions.look.style && brand.position === captions.look.position && brand.size === captions.look.size;
+  if (!same) await saveBrandCaptionLook({ workspaceId, look: captions.look });
 }
 
 /** Stops further spend. Takes already started finish and are kept for next time. */

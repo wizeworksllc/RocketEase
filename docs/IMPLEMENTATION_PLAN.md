@@ -229,6 +229,7 @@ placement preflight, disclosure. Read before starting anything here:
 - **`docs/plans/m12.3-voice-captions.md`** — the execution plan for stage 12.3 (captions, consent, burn-in)
 - **`docs/plans/m12.4-video-assembly.md`** — the execution plan for stage 12.4 (assembly, audio mix, rights merge)
 - **`docs/plans/m12.6-layered-acceptance-editor.md`** — layered acceptance + the plan editor (planned)
+- **`docs/plans/m12.8-ugc.md`** — UGC video and **Make with AI** (`/create/make`), the one door for AI pictures, clips and talking videos (built 2026-11-30)
 - `docs/research/ai-media-2026.md` — the evidence behind all three
 - `docs/research/generation-competitors-2026.md` — Runway/OpenArt/DaVinci/Creatify deep-dive; carries the verified Sora retirement dates and the cost-parity analysis
 

@@ -17,7 +17,7 @@ export default async function CreatePage({ params, searchParams }: { params: Pro
   // Media needs no channel to be made, so the door shows above every state.
   const make = <MakeStrip workspaceId={workspaceId} organizationId={ctx.workspace.organizationId} />;
   if (r.kind === "no_capability") return <>{make}<NoCapability workspaceId={workspaceId} /></>;
-  if (r.kind === "no_channels") return <>{make}<NoChannels workspaceId={workspaceId} /></>;
+  if (r.kind === "no_channels") return <>{make}<NoChannels workspaceId={workspaceId} saved={Boolean(sp.item)} /></>;
   return (
     <>
       {make}

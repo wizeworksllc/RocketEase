@@ -64,7 +64,7 @@ export function CaptionsSection({ state, portraitUrl }: { state: TalkingState; p
             <p className="text-sm text-secondary">In your brand font. Every position stays clear of the buttons on Reels, TikTok and Shorts.</p>
           </>
         ) : (
-          <p className="text-sm text-secondary">No words on the video. Most people watch with the sound off, so captions usually help.</p>
+          <p className="text-sm text-secondary">No words on the video. Anyone watching with the sound off sees only the face.</p>
         )}
       </div>
       {captions.on && <Preview look={captions.look} portraitUrl={portraitUrl} />}

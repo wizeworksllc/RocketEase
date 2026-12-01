@@ -8,6 +8,7 @@
  * video's title as the post title and the AI label set. The person then
  * finishes the post in Create post. Nothing is published from here.
  */
+import { titleSource, videoTitle } from "@/lib/ugc/title";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
@@ -51,7 +52,7 @@ export async function putVideoInPost(input: z.input<typeof schema>): Promise<Res
       .set({
         adPlan: accepted.plan,
         sharedAssetIds: [cut.assetId],
-        title: video.title,
+        title: videoTitle(video.title, titleSource(video.lines, video.brief), titleSource(video.lines, video.brief)),
         sharedText: item.sharedText.trim() ? item.sharedText : video.lines.map((l) => l.text.trim()).join(" "),
         syntheticMedia: item.syntheticMedia?.flag === "synthetic_media" ? item.syntheticMedia : label,
         updatedAt: new Date(),

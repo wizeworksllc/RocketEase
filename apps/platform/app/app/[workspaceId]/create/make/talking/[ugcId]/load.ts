@@ -4,6 +4,7 @@
  */
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
+import { workspace } from "@/db/schema/app";
 import { ugcVideo } from "@/db/schema/ugc";
 import { aiConfigured } from "@/lib/ai/client";
 import { aiUsageSummary } from "@/lib/ai/usage/meter";
@@ -42,8 +43,9 @@ export async function loadTalking(workspaceId: string, ugcId: string): Promise<T
   await ensureStockFaces({ organizationId: ctx.workspace.organizationId, workspaceId, userId: ctx.session.user.id });
   const presenters = await listPresenters(workspaceId);
   const face = presenters.find((p) => p.id === row.presenterId) ?? null;
-  const [faces, library, statuses, cut, budget, brief] = await Promise.all([
+  const [faces, library, statuses, cut, budget, brief, [ws]] = await Promise.all([
     faceCards(workspaceId, presenters, row.usage), libraryPicks(workspaceId), lineStatuses(row, face), cutOf(row.contentItemId), credits(workspaceId), brandBrief(workspaceId),
+    db.select({ settings: workspace.settings }).from(workspace).where(eq(workspace.id, workspaceId)),
   ]);
   return {
     kind: "ok",
@@ -52,7 +54,7 @@ export async function loadTalking(workspaceId: string, ugcId: string): Promise<T
       title: row.title, state: row.state, error: row.error, lines: row.lines,
       presenterId: row.presenterId, voiceModelKey: row.voiceModelKey, vendorVoice: row.vendorVoice, usage: row.usage,
       brief: row.brief ?? null, brandBrief: brief,
-      captions: row.captions ?? { on: true, look: brandCaptionLook(ctx.workspace.settings) },
+      captions: row.captions ?? { on: true, look: brandCaptionLook(ws?.settings) },
       faces, voices: voiceOptions(), library, statuses,
       estimate: estimateUgc(row.lines, row.voiceModelKey, modelsAvailableFor("performance")[0]?.key ?? null),
       credits: budget, cut, contentItemId: row.contentItemId,
