@@ -33,6 +33,8 @@ export async function createCheckoutSession(input: {
   workspaceId: string;
   planKey: PlanKey;
   email: string | null;
+  /** Where Stripe sends the browser back; defaults to Settings › Billing. */
+  returnTo?: { success: string; cancel: string };
 }): Promise<string | null> {
   const plan = planByKey(input.planKey);
   if (!plan) return null;
@@ -45,8 +47,8 @@ export async function createCheckoutSession(input: {
     mode: "subscription",
     customer,
     line_items: [{ price: plan.priceId, quantity }, ...(overage ? [{ price: overage }] : [])],
-    success_url: `${billingUrl(input.workspaceId)}?ok=subscribed`,
-    cancel_url: `${billingUrl(input.workspaceId)}?error=Checkout%20was%20cancelled.%20Nothing%20was%20charged.`,
+    success_url: input.returnTo?.success ?? `${billingUrl(input.workspaceId)}?ok=subscribed`,
+    cancel_url: input.returnTo?.cancel ?? `${billingUrl(input.workspaceId)}?error=Checkout%20was%20cancelled.%20Nothing%20was%20charged.`,
     client_reference_id: input.organizationId,
     metadata: { organizationId: input.organizationId, plan: plan.key },
     subscription_data: {
@@ -55,6 +57,21 @@ export async function createCheckoutSession(input: {
     },
   });
   return session.url;
+}
+
+export { appUrl };
+
+/**
+ * A finished Checkout for this organization, checked with Stripe itself rather
+ * than the return URL, and synced before anyone relies on it (the webhook may
+ * not have landed yet).
+ */
+export async function completedCheckout(sessionId: string, organizationId: string): Promise<boolean> {
+  const session = await stripe().checkout.sessions.retrieve(sessionId);
+  if (session.status !== "complete" || session.client_reference_id !== organizationId) return false;
+  const subId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+  if (subId) await refreshSubscription(subId, organizationId);
+  return true;
 }
 
 /** Stripe's own portal owns payment methods, plan changes and cancellation. */

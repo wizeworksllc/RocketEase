@@ -27,7 +27,7 @@ export type TalkingLoad = { kind: "ok"; data: TalkingData } | { kind: "absent" }
 
 async function credits(workspaceId: string): Promise<Credits | null> {
   const s = await aiUsageSummary(workspaceId).catch(() => null);
-  return s ? { used: s.budget.used, allowance: s.budget.allowance, remaining: s.budget.remaining } : null;
+  return s ? { used: s.budget.used, allowance: s.budget.allowance, cap: s.budget.cap, remaining: s.budget.remaining } : null;
 }
 
 async function brandBrief(workspaceId: string): Promise<string> {

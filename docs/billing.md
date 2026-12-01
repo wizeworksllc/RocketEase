@@ -16,8 +16,20 @@ From the 2026 positioning decision:
   count at a fifth (`lib/ai/usage/credits.ts` owns that conversion — billing re-exports it, never
   restates it). Each billed workspace includes `BILLING_INCLUDED_AI_CREDITS` per period.
 - **A hard cap, so no surprise bills.** The AI meter refuses drafting at the cap
-  (`lib/ai/usage/budget.ts`) rather than billing past it. Overage reporting can only ever bill what
-  the ledger already recorded.
+  (`lib/ai/usage/budget.ts`) rather than billing past it, and "Make video" refuses a talking video
+  the month cannot cover (`lib/ugc/credit-check.ts`). Overage reporting can only ever bill what the
+  ledger already recorded.
+- **The cap is raised where it stopped you** (`components/credits/`, `lib/actions/credit-limit.ts`).
+  One window, opened from the "Not enough credits" problem, the meter's "Raise" link, Settings ›
+  Billing, or the owner's notification (`?raise=credits`). It offers the smallest round raise that
+  lets the waiting job through, and one click raises and runs the job. "This month" is
+  `settings.ai.extra = { month, credits }`, counted only in that month; "every month" moves
+  `settings.ai.capCredits`. Organization owners and admins raise (it spends the organization's
+  money); everyone else asks them (`credits.requested`, 3 a day). What a raise means comes from
+  `creditModeFor`: no Stripe = free and says so; a live plan = billed, with the most the month can
+  cost computed from the overage price Stripe returns (unknown price = no number, never a guess);
+  Stripe with no live plan = Checkout first, which returns to the same page, and the raise is applied
+  only after Stripe confirms that Checkout session.
 
 **No amount of money appears in this repository.** Prices, the meter and the product are Stripe
 objects named by environment variables; the UI formats whatever Stripe returns.

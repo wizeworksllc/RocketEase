@@ -22,9 +22,10 @@ export type NotificationKind =
   | "promotion.failed"
   | "report.ready"
   | "automation.triggered"
-  | "rights.expiring";
+  | "rights.expiring"
+  | "credits.requested";
 
-export type PrefKey = "publish" | "connection" | "approval_requests" | "approval_decisions" | "comments" | "inbox_assignments" | "reply_failures" | "promotions" | "reports" | "automations" | "rights";
+export type PrefKey = "publish" | "connection" | "approval_requests" | "approval_decisions" | "comments" | "inbox_assignments" | "reply_failures" | "promotions" | "reports" | "automations" | "rights" | "credits";
 export type TabKey = "all" | "unread" | "action" | "approvals" | "comments" | "system";
 export type Tone = "neutral" | "error";
 export type IconKey = "send" | "plug" | "shield" | "check" | "comment" | "inbox" | "alert" | "megaphone" | "file" | "bolt" | "clock";
@@ -59,6 +60,7 @@ export const KINDS: KindSpec[] = [
   { kind: "report.ready", pref: "reports", icon: "file", chip: { icon: "check", label: "Ready", tone: "neutral" }, action: "Open report", needsAction: false, tabs: ["system"] },
   { kind: "automation.triggered", pref: "automations", icon: "bolt", chip: { icon: "check", label: "Ran", tone: "neutral" }, action: "Open automation", needsAction: false, tabs: ["system"] },
   { kind: "rights.expiring", pref: "rights", icon: "clock", chip: { icon: "clock", label: "Expiring", tone: "neutral" }, action: "Open rights", needsAction: true, tabs: ["action", "system"] },
+  { kind: "credits.requested", pref: "credits", icon: "bolt", chip: { icon: "alert", label: "Needs credits", tone: "neutral" }, action: "Raise limit", needsAction: true, tabs: ["action", "system"] },
 ];
 
 export const KIND_KEYS = KINDS.map((k) => k.kind) as [NotificationKind, ...NotificationKind[]];
@@ -88,6 +90,7 @@ export const PREFS: PrefSpec[] = [
   { key: "reports", group: "Campaigns, reports and automations", label: "Reports ready", desc: "A report you requested finished generating.", icon: "file", defaults: { inApp: true, email: false } },
   { key: "automations", group: "Campaigns, reports and automations", label: "Automations", desc: "A rule ran, or a rule you own was approved or declined.", icon: "bolt", defaults: { inApp: true, email: false } },
   { key: "rights", group: "Rights", label: "Rights expiring", desc: "A licence or consent runs out under a scheduled or promoted post.", icon: "clock", defaults: { inApp: true, email: true } },
+  { key: "credits", group: "Billing", label: "Credit requests", desc: "A teammate needs a higher AI credit limit this month. Only owners and admins get these.", icon: "bolt", defaults: { inApp: true, email: true } },
 ];
 export const PREF_KEYS = PREFS.map((p) => p.key) as [PrefKey, ...PrefKey[]];
 
@@ -132,10 +135,10 @@ export function emailWanted(stored: StoredPrefs, kind: NotificationKind, fallbac
 export const TABS: { key: TabKey; label: string; definition: string }[] = [
   { key: "all", label: "All", definition: "Every notification sent to you in this workspace." },
   { key: "unread", label: "Unread", definition: "Notifications you have not opened yet." },
-  { key: "action", label: "Needs action", definition: "Kinds that stay wrong until someone acts: a failed publish or reply, a review request, a broken connection, expiring rights." },
+  { key: "action", label: "Needs action", definition: "Kinds that stay wrong until someone acts: a failed publish or reply, a review request, a broken connection, expiring rights, a request for more credits." },
   { key: "approvals", label: "Approvals", definition: "Review requests and decisions on posts and automations." },
   { key: "comments", label: "Comments", definition: "Comments on your posts, inbox assignments, and replies that failed to send." },
-  { key: "system", label: "System", definition: "Reports, automations, promotions, rights, and connection health." },
+  { key: "system", label: "System", definition: "Reports, automations, promotions, rights, credit requests, and connection health." },
 ];
 
 /** The kinds a tab lists; `undefined` means no kind filter (All, Unread). */

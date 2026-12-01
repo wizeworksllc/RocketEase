@@ -21,7 +21,7 @@ export type FaceCard = {
 
 export type LibraryPick = { id: string; fileName: string; kind: "image" | "video"; url: string | null };
 
-export type Credits = { used: number; allowance: number; remaining: number };
+export type Credits = { used: number; allowance: number; cap: number; remaining: number };
 
 export type TalkingData = {
   workspaceId: string;

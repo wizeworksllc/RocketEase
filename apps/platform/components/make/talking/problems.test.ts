@@ -5,7 +5,7 @@ const face = { id: "f", label: "Sam", kind: "synthetic" as const, stockKey: "sam
 const base: ProblemInput = {
   lines: [{ id: "a", speaker: "presenter", text: "Your app is slow." }],
   issues: [], face, hasVoice: true, canPerform: true, estimateCredits: 100,
-  credits: { used: 0, allowance: 200, remaining: 600 }, failed: null, statuses: [], aiReady: true,
+  credits: { used: 0, allowance: 200, cap: 600, remaining: 600 }, failed: null, statuses: [], aiReady: true,
 };
 
 describe("problemsFor", () => {
@@ -27,7 +27,8 @@ describe("problemsFor", () => {
 
   it("blocks when the video costs more than is left", () => {
     const list = problemsFor({ ...base, estimateCredits: 700 });
-    expect(list[0].body).toBe("This video needs about 700 credits, and 600 are left this month. A shorter script costs less.");
+    expect(list[0].body).toBe("This video needs about 700 credits, and 600 are left this month. A shorter script also costs less.");
+    expect(list[0].fix).toEqual({ label: "Raise my limit", action: "raise" });
     expect(blocks(list)).toBe(true);
   });
 

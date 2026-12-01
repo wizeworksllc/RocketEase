@@ -6,6 +6,8 @@
  * shows here, where the button is, with its one fix.
  */
 import { Button } from "@wizeworks/silicaui-react";
+import { RaiseCreditsDialog } from "@/components/credits/raise-dialog";
+import { useCreditRaise } from "@/components/credits/use-credit-raise";
 import { MissingValue } from "@/components/shared/hint";
 import { blocks, problemsFor, type Fix, type Problem } from "./problems";
 import type { TalkingData } from "./types";
@@ -16,21 +18,23 @@ const Row = ({ k, children }: { k: string; children: React.ReactNode }) => (
   <div className="flex justify-between gap-3 text-sm"><span className="text-secondary">{k}</span><span className="text-right font-semibold">{children}</span></div>
 );
 
-function CreditsBar({ data }: { data: TalkingData }) {
+/** The month's limit, always in view, with the way to raise it beside it. */
+function CreditsBar({ data, onRaise }: { data: TalkingData; onRaise: () => void }) {
   const c = data.credits;
-  const cost = data.estimate.credits;
-  if (!c || cost === null) return null;
-  const after = c.allowance - c.used - cost;
-  const label = after >= 0 ? `After this video: ${n(after)} of ${n(c.allowance)} credits left this month` : `This video goes ${n(-after)} credits past this month's ${n(c.allowance)}`;
-  const usedPct = Math.min(100, (c.used / c.allowance) * 100);
-  const costPct = Math.min(100 - usedPct, (cost / c.allowance) * 100);
+  if (!c) return null;
+  const cost = data.estimate.credits ?? 0;
+  const usedPct = Math.min(100, (c.used / c.cap) * 100);
+  const costPct = Math.min(100 - usedPct, (cost / c.cap) * 100);
   return (
     <div className="flex flex-col gap-1.5">
-      <div role="img" aria-label={label} className="flex h-2 overflow-hidden rounded-full bg-base-200">
-        <span className="bg-base-content/40" style={{ width: `${usedPct}%` }} />
-        <span className="bg-base-content" style={{ width: `${costPct}%` }} />
+      <div className="flex justify-between gap-3 text-sm">
+        <span className="text-secondary">Credits this month</span>
+        <span><span className="font-semibold">{n(c.remaining)}</span> of {n(c.cap)} left · <button type="button" className="font-semibold underline" onClick={onRaise}>Raise</button></span>
       </div>
-      <span className="text-xs text-secondary">{label}</span>
+      <div role="img" aria-label={`${n(c.used)} used, this video about ${n(cost)}, limit ${n(c.cap)}`} className="flex h-2 overflow-hidden rounded-full bg-base-200">
+        <span className="bg-base-content/40" style={{ width: `${usedPct}%` }} />
+        <span className={cost > c.remaining ? "bg-warning" : "bg-base-content"} style={{ width: `${costPct}%` }} />
+      </div>
     </div>
   );
 }
@@ -59,8 +63,10 @@ export function MakeAside({ data, state }: { data: TalkingData; state: TalkingSt
     estimateCredits: data.estimate.credits, credits: data.credits, failed: data.state === "failed" ? data.error : null, statuses: data.statuses, aiReady: data.aiReady,
   });
   const stock = data.faces.find((f) => f.stockKey === "sam" && f.usable);
+  const raise = useCreditRaise(data.workspaceId, state.make);
   const onFix = (f: Fix) => {
     if (f === "make") return state.make();
+    if (f === "raise") return raise.setOpen(true);
     if (f === "write") return state.write();
     if (stock) { state.setPresenterId(stock.id); if (stock.voice) state.setVoice(stock.voice); }
   };
@@ -73,11 +79,12 @@ export function MakeAside({ data, state }: { data: TalkingData; state: TalkingSt
       <Row k="Face on screen">{faceLines} {faceLines === 1 ? "line" : "lines"} · about {data.estimate.cameraSeconds} s</Row>
       <Row k="End card">{card ? `${data.brandEndCard.holdSeconds} s · no cost` : "Off"}</Row>
       <Row k="Cost">{costLabel(data.estimate)}</Row>
-      <CreditsBar data={data} />
+      <CreditsBar data={data} onRaise={() => raise.setOpen(true)} />
       {list.map((p) => <ProblemCard key={p.title} p={p} onFix={onFix} pending={state.pending} />)}
       <Button color="primary" size="lg" className="w-full" onClick={state.make} loading={state.pending} disabled={blocks(list)}>Make video</Button>
       <p className="text-sm text-secondary">This takes a few minutes. You can leave this page and come back.</p>
       <p className="text-sm text-secondary">Change one line later and only that line is made again.</p>
+      <RaiseCreditsDialog workspaceId={data.workspaceId} open={raise.open} onOpenChange={raise.setOpen} needed={data.estimate.credits} then={{ run: state.make, label: "make video" }} />
     </aside>
   );
 }

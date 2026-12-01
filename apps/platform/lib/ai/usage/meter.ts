@@ -37,7 +37,8 @@ const inWindow = (workspaceId: string, w: MonthWindow): SQL =>
 async function context(workspaceId: string): Promise<{ timezone: string; limits: AiLimits; window: MonthWindow }> {
   const [ws] = await db.select({ timezone: workspace.timezone, settings: workspace.settings }).from(workspace).where(eq(workspace.id, workspaceId));
   const timezone = ws?.timezone ?? "UTC";
-  return { timezone, limits: readAiLimits(ws?.settings), window: currentMonthWindow(timezone) };
+  const window = currentMonthWindow(timezone);
+  return { timezone, limits: readAiLimits(ws?.settings, window.month), window };
 }
 
 async function usedCredits(workspaceId: string, w: MonthWindow): Promise<number> {

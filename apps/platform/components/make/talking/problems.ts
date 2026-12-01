@@ -7,7 +7,7 @@ import type { UgcLine } from "@/db/schema/ugc";
 import type { LineStatus } from "@/lib/ugc/status";
 import type { Credits, FaceCard } from "./types";
 
-export type Fix = "make" | "pickStock" | "write";
+export type Fix = "make" | "pickStock" | "write" | "raise";
 export type Problem = { tone: "warning" | "error"; title: string; body: string; fix?: { label: string; action: Fix } };
 
 export type ProblemInput = {
@@ -39,7 +39,7 @@ function setupProblems(p: ProblemInput): Problem[] {
 function runProblems(p: ProblemInput): Problem[] {
   const out: Problem[] = [];
   if (p.estimateCredits !== null && p.credits && p.estimateCredits > p.credits.remaining) {
-    out.push({ tone: "warning", title: "Not enough credits left", body: `This video needs about ${n(p.estimateCredits)} credits, and ${n(p.credits.remaining)} are left this month. A shorter script costs less.` });
+    out.push({ tone: "warning", title: "Not enough credits left", body: `This video needs about ${n(p.estimateCredits)} credits, and ${n(p.credits.remaining)} are left this month. A shorter script also costs less.`, fix: { label: "Raise my limit", action: "raise" } });
   }
   const bad = p.statuses.findIndex((s) => s.voice === "failed" || s.camera === "failed");
   if (bad >= 0) out.push({ tone: "error", title: `Line ${bad + 1} did not work`, body: "The other lines are kept. Only this line is made again.", fix: { label: `Try line ${bad + 1} again`, action: "make" } });

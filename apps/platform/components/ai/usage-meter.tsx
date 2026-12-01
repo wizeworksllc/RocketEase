@@ -1,4 +1,5 @@
 import { Progress } from "@wizeworks/silicaui-react";
+import { RaiseLimitButton } from "@/components/credits/raise-button";
 import type { AiUsageKind } from "@/db/schema/ai-usage";
 import { formatCredits } from "@/lib/ai/usage/credits";
 import { aiUsageSummary, type AiUsageSummary } from "@/lib/ai/usage/meter";
@@ -27,7 +28,7 @@ type State = { color: "neutral" | "warning" | "error"; label: string; detail: st
 
 function state(s: AiUsageSummary): State {
   const { used, allowance, cap, remaining } = s.budget;
-  if (!s.budget.allowed) return { color: "error", label: "Cap reached", detail: "Drafting is paused until credits reset." };
+  if (!s.budget.allowed) return { color: "error", label: "Cap reached", detail: "AI is paused until credits reset, or until the limit is raised." };
   if (used >= allowance) return { color: "warning", label: "Over the monthly allowance", detail: `${formatCredits(remaining)} credits left before the ${formatCredits(cap)} cap.` };
   return { color: "neutral", label: "Within allowance", detail: `${formatCredits(allowance - used)} credits left this month.` };
 }
@@ -39,10 +40,13 @@ export async function AiUsageMeter({ workspaceId }: { workspaceId: string }) {
   const s = state(summary);
   return (
     <section className="mt-8 max-w-180">
-      <h3 className="flex items-center gap-2 text-sm font-semibold">
-        <CreditIcon />
-        AI credits
-      </h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <CreditIcon />
+          AI credits
+        </h3>
+        <RaiseLimitButton workspaceId={workspaceId} />
+      </div>
       <p className="mt-1 text-sm text-secondary">
         One credit is 1,000 tokens of generated output, text or image; what a draft reads counts at a fifth. The cap is hard — nothing is billed past it.
       </p>
