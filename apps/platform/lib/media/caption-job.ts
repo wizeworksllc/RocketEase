@@ -17,6 +17,7 @@ import { loadWorkspaceSettings } from "@/lib/brand/load";
 import { readBrandKit } from "@/lib/brand/read";
 import { isPlacement, specFor } from "@/lib/media/canvas/specs";
 import { getObjectBuffer } from "@/lib/storage";
+import { charsPerLine } from "./captions/ass";
 import { brandCaptionStyle } from "./captions/brand-style";
 import { burnCaptions } from "./captions/burn";
 import { brandCaptionLook } from "./captions/look";
@@ -65,13 +66,14 @@ export async function burnCaptionTrack(input: CaptionBurnInput): Promise<Caption
   }
 
   const spec = specFor(input.placement);
-  const cues = buildCues(track.words);
+  const style = await styleFor(input.placement, source.workspaceId);
+  const cues = buildCues(track.words, { maxCharsPerLine: charsPerLine(style, spec.width) });
   if (!cues.length) return { error: "This caption track has no words to show." };
 
   const result = await burnCaptions({
     video: await getObjectBuffer(source.storageKey),
     cues,
-    style: await styleFor(input.placement, source.workspaceId),
+    style,
     // The video's OWN dimensions, not the placement's: libass scales margins to
     // PlayRes, so declaring a size the file does not have moves the captions.
     width: source.width ?? spec.width,

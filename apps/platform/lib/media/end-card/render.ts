@@ -76,11 +76,11 @@ async function chooseLogo(input: CardInput, bg: string): Promise<{ role: LogoRol
   return null;
 }
 
-/** Wide logos get more width; any logo taller than a quarter of the safe area is shrunk. */
+/** Wide logos fill most of the width; any logo taller than a third of the safe area is shrunk. */
 async function fitLogo(bytes: Buffer, role: LogoRole, safe: { width: number; height: number }): Promise<LogoLayer | null> {
-  const width = Math.round(safe.width * (role === "stacked" ? 0.45 : 0.62));
+  const width = Math.round(safe.width * (role === "stacked" ? 0.6 : 0.85));
   const first = await renderLogoLayer(bytes, width);
-  const cap = safe.height * 0.25;
+  const cap = safe.height * 0.33;
   if (!first || first.size.height <= cap) return first;
   return renderLogoLayer(bytes, Math.round(width * (cap / first.size.height)));
 }
@@ -103,11 +103,12 @@ export async function renderEndCard(input: CardInput): Promise<CardResult> {
   const chosen = await chooseLogo(input, pal.scrim ? "#000000" : pal.background);
   const logo = chosen ? await fitLogo(chosen.bytes, chosen.role, safe) : null;
   const follow = input.settings.follow ? followLine(followHandle(input.kit, spec.network)) : null;
+  // Read on a phone held at arm's length: the call to action is the biggest thing on screen.
   const lines: Line[] = [
-    ...(logo ? [] : [{ id: "name", text: input.brandName, family: heading, weight: "bold" as const, size: Math.round(short * 0.06), color: pal.text }]),
-    { id: "cta", text: input.cta.trim(), family: heading, weight: "bold" as const, size: Math.round(short * 0.085), color: pal.text },
-    { id: "link", text: input.settings.link.trim(), family: body, weight: "medium" as const, size: Math.round(short * 0.042), color: pal.dim },
-    { id: "follow", text: follow ?? "", family: body, weight: "regular" as const, size: Math.round(short * 0.036), color: pal.dim },
+    ...(logo ? [] : [{ id: "name", text: input.brandName, family: heading, weight: "bold" as const, size: Math.round(short * 0.1), color: pal.text }]),
+    { id: "cta", text: input.cta.trim(), family: heading, weight: "bold" as const, size: Math.round(short * 0.13), color: pal.text },
+    { id: "link", text: input.settings.link.trim(), family: body, weight: "medium" as const, size: Math.round(short * 0.068), color: pal.dim },
+    { id: "follow", text: follow ?? "", family: body, weight: "regular" as const, size: Math.round(short * 0.058), color: pal.dim },
   ].filter((l) => l.text);
 
   const texts = await Promise.all(lines.map(async (l) => ({ id: l.id, layer: await renderTextLayer(textLayer(l, safe.width)) })));

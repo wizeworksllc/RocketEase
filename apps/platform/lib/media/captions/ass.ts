@@ -77,10 +77,24 @@ function placementMargins(spec: CanvasSpec, position: CaptionPosition) {
   };
 }
 
+/** Medium captions, as a fraction of the short edge: 78px on 1080. Short-form apps caption at about 7%. */
+export const CAPTION_SIZE_FRACTION = 0.072;
+
+/**
+ * How many characters fit on one line. The ASS file never wraps by itself
+ * (WrapStyle 2), so a cue line longer than this would run off the frame.
+ * Average advance is ~0.6em for mixed case and ~0.7em for bold capitals.
+ */
+export function charsPerLine(style: CaptionStyle, width: number): number {
+  const usable = width - style.marginLeftPx - style.marginRightPx;
+  const advance = style.fontSizePx * (style.uppercase ? 0.7 : 0.6);
+  return Math.max(10, Math.floor(usable / advance));
+}
+
 /** A style that respects the placement's safe zone, in the look a person chose. */
 export function styleForPlacement(spec: CanvasSpec, over: Partial<CaptionStyle> = {}, look: CaptionLook = DEFAULT_CAPTION_LOOK): CaptionStyle {
   const short = Math.min(spec.width, spec.height);
-  const fontSizePx = Math.round(short * 0.045 * CAPTION_SIZE_SCALE[look.size]);
+  const fontSizePx = Math.round(short * CAPTION_SIZE_FRACTION * CAPTION_SIZE_SCALE[look.size]);
   return {
     fontFamily: "",
     fontSizePx,

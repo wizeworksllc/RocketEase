@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readBrandKit } from "@/lib/brand/read";
 import { specFor } from "@/lib/media/canvas/specs";
 import { CAPTION_POSITIONS, DEFAULT_CAPTION_LOOK, type CaptionLook } from "@/lib/media/plan/types";
-import { DEFAULT_HIGHLIGHT, styleForPlacement, toAss } from "./ass";
+import { CAPTION_SIZE_FRACTION, charsPerLine, DEFAULT_HIGHLIGHT, styleForPlacement, toAss } from "./ass";
 import { brandCaptionStyle, highlightFor } from "./brand-style";
 import { buildCues, type Cue } from "./cues";
 import { brandCaptionLook, CAPTION_LABELS, readCaptionLook } from "./look";
@@ -61,10 +61,23 @@ describe("caption position", () => {
 
 describe("caption size and style", () => {
   it("scales the font: small 0.8x, medium 1x, large 1.25x", () => {
-    const base = Math.min(reels.width, reels.height) * 0.045;
+    const base = Math.min(reels.width, reels.height) * CAPTION_SIZE_FRACTION;
     expect(styleFields(render(CUE, look({ size: "small" }))).size).toBe(Math.round(base * 0.8));
     expect(styleFields(render(CUE, look({ size: "medium" }))).size).toBe(Math.round(base));
     expect(styleFields(render(CUE, look({ size: "large" }))).size).toBe(Math.round(base * 1.25));
+  });
+
+  it("medium bold captions are big enough to read on a phone: at least 7% of the width", () => {
+    expect(styleForPlacement(reels).fontSizePx).toBeGreaterThanOrEqual(Math.round(reels.width * 0.07));
+  });
+
+  it("never lets a cue line run past the safe area: lines are cut to what fits", () => {
+    const style = styleForPlacement(reels, {}, look({ style: "bold", size: "large" }));
+    const max = charsPerLine(style, reels.width);
+    expect(max).toBeGreaterThanOrEqual(10);
+    expect(max * style.fontSizePx * 0.7).toBeLessThanOrEqual(reels.width - style.marginLeftPx - style.marginRightPx);
+    const words = "so you can see exactly what broke in production and why it happened".split(" ").map((text, i) => ({ text, startMs: i * 300, endMs: i * 300 + 280 }));
+    for (const cue of buildCues(words, { maxCharsPerLine: max })) for (const line of cue.lines) expect(line.length).toBeLessThanOrEqual(max);
   });
 
   it("bold is heavy, uppercase and outlined", () => {
