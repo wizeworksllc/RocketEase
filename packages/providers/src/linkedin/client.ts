@@ -73,7 +73,15 @@ export const MEMBER_CAPS = (): Capabilities => ({
   },
 });
 
-export type LiError = { message?: string; serviceErrorCode?: number; code?: string; status?: number };
+export type LiError = { message?: string; serviceErrorCode?: number; code?: string; status?: number; errorDetails?: { inputErrors?: { description?: string; code?: string; input?: { inputPath?: { fieldPath?: string } } }[] } };
+
+/** "Invalid param. Please see errorDetails" says nothing; the first input error says what. */
+function detail(b: LiError): string {
+  const e = b.errorDetails?.inputErrors?.[0];
+  if (!e) return "";
+  const where = e.input?.inputPath?.fieldPath;
+  return ` (${[e.code, e.description, where && `field ${where}`].filter(Boolean).join(": ")})`;
+}
 
 /** Map LinkedIn responses onto the shared taxonomy (integrations.md "Publishing and replies"). */
 export function mapLinkedInError(status: number, body: LiError | string | null, opts: { headers?: Headers; ambiguous?: boolean } = {}): ProviderError {
@@ -86,7 +94,7 @@ export function mapLinkedInError(status: number, body: LiError | string | null, 
   if (status === 400 || status === 422) category = "validation";
   if (status === 404 || status === 410) category = "deleted";
   const retryAfter = category === "rate_limit" ? retryAfterSeconds(opts.headers, 3600) : undefined;
-  return new ProviderError(b.message ?? `LinkedIn API error (${status})`, { category, providerCode: code, ambiguous: opts.ambiguous ?? false, retryAfterSeconds: retryAfter });
+  return new ProviderError(`${b.message ?? `LinkedIn API error (${status})`}${detail(b)}`, { category, providerCode: code, ambiguous: opts.ambiguous ?? false, retryAfterSeconds: retryAfter });
 }
 
 export type LiInit = { method?: "GET" | "POST" | "DELETE"; body?: unknown; headers?: Record<string, string>; base?: string };
