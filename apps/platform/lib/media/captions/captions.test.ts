@@ -163,8 +163,8 @@ describe("ass", () => {
 
   it("sets the bottom margin from the placement's SAFE ZONE, not by taste", () => {
     const style = styleForPlacement(reels);
-    expect(style.marginBottomPx).toBe(Math.round(1920 * 0.35));
-    expect(style.marginSidePx).toBe(Math.round(1080 * 0.06));
+    expect(style.marginVerticalPx).toBe(Math.round(1920 * 0.35));
+    expect(style.marginLeftPx).toBe(Math.round(1080 * 0.06));
   });
 
   it("declares PlayRes matching the video, or libass rescales the margins away", () => {
@@ -175,7 +175,7 @@ describe("ass", () => {
 
   it("renders each cue as one Dialogue line with \\N between lines", () => {
     const ass = toAss({ cues, style: styleForPlacement(reels), width: 1080, height: 1920 });
-    expect(ass).toContain("Dialogue: 0,0:00:00.00,0:00:01.50,Default,,0,0,0,,Hello\\Nthere");
+    expect(ass).toContain("Dialogue: 0,0:00:00.00,0:00:01.50,Default,,0,0,0,,HELLO\\NTHERE");
   });
 
   it("escapes braces so caption text cannot inject an ASS override tag", () => {

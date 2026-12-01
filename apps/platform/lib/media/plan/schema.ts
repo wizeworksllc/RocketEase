@@ -11,6 +11,7 @@ import { GOALS } from "@/lib/ai/generator/types";
 import { LOGO_ROLES, SWATCH_ROLES } from "@/lib/brand/types";
 import { ANCHORS } from "@/lib/media/canvas/geometry";
 import { PLACEMENTS } from "@/lib/media/canvas/specs";
+import { readCaptionLook } from "@/lib/media/captions/look";
 import { PLAN_VERSION, TEXT_ROLES, VARIANT_AXES, type AdPlan } from "./types";
 
 const id = z.string().trim().min(1).max(64);
@@ -76,6 +77,8 @@ const captionPlanSchema = z.object({
   burnIn: z.boolean().default(true),
   language: z.string().trim().min(1).max(20).default("en"),
   sourceAssetId: id.optional(),
+  // Coerced, not refused: a bad look must never drop the whole plan.
+  look: z.unknown().optional().transform((v) => (v == null ? undefined : readCaptionLook(v))),
 });
 
 const variantAxisSchema = z.object({

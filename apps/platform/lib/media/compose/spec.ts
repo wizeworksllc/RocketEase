@@ -13,8 +13,9 @@ import { gutter as gutterOf, safeRect, type Anchor, type Rect, type Size } from 
 import { specFor, type CanvasSpec, type Placement } from "@/lib/media/canvas/specs";
 import { assetLocator, type MediaLocator } from "@/lib/media/locator";
 import { brandLogoLocator } from "@/lib/media/references";
+import { captionsFingerprint, type CaptionsFingerprint } from "@/lib/media/captions/look";
 import type { PlanVariant } from "@/lib/media/plan/variants";
-import type { TextRole } from "@/lib/media/plan/types";
+import type { TextOverlay, TextRole } from "@/lib/media/plan/types";
 
 export type ResolvedTextLayer = {
   id: string;
@@ -45,6 +46,8 @@ export type RenderSpec = {
   backgroundHex: string;
   texts: ResolvedTextLayer[];
   logos: ResolvedLogoLayer[];
+  /** Burned-in captions when not the default, so a look change stales the render. */
+  captions?: CaptionsFingerprint;
 };
 
 /** Monochrome defaults, per design.md. A kit with no palette still renders correctly. */
@@ -101,6 +104,27 @@ const familyFor = (kit: BrandKit | null, family: "heading" | "body"): string =>
 /** Type scales with the SHORT edge, so a 9:16 headline is not four times a 1:1 one. */
 const shortEdge = (spec: CanvasSpec) => Math.min(spec.width, spec.height);
 
+/** One text overlay, or null when its copy is empty. */
+function textLayer(o: TextOverlay, kit: BrandKit | null, short: number, safe: Rect): ResolvedTextLayer | null {
+  const text = o.text.trim();
+  if (!text) return null;
+  const colorHex = (o.style.colorHex && normalizeHex(o.style.colorHex)) || swatch(kit, o.style.colorRole);
+  return {
+    id: o.id,
+    role: o.role,
+    text,
+    anchor: o.anchor,
+    align: o.style.align,
+    fontFamily: familyFor(kit, o.style.family),
+    fontWeight: o.style.weight,
+    fontSizePx: Math.max(8, Math.round(short * o.style.sizeFraction)),
+    colorHex,
+    backdrop: o.style.backdrop,
+    backdropHex: plateFor(kit, colorHex),
+    maxWidthPx: Math.max(1, Math.round(safe.width * o.style.maxWidthFraction)),
+  };
+}
+
 /**
  * Resolve one variant for one placement. Empty text overlays are dropped here:
  * a person clearing a field mid-edit should not produce a blank plate.
@@ -112,7 +136,6 @@ export function resolveRenderSpec(input: {
 }): RenderSpec {
   const spec = specFor(input.placement);
   const safe = safeRect(spec);
-  const short = shortEdge(spec);
   const kit = input.kit;
 
   const texts: ResolvedTextLayer[] = [];
@@ -124,23 +147,8 @@ export function resolveRenderSpec(input: {
       if (locator) logos.push({ id: o.id, locator, anchor: o.anchor, boxWidthPx: Math.round(safe.width * o.widthFraction) });
       continue;
     }
-    const text = o.text.trim();
-    if (!text) continue;
-    const colorHex = (o.style.colorHex && normalizeHex(o.style.colorHex)) || swatch(kit, o.style.colorRole);
-    texts.push({
-      id: o.id,
-      role: o.role,
-      text,
-      anchor: o.anchor,
-      align: o.style.align,
-      fontFamily: familyFor(kit, o.style.family),
-      fontWeight: o.style.weight,
-      fontSizePx: Math.max(8, Math.round(short * o.style.sizeFraction)),
-      colorHex,
-      backdrop: o.style.backdrop,
-      backdropHex: plateFor(kit, colorHex),
-      maxWidthPx: Math.max(1, Math.round(safe.width * o.style.maxWidthFraction)),
-    });
+    const layer = textLayer(o, kit, shortEdge(spec), safe);
+    if (layer) texts.push(layer);
   }
 
   const baseAssetId = input.variant.shots[0]?.assetId;
@@ -154,5 +162,6 @@ export function resolveRenderSpec(input: {
     backgroundHex: swatch(kit, "surface"),
     texts,
     logos,
+    captions: captionsFingerprint(input.variant.captions),
   };
 }
