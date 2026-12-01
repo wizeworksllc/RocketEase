@@ -13,7 +13,10 @@ import type { AdapterRegistry } from "@rocketease/media";
 import { CANVAS_SPECS, type CanvasSpec } from "../canvas/specs";
 import { buildCues, type Cue } from "../captions/cues";
 import { styleForPlacement, type CaptionStyle } from "../captions/ass";
-import { loadBrandKit } from "@/lib/brand/load";
+import { highlightFor } from "../captions/brand-style";
+import { brandCaptionLook } from "../captions/look";
+import { loadWorkspaceSettings } from "@/lib/brand/load";
+import { readBrandKit } from "@/lib/brand/read";
 import { log } from "@/lib/log";
 import type { CaptionWord } from "@/db/schema/voice";
 
@@ -78,19 +81,26 @@ export async function captionsFor(input: Input): Promise<CaptionResult | null> {
   if (words.length === 0) return null;
 
   const spec = canvasFor(input.source.width, input.source.height);
-  const kit = await loadBrandKit(input.workspaceId).catch(() => null);
-  return { cues: buildCues(words), style: brandStyle(spec, kit), words, language: t.language };
+  const settings = await loadWorkspaceSettings(input.workspaceId).catch(() => null);
+  return { cues: buildCues(words), style: brandStyle(spec, settings), words, language: t.language };
 }
 
-/** Text in the brand's ink over its own outline, sized by the frame. */
-function brandStyle(spec: CanvasSpec, kit: Awaited<ReturnType<typeof loadBrandKit>> | null): CaptionStyle {
+/** Text in the brand's ink over its own outline, sized by the frame, in the workspace's look. */
+function brandStyle(spec: CanvasSpec, settings: Record<string, unknown> | null): CaptionStyle {
+  const kit = settings ? readBrandKit(settings) : null;
+  const look = brandCaptionLook(settings);
   const palette = (kit?.visual?.palette ?? []).map((p) => p.hex).filter(Boolean) as string[];
   // A brand's FIRST colour is its loudest, which is right for the outline and
   // wrong for body text. White on brand reads on any footage; brand-on-white
   // disappears the moment the shot goes pale.
-  const outline = palette[0];
-  return styleForPlacement(spec, {
-    ...(outline ? { outlineHex: outline } : {}),
-    fontFamily: kit?.visual?.typography?.headingFamily || "",
-  });
+  const outlineHex = palette[0] ?? "#000000";
+  return styleForPlacement(
+    spec,
+    {
+      outlineHex,
+      fontFamily: kit?.visual?.typography?.headingFamily || "",
+      ...(look.style === "word" ? { highlightHex: highlightFor(kit, outlineHex) } : {}),
+    },
+    look,
+  );
 }

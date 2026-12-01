@@ -103,12 +103,23 @@ export type AudioPlan = {
 
 export const DEFAULT_AUDIO: AudioPlan = { duckDb: 12, musicGainDb: -18 };
 
-/** Burned in by default: social video autoplays muted and no sidecar travels. */
+/** Bold = heavy uppercase outline; Clean = regular weight on a soft box; Word = the spoken word lit. */
+export const CAPTION_STYLES = ["bold", "clean", "word"] as const;
+/** Every position stays inside the placement's safe zone (lib/media/captions/ass.ts). */
+export const CAPTION_POSITIONS = ["top", "middle", "bottom"] as const;
+export const CAPTION_SIZES = ["small", "medium", "large"] as const;
+export type CaptionStyleKey = (typeof CAPTION_STYLES)[number];
+export type CaptionPosition = (typeof CAPTION_POSITIONS)[number];
+export type CaptionSize = (typeof CAPTION_SIZES)[number];
+export type CaptionLook = { style: CaptionStyleKey; position: CaptionPosition; size: CaptionSize };
+export const DEFAULT_CAPTION_LOOK: CaptionLook = { style: "bold", position: "bottom", size: "medium" };
+
 /**
+ * Burned in by default: social video autoplays muted and no sidecar travels.
  * `sourceAssetId` names the audio the captions were transcribed from, when it
  * is NOT the voice-over — a UGC cut's speech lives in its clips, not on top.
  */
-export type CaptionPlan = { burnIn: boolean; language: string; sourceAssetId?: string };
+export type CaptionPlan = { burnIn: boolean; language: string; sourceAssetId?: string; look?: CaptionLook };
 
 export const DEFAULT_CAPTIONS: CaptionPlan = { burnIn: true, language: "en" };
 

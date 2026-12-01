@@ -23,7 +23,11 @@ export type Cue = {
   /** Already wrapped. One entry per rendered line, at most `maxLines`. */
   lines: string[];
   speaker?: string;
+  /** Each word as spoken, in line order. Absent on a cue parsed from SRT/VTT. */
+  words?: CueWord[];
 };
+
+export type CueWord = { text: string; startMs: number; endMs: number };
 
 export type CueOptions = {
   maxCharsPerLine: number;
@@ -70,14 +74,15 @@ const fits = (pending: CaptionWord[], next: CaptionWord, o: CueOptions) =>
   wrap([...pending, next].map(clean), o.maxCharsPerLine, o.maxLines) !== null;
 
 function toCue(words: CaptionWord[], o: CueOptions): Cue | null {
-  const texts = words.map(clean).filter(Boolean);
+  const spoken = words.filter((w) => clean(w)).map((w) => ({ text: clean(w), startMs: w.startMs, endMs: w.endMs }));
+  const texts = spoken.map((w) => w.text);
   if (!texts.length) return null;
   const lines = wrap(texts, o.maxCharsPerLine, o.maxLines) ?? [texts.join(" ")];
   const startMs = words[0].startMs;
   // A short block is held to the floor so it does not flash — but never past the
   // next cue's start, which the caller enforces by construction (cues are ordered).
   const endMs = Math.max(words[words.length - 1].endMs, startMs + o.minDurationMs);
-  return { startMs, endMs, lines, speaker: words[0].speaker };
+  return { startMs, endMs, lines, speaker: words[0].speaker, words: spoken };
 }
 
 /** True when this word must start a new cue regardless of how full the current one is. */

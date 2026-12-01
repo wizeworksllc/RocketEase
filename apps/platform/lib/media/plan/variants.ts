@@ -8,7 +8,7 @@
  * A variant whose axis has nothing to change is INERT and says so. Silently
  * rendering a second identical file is the failure this exists to prevent.
  */
-import type { AdPlan, Overlay, Shot, VariantAxisKind } from "./types";
+import type { AdPlan, CaptionPlan, Overlay, Shot, VariantAxisKind } from "./types";
 import { BASE_VARIANT_ID, VARIANT_AXIS_LABELS } from "./types";
 
 export type PlanVariant = {
@@ -20,6 +20,8 @@ export type PlanVariant = {
   shots: Shot[];
   /** Set when the axis had nothing to act on — this variant would duplicate the base. */
   inert: string | null;
+  /** The plan's captions, the same on every variant. */
+  captions?: CaptionPlan;
 };
 
 const firstTextIndex = (overlays: Overlay[], role: string) =>
@@ -67,7 +69,7 @@ const truncate = (s: string, n = 32) => (s.length > n ? `${s.slice(0, n - 1).tri
  */
 export function expandVariants(plan: AdPlan): PlanVariant[] {
   const out: PlanVariant[] = [
-    { id: BASE_VARIANT_ID, label: "Base", axis: null, overlays: plan.overlays, shots: plan.shots, inert: null },
+    { id: BASE_VARIANT_ID, label: "Base", axis: null, overlays: plan.overlays, shots: plan.shots, inert: null, captions: plan.captions },
   ];
 
   for (const axis of plan.variants) {
@@ -81,6 +83,7 @@ export function expandVariants(plan: AdPlan): PlanVariant[] {
         overlays: applied.overlays,
         shots: applied.shots,
         inert: applied.inert,
+        captions: plan.captions,
       });
     });
   }
