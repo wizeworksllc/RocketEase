@@ -4,6 +4,8 @@
  * One URL per video, three screens: edit, making, ready. The state of the
  * row decides which; "?edit=1" opens a ready video for changes.
  */
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Input } from "@wizeworks/silicaui-react";
 import { KindSwitch, type MakeKind } from "../kind-switch";
 import { TalkingEditor } from "./editor";
@@ -22,6 +24,11 @@ export function TalkingScreen({ data, editing, kinds, base }: { data: TalkingDat
   const state = useTalking(data);
   const view = data.state === "rendering" ? "making" : data.state === "ready" && data.cut && !editing ? "ready" : "edit";
   const [title, lede] = HEAD[view];
+  const router = useRouter();
+  // Making again closes "?edit=1", so the finished video shows, not the editor.
+  useEffect(() => {
+    if (editing && data.state === "rendering") router.replace(base);
+  }, [editing, data.state, base, router]);
   return (
     <div className="mx-auto flex w-full max-w-360 flex-col gap-6 px-6 py-6 lg:px-8">
       <header className="flex flex-col gap-1.5">
