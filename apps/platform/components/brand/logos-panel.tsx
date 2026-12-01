@@ -3,15 +3,13 @@
 import { useRef, useState } from "react";
 import { Button } from "@wizeworks/silicaui-react";
 import { beginBrandLogoUpload, completeBrandLogoUpload, removeBrandLogo } from "@/lib/actions/brand/logos";
-import { LOGO_LABEL, LOGO_ROLES, type LogoRole } from "@/lib/brand/types";
+import { LOGO_LABEL, LOGO_ROLES, showsOnDark, type LogoRole } from "@/lib/brand/types";
 import type { LogoView } from "@/lib/brand/view-types";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 
 type Props = { workspaceId: string; logos: LogoView[]; canEdit: boolean };
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/svg+xml";
-/** Mono marks are meant to be seen against their opposite background. */
-const DARK_PREVIEW = new Set<LogoRole>(["mono_light"]);
 
 async function put(url: string, file: File, headers: Record<string, string>) {
   const res = await fetch(url, { method: "PUT", body: file, headers });
@@ -41,7 +39,7 @@ function Slot({ workspaceId, role, current, canEdit }: { workspaceId: string; ro
   return (
     <div className="flex flex-col gap-2 rounded-box border border-base-300 p-3">
       <span className="text-xs font-medium">{LOGO_LABEL[role]}</span>
-      <div className={`flex h-20 items-center justify-center rounded-field p-2 ${DARK_PREVIEW.has(role) ? "bg-neutral" : "bg-base-200"}`}>
+      <div className={`flex h-20 items-center justify-center rounded-field p-2 ${showsOnDark(role) ? "bg-neutral" : "bg-base-200"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {current ? <img src={current.url} alt={`${LOGO_LABEL[role]} logo`} className="max-h-16 max-w-full" /> : <span className="text-xs text-secondary/70">Empty</span>}
       </div>
