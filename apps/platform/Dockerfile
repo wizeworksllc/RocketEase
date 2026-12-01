@@ -57,6 +57,10 @@ ENV APP_VERSION=$APP_VERSION GIT_SHA=$GIT_SHA
 #   "image has non-numeric user (app), cannot verify user is non-root"
 # which surfaces as CreateContainerConfigError, not as an image or secret problem.
 RUN addgroup -g 1001 -S app && adduser -u 1001 -S app -G app
+# Fonts: the end card preview (Brand › End card) is drawn here by the same
+# compositor the media worker uses. Without fontconfig and a face, Pango draws
+# every letter as a box. Same faces as Dockerfile.worker, minus ffmpeg.
+RUN apk add --no-cache fontconfig font-dejavu font-noto font-inter
 COPY --from=build --chown=1001:1001 /repo/apps/platform/.next/standalone ./
 COPY --from=build --chown=1001:1001 /repo/apps/platform/.next/static ./apps/platform/.next/static
 COPY --from=build --chown=1001:1001 /repo/apps/platform/public ./apps/platform/public
