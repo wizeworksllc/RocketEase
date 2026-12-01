@@ -144,7 +144,10 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   asset gets three of them wrong. Still-vs-cut is routed from what the shots ARE, not a flag.
 - **Make with AI** (`/create/make`, `docs/plans/m12.8-ugc.md`): the ONE door for Picture, Video and
   Person talking; ready-made faces ship in `public/faces/`; "Use in a post" opens Create post with
-  the media attached and never publishes.
+  the media attached and never publishes. **End card** (`lib/media/end-card/`, Brand › End card):
+  set once, on for every new talking video, drawn with measured type at render time; logos are
+  probed for contrast in the user's order (stacked → horizontal → primary → wordmark → name), and
+  captions are burned in before the card so none land on it.
 - **UGC video** (M12.8, `docs/plans/m12.8-ugc.md`): a script is lines; each line is a TAKE found by
   a content key (`lib/ugc/keys.ts`) and judged by `decideTake` — never stored — so making again
   spends only on changed lines. **Every shot carries its own sound** (a lip-synced clip, or a cutaway

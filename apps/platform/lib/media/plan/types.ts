@@ -185,6 +185,8 @@ export type AdPlan = {
   /** Video only. Absent on a static plan, which is most of them. */
   audio?: AudioPlan;
   captions?: CaptionPlan;
+  /** Present: the brand's end card follows the last shot. `cta` is this video's own line. */
+  endCard?: { cta?: string };
 };
 
 export const BASE_VARIANT_ID = "base";

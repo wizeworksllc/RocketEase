@@ -16,10 +16,15 @@ export const BRAND_SECTIONS: { slug: BrandSection; label: string; blurb: string 
 ];
 
 /** Pages under Brand that are built FROM the kit rather than being part of it (M14.5). */
-export const BRAND_TOOLS: { slug: "links"; label: string; blurb: string }[] = [
+export type BrandTool = "links" | "end-card";
+
+export const BRAND_TOOLS: { slug: BrandTool; label: string; blurb: string }[] = [
   { slug: "links", label: "Link in bio", blurb: "One public page for every bio: your links, your latest posts, your look — all from the kit." },
+  { slug: "end-card", label: "End card", blurb: "The last few seconds of every video you make. Built from your brand kit, so you set it once." },
 ];
 
-export const brandPath = (workspaceId: string, slug?: BrandSection | "links") => `/app/${workspaceId}/brand${slug ? `/${slug}` : ""}`;
+export const brandTool = (slug: BrandTool) => BRAND_TOOLS.find((t) => t.slug === slug)!;
+
+export const brandPath = (workspaceId: string, slug?: BrandSection | BrandTool) => `/app/${workspaceId}/brand${slug ? `/${slug}` : ""}`;
 
 export const sectionLabel = (slug: BrandSection) => BRAND_SECTIONS.find((s) => s.slug === slug)?.label ?? slug;

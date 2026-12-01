@@ -7,7 +7,7 @@
  * itself, so each line ticks over without a reload.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { UgcBrief, UgcCaptions } from "@/db/schema/ugc";
+import type { UgcBrief, UgcCaptions, UgcEndCard } from "@/db/schema/ugc";
 import { makeUgcVideo, saveUgcVideo, stopUgcVideo } from "@/lib/actions/ugc";
 import { putVideoInPost } from "@/lib/actions/ugc-post";
 import { writeUgcScript } from "@/lib/actions/ugc-script";
@@ -39,6 +39,7 @@ export function useTalking(data: TalkingData) {
   const [voice, setVoice] = useState({ modelKey: data.voiceModelKey, vendorVoice: data.vendorVoice });
   const [brief, setBrief] = useState<UgcBrief>(() => startBrief(data));
   const [captions, setCaptions] = useState<UgcCaptions>(data.captions);
+  const [endCard, setEndCard] = useState<UgcEndCard>(data.endCard);
 
   // A server change (a written script) replaces local state only when nothing is unsaved.
   const { setLines } = script;
@@ -51,7 +52,7 @@ export function useTalking(data: TalkingData) {
 
   const touch = <T,>(set: (v: T) => void) => (v: T) => { set(v); setDirty(true); };
   const ids = { workspaceId: data.workspaceId, ugcId: data.ugcId };
-  const payload = () => ({ ...ids, title: title.trim() || "New video", presenterId, voiceModelKey: voice.modelKey, vendorVoice: voice.vendorVoice, usage: data.usage, lines: script.lines, brief, captions });
+  const payload = () => ({ ...ids, title: title.trim() || "New video", presenterId, voiceModelKey: voice.modelKey, vendorVoice: voice.vendorVoice, usage: data.usage, lines: script.lines, brief, captions, endCard });
   const latest = useRef(payload);
   latest.current = payload;
 
@@ -64,7 +65,7 @@ export function useTalking(data: TalkingData) {
       if (!r.error) { setDirty(false); router.refresh(); }
     }, SAVE_AFTER_MS);
     return () => clearTimeout(t);
-  }, [dirty, data.state, title, presenterId, voice, brief, captions, script.lines, router]);
+  }, [dirty, data.state, title, presenterId, voice, brief, captions, endCard, script.lines, router]);
 
   const issues = useMemo(() => scriptIssues(script.lines), [script.lines]);
   const saveFirst = async () => {
@@ -80,6 +81,7 @@ export function useTalking(data: TalkingData) {
     voice, setVoice: touch(setVoice),
     brief, setBrief: touch(setBrief),
     captions, setCaptions: touch(setCaptions),
+    endCard, setEndCard: touch(setEndCard),
     dirty, pending, rendering: data.state === "rendering", issues,
     make: () => run(async () => {
       const saved = await saveFirst();

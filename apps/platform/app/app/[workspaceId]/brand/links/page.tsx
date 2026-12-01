@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BioEditor } from "@/components/bio/editor";
 import { appUrl, loadBioEditor } from "@/lib/bio/queries";
 import { displayUrl } from "@/lib/bio/rules";
-import { BRAND_TOOLS } from "@/lib/brand/sections";
+import { brandTool } from "@/lib/brand/sections";
 import { hasCapability, requireWorkspace } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Link in bio" };
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Link in bio" };
 export default async function LinkInBioPage({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = await params;
   const ctx = await requireWorkspace(workspaceId);
-  const tool = BRAND_TOOLS[0];
+  const tool = brandTool("links");
   const data = await loadBioEditor({ workspaceId, workspaceName: ctx.workspace.name, canEdit: hasCapability(ctx.workspace, "workspace.settings") });
   return (
     <section aria-labelledby="bio-title" className="min-w-0">

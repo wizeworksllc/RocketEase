@@ -21,14 +21,16 @@ function captionLine(d: TalkingData) {
   return `Captions: ${CAPTION_LABELS.styles[l.style]}, ${CAPTION_LABELS.positions[l.position].toLowerCase()}`;
 }
 
+const cardLine = (d: TalkingData) => `End card · “${d.endCard.cta || d.brandEndCard.cta || "your brand's card"}” · ${d.brandEndCard.holdSeconds} s`;
+
 export function TalkingResult({ data, state, editHref }: { data: TalkingData; state: TalkingState; editHref: string }) {
   const face = data.faces.find((f) => f.id === data.presenterId);
   return (
     <div className="grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
       <div className="flex flex-col gap-2">
         {data.cut?.url ? <video src={data.cut.url} controls playsInline className="aspect-9/16 w-76 rounded-box bg-neutral" /> : <div className="flex aspect-9/16 w-76 items-center justify-center rounded-box bg-base-200 text-sm text-secondary">The video file is missing.</div>}
-        <div className="flex flex-wrap gap-2 text-sm text-secondary"><span>about {data.estimate.seconds} s · 9:16 · {captionLine(data)}</span><Link href={editHref} className="text-base-content underline">Change captions</Link></div>
-        <span className="text-xs text-secondary">Changing captions only redraws them. No line is made again.</span>
+        <div className="flex flex-wrap gap-2 text-sm text-secondary"><span>about {Math.round(data.estimate.seconds + (data.endCard.on ? data.brandEndCard.totalSeconds : 0))} s · 9:16 · {captionLine(data)}</span><Link href={editHref} className="text-base-content underline">Change captions or end card</Link></div>
+        <span className="text-xs text-secondary">Changing captions or the end card only redraws them. No line is made again.</span>
       </div>
       <div className="flex min-w-0 flex-col gap-5">
         <section aria-labelledby="mk-next" className="flex flex-col gap-3 rounded-box border border-base-300 p-5">
@@ -45,6 +47,7 @@ export function TalkingResult({ data, state, editHref }: { data: TalkingData; st
           <h2 id="mk-inside" className="text-base font-semibold">What is in it</h2>
           <ol className="flex flex-col gap-1.5">
             {data.lines.map((l, i) => <li key={l.id} className="flex gap-2 text-sm"><span aria-hidden="true" className="text-success">✓</span><span>{i + 1} · {l.speaker === "cutaway" && l.cutawayAssetId ? "Picture" : face?.label ?? "Face"}: “{short(l.text)}”</span></li>)}
+            {data.endCard.on && <li className="flex gap-2 text-sm"><span aria-hidden="true" className="text-success">✓</span><span>{cardLine(data)}</span></li>}
           </ol>
           {face && <p className="text-sm text-secondary">{face.kind === "synthetic" ? `${face.label} is made by AI.` : `${face.label} is a real person, made by AI with their signed release.`} The post is labelled as AI content.</p>}
         </section>

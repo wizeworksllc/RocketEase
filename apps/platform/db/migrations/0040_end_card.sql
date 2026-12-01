@@ -1,0 +1,1 @@
+ALTER TABLE "ugc_video" ADD COLUMN "end_card" jsonb;
