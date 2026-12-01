@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Button, Input } from "@wizeworks/silicaui-react";
 import Link from "next/link";
+import { buttonClasses } from "@wizeworks/silicaui-react/server";
 import { createFolder } from "@/lib/actions/folders";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { workspacePath } from "@/lib/nav";
-import { GeneratePanel } from "./generate-panel";
 import { GenerationStatus } from "./generation-status";
 import { LibIcon } from "./icons";
 import type { LibraryData } from "./types";
@@ -42,24 +42,11 @@ export function CollectionsRail({ data, nav }: { data: LibraryData; nav: Nav }) 
         <li><RailItem icon={LibIcon.clock} active={query.smart === "expiring"} label="Expiring Soon" n={data.smart.expiring} onClick={() => nav({ smart: "expiring", folder: null })} /></li>
         <li><RailItem icon={LibIcon.img} active={query.smart === "unused"} label="Unused Assets" n={data.smart.unused} onClick={() => nav({ smart: "unused", folder: null })} /></li>
       </ul>
-      {data.imageGeneration.enabled && canEdit && (
-        <GeneratePanel workspaceId={data.workspaceId} estimate={data.imageGeneration.estimate} />
-      )}
-      {/*
-        Deliberately NOT a quick video button (user decision, 2026-09-01):
-        video is the expensive thing, and a one-click spend with no plan is a
-        cost trap for us and the client. Video is planned — takes, voice,
-        captions — in the plan editor, and generated with the total shown first.
-      */}
-      {data.videoGeneration.enabled && canEdit && (
-        <section className="mt-6" aria-labelledby="gen-video-hint">
-          <h2 id="gen-video-hint" className="text-sm font-semibold">Video</h2>
-          <p className="mt-1 text-xs text-secondary/70">
-            Video is planned, not quick-generated: pick a length, direct each take, see the full credit price before anything runs.
-          </p>
-          <Link href={workspacePath(data.workspaceId, "create")} className="mt-2 block text-xs text-info hover:underline">
-            Start from a draft in Create, then open Ad creative on the post.
-          </Link>
+      {(data.imageGeneration.enabled || data.videoGeneration.enabled) && canEdit && (
+        <section className="mt-6" aria-labelledby="make-ai">
+          <h2 id="make-ai" className="text-sm font-semibold">Make with AI</h2>
+          <p className="mt-1 text-xs text-secondary">A picture, a clip, or a person talking. It lands here, marked as made by AI.</p>
+          <Link href={workspacePath(data.workspaceId, "create/make")} className={`${buttonClasses({ color: "neutral", variant: "outline", size: "sm" })} mt-2 w-full`}>Make with AI</Link>
         </section>
       )}
       <GenerationStatus rows={data.generations} />

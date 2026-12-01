@@ -1,0 +1,63 @@
+/*
+ * Loader for "Person talking". The beta gate, the row, and everything the
+ * page shows. Ready-made faces are seeded here, once per workspace.
+ */
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { ugcVideo } from "@/db/schema/ugc";
+import { aiConfigured } from "@/lib/ai/client";
+import { aiUsageSummary } from "@/lib/ai/usage/meter";
+import { loadBrandKit } from "@/lib/brand/load";
+import { hasFeature } from "@/lib/features";
+import { brandCaptionLook } from "@/lib/media/captions/look";
+import { canGenerate, modelsAvailableFor } from "@/lib/media/jobs";
+import { requireWorkspace } from "@/lib/session";
+import { listPresenters } from "@/lib/ugc/presenters";
+import { ensureStockFaces } from "@/lib/ugc/stock-faces";
+import { estimateUgc, lineStatuses } from "@/lib/ugc/status";
+import { voiceOptions } from "@/lib/ugc/voices";
+import type { Credits, TalkingData } from "@/components/make/talking/types";
+import { cutOf, faceCards, libraryPicks } from "./cards";
+
+export type TalkingLoad = { kind: "ok"; data: TalkingData } | { kind: "absent" };
+
+async function credits(workspaceId: string): Promise<Credits | null> {
+  const s = await aiUsageSummary(workspaceId).catch(() => null);
+  return s ? { used: s.budget.used, allowance: s.budget.allowance, remaining: s.budget.remaining } : null;
+}
+
+async function brandBrief(workspaceId: string): Promise<string> {
+  const kit = await loadBrandKit(workspaceId).catch(() => null);
+  const name = kit?.identity.displayName.trim() ?? "";
+  const line = kit?.identity.oneLiner.trim() ?? "";
+  return name && line ? `${name}: ${line}` : line || name;
+}
+
+export async function loadTalking(workspaceId: string, ugcId: string): Promise<TalkingLoad> {
+  const ctx = await requireWorkspace(workspaceId);
+  if (!(await hasFeature(ctx.workspace.organizationId, "media.generation"))) return { kind: "absent" };
+  const [row] = await db.select().from(ugcVideo).where(and(eq(ugcVideo.id, ugcId), eq(ugcVideo.workspaceId, workspaceId)));
+  if (!row) return { kind: "absent" };
+
+  await ensureStockFaces({ organizationId: ctx.workspace.organizationId, workspaceId, userId: ctx.session.user.id });
+  const presenters = await listPresenters(workspaceId);
+  const face = presenters.find((p) => p.id === row.presenterId) ?? null;
+  const [faces, library, statuses, cut, budget, brief] = await Promise.all([
+    faceCards(workspaceId, presenters, row.usage), libraryPicks(workspaceId), lineStatuses(row, face), cutOf(row.contentItemId), credits(workspaceId), brandBrief(workspaceId),
+  ]);
+  return {
+    kind: "ok",
+    data: {
+      workspaceId, ugcId,
+      title: row.title, state: row.state, error: row.error, lines: row.lines,
+      presenterId: row.presenterId, voiceModelKey: row.voiceModelKey, vendorVoice: row.vendorVoice, usage: row.usage,
+      brief: row.brief ?? null, brandBrief: brief,
+      captions: row.captions ?? { on: true, look: brandCaptionLook(ctx.workspace.settings) },
+      faces, voices: voiceOptions(), library, statuses,
+      estimate: estimateUgc(row.lines, row.voiceModelKey, modelsAvailableFor("performance")[0]?.key ?? null),
+      credits: budget, cut, contentItemId: row.contentItemId,
+      isOwner: ctx.workspace.role === "owner",
+      aiReady: aiConfigured(), canPerform: canGenerate("performance"), canPortrait: canGenerate("scene_still"),
+    },
+  };
+}

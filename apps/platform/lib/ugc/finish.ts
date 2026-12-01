@@ -148,7 +148,7 @@ async function speechTrack(ctx: Ctx, takes: Measured[], shots: CutShot[]): Promi
  */
 async function savePlan(ctx: Ctx, shots: CutShot[], speech: Speech): Promise<string> {
   const v = ctx.video;
-  const plan = buildUgcPlan({ title: v.title, shots, captionSourceAssetId: speech.assetId, language: speech.language });
+  const plan = buildUgcPlan({ title: v.title, shots, captionSourceAssetId: speech.assetId, language: speech.language, captions: v.captions });
   const text = v.lines.map((l) => l.text.trim()).join(" ");
   if (v.contentItemId) {
     const [kept] = await db.update(contentItem).set({ adPlan: plan, updatedAt: new Date() }).where(and(eq(contentItem.id, v.contentItemId), eq(contentItem.workspaceId, v.workspaceId), eq(contentItem.status, "draft"), isNull(contentItem.deletedAt))).returning({ id: contentItem.id });

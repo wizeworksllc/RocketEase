@@ -5,12 +5,14 @@
  * because asset durations are whole seconds and a cut built from rounded
  * seconds would drift against the caption track by up to half a second a line.
  */
-import { DEFAULT_AUDIO, PLAN_VERSION, type AdPlan, type Shot } from "@/lib/media/plan/types";
+import { DEFAULT_AUDIO, DEFAULT_CAPTION_LOOK, PLAN_VERSION, type AdPlan, type Shot } from "@/lib/media/plan/types";
+import type { UgcCaptions } from "@/db/schema/ugc";
 import { UGC_PLACEMENTS } from "./rules";
 
 export type CutShot = { lineId: string; text: string; assetId: string; ms: number; onCamera: boolean };
 
-export function buildUgcPlan(input: { title: string; shots: CutShot[]; captionSourceAssetId: string | null; language: string }): AdPlan {
+export function buildUgcPlan(input: { title: string; shots: CutShot[]; captionSourceAssetId: string | null; language: string; captions?: UgcCaptions | null }): AdPlan {
+  const captions = input.captions ?? { on: true, look: DEFAULT_CAPTION_LOOK };
   const shots: Shot[] = input.shots.map((c) => ({
     id: `ugc-${c.lineId}`,
     jobKind: c.onCamera ? "performance" : "broll",
@@ -34,7 +36,7 @@ export function buildUgcPlan(input: { title: string; shots: CutShot[]; captionSo
     renders: [],
     acceptances: [],
     audio: { ...DEFAULT_AUDIO },
-    captions: { burnIn: true, language: input.language, ...(input.captionSourceAssetId ? { sourceAssetId: input.captionSourceAssetId } : {}) },
+    captions: { burnIn: captions.on, look: captions.look, language: input.language, ...(input.captionSourceAssetId ? { sourceAssetId: input.captionSourceAssetId } : {}) },
   };
 }
 
