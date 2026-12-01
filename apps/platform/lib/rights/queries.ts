@@ -6,7 +6,8 @@ import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { db } from "@/db";
 import { asset } from "@/db/schema/assets";
 import { authorizationGrant, type AuthorizationGrant } from "@/db/schema/rights";
-import type { RightsAsset, RightsGrant } from "./types";
+import { presenter } from "@/db/schema/ugc";
+import type { FaceRelease, RightsAsset, RightsGrant } from "./types";
 
 export const toRightsGrant = (g: AuthorizationGrant): RightsGrant => ({
   id: g.id, kind: g.kind, scope: g.scope, label: g.label, assetId: g.assetId,
@@ -17,10 +18,21 @@ export const toRightsGrant = (g: AuthorizationGrant): RightsGrant => ({
 export async function rightsAssets(assetIds: string[]): Promise<RightsAsset[]> {
   if (assetIds.length === 0) return [];
   const rows = await db
-    .select({ id: asset.id, fileName: asset.fileName, rightsScope: asset.rightsScope, rightsExpiresAt: asset.rightsExpiresAt })
+    .select({ id: asset.id, fileName: asset.fileName, rightsScope: asset.rightsScope, rightsExpiresAt: asset.rightsExpiresAt, presenterIds: asset.presenterIds })
     .from(asset)
     .where(and(inArray(asset.id, assetIds), isNull(asset.deletedAt)));
-  return rows;
+  const faces = await faceReleases(rows.flatMap((r) => r.presenterIds));
+  return rows.map(({ presenterIds, ...r }) => ({ ...r, faces: presenterIds.map((id) => faces.get(id)).filter((f): f is FaceRelease => Boolean(f)) }));
+}
+
+/** Real people only: a face made by AI shows nobody and needs no release. */
+async function faceReleases(ids: string[]): Promise<Map<string, FaceRelease>> {
+  if (ids.length === 0) return new Map();
+  const rows = await db
+    .select({ id: presenter.id, label: presenter.label, kind: presenter.kind, person: presenter.consentPersonName, scope: presenter.scope, expiresAt: presenter.expiresAt, revokedAt: presenter.revokedAt })
+    .from(presenter)
+    .where(inArray(presenter.id, [...new Set(ids)]));
+  return new Map(rows.filter((r) => r.kind === "likeness").map((r) => [r.id, { id: r.id, person: r.person ?? r.label, scope: r.scope, expiresAt: r.expiresAt, revokedAt: r.revokedAt }]));
 }
 
 /**

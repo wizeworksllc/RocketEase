@@ -12,6 +12,17 @@ export type RightsAsset = {
   fileName: string;
   rightsScope: RightsScope;
   rightsExpiresAt: Date | null;
+  /** Real people made into this file, each with their release as it stands now. */
+  faces?: FaceRelease[];
+};
+
+/** A real person's signed release, read live so a renewal or a withdrawal counts at once. */
+export type FaceRelease = {
+  id: string;
+  person: string;
+  scope: RightsScope;
+  expiresAt: Date | null;
+  revokedAt: Date | null;
 };
 
 export type RightsGrant = {

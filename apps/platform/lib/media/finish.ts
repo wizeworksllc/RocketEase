@@ -79,6 +79,12 @@ export async function scopeForJob(row: Pick<MediaJob, "workspaceId" | "spec">) {
   return voice ? rightsScopeForVoice(voice) : undefined;
 }
 
+/** A face job's output carries that face, whatever kind it is. */
+export function facesForJob(row: Pick<MediaJob, "spec">): string[] {
+  const id = (row.spec as { presenterId?: unknown } | null)?.presenterId;
+  return typeof id === "string" && id ? [id] : [];
+}
+
 /** The job row says what was made and what it cost; the log line makes that READABLE. */
 async function recordSuccess(row: MediaJob, state: VendorState, billed: Awaited<ReturnType<typeof chargeCredits>>, assetIds: string[], mismatches: Awaited<ReturnType<typeof normalizeOutputs>>["mismatches"]) {
   const cost = vendorCostUsd(state.usage?.costUsd, state.usage?.quantity, vendorRates()[row.modelKey]);
@@ -153,6 +159,7 @@ export async function completeMediaJob(
     },
     altText: (row.spec as { altText?: string } | null)?.altText ?? null,
     rightsScope: await scopeForJob(row),
+    presenterIds: facesForJob(row),
   });
 
   await recordSuccess(row, state, billed, assetIds, mismatches);

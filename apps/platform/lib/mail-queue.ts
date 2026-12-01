@@ -13,14 +13,14 @@ export async function sendMail<T extends MailTemplate>(
   to: string,
   template: T,
   data: Parameters<typeof renderMail<T>>[1],
-  meta: { organizationId?: string } = {},
+  meta: { organizationId?: string; replyTo?: string } = {},
 ) {
   if (process.env.MAIL_INLINE === "1") {
-    await deliverMail({ to, template, data: data as Record<string, unknown> });
+    await deliverMail({ to, template, data: data as Record<string, unknown>, replyTo: meta.replyTo });
     return;
   }
   try {
-    await emit(db, "mail.send", { to, template, data: data as Record<string, unknown>, organizationId: meta.organizationId });
+    await emit(db, "mail.send", { to, template, data: data as Record<string, unknown>, organizationId: meta.organizationId, replyTo: meta.replyTo });
   } catch (err) {
     log.error("failed to enqueue mail", { template, err });
     throw err;

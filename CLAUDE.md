@@ -156,7 +156,9 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   goes through `createMediaJob`. **"Synthetic" is checked, never claimed**: only a text-only
   portrait generated here (`portraitOrigin`); anything uploaded is a likeness, owner-only with full
   consent. The presenter never speaks as a customer (FTC). The cut is an AdPlan accepted in the plan
-  editor, like any other.
+  editor, like any other. **Every file carries its faces** (`asset.presenter_ids`), so a real
+  face's release is a LIVE rights clock at publish and promote: ended or withdrawn means no new
+  posts, while posts already live stay up. The release form (PDF + email) lives in `lib/consent/`.
 - **Grid** (M13, `docs/plans/m13-grid.md`): the profile page as the network renders it, per SURFACE
   (`lib/grid/layouts.ts` — observed and dated, `verified: false`; no API exposes pinned state, so
   order is by date and the page says so). **A move is a reschedule**: swapping tiles re-queues both

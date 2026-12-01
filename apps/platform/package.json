@@ -43,6 +43,7 @@
     "drizzle-orm": "^0.45.2",
     "next": "15.5.29",
     "nodemailer": "^10.0.10",
+    "pdf-lib": "1.17.1",
     "pg-boss": "^12.28.0",
     "postgres": "^3.4.9",
     "qrcode": "^1.5.4",

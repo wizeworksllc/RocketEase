@@ -96,6 +96,7 @@ export async function writeDerivedAsset(input: WriteDerivedInput): Promise<strin
         rightsExpiresAt: input.rights?.rightsExpiresAt ?? base?.rightsExpiresAt ?? null,
         rightsNote: base?.rightsNote ?? null,
         platformClearance: input.rights?.platformClearance ?? base?.platformClearance ?? {},
+        presenterIds: input.rights?.presenterIds ?? base?.presenterIds ?? [],
         uploadedByUserId: actor.userId,
       })
       .returning({ id: asset.id });
