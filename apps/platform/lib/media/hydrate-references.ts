@@ -19,7 +19,7 @@ import { asset } from "@/db/schema/assets";
 import { getObjectBuffer } from "@/lib/storage";
 // load.ts, NOT store.ts: store is server-only and this runs in the worker.
 import { loadBrandKit } from "@/lib/brand/load";
-import { fitReference } from "./reference-fit";
+import { fitForInline } from "./reference-fit";
 
 /** The size the model wants for this aspect, or null when it declares none. */
 export function targetSize(model: ModelDescriptor, aspect: string | undefined): { width: number; height: number } | null {
@@ -36,43 +36,64 @@ export function targetSize(model: ModelDescriptor, aspect: string | undefined): 
  *
  * Never throws: a reference that cannot be loaded is DROPPED, because a missing
  * packshot should degrade the shot rather than fail a job the customer is about
- * to be charged for either way.
+ * to be charged for either way. A presenter model refuses on its own when its
+ * portrait or its speech is missing, before anything is sent.
  */
 export async function hydrateReferences(spec: GenerationSpec, model: ModelDescriptor, workspaceId: string): Promise<GenerationSpec> {
   const wanted = spec.references ?? [];
-  const capacity = referenceCapacity(model.io).images;
-  if (wanted.length === 0 || capacity === 0) return spec;
+  const capacity = referenceCapacity(model.io);
+  if (wanted.length === 0 || capacity.images + capacity.audio === 0) return spec;
 
-  const size = targetSize(model, spec.aspect);
-  if (!size) return spec;
+  const rows = await loadRows(workspaceId, wanted.map((r) => r.assetId));
+  const pictures = await hydratePictures(wanted.filter((r) => r.role !== "speech"), rows, model, spec.aspect, capacity.images, workspaceId);
+  const speech = await hydrateSpeech(wanted.filter((r) => r.role === "speech"), rows, capacity.audio);
+  return { ...spec, references: [...pictures, ...speech] };
+}
 
-  const ids = wanted.map((r) => r.assetId);
+type Row = { id: string; storageKey: string; mimeType: string; kind: string; uploadStatus: string };
+
+/** Workspace-scoped and NOT deleted: another tenant's id resolves to nothing. */
+async function loadRows(workspaceId: string, ids: string[]): Promise<Map<string, Row>> {
   const rows = await db
     .select({ id: asset.id, storageKey: asset.storageKey, mimeType: asset.mimeType, kind: asset.kind, uploadStatus: asset.uploadStatus })
     .from(asset)
-    // Workspace-scoped, and NOT deleted. An asset id from another tenant must
-    // resolve to nothing rather than to somebody else's product photo.
     .where(and(inArray(asset.id, ids), eq(asset.workspaceId, workspaceId), isNull(asset.deletedAt)));
+  return new Map(rows.map((r) => [r.id, r]));
+}
 
-  const byId = new Map(rows.map((r) => [r.id, r]));
+async function hydratePictures(wanted: ReferenceInput[], rows: Map<string, Row>, model: ModelDescriptor, aspect: string | undefined, capacity: number, workspaceId: string) {
+  const size = targetSize(model, aspect);
+  if (!size || capacity === 0) return [];
   const pad = (await loadBrandKit(workspaceId).catch(() => null))?.visual?.palette?.[0]?.hex;
-
   const out: ReferenceInput[] = [];
   for (const ref of wanted) {
     if (out.length >= capacity) break;
-    const row = byId.get(ref.assetId);
+    const row = rows.get(ref.assetId);
     if (!row || row.kind !== "image" || row.uploadStatus !== "ready") continue;
-    const bytes = await loadFitted(row.storageKey, size, pad);
-    if (bytes) out.push({ ...ref, bytes, mimeType: "image/png" });
+    const fitted = await loadFitted(row.storageKey, size, pad);
+    if (fitted) out.push({ ...ref, ...fitted });
   }
-  return { ...spec, references: out };
+  return out;
+}
+
+/** Speech goes as recorded. Re-encoding it would change what the lips follow. */
+async function hydrateSpeech(wanted: ReferenceInput[], rows: Map<string, Row>, capacity: number) {
+  const out: ReferenceInput[] = [];
+  for (const ref of wanted.slice(0, capacity)) {
+    const row = rows.get(ref.assetId);
+    if (!row || row.kind !== "audio") continue;
+    const bytes = await getObjectBuffer(row.storageKey).catch(() => null);
+    if (bytes) out.push({ ...ref, bytes: new Uint8Array(bytes), mimeType: row.mimeType || "audio/mpeg" });
+  }
+  return out;
 }
 
 /** Bytes fitted to the model's frame, or null when storage or sharp says no. */
 async function loadFitted(storageKey: string, size: { width: number; height: number }, padHex: string | undefined) {
   try {
     const raw = await getObjectBuffer(storageKey);
-    return new Uint8Array(await fitReference({ bytes: raw, width: size.width, height: size.height, padHex }));
+    const fitted = await fitForInline({ bytes: raw, width: size.width, height: size.height, padHex });
+    return { bytes: new Uint8Array(fitted.bytes), mimeType: fitted.mimeType };
   } catch {
     return null;
   }

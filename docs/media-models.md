@@ -330,6 +330,14 @@ is the speaker; HeyGen and Synthesia require consent for custom avatars. In an a
 building the asset is never the person whose likeness it is. That gap is ours to close, and it reuses
 the M8.4 rights-and-authorisation-clock model already in the product.
 
+**UGC presenters (M12.8, 2026-11-30)** add one honest exception: a *synthetic* presenter needs no
+consent record, because nobody is depicted — and "synthetic" is CHECKED, not claimed. It is allowed
+only when the portrait is a `scene_still` this workspace generated from text with no reference
+images (`lib/ugc/portrait.ts`). An uploaded photo could be anybody, so it goes through the likeness
+record like any avatar. Every performance spec carries `presenterId`, and `createMediaJob` checks it
+before spend, beside the voice check. Routed models: `fal-avatar-6` (HeyGen Avatar 6), its Turbo,
+and `fal-omnihuman-2`; voices from `fal-eleven-v4`. See `docs/plans/m12.8-ugc.md`.
+
 ---
 
 ## 10. Keeping the registry honest

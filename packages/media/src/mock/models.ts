@@ -9,6 +9,7 @@
  *   - mock-video   fixed durations only (like Sora's 16|20) and a short URL TTL
  *   - mock-image   multi-reference, byte delivery, several at once
  *   - mock-audio   separate audio, character-billed (like TTS)
+ *   - mock-performance  portrait + speech in, a clip as long as the speech
  */
 import type { ModelDescriptor } from "../io";
 
@@ -68,6 +69,31 @@ export const MOCK_MODELS: ModelDescriptor[] = [
     provenance: { c2pa: true, watermark: "vendor" },
     terms,
     checkedAt: CHECKED_AT,
+  },
+  {
+    key: "mock-performance",
+    adapter: "mock",
+    vendorModelId: "mock-performance-1",
+    label: "Mock presenter",
+    kind: "video",
+    jobs: ["performance"],
+    io: {
+      inputs: { text: true, referenceImages: { max: 1, role: "subject" }, referenceAudio: { max: 1 } },
+      outputs: {
+        container: "mp4",
+        resolutions: ["1080x1920", "1920x1080", "1080x1080"],
+        aspects: ["9:16", "16:9", "1:1"],
+        duration: { min: 1, max: 300 },
+        audio: "embedded",
+        count: { min: 1, max: 1 },
+        delivery: "url",
+        urlTtlSeconds: 3600,
+      },
+    },
+    cost: { unit: "video_seconds", amountUsd: null, verified: false, sourceUrl: SOURCE },
+    provenance: { c2pa: false, watermark: null },
+    terms,
+    checkedAt: "2026-11-30",
   },
   {
     key: "mock-audio",

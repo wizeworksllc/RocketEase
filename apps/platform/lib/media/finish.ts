@@ -6,6 +6,8 @@
  * would drift on exactly the details that matter — provenance, rights scope and
  * what we record as having been charged.
  */
+import { loadPresenter } from "@/lib/ugc/presenters";
+import { presenterScope } from "@/lib/ugc/rules";
 import { eq } from "drizzle-orm";
 import { MEDIA_KIND_OF, parseRates, type JobKind, type MediaAdapter, type MediaJobState as VendorState, type MediaKind, type ModelDescriptor } from "@rocketease/media";
 import { db } from "@/db";
@@ -67,43 +69,18 @@ async function chargeCredits(row: MediaJob, state: VendorState) {
  * rather than copied onto the job, so a consent narrowed mid-flight is honoured.
  */
 export async function scopeForJob(row: Pick<MediaJob, "workspaceId" | "spec">) {
-  const voiceId = (row.spec as { voiceId?: string } | null)?.voiceId;
-  if (!voiceId) return undefined;
-  const voice = await loadVoice(row.workspaceId, voiceId);
+  const spec = row.spec as { voiceId?: string; presenterId?: string } | null;
+  if (spec?.presenterId) {
+    const face = await loadPresenter(row.workspaceId, spec.presenterId);
+    if (face) return presenterScope(face);
+  }
+  if (!spec?.voiceId) return undefined;
+  const voice = await loadVoice(row.workspaceId, spec.voiceId);
   return voice ? rightsScopeForVoice(voice) : undefined;
 }
 
-/** Fetch the bytes, store them, and record what the vendor says it charged. */
-export async function completeMediaJob(
-  row: MediaJob,
-  model: ModelDescriptor,
-  adapter: MediaAdapter,
-  state: VendorState,
-): Promise<FinishResult> {
-  const outputs = await adapter.fetch(state);
-  /*
-   * Metered in the SAME ledger as drafting, so one credit means one thing
-   * across the product. Generation was previously free to the customer and pure
-   * cost to us (docs/bugs/B-004).
-   */
-  const billed = await chargeCredits(row, state);
-  const { assetIds, mismatches } = await normalizeOutputs({
-    actor: { organizationId: row.organizationId, workspaceId: row.workspaceId, userId: row.requestedByUserId },
-    mediaJobId: row.id,
-    modelKey: row.modelKey,
-    outputs,
-    provenance: {
-      // The CLAIM. normalizeOutputs probes the bytes and records any disagreement;
-      // our own render may strip it later, and that is recorded then, so the
-      // chain never silently loses a credential.
-      claimsC2pa: model.provenance.c2pa,
-      watermark: model.provenance.watermark,
-      chain: [{ action: "generated", adapter: row.adapter, model: row.modelKey }],
-    },
-    altText: (row.spec as { altText?: string } | null)?.altText ?? null,
-    rightsScope: await scopeForJob(row),
-  });
-
+/** The job row says what was made and what it cost; the log line makes that READABLE. */
+async function recordSuccess(row: MediaJob, state: VendorState, billed: Awaited<ReturnType<typeof chargeCredits>>, assetIds: string[], mismatches: Awaited<ReturnType<typeof normalizeOutputs>>["mismatches"]) {
   const cost = vendorCostUsd(state.usage?.costUsd, state.usage?.quantity, vendorRates()[row.modelKey]);
 
   await db
@@ -145,6 +122,40 @@ export async function completeMediaJob(
     assets: assetIds.length,
   });
 
+}
+
+/** Fetch the bytes, store them, and record what the vendor says it charged. */
+export async function completeMediaJob(
+  row: MediaJob,
+  model: ModelDescriptor,
+  adapter: MediaAdapter,
+  state: VendorState,
+): Promise<FinishResult> {
+  const outputs = await adapter.fetch(state);
+  /*
+   * Metered in the SAME ledger as drafting, so one credit means one thing
+   * across the product. Generation was previously free to the customer and pure
+   * cost to us (docs/bugs/B-004).
+   */
+  const billed = await chargeCredits(row, state);
+  const { assetIds, mismatches } = await normalizeOutputs({
+    actor: { organizationId: row.organizationId, workspaceId: row.workspaceId, userId: row.requestedByUserId },
+    mediaJobId: row.id,
+    modelKey: row.modelKey,
+    outputs,
+    provenance: {
+      // The CLAIM. normalizeOutputs probes the bytes and records any disagreement;
+      // our own render may strip it later, and that is recorded then, so the
+      // chain never silently loses a credential.
+      claimsC2pa: model.provenance.c2pa,
+      watermark: model.provenance.watermark,
+      chain: [{ action: "generated", adapter: row.adapter, model: row.modelKey }],
+    },
+    altText: (row.spec as { altText?: string } | null)?.altText ?? null,
+    rightsScope: await scopeForJob(row),
+  });
+
+  await recordSuccess(row, state, billed, assetIds, mismatches);
   await chainVoiceover(row, assetIds);
   return { assetIds, mismatches };
 }

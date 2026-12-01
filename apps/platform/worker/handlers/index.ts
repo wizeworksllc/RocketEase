@@ -31,6 +31,7 @@ import { mediaGenerate } from "./media-generate";
 import { mediaPoll } from "./media-poll";
 import { mediaRender } from "./media-render";
 import { mediaTranscribe } from "./media-transcribe";
+import { ugcAdvance } from "./ugc-advance";
 
 export type HandlerContext = { log: Logger; signal: AbortSignal };
 export type Handler<N extends JobName> = (data: JobPayloads[N], ctx: HandlerContext) => Promise<void>;
@@ -52,6 +53,7 @@ export const handlers: { [N in Exclude<JobName, "outbox.relay">]: Handler<N> } =
   "media.poll": mediaPoll,
   "media.render": mediaRender,
   "media.transcribe": mediaTranscribe,
+  "ugc.advance": ugcAdvance,
   "inbox.sync": inboxSync,
   "inbox.reply": inboxReply,
   "inbox.moderate": inboxModerate,

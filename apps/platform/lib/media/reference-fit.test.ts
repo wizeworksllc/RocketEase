@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from "vitest";
 import sharp from "sharp";
-import { fitReference, padColour, FALLBACK_PAD } from "./reference-fit";
+import { fitReference, padColour, FALLBACK_PAD, fitForInline, INLINE_REFERENCE_BYTES } from "./reference-fit";
 
 const square = (size = 400, colour = { r: 200, g: 30, b: 30 }) =>
   sharp({ create: { width: size, height: size, channels: 3, background: colour } }).png().toBuffer();
@@ -42,4 +42,20 @@ describe("fitReference", () => {
     const { data } = await sharp(out).raw().toBuffer({ resolveWithObject: true });
     expect([data[0], data[1], data[2]]).toEqual([0, 194, 168]);
   });
+});
+
+describe("fitForInline", () => {
+  it("keeps a small fitted picture as PNG", async () => {
+    const flat = await sharp({ create: { width: 200, height: 200, channels: 3, background: "#336699" } }).png().toBuffer();
+    const r = await fitForInline({ bytes: flat, width: 540, height: 960 });
+    expect(r.mimeType).toBe("image/png");
+  });
+
+  it("falls back to JPEG when a photo-like PNG would pass the inline cap", async () => {
+    // Noise compresses like a photo: badly as PNG, well as JPEG.
+    const noise = await sharp(Buffer.from(Array.from({ length: 1080 * 1920 * 3 }, () => Math.floor(Math.random() * 256))), { raw: { width: 1080, height: 1920, channels: 3 } }).png().toBuffer();
+    const r = await fitForInline({ bytes: noise, width: 1080, height: 1920 });
+    expect(r.mimeType).toBe("image/jpeg");
+    expect(r.bytes.byteLength).toBeLessThan(INLINE_REFERENCE_BYTES);
+  }, 60_000);
 });

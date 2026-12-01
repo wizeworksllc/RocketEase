@@ -104,7 +104,11 @@ export type AudioPlan = {
 export const DEFAULT_AUDIO: AudioPlan = { duckDb: 12, musicGainDb: -18 };
 
 /** Burned in by default: social video autoplays muted and no sidecar travels. */
-export type CaptionPlan = { burnIn: boolean; language: string };
+/**
+ * `sourceAssetId` names the audio the captions were transcribed from, when it
+ * is NOT the voice-over — a UGC cut's speech lives in its clips, not on top.
+ */
+export type CaptionPlan = { burnIn: boolean; language: string; sourceAssetId?: string };
 
 export const DEFAULT_CAPTIONS: CaptionPlan = { burnIn: true, language: "en" };
 

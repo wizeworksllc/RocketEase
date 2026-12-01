@@ -48,6 +48,12 @@ describe("layOutShots", () => {
     expect(out[0].durationMs).toBe(2000);
   });
 
+  it("believes an exact trim that passes a WHOLE-second source length by less than the rounding", () => {
+    // A 3.4 s clip is stored as 3 s; cutting it to 3.0 s drops the end of a spoken line.
+    expect(layOutShots([shot({ trimDurationMs: 3400 })], () => 3000)[0].durationMs).toBe(3400);
+    expect(layOutShots([shot({ trimDurationMs: 3600 })], () => 3000)[0].durationMs).toBe(3000);
+  });
+
   it("uses the default only when the source length is genuinely unknown", () => {
     expect(layOutShots([shot()], unknown)[0].durationMs).toBe(DEFAULT_SHOT_MS);
   });

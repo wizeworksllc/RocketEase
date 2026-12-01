@@ -70,7 +70,8 @@ export const MEDIA_KIND_OF: Record<JobKind, MediaKind> = {
 /** A stored asset offered to a model as a reference, resolved to bytes by the caller. */
 export type ReferenceInput = {
   assetId: string;
-  role: "product" | "logo" | "talent" | "style" | "source" | "driving";
+  /** `speech` is an audio track a performance model lip-syncs to. */
+  role: "product" | "logo" | "talent" | "style" | "source" | "driving" | "speech";
   /** Signed read URL, or inline bytes — whichever the adapter needs. */
   url?: string;
   bytes?: Uint8Array;
@@ -90,7 +91,12 @@ export type GenerationSpec = {
   count?: number;
   seed?: number;
   language?: string;
+  /** A `voice` row id. The platform checks its consent before any spend. */
   voiceId?: string;
+  /** The vendor's own name for a STOCK voice (e.g. "alloy", "Aria"). */
+  vendorVoice?: string;
+  /** A `presenter` row id. Its likeness consent is checked before any spend. */
+  presenterId?: string;
   /** Description for the produced asset. Kept on the spec so a job finished by
    * the poller hours later still lands with it. */
   altText?: string;

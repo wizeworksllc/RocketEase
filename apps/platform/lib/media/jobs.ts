@@ -26,6 +26,7 @@ import { audit } from "@/lib/audit";
 import { emit } from "@/lib/jobs/outbox";
 import { log } from "@/lib/log";
 import { checkCeiling } from "./ceiling";
+import { checkPresenter } from "@/lib/ugc/presenters";
 import { checkVoice } from "./voice/store";
 import type { UsageScope } from "./voice/policy";
 
@@ -92,6 +93,11 @@ export async function prepareJob(input: CreateJobInput): Promise<PreparedJob | {
   if (input.spec.voiceId) {
     const voice = await checkVoice(input.workspaceId, input.spec.voiceId, input.usage ?? "organic");
     if ("error" in voice) return { error: voice.error };
+  }
+  // The same rule for a face: a likeness without live consent never reaches a vendor.
+  if (input.spec.presenterId) {
+    const face = await checkPresenter(input.workspaceId, input.spec.presenterId, input.usage ?? "organic");
+    if ("error" in face) return { error: face.error };
   }
 
   const ceiling = await checkCeiling(input.organizationId, preview.estimate);

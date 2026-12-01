@@ -28,8 +28,8 @@ export const ROUTES: Record<JobKind, readonly string[]> = {
   // Nobody inspects b-roll: the cheaper silent model leads.
   broll: ["mock-video", "fal-kling-3-pro-t2v", "fal-kling-3-pro-i2v", "fal-kling-4-t2v", "fal-kling-4-i2v", "fal-kling-25-pro-t2v", "fal-kling-25-pro-i2v"],
   footage_edit: [],
-  performance: [],
-  voiceover: ["mock-audio", "azure-gpt-4o-mini-tts"],
+  performance: ["mock-performance", "fal-avatar-6", "fal-avatar-6-turbo", "fal-omnihuman-2"],
+  voiceover: ["mock-audio", "fal-eleven-v4", "azure-gpt-4o-mini-tts"],
   music: ["mock-audio"],
   sfx: ["mock-audio"],
   transcribe: [],
