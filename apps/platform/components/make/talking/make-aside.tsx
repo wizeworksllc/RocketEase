@@ -35,6 +35,13 @@ function CreditsBar({ data }: { data: TalkingData }) {
   );
 }
 
+/** A take already made is reused, so a redraw says it is free instead of quoting the whole video. */
+function costLabel(e: TalkingData["estimate"]): React.ReactNode {
+  if (e.credits === null) return <MissingValue reason="This deployment has no credit rate for these models yet." />;
+  if (e.toMake === 0) return "no cost · every line is made";
+  return `about ${n(e.credits)} credits`;
+}
+
 function ProblemCard({ p, onFix, pending }: { p: Problem; onFix: (f: Fix) => void; pending: boolean }) {
   return (
     <div role="alert" className="flex flex-col gap-1.5 rounded-box border border-base-300 p-3">
@@ -65,7 +72,7 @@ export function MakeAside({ data, state }: { data: TalkingData; state: TalkingSt
       <Row k="Length">about {Math.round(data.estimate.seconds + card)} s</Row>
       <Row k="Face on screen">{faceLines} {faceLines === 1 ? "line" : "lines"} · about {data.estimate.cameraSeconds} s</Row>
       <Row k="End card">{card ? `${data.brandEndCard.holdSeconds} s · no cost` : "Off"}</Row>
-      <Row k="Cost">{data.estimate.credits === null ? <MissingValue reason="This deployment has no credit rate for these models yet." /> : `about ${n(data.estimate.credits)} credits`}</Row>
+      <Row k="Cost">{costLabel(data.estimate)}</Row>
       <CreditsBar data={data} />
       {list.map((p) => <ProblemCard key={p.title} p={p} onFix={onFix} pending={state.pending} />)}
       <Button color="primary" size="lg" className="w-full" onClick={state.make} loading={state.pending} disabled={blocks(list)}>Make video</Button>

@@ -1,6 +1,7 @@
 /* Data the "Person talking" screens receive. Plain values only: no keys, no rows. */
 import type { UgcBrief, UgcCaptions, UgcEndCard, UgcLine, UgcState } from "@/db/schema/ugc";
-import type { LineStatus, UgcEstimate } from "@/lib/ugc/status";
+import type { UgcEstimate } from "@/lib/ugc/estimate";
+import type { LineStatus } from "@/lib/ugc/status";
 import type { VoiceOption } from "@/lib/ugc/voices";
 
 export type FaceCard = {
