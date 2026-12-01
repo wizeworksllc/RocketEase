@@ -35,7 +35,8 @@ export const CONTACT = {
 export const SITE = {
   url: "https://rocketease.com",
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "https://app.rocketease.com",
-  statusUrl: "https://status.rocketease.com",
+  /** Public WizeLens status page: uptime checks, daily bars, incidents. The token is a share link, safe to publish. */
+  statusUrl: "https://app.wizelens.com/_wizelens/#/status/wl_st_eDD94oZ-OSnoKm4JrniC73udkehy4UmL",
 } as const;
 
 export const appPath = (path: string) => `${SITE.appUrl}${path}`;

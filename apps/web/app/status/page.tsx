@@ -3,11 +3,12 @@ import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { PageHeader } from "@/components/page-header";
 import { Section, Prose } from "@/components/marketing/section";
-import { CONTACT } from "@/lib/site";
+import { buttonClasses } from "@wizeworks/silicaui-react/server";
+import { CONTACT, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Status — RocketEase",
-  description: "Where to check RocketEase availability, what we commit to telling you during an incident, and how connected-network outages are surfaced.",
+  description: "Live RocketEase availability, what we commit to telling you during an incident, and how connected-network outages are surfaced.",
 };
 
 export default function StatusPage() {
@@ -18,15 +19,21 @@ export default function StatusPage() {
         lede="What we commit to telling you when something is wrong — including the part most status pages leave out, which is what happens to your scheduled posts."
       />
 
-      <Section id="in-product">
+      <Section id="live">
         <Prose>
           <p>
-            <strong className="font-semibold text-base-content">
-              A dedicated status host is not live yet, so the product itself is the source of truth today.
-            </strong>{" "}
-            Connection health is shown per channel on Connected accounts, with the state, the last successful sync, and an error
-            summary when there is one. That is more specific than a global green dot, because most outages affect one network rather
-            than all of them.
+            <strong className="font-semibold text-base-content">Live status is measured, not written by hand.</strong> An outside
+            check visits RocketEase around the clock. The status page shows whether it is up now, uptime for the last 24 hours, 7
+            days and 30 days, a bar for each day, and every incident of the last 30 days.
+          </p>
+          <p>
+            <a href={SITE.statusUrl} target="_blank" rel="noopener" className={buttonClasses({ color: "primary" })}>
+              Open live status
+            </a>
+          </p>
+          <p>
+            For one network, the product is more specific. Connected accounts shows each channel&apos;s state, its last successful
+            sync, and an error summary when there is one — most outages affect one network, not all of them.
           </p>
         </Prose>
       </Section>
@@ -70,8 +77,8 @@ export default function StatusPage() {
               , not a promise on a marketing page.
             </li>
             <li>
-              No uptime percentage on this page. We have not operated long enough to have a meaningful one, and a number without
-              history behind it is decoration.
+              No uptime number typed onto this page. The only uptime we show is the one the live status check measured, with its
+              history beside it.
             </li>
           </ul>
         </Prose>
