@@ -21,6 +21,8 @@ export type RightsBearing = {
   rightsExpiresAt: Date | null;
   licenseSource: LicenseSource;
   platformClearance: Record<string, boolean>;
+  /** Faces made into it. Optional so a plain licence row still merges. */
+  presenterIds?: string[];
 };
 
 export type MergedRights = {
@@ -28,6 +30,8 @@ export type MergedRights = {
   rightsExpiresAt: Date | null;
   licenseSource: LicenseSource;
   platformClearance: Record<string, boolean>;
+  /** Every face in every ingredient: each one's release still gates the cut. */
+  presenterIds: string[];
 };
 
 /** Narrower first. `both` is the permissive end. */
@@ -41,7 +45,7 @@ const LICENCE_RANK: Record<LicenseSource, number> = { platform_library: 0, stock
 
 export function mergeRights(sources: RightsBearing[]): MergedRights {
   if (!sources.length) {
-    return { rightsScope: "both", rightsExpiresAt: null, licenseSource: "owned", platformClearance: {} };
+    return { rightsScope: "both", rightsExpiresAt: null, licenseSource: "owned", platformClearance: {}, presenterIds: [] };
   }
 
   const rightsScope = sources.reduce<RightsScope>(
@@ -69,7 +73,8 @@ export function mergeRights(sources: RightsBearing[]): MergedRights {
     }
   }
 
-  return { rightsScope, rightsExpiresAt, licenseSource, platformClearance };
+  const presenterIds = [...new Set(sources.flatMap((s) => s.presenterIds ?? []))];
+  return { rightsScope, rightsExpiresAt, licenseSource, platformClearance, presenterIds };
 }
 
 /** One line for the render notes, when a merge actually narrowed something. */

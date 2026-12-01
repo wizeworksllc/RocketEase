@@ -72,6 +72,7 @@ export async function storeDerived(input: StoreInput): Promise<{ assetId: string
       rightsScope: source.rightsScope,
       licenseSource: source.licenseSource,
       platformClearance: source.platformClearance,
+      presenterIds: source.presenterIds,
       altText: source.altText,
       generatedByAi: true,
       generationModel: input.modelKey,

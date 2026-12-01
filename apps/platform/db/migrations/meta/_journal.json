@@ -288,6 +288,13 @@
       "when": 1796104659275,
       "tag": "0040_end_card",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796124420180,
+      "tag": "0041_face_in_file",
+      "breakpoints": true
     }
   ]
 }

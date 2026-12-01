@@ -14,10 +14,28 @@ const covers = (scope: RightsScope, need: Need) => scope === "both" || scope ===
 const NEED_LABEL: Record<Need, string> = { organic: "organic posting", paid: "paid promotion" };
 const NEED_FIX: Record<Need, string> = { organic: "organic clearance", paid: "a paid usage licence" };
 
+/** One clock per real person, however many files they appear in. */
+function faceClocks(assets: RightsAsset[]): Clock[] {
+  const seen = new Map<string, Clock>();
+  for (const f of assets.flatMap((a) => a.faces ?? [])) {
+    seen.set(f.id, {
+      id: `face:${f.id}`,
+      what: `The signed release for ${f.person}`,
+      scope: f.scope,
+      startsAt: null,
+      expiresAt: f.expiresAt,
+      revokedAt: f.revokedAt,
+      fix: "Videos already posted stay up. To post new ones, add a new signed release in Make › Faces, or use a different face.",
+    });
+  }
+  return [...seen.values()];
+}
+
 /** Normalize an asset's own rights and every grant that covers this use into one list. */
 export function clocksFor(assets: RightsAsset[], grants: RightsGrant[], subject: Subject): Clock[] {
   const ids = new Set(assets.map((a) => a.id));
   const out: Clock[] = [];
+  out.push(...faceClocks(assets));
   for (const a of assets) {
     if (!a.rightsExpiresAt && a.rightsScope === "both") continue; // nothing recorded to enforce
     out.push({

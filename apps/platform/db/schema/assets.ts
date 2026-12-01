@@ -95,6 +95,8 @@ export const asset = pgTable(
     rightsExpiresAt: timestamp("rights_expires_at", { withTimezone: true }),
     /** Whether the licence covers organic posting, paid usage, or both. */
     rightsScope: text("rights_scope").$type<RightsScope>().notNull().default("both"),
+    /** Faces made into this file. Publishing reads each face's release live (lib/rights/rules.ts). */
+    presenterIds: jsonb("presenter_ids").$type<string[]>().notNull().default([]),
     /**
      * What this asset can be handed to a model AS, or null for most things.
      *

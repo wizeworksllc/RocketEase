@@ -39,6 +39,8 @@ export type NormalizeInput = {
    * ad without anyone having to remember the consent record.
    */
   rightsScope?: RightsScope;
+  /** The face this was made of, so publishing can check its release. */
+  presenterIds?: string[];
 };
 
 export type NormalizeResult = { assetIds: string[]; mismatches: string[] };
@@ -107,6 +109,7 @@ export async function normalizeOutputs(input: NormalizeInput): Promise<Normalize
           provenance: { c2pa: credential.state, watermark: input.provenance.watermark, chain: input.provenance.chain },
           licenseSource: "ai_generated",
           rightsScope: input.rightsScope ?? "both",
+          presenterIds: input.presenterIds ?? [],
           uploadedByUserId: actor.userId,
         })
         .returning({ id: asset.id });

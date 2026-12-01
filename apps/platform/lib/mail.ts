@@ -10,6 +10,7 @@
  */
 import nodemailer, { type Mail } from "nodemailer";
 import { log } from "./log";
+import { attachmentsFor } from "./mail/attachments";
 import { TEMPLATES, type MailTemplate, type Rendered } from "./mail/templates";
 
 export type { MailTemplate };
@@ -42,10 +43,11 @@ function getTransport() {
 export async function deliverMail(input: { to: string; template: string; data: Record<string, unknown>; replyTo?: string }) {
   if (!(input.template in TEMPLATES)) throw new Error(`Unknown mail template: ${input.template}`);
   const msg = renderMail(input.template as MailTemplate, input.data as never);
+  const attachments = await attachmentsFor(input.template, input.data);
   const t = getTransport();
   if (!t) {
-    log.info("mail (not sent)", { to: input.to, template: input.template, subject: msg.subject });
+    log.info("mail (not sent)", { to: input.to, template: input.template, subject: msg.subject, attachments: attachments.length });
     return;
   }
-  await t.sendMail({ from: FROM, to: input.to, replyTo: input.replyTo || undefined, subject: msg.subject, html: msg.html, text: msg.text });
+  await t.sendMail({ from: FROM, to: input.to, replyTo: input.replyTo || undefined, subject: msg.subject, html: msg.html, text: msg.text, attachments });
 }

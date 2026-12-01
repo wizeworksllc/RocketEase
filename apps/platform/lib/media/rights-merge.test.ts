@@ -11,7 +11,7 @@ const src = (over: Partial<RightsBearing> = {}): RightsBearing => ({
 
 describe("mergeRights", () => {
   it("is permissive for nothing at all, rather than blocking everything", () => {
-    expect(mergeRights([])).toEqual({ rightsScope: "both", rightsExpiresAt: null, licenseSource: "owned", platformClearance: {} });
+    expect(mergeRights([])).toEqual({ rightsScope: "both", rightsExpiresAt: null, licenseSource: "owned", platformClearance: {}, presenterIds: [] });
   });
 
   it("takes the NARROWEST scope, wherever it lives", () => {
