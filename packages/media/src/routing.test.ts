@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ROUTES } from "./routes";
 import { isRouted, routeJob, type RoutingPolicy } from "./routing";
 import type { GenerationSpec } from "./types";
 
@@ -23,10 +24,12 @@ describe("routeJob", () => {
   });
 
   it("rejects a duration the model does not accept, and says what it does accept", () => {
-    const r = routeJob(spec({ durationSeconds: 7 }), { isConfigured: all });
+    // Longer than any routed video model renders in one take.
+    const r = routeJob(spec({ durationSeconds: 45 }), { isConfigured: all });
     expect(isRouted(r)).toBe(false);
     if (isRouted(r)) return;
     expect(r.error).toContain("4 or 8");
+    expect(r.error).toContain("3–30");
   });
 
   it("accepts a duration the model declares", () => {
@@ -51,9 +54,9 @@ describe("routeJob", () => {
   });
 
   it("respects an excluded model", () => {
-    // Both, because hero_shot now has a real model behind the mock: excluding
-    // one only proves the FALLBACK works, which is a different test.
-    const policy: RoutingPolicy = { excludeModels: ["mock-video", "azure-sora-2", "fal-kling-25-pro-t2v", "fal-kling-25-pro-i2v"] };
+    // Every routed model, because excluding only some proves the FALLBACK works,
+    // which is a different test.
+    const policy: RoutingPolicy = { excludeModels: [...ROUTES.hero_shot] };
     const r = routeJob(spec(), { isConfigured: all, policy });
     expect(isRouted(r)).toBe(false);
     if (isRouted(r)) return;

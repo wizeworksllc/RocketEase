@@ -47,17 +47,24 @@ export function errorFor(status: number, body: unknown): MediaError {
   return new MediaError(message, { category: "unknown" });
 }
 
-async function call<T>(c: FalConfig, url: string, init: RequestInit): Promise<T> {
-  const res = await fetch(url, { ...init, headers: auth(c), signal: AbortSignal.timeout(TIMEOUT_MS) });
+async function call<T>(c: FalConfig, url: string, init: RequestInit, extra: Record<string, string> = {}): Promise<T> {
+  const res = await fetch(url, { ...init, headers: { ...auth(c), ...extra }, signal: AbortSignal.timeout(TIMEOUT_MS) });
   const body = (await res.json().catch(() => null)) as T | null;
   if (!res.ok) throw errorFor(res.status, body);
   if (!body) throw new MediaError("The fal endpoint returned no body.", { category: "unknown" });
   return body;
 }
 
+/*
+ * fal's "model fallbacks" are ON by default and may send a request to an
+ * "equivalent endpoint" (reliability.md, 2026-11-30). That would run a model
+ * other than the pinned one we recorded and priced, so every submit opts out.
+ */
+export const SUBMIT_HEADERS = { "x-app-fal-disable-fallback": "true" };
+
 /** Submit. The input rides at the TOP LEVEL of the body, not under `input`. */
 export async function submit(c: FalConfig, vendorModelId: string, input: Record<string, unknown>): Promise<FalQueued> {
-  return call<FalQueued>(c, `https://queue.fal.run/${vendorModelId}`, { method: "POST", body: JSON.stringify(input) });
+  return call<FalQueued>(c, `https://queue.fal.run/${vendorModelId}`, { method: "POST", body: JSON.stringify(input) }, SUBMIT_HEADERS);
 }
 
 export async function readStatus(c: FalConfig, statusUrl: string): Promise<FalStatus> {

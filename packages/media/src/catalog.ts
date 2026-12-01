@@ -13,10 +13,8 @@
  *
  * Real descriptors are read off the vendor's page by a person on `checkedAt`.
  *
- * ORDER IS THE DEFAULT ROUTE. Mocks first, so a dev box with both
- * MEDIA_ENABLE_MOCK=1 and a real key spends nothing. Then Azure ahead of the
- * direct vendor: same weights, but the tenant's own region and the Azure
- * agreement, so a deployment with both configured should prefer it.
+ * Which model a job TRIES first is not decided here: that is `routes.ts`, one
+ * ordered list per job kind. This file only says what each model is.
  */
 import { FAL_MODELS } from "./fal/models";
 import { MOCK_MODELS } from "./mock/models";
@@ -24,15 +22,10 @@ import { AZURE_OPENAI_MODELS, OPENAI_MODELS } from "./openai/models";
 import { SORA_MODELS } from "./sora/models";
 import { SPEECH_MODELS } from "./speech/models";
 import { isRetired, type ModelDescriptor } from "./io";
+import { ROUTES } from "./routes";
 import type { JobKind } from "./types";
 
-/*
- * Split to catalog/{video,image,audio}.ts once real models push this past 250 lines.
- *
- * fal sits AFTER the images (Azure stays the image default — decision
- * 2026-09-01) and BEFORE sora (Kling is cheaper and better, and sora-2
- * retires 2026-10-15), so one position serves both orderings.
- */
+/* Split to catalog/{video,image,audio}.ts once real models push this past 250 lines. */
 export const MODELS: ModelDescriptor[] = [...MOCK_MODELS, ...AZURE_OPENAI_MODELS, ...OPENAI_MODELS, ...FAL_MODELS, ...SORA_MODELS, ...SPEECH_MODELS];
 
 const BY_KEY = new Map(MODELS.map((m) => [m.key, m]));
@@ -45,9 +38,11 @@ export const modelLabel = (key: string): string => BY_KEY.get(key)?.label ?? key
 
 export type AdapterAvailability = (adapter: string) => boolean;
 
-/** Every model that can serve this job kind, in registry order, minus retired ones. */
+/** The models routed for this job kind, in ROUTES order, minus retired ones. */
 export function modelsForJob(jobKind: JobKind, now = new Date()): ModelDescriptor[] {
-  return MODELS.filter((m) => m.jobs.includes(jobKind) && !isRetired(m, now));
+  return ROUTES[jobKind]
+    .map((key) => BY_KEY.get(key))
+    .filter((m): m is ModelDescriptor => Boolean(m && m.jobs.includes(jobKind) && !isRetired(m, now)));
 }
 
 /** Models a deployment can actually run, given which adapters are configured. */

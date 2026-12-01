@@ -7,6 +7,8 @@ Competitive research behind the positioning "the honest social OS". Published sy
 - `challengers.md` — Metricool, Planable, Vista, SocialBee, Publer, Sendible, Loomly, ContentStudio, Postiz, Mixpost, AI-native tools; whitespace
 - `trends-2026.md` — platform/API changes, measurement, AI, organic+paid, engagement, buyer behaviour; 10 opportunities
 - `generation-competitors-2026.md` (2026-09-01) — Runway, OpenArt, DaVinci AI, Creatify deep-dive: functionality, models, pricing, complaint pattern, supply-side costs, and the quality/cost gap plan. **Carries the verified Sora API retirement dates.**
+- `ai-media-byok-2026-11.md` (2026-11-30) — AI image/video/UGC refocus: what social tools and UGC vendors ship, and managed vs bring-your-own-key vs hybrid (recommends hybrid, managed by default)
+- `ai-media-hosts-2026-11.md` (2026-11-30) — hosts (fal, Vertex, Kling, Replicate, Runway…) and models re-checked; proposed routing table
 - `positioning-2026.html` — the synthesis: ranked moves (M8 candidates) and positioning copy
 
 Rule: vendor statistics quoted in these files are directional and must not appear in product or landing copy without primary verification (docs/originals forbid invented/unverified proof).

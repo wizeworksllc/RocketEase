@@ -54,6 +54,13 @@ export type JobKind =
 
 ## 3. The routing table
 
+> **Updated 2026-11-30.** The live order is `packages/media/src/routes.ts` — one ordered list per job
+> kind, so moving one job to another provider is a one-line edit. The table below is the September
+> reasoning; the November re-check (Kling 4.0, Seedance 2.5, FLUX 3, Seedream 5.5, Nano Banana 2.1,
+> Veo off the Gemini API, Sora gone) and the proposed replacement table are in
+> `docs/research/ai-media-hosts-2026-11.md`. Rule added with it: **no new work on a model with a
+> known end date**, and a test fails if a job is served only by such models.
+
 Ordered candidates per job. First configured, permitted and within budget wins. Every number and
 capability claim is sourced in the research doc; anything unconfirmed is marked `verified: false`
 and can only ever produce a warning, never a silent choice.
