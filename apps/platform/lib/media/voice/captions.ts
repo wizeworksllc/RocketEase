@@ -12,7 +12,7 @@
 import type { AdapterRegistry } from "@rocketease/media";
 import { CANVAS_SPECS, type CanvasSpec } from "../canvas/specs";
 import { buildCues, type Cue } from "../captions/cues";
-import { styleForPlacement, type CaptionStyle } from "../captions/ass";
+import { charsPerLine, styleForPlacement, type CaptionStyle } from "../captions/ass";
 import { highlightFor } from "../captions/brand-style";
 import { brandCaptionLook } from "../captions/look";
 import { loadWorkspaceSettings } from "@/lib/brand/load";
@@ -82,7 +82,8 @@ export async function captionsFor(input: Input): Promise<CaptionResult | null> {
 
   const spec = canvasFor(input.source.width, input.source.height);
   const settings = await loadWorkspaceSettings(input.workspaceId).catch(() => null);
-  return { cues: buildCues(words), style: brandStyle(spec, settings), words, language: t.language };
+  const style = brandStyle(spec, settings);
+  return { cues: buildCues(words, { maxCharsPerLine: charsPerLine(style, spec.width) }), style, words, language: t.language };
 }
 
 /** Text in the brand's ink over its own outline, sized by the frame, in the workspace's look. */

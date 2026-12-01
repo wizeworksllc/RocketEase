@@ -14,7 +14,7 @@ import { captionTrack } from "@/db/schema/voice";
 import { contentItem } from "@/db/schema/content";
 import { loadBrandKit } from "@/lib/brand/load";
 import { isPlacement, specFor, type Placement } from "@/lib/media/canvas/specs";
-import { toAss } from "@/lib/media/captions/ass";
+import { charsPerLine, toAss } from "@/lib/media/captions/ass";
 import { brandCaptionStyle } from "@/lib/media/captions/brand-style";
 import { buildCues } from "@/lib/media/captions/cues";
 import { fingerprint } from "@/lib/media/compose/fingerprint";
@@ -66,9 +66,9 @@ async function captionsFor({ workspaceId, plan, spec, kit }: CaptionInput) {
     .from(captionTrack)
     .where(and(eq(captionTrack.assetId, sourceId), eq(captionTrack.workspaceId, workspaceId), eq(captionTrack.language, language)));
   if (!track) return undefined;
-  const cues = buildCues(track.words);
-  if (!cues.length) return undefined;
   const style = brandCaptionStyle(spec, kit, plan.captions?.look ?? DEFAULT_CAPTION_LOOK);
+  const cues = buildCues(track.words, { maxCharsPerLine: charsPerLine(style, spec.width) });
+  if (!cues.length) return undefined;
   return toAss({ cues, style, width: spec.width, height: spec.height });
 }
 
