@@ -41,6 +41,7 @@
     "@wizeworks/silicaui-react": "^0.55.0",
     "better-auth": "1.7.23",
     "drizzle-orm": "^0.45.2",
+    "hls.js": "^1.7.4",
     "next": "15.5.29",
     "nodemailer": "^10.0.10",
     "pdf-lib": "1.17.1",

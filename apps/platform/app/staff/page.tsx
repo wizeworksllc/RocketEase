@@ -57,6 +57,7 @@ export default async function StaffPage() {
                   <th>Workspaces</th>
                   <th>Created</th>
                   <th>Media generation</th>
+                  <th>Music library</th>
                   <th>Our spend (month)</th>
                 </tr>
               </thead>
@@ -69,18 +70,15 @@ export default async function StaffPage() {
                     </td>
                     <td>{o.workspaces}</td>
                     <td className="text-secondary">{o.createdAt.toLocaleDateString()}</td>
-                    <td>
-                      {o.betas
-                        .filter((b) => b.feature === "media.generation")
-                        .map((b) => (
-                          <BetaControl
-                            key={b.feature}
-                            organizationId={o.id}
-                            canEdit={canEdit}
-                            cell={{ ...b, expiresAt: b.expiresAt?.toISOString() ?? null }}
-                          />
-                        ))}
-                    </td>
+                    {(["media.generation", "music.library"] as const).map((feature) => (
+                      <td key={feature}>
+                        {o.betas
+                          .filter((b) => b.feature === feature)
+                          .map((b) => (
+                            <BetaControl key={b.feature} organizationId={o.id} canEdit={canEdit} cell={{ ...b, expiresAt: b.expiresAt?.toISOString() ?? null }} />
+                          ))}
+                      </td>
+                    ))}
                     {/* Vendor cost, not credits: what the monthly ceiling accrues against. */}
                     <td className="tabular-nums">
                       {o.mediaSpendUsd > 0 ? formatCostUsd(o.mediaSpendUsd) : <span className="text-secondary">&mdash;</span>}

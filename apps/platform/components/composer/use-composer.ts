@@ -9,6 +9,7 @@ import { workspacePath } from "@/lib/nav";
 import type { Approval, ComposerAsset, ComposerChannel, ComposerItem, Method, Override } from "./types";
 import { useTitle } from "./use-title";
 import { splitLink, withUtm, type Utm } from "./utm";
+import { readMusicChoice, withMusic, type MusicChoice } from "@/lib/music/choice";
 
 export type { Utm } from "./utm";
 
@@ -27,7 +28,8 @@ const OWN_SECTION = new Set(["tiktok", "youtube"]);
 
 function initialCustomize(item: ComposerItem, channels: ComposerChannel[]) {
   const own = (id: string) => OWN_SECTION.has(channels.find((c) => c.id === id)?.network ?? "");
-  return Object.entries(item.variants).some(([id, v]) => v.textOverride !== null || v.firstComment || (!own(id) && Object.keys(v.settings ?? {}).length));
+  // Music is the post's, written to every variant, so it never implies "Customize".
+  return Object.entries(item.variants).some(([id, v]) => v.textOverride !== null || v.firstComment || (!own(id) && Object.keys(v.settings ?? {}).some((k) => k !== "music")));
 }
 
 /** What the post says: text, media, link, channels and their overrides. */
@@ -42,13 +44,14 @@ function useContent({ item, channels, assets, tracking }: Args) {
   const [selected, setSelected] = useState<string[]>(item.channelIds.length ? item.channelIds : channels.filter((c) => c.formats.length).slice(0, 6).map((c) => c.id));
   const [customize, setCustomize] = useState(() => initialCustomize(item, channels));
   const [overrides, setOverrides] = useState<Record<string, Override>>(Object.fromEntries(Object.entries(item.variants).map(([k, v]) => [k, { textOverride: v.textOverride, firstComment: v.firstComment ?? "", linkOverride: v.linkOverride, settings: v.settings ?? {} }])));
+  const [music, setMusic] = useState<MusicChoice | null>(() => Object.values(item.variants).map((v) => readMusicChoice(v.settings)).find(Boolean) ?? null);
   const [syntheticFlag, setSyntheticFlag] = useState(item.syntheticFlag);
   const [syntheticNote, setSyntheticNote] = useState(item.syntheticNote);
   const effectiveLink = useMemo(() => withUtm(link, utm), [link, utm]);
   const toggleChannel = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   return {
     text, setText, assetIds, setAssetIds, link, setLink, utm, setUtm, selected, toggleChannel, customize, setCustomize, overrides, setOverrides,
-    syntheticFlag, setSyntheticFlag, syntheticNote, setSyntheticNote, effectiveLink,
+    music, setMusic, syntheticFlag, setSyntheticFlag, syntheticNote, setSyntheticNote, effectiveLink,
     selectedChannels: channels.filter((c) => selected.includes(c.id)),
     chosenAssets: assetIds.map((id) => assets.find((a) => a.id === id)).filter((a): a is ComposerAsset => Boolean(a)),
     utmFromDefaults: initialLink.fromDefaults && !utmEdited,
@@ -75,7 +78,7 @@ function draftInput({ workspaceId, item }: Args, c: Content, title: string): Dra
   return {
     workspaceId, itemId: item.id, title, sharedText: c.text, sharedAssetIds: c.assetIds, link: c.effectiveLink || "", channelIds: c.selected,
     // Network settings (TikTok's privacy, YouTube's title) always travel; only text overrides follow "Customize".
-    variants: Object.fromEntries(c.selected.map((id) => { const o = c.overrides[id]; return [id, c.customize && o ? { textOverride: o.textOverride, firstComment: o.firstComment || null, linkOverride: o.linkOverride, settings: o.settings } : { textOverride: null, firstComment: null, linkOverride: null, settings: o?.settings ?? {} }]; })),
+    variants: Object.fromEntries(c.selected.map((id) => { const o = c.overrides[id]; const settings = withMusic(o?.settings ?? {}, c.music); return [id, c.customize && o ? { textOverride: o.textOverride, firstComment: o.firstComment || null, linkOverride: o.linkOverride, settings } : { textOverride: null, firstComment: null, linkOverride: null, settings }]; })),
     syntheticFlag: c.syntheticFlag, syntheticNote: c.syntheticNote || undefined,
   };
 }

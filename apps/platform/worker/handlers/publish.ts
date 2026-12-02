@@ -9,6 +9,8 @@ import type { JobPayloads } from "@/lib/jobs/queues";
 import { getAdapter, loadCredential, toDescriptor } from "@/lib/providers";
 import type { HandlerContext } from "./index";
 import { MAX_ATTEMPTS, err, finish, retryLater, succeed } from "./publish/outcome";
+import { deferForMusic } from "./publish/music-wait";
+import { musicForPublish, reportMusicExport } from "@/lib/music/publish";
 
 type Attempt = { result: PublishResult | null; failure: VariantError | null; retryable: boolean };
 
@@ -39,8 +41,14 @@ export async function publishExecute(data: JobPayloads["publish.execute"], ctx: 
   const blocking = (await validateVariant(item, v)).issues.filter((i) => i.severity === "error");
   if (blocking.length) return finish(job.id, v, item, err("validation", blocking[0].message, blocking[0].code), l);
 
+  // Music is mixed into the file before it goes anywhere; a mix still rendering waits.
+  const music = await musicForPublish(item, v.settings, resolveVariant(item, v).assetIds);
+  if (music.kind === "wait") return deferForMusic(job, v, item, l);
+  if (music.kind === "failed") return finish(job.id, v, item, err("media", `Music: ${music.reason}`), l);
+
   await db.update(postVariant).set({ status: "publishing", attempts: v.attempts + 1, updatedAt: new Date() }).where(eq(postVariant.id, v.id));
-  const attempt = await tryPublish(conn, ch, item, v, job.id, l);
+  const attempt = await tryPublish(conn, ch, item, v, job.id, l, music.kind === "ready" ? music.assetIds : undefined);
+  if (attempt.result && music.kind === "ready") await reportMusicExport(music, ch.network, item.workspaceId, l);
   if (attempt.result) return succeed(job, v, item, ch, attempt.result, l);
   if (attempt.retryable && job.attempt < MAX_ATTEMPTS) return retryLater(job, v, item, attempt.failure!, l);
   await finish(job.id, v, item, attempt.failure ?? err("unknown", "Publish failed"), l);
@@ -51,13 +59,13 @@ async function cancel(jobId: string, lastError?: VariantError) {
 }
 
 /** Publish once; an ambiguous provider error is reconciled with findPublication before it counts as a failure. */
-async function tryPublish(conn: Parameters<typeof loadCredential>[0], ch: Parameters<typeof toDescriptor>[0], item: Parameters<typeof resolveVariant>[0], v: Parameters<typeof resolveVariant>[1], jobId: string, l: HandlerContext["log"]): Promise<Attempt> {
+async function tryPublish(conn: Parameters<typeof loadCredential>[0], ch: Parameters<typeof toDescriptor>[0], item: Parameters<typeof resolveVariant>[0], v: Parameters<typeof resolveVariant>[1], jobId: string, l: HandlerContext["log"], mixedAssetIds?: string[]): Promise<Attempt> {
   const adapter = getAdapter(conn.provider);
   const descriptor = toDescriptor(ch);
   const r = resolveVariant(item, v);
   try {
     const cred = await loadCredential(conn);
-    const { media } = await mediaForAssets(r.assetIds, { forPublish: true });
+    const { media } = await mediaForAssets(mixedAssetIds ?? r.assetIds, { forPublish: true });
     const cover = await coverForPublish(v.settings, r.assetIds);
     l.info("publishing", { format: v.format, media: media.length, coverOffsetMs: cover?.offsetMs ?? null });
     try {

@@ -367,6 +367,18 @@ Also still open, owned by the user not the code: M11 launch chores (price build 
 registration, web redeploy for the legal name), provider credentials and app reviews
 (`docs/provider-apps.md`), and M12.5b/12.6 vendor keys + live check.
 
+## Milestone 15 — Music on posts (approved 2026-12-01)
+
+Licensed music only; nobody uploads their own. Built on Epidemic Sound's free API tier, so it is a
+beta grant (`music.library`) until a paid plan allows going live. See `docs/plans/m15-music.md`.
+
+| # | Item | Status |
+|---|---|---|
+| 15.1 | **Catalogue + picker** — `lib/music/` (Epidemic adapter, mock catalogue with synthesized demo tracks), Create's Music box (track, part of the song on the waveform, two volumes, what each network gets, the credit line), the picker (search, moods, No vocals, preview). Choice on `post_variant.settings.music` | ✅ 2026-12-01, tests + typecheck |
+| 15.2 | **Mix + publish** — `music_mix` (one per video+choice fingerprint) rendered on the media worker (ffmpeg, −14 LUFS, picture decides length); publish waits for the mix without spending an attempt; the mixed file inherits the narrowest rights; one `ai_usage` row (kind `music`, rate key `music-track`) per mix; the export reported to Epidemic | ✅ 2026-12-01, tests incl. a real ffmpeg mix. Price unset until the Epidemic quote |
+| 15.3 | Instagram sounds (`audio_configuration`) + TikTok `auto_add_music` | Planned |
+| 15.4 | Photos → short video with music | Planned |
+
 ---
 
 ## Continuous tracks (every milestone)

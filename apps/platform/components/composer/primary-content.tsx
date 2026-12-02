@@ -14,14 +14,15 @@ import { DisclosureSection } from "./disclosure";
 import { TikTokSection } from "./tiktok-section";
 import { TitleField } from "./title-field";
 import { YouTubeSection } from "./youtube-section";
-import { EMPTY_OVERRIDE, type ComposerChannel } from "./types";
+import { EMPTY_OVERRIDE, type ComposerChannel, type ComposerMusic } from "./types";
+import { MusicSection } from "./music/music-section";
 import type { ComposerState } from "./use-composer";
 import { lightboxMedia, NETWORK_LABEL } from "./types";
 import { Hint } from "@/components/shared/hint";
 
-type Props = { s: ComposerState; channels: ComposerChannel[]; workspaceId: string; itemId: string; onPickMedia: () => void };
+type Props = { s: ComposerState; channels: ComposerChannel[]; workspaceId: string; itemId: string; music: ComposerMusic | null; onPickMedia: () => void };
 
-export function PrimaryContent({ s, channels, workspaceId, itemId, onPickMedia }: Props) {
+export function PrimaryContent({ s, channels, workspaceId, itemId, music, onPickMedia }: Props) {
   const [tab, setTab] = useState("shared");
   const [advanced, setAdvanced] = useState(false);
   const shared = tab === "shared" || !s.customize;
@@ -40,6 +41,7 @@ export function PrimaryContent({ s, channels, workspaceId, itemId, onPickMedia }
           <ChannelOverride channel={channels.find((c) => c.id === tab)!} shared={s.text} sharedLink={Boolean(s.link)} value={s.overrides[tab] ?? EMPTY_OVERRIDE} onChange={(v) => s.setOverrides((o) => ({ ...o, [tab]: v }))} issues={s.validation[tab] ?? []} />
         )}
       </div>
+      {music && <MusicSection s={s} workspaceId={workspaceId} config={music} />}
       <TikTokSection s={s} channels={channels} workspaceId={workspaceId} />
       <DisclosureSection s={s} channels={channels} />
       <div className="border-t border-base-300">
