@@ -6,6 +6,7 @@
  * Partial success is the normal case — one channel failing must not lose the
  * rest, and a failure is reported as a note rather than swallowed.
  */
+import { isAiCapError } from "@/lib/ai/usage/cap-message";
 import type { BrandVoice } from "../brand-voice";
 import type { DraftChannel } from "../drafts";
 import { adCapable, adsForChannel } from "./ads";
@@ -37,7 +38,9 @@ export async function runGenerator(input: RunInput, gen: Generator, adGen: Gener
     ...adRuns.flatMap((r) => (r.error ? [r.error] : [])),
   ];
 
-  if (!concepts.length && !adSets.length) return { concepts: [], adSets: [], notes, error: notes[0] ?? NOTHING };
+  // The monthly cap is one answer for every channel: say it once, unprefixed, so the page can offer the raise.
+  const capped = [...conceptRuns, ...adRuns].map((r) => r.error).find(isAiCapError);
+  if (!concepts.length && !adSets.length) return { concepts: [], adSets: [], notes, error: capped ?? notes[0] ?? NOTHING };
   return { concepts, adSets, notes };
 }
 

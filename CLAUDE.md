@@ -159,6 +159,11 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   editor, like any other. **Every file carries its faces** (`asset.presenter_ids`), so a real
   face's release is a LIVE rights clock at publish and promote: ended or withdrawn means no new
   posts, while posts already live stay up. The release form (PDF + email) lives in `lib/consent/`.
+- **Raising the AI limit** (`docs/billing.md`): out of credits is fixed WHERE it happened — one window
+  (`components/credits/raise-dialog.tsx`) raises this month's limit and runs the waiting job in one click;
+  billing owners raise, others ask. The cap stays hard; a raise is a deliberate, audited `ai.limit_raised`.
+  AI writing gets the same window through `CreditRaiseProvider`: an action that returns the cap refusal
+  (`isAiCapError`) opens it and is re-run after the raise. Never reword the refusal outside `cap-message.ts`.
 - **Grid** (M13, `docs/plans/m13-grid.md`): the profile page as the network renders it, per SURFACE
   (`lib/grid/layouts.ts` — observed and dated, `verified: false`; no API exposes pinned state, so
   order is by date and the page says so). **A move is a reschedule**: swapping tiles re-queues both

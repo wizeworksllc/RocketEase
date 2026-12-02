@@ -24,6 +24,7 @@ import { brandCaptionLook, readCaptionLook } from "@/lib/media/captions/look";
 import { loadWorkspaceSettings } from "@/lib/brand/load";
 import { saveBrandCaptionLook } from "@/lib/actions/caption-look";
 import { checkPresenter, listPresenters } from "@/lib/ugc/presenters";
+import { creditShortfall } from "@/lib/ugc/credit-check";
 import { ensureStockFaces } from "@/lib/ugc/stock-faces";
 import { MAX_LINE_CHARS, MAX_LINES, scriptIssues } from "@/lib/ugc/rules";
 import { defaultVoice, validVoice } from "@/lib/ugc/voices";
@@ -127,6 +128,8 @@ export async function makeUgcVideo(input: z.input<typeof base>): Promise<ActionS
     const face = await checkPresenter(workspaceId, row.presenterId, row.usage);
     if ("error" in face) return fail(face.error);
     if (!validVoice(row.voiceModelKey, row.vendorVoice)) return fail("Pick a voice first.");
+    const short = await creditShortfall(row, face.presenter);
+    if (short) return fail(short);
 
     const now = new Date();
     await db.transaction(async (tx) => {

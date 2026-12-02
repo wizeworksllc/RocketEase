@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { Badge, Button, Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@wizeworks/silicaui-react";
 import type { AiDraftState, DraftVariant } from "@/lib/ai/drafts";
+import { useCreditOffer } from "@/components/credits/offer-context";
+import { isAiCapError } from "@/lib/ai/usage/cap-message";
 
 export type AiDraftButtonProps = {
   /** Server action that returns suggestions. Called when the popover opens, and on "Try again". */
@@ -44,6 +46,7 @@ export function AiDraftButton({ load, onUse, onUsed, label = "Draft with AI", ti
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<AiDraftState | null>(null);
   const [pending, start] = useTransition();
+  const credits = useCreditOffer();
 
   if (!AI_UI_ENABLED) return null;
 
@@ -69,7 +72,11 @@ export function AiDraftButton({ load, onUse, onUsed, label = "Draft with AI", ti
         {!pending && state?.error && (
           <div className="mt-2 flex flex-col gap-2">
             <p className="text-sm text-error">{state.error}</p>
-            <div><Button size="xs" variant="outline" color="neutral" onClick={fetchDrafts}>Try again</Button></div>
+            <div>
+              {credits && isAiCapError(state.error)
+                ? <Button size="xs" color="primary" onClick={() => { setOpen(false); credits.offer({ run: () => { setOpen(true); fetchDrafts(); }, label: "draft again" }); }}>Raise my limit</Button>
+                : <Button size="xs" variant="outline" color="neutral" onClick={fetchDrafts}>Try again</Button>}
+            </div>
           </div>
         )}
         {!pending && state?.variants?.length ? (
