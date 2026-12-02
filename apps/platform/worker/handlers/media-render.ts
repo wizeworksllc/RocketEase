@@ -15,8 +15,10 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { asset } from "@/db/schema/assets";
 import { runVoiceoverJob } from "@/lib/media/voice/job";
+import { runMusicMix } from "@/lib/music/mix-job";
 
 export async function mediaRender(data: JobPayloads["media.render"], ctx: HandlerContext) {
+  if (data.kind === "music_mix") return runMusicMix(data.mixId, ctx.log.child({ mixId: data.mixId }));
   if (data.kind === "voiceover") return voiceoverJob(data, ctx);
   if (data.kind === "caption_burn") return burnJob(data, ctx);
   if (data.kind === "assembly") return assemblyJob(data, ctx);

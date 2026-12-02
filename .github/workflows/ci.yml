@@ -303,6 +303,9 @@ jobs:
             # retirement was announced: Kling 2.5 Turbo Pro sits ahead of
             # azure-sora in the catalog wherever this key is present.
             FAL_KEY
+            # Epidemic Sound: the licensed music library on posts (M15). Missing =
+            # the Music box says the library isn't set up; nothing else changes.
+            EPIDEMIC_API_KEY
             # A FOURTH data plane, shared by /audio/speech and
             # /audio/transcriptions. Voice-over is offered only when the speech
             # pair is present, and captions only when the transcribe deployment

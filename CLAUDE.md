@@ -174,6 +174,14 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   (`lib/grid/cover.ts` → `PublishRequest.cover`); an adapter takes an offset, a picture, or declares
   `cover: "none"` with a reason. Frames are pulled on request (`asset.frames`, media worker), never
   on upload.
+- **Music on posts** (M15, `docs/plans/m15-music.md`): licensed music only, never an upload. The
+  choice is `post_variant.settings.music` (one per post, read through `lib/music/choice.ts`), and the
+  music is MIXED INTO the video (`lib/music/mix*.ts`, media worker) so every network gets the same
+  file — no network API is trusted to add it. One `music_mix` per video+choice fingerprint, so a
+  reschedule reuses it; publish WAITS for the mix (`publish/music-wait.ts`) without spending an
+  attempt. The free Epidemic tier charges credits per preview/download, so previews are cached a day
+  and each track is downloaded once (`lib/music/cache.ts`); work locally with `MUSIC_CATALOG=mock`.
+  Customers pay credits once per mix (`music-track` rate); no rate = nothing charged, and it says so.
 - **Storage**: `lib/storage/` — one API, two drivers chosen by `STORAGE_DRIVER`: `s3.ts` (MinIO locally at :5090, console :5091) and `azure.ts` (Azure Blob in production; Azure has **no** S3-compatible API, so it is a real driver, not a re-pointed endpoint). Browser uploads go straight to storage via presigned PUT; `asset.process` makes renditions and runs the scan hook. Unscanned/expired-rights assets can't publish.
 - **Conversion tracking** (`lib/tracking`, `docs/tracking.md`): GA4 / Shopify / signed webhook sources write `conversion_fact` via `tracking.sync`. Site-reported and ad-reported conversions never double-count — a paid `utm_medium` belongs to the ad platform, everything else to the tracking source; ROAS is paid-medium revenue ÷ spend. `lib/tracking/availability.ts` owns every "why is this unavailable" string; never show a missing conversion metric as 0.
 - **Inbox**: `packages/providers` inbox contract (`fetchInbox`/`reply`/`findReply`/`inboxItemsFromWebhook`, `inbox-types.ts`). Ingestion is `lib/engagement/ingest.ts` (idempotent on channel+remoteId) fed by `inbox.sync` polling (worker tick every 2 min) and `POST /api/webhooks/[provider]` → `webhook_receipt` → `webhook.process`. Outbound replies are `message` rows in `queued` state delivered by `inbox.reply`; an ambiguous provider result is reconciled with `findReply` before any resend (ENG-003). The mock store lives in the worker process, so local "simulate incoming" goes through the webhook receipt path, never a direct in-process call.

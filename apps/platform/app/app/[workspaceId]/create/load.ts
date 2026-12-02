@@ -16,6 +16,10 @@ import { hasCapability, type WorkspaceContext } from "@/lib/session";
 import { presignGet } from "@/lib/storage";
 import { utcToZonedInput } from "@/lib/time";
 import { workspacePath } from "@/lib/nav";
+import { hasFeature } from "@/lib/features";
+import { musicCatalog } from "@/lib/music";
+import { musicCredits } from "@/lib/music/credits";
+import type { ComposerMusic } from "@/components/composer/types";
 
 export type CreateSearch = { item?: string; asset?: string; error?: string; text?: string; template?: string };
 export type ComposerLoad = { kind: "no_capability" } | { kind: "no_channels" } | { kind: "redirect"; to: string } | { kind: "ready"; props: ComposerProps };
@@ -59,7 +63,14 @@ export async function loadComposer(ctx: WorkspaceContext, sp: CreateSearch, base
   const reviewers = reviewerRows.filter((r) => r.userId !== ctx.session.user.id).map((r) => ({ userId: r.userId, name: names.find((n) => n.id === r.userId)?.name ?? "Member", role: r.role }));
   const canPublish = hasCapability(ctx.workspace, "content.publish") || ctx.workspace.role === "creator";
   const tracking = { source: t.utmSource, medium: t.utmMedium, campaign: t.utmCampaign };
-  return { kind: "ready", props: { workspaceId, timezone: ctx.workspace.timezone, item: initial, channels: channelRows, assets, canPublish, approval, reviewers, templates, tracking } };
+  const music = await musicFor(ctx.workspace.organizationId);
+  return { kind: "ready", props: { workspaceId, timezone: ctx.workspace.timezone, item: initial, channels: channelRows, assets, canPublish, approval, reviewers, templates, tracking, music } };
+}
+
+async function musicFor(organizationId: string): Promise<ComposerMusic | null> {
+  if (!(await hasFeature(organizationId, "music.library"))) return null;
+  const c = musicCatalog();
+  return { catalogLabel: c?.label ?? "Music", demo: c?.key === "mock", unavailable: c ? null : "The music library isn't set up on this server.", creditsPerPost: musicCredits() };
 }
 
 async function loadAssets(workspaceId: string): Promise<ComposerAsset[]> {
@@ -68,7 +79,7 @@ async function loadAssets(workspaceId: string): Promise<ComposerAsset[]> {
   return Promise.all(
     rows.map(async (a) => {
       const t = rends.find((r) => r.assetId === a.id);
-      return { id: a.id, kind: a.kind as "image" | "video", fileName: a.fileName, altText: a.altText, thumbUrl: t ? await presignGet(t.storageKey) : a.kind === "image" ? await presignGet(a.storageKey) : null, previewUrl: await presignGet(a.storageKey), scanClean: a.scanStatus === "clean", width: a.width, height: a.height };
+      return { id: a.id, kind: a.kind as "image" | "video", fileName: a.fileName, altText: a.altText, thumbUrl: t ? await presignGet(t.storageKey) : a.kind === "image" ? await presignGet(a.storageKey) : null, previewUrl: await presignGet(a.storageKey), scanClean: a.scanStatus === "clean", width: a.width, height: a.height, durationSeconds: a.durationSeconds };
     }),
   );
 }

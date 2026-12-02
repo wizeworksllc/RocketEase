@@ -15,6 +15,7 @@ import { validateVariant } from "@/lib/content";
 import { titleProblem } from "@/lib/content-title";
 import { emit } from "@/lib/jobs/outbox";
 import { schedulingBlock } from "@/lib/billing/gate";
+import { prepareMusic } from "@/lib/music/publish";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Item = { id: string; organizationId: string; workspaceId: string; currentVersionId: string | null };
@@ -76,6 +77,7 @@ export async function scheduleItemCore(actor: ScheduleActor, itemId: string, whe
     await tx.update(contentItem).set({ currentVersionId: id, status: "scheduled", scheduledAt: at, updatedAt: new Date() }).where(eq(contentItem.id, item.id));
     return id;
   });
+  await prepareMusic(item, variants.map((v) => ({ settings: v.settings, assetIds: v.assetIdsOverride ?? item.sharedAssetIds })));
   await audit({ action: when === "now" ? "content.publish" : "content.schedule", actorUserId: actor.userId, organizationId: item.organizationId, workspaceId: actor.workspaceId, targetType: "content_item", targetId: item.id, summary: { after: { versionId, scheduledAt: at.toISOString(), channels: variants.map((v) => v.channelId), surface } } });
   await track("post_scheduled", { userId: actor.userId, organizationId: item.organizationId, workspaceId: actor.workspaceId, surface, props: { mode: when === "now" ? "now" : "later", channels: variants.length } });
   return { at, versionId, channels: variants.length };

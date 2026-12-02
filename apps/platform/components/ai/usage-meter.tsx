@@ -21,6 +21,7 @@ const KIND_LABEL: Record<AiUsageKind, string> = {
   generate_image: "Generated images",
   generate_video: "Generated video",
   generate_voice: "Voice-overs",
+  music: "Music on posts",
   other: "Other",
 };
 

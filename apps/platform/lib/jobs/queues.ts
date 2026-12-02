@@ -82,7 +82,9 @@ export type MediaRenderPayload =
    * Voice-over onto an existing clip, with captions of it. Carries the script
    * rather than a reference to one, so the job is replayable from its own row.
    */
-  | { kind: "voiceover"; assetId: string; userId: string; script: string; voiceId?: string; captions: boolean };
+  | { kind: "voiceover"; assetId: string; userId: string; script: string; voiceId?: string; captions: boolean }
+  /** A licensed track mixed into a post's video (M15). The row carries the choice. */
+  | { kind: "music_mix"; mixId: string };
 
 export type JobName = keyof JobPayloads;
 

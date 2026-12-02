@@ -12,21 +12,23 @@ import { LivePreview } from "./live-preview";
 import { MediaPicker } from "./media-picker";
 import { PrimaryContent } from "./primary-content";
 import { TemplateDialog } from "./template-dialog";
-import type { Approval, ComposerAsset, ComposerChannel, ComposerItem, Reviewer } from "./types";
+import type { Approval, ComposerAsset, ComposerChannel, ComposerItem, ComposerMusic, Reviewer } from "./types";
 import { useComposer, type Utm } from "./use-composer";
 
 export type { ComposerAsset, ComposerChannel, ComposerItem } from "./types";
 
 export type ComposerProps = { workspaceId: string; timezone: string; item: ComposerItem; channels: ComposerChannel[]; assets: ComposerAsset[]; canPublish: boolean; approval: Approval; reviewers: Reviewer[]; templates: TemplateRow[];
   /** Workspace UTM defaults (Settings → Tracking) used to pre-fill new drafts. */
-  tracking: Utm };
+  tracking: Utm;
+  /** Null when the music beta is off for this organization. */
+  music: ComposerMusic | null };
 
 // Each label names what pressing it does. "Review & schedule" did not: it wrote
 // the schedule straight away, and the word order promised a checkpoint first.
 const LABEL = { now: "Publish now", draft: "Save as draft", review: "Request approval →", schedule: "Schedule →" } as const;
 
 export function Composer(props: ComposerProps) {
-  const { workspaceId, timezone, item, channels, assets, canPublish, approval, reviewers, templates, tracking } = props;
+  const { workspaceId, timezone, item, channels, assets, canPublish, approval, reviewers, templates, tracking, music } = props;
   const s = useComposer({ workspaceId, timezone, item, channels, assets, approval, tracking });
   const [picker, setPicker] = useState(false);
   const [deleting, startDelete] = useTransition();
@@ -48,7 +50,7 @@ export function Composer(props: ComposerProps) {
       {s.submitError && (<Alert color="error" role="alert" className="mt-4"><AlertContent>{s.submitError}</AlertContent></Alert>)}
       {item.approvalState === "changes_requested" && (<Alert color="warning" className="mt-4"><AlertContent>Changes were requested on this post. Address them, then request approval again.</AlertContent></Alert>)}
       <div className="mt-6 grid gap-5 xl:grid-cols-[1fr_360px_260px]">
-        <PrimaryContent s={s} channels={channels} workspaceId={workspaceId} itemId={item.id} onPickMedia={() => setPicker(true)} />
+        <PrimaryContent s={s} channels={channels} workspaceId={workspaceId} itemId={item.id} music={music} onPickMedia={() => setPicker(true)} />
         <LivePreview s={s} channels={channels} />
         <DestinationPanel s={s} channels={channels} approval={approval} reviewers={reviewers} timezone={timezone} />
       </div>

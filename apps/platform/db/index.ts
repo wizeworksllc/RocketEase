@@ -32,8 +32,9 @@ import * as bio from "./schema/bio";
 import * as imports from "./schema/imports";
 import * as listening from "./schema/listening";
 import * as install from "./schema/install";
+import * as music from "./schema/music";
 
-export const schema = { ...auth, ...app, ...api, ...scim, ...connections, ...assets, ...content, ...approvals, ...engagement, ...analytics, ...telemetry, ...quality, ...campaigns, ...recommendations, ...automations, ...tracking, ...hashtags, ...recycling, ...rights, ...billing, ...aiUsage, ...generator, ...agency, ...features, ...staff, ...media, ...voice, ...ugc, ...bio, ...imports, ...listening, ...install };
+export const schema = { ...music, ...auth, ...app, ...api, ...scim, ...connections, ...assets, ...content, ...approvals, ...engagement, ...analytics, ...telemetry, ...quality, ...campaigns, ...recommendations, ...automations, ...tracking, ...hashtags, ...recycling, ...rights, ...billing, ...aiUsage, ...generator, ...agency, ...features, ...staff, ...media, ...voice, ...ugc, ...bio, ...imports, ...listening, ...install };
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
