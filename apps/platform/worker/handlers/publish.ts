@@ -47,6 +47,7 @@ export async function publishExecute(data: JobPayloads["publish.execute"], ctx: 
   if (music.kind === "failed") return finish(job.id, v, item, err("media", `Music: ${music.reason}`), l);
 
   await db.update(postVariant).set({ status: "publishing", attempts: v.attempts + 1, updatedAt: new Date() }).where(eq(postVariant.id, v.id));
+  if (music.kind === "ready") l.info("publishing with mixed music", { assetIds: music.assetIds, trackId: music.trackId });
   const attempt = await tryPublish(conn, ch, item, v, job.id, l, music.kind === "ready" ? music.assetIds : undefined);
   if (attempt.result && music.kind === "ready") await reportMusicExport(music, ch.network, item.workspaceId, l);
   if (attempt.result) return succeed(job, v, item, ch, attempt.result, l);
