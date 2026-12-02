@@ -27,6 +27,7 @@ import { checkPresenter, listPresenters } from "@/lib/ugc/presenters";
 import { creditShortfall } from "@/lib/ugc/credit-check";
 import { ensureStockFaces } from "@/lib/ugc/stock-faces";
 import { MAX_LINE_CHARS, MAX_LINES, scriptIssues } from "@/lib/ugc/rules";
+import { ownVoicePairs } from "@/lib/ugc/own-voices";
 import { defaultVoice, validVoice } from "@/lib/ugc/voices";
 
 const NO_ACCESS = "Making videos with AI isn't available for this organization.";
@@ -70,7 +71,7 @@ export async function createUgcVideo(input: { workspaceId: string }): Promise<Ac
     // The newest usable face: the one this person last added, else a ready-made one.
     const faces = (await listPresenters(input.workspaceId)).filter((p) => !p.revokedAt);
     const face = faces.find((p) => !p.stockKey) ?? faces.find((p) => p.stockKey === "sam") ?? faces[0];
-    const voice = validVoice(face?.voiceModelKey, face?.vendorVoice) ?? defaultVoice();
+    const voice = validVoice(face?.voiceModelKey, face?.vendorVoice, await ownVoicePairs(input.workspaceId)) ?? defaultVoice();
     const [row] = await db
       .insert(ugcVideo)
       .values({
@@ -96,7 +97,7 @@ export async function saveUgcVideo(input: z.input<typeof saveSchema>): Promise<A
     const row = await load(d.workspaceId, d.ugcId);
     if (!row) return fail("That video no longer exists.");
     if (row.state === "rendering") return fail("This video is being made. Stop it first to change the script.");
-    if (d.voiceModelKey && !validVoice(d.voiceModelKey, d.vendorVoice)) return fail("That voice isn't available.");
+    if (d.voiceModelKey && !validVoice(d.voiceModelKey, d.vendorVoice, await ownVoicePairs(d.workspaceId))) return fail("That voice isn't available.");
     await db
       .update(ugcVideo)
       .set({
@@ -127,7 +128,7 @@ export async function makeUgcVideo(input: z.input<typeof base>): Promise<ActionS
     if (!row.presenterId) return fail("Pick a presenter first.");
     const face = await checkPresenter(workspaceId, row.presenterId, row.usage);
     if ("error" in face) return fail(face.error);
-    if (!validVoice(row.voiceModelKey, row.vendorVoice)) return fail("Pick a voice first.");
+    if (!validVoice(row.voiceModelKey, row.vendorVoice, await ownVoicePairs(workspaceId))) return fail("Pick a voice first.");
     const short = await creditShortfall(row, face.presenter);
     if (short) return fail(short);
 

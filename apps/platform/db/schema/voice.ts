@@ -40,10 +40,20 @@ export const voice = pgTable(
     label: text("label").notNull(),
     kind: text("kind").$type<VoiceKind>().notNull().default("stock"),
     adapter: text("adapter").notNull(),
-    /** The vendor's own identifier. Never a credential. */
-    remoteVoiceId: text("remote_voice_id").notNull(),
+    /** The vendor's own identifier. Never a credential. Null while a copy is being made. */
+    remoteVoiceId: text("remote_voice_id"),
+    /** The model that speaks this voice. A copied voice works with only one. */
+    modelKey: text("model_key"),
     language: text("language"),
     note: text("note"),
+
+    /* --- a copied voice: what it was made from, and the jobs that made and tested it --- */
+    sampleAssetId: text("sample_asset_id").references(() => asset.id, { onDelete: "set null" }),
+    /** The face this voice belongs to. Picking that face picks this voice. */
+    presenterId: text("presenter_id"),
+    cloneJobId: text("clone_job_id"),
+    /** The first line it spoke. It also keeps the vendor from deleting the copy. */
+    testJobId: text("test_job_id"),
 
     /* --- the consent block. All null for a stock voice, all required otherwise. --- */
     /** Whose voice or likeness this is. A real person, named. */

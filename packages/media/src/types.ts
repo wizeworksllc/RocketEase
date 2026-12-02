@@ -27,6 +27,7 @@ export const JOB_KINDS = [
   "sfx",
   "transcribe",
   "dub",
+  "voice_clone",
 ] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 
@@ -45,6 +46,7 @@ export const JOB_KIND_LABELS: Record<JobKind, string> = {
   sfx: "Sound effect",
   transcribe: "Transcription",
   dub: "Dub",
+  voice_clone: "Voice copy",
 };
 
 /** What a job produces, which decides how the output enters the library. */
@@ -65,6 +67,8 @@ export const MEDIA_KIND_OF: Record<JobKind, MediaKind> = {
   sfx: "audio",
   transcribe: "text",
   dub: "audio",
+  // Makes no file: the vendor keeps the voice and hands back its id.
+  voice_clone: "audio",
 };
 
 /** A stored asset offered to a model as a reference, resolved to bytes by the caller. */
@@ -133,6 +137,8 @@ export type MediaJobState = {
    * re-priced when a rate turns out to be wrong — which is what happened.
    */
   usage?: { quantity: number; unit: CostUnit; costUsd?: number; tokens?: { inputTokens: number; outputTokens: number } };
+  /** What a job that makes no file made: a voice copy returns the vendor's voice id. */
+  result?: { voiceId?: string };
 };
 
 /** Bytes as the vendor delivered them, before normalization probes and stores. */

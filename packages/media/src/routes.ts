@@ -29,9 +29,11 @@ export const ROUTES: Record<JobKind, readonly string[]> = {
   broll: ["mock-video", "fal-kling-3-pro-t2v", "fal-kling-3-pro-i2v", "fal-kling-4-t2v", "fal-kling-4-i2v", "fal-kling-25-pro-t2v", "fal-kling-25-pro-i2v"],
   footage_edit: [],
   performance: ["mock-performance", "fal-avatar-6", "fal-avatar-6-turbo", "fal-omnihuman-2"],
-  voiceover: ["mock-audio", "fal-eleven-v4", "azure-gpt-4o-mini-tts"],
+  // fal-minimax-tts speaks only a copied voice, so it is reached by its pinned key.
+  voiceover: ["mock-audio", "fal-eleven-v4", "azure-gpt-4o-mini-tts", "fal-minimax-tts"],
   music: ["mock-audio"],
   sfx: ["mock-audio"],
   transcribe: [],
   dub: [],
+  voice_clone: ["mock-voice-clone", "fal-minimax-voice-clone"],
 };

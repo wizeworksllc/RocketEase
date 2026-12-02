@@ -27,7 +27,7 @@ import { emit } from "@/lib/jobs/outbox";
 import { log } from "@/lib/log";
 import { checkCeiling } from "./ceiling";
 import { checkPresenter } from "@/lib/ugc/presenters";
-import { checkVoice } from "./voice/store";
+import { voiceGate } from "./voice/gate";
 import type { UsageScope } from "./voice/policy";
 
 export type CreateJobInput = {
@@ -78,7 +78,8 @@ export function previewJob(spec: GenerationSpec, policy?: RoutingPolicy) {
   return { model: routed.model, reason: routed.reason, estimate: estimateCost(routed.model, spec, rates()) };
 }
 
-export type PreparedJob = { model: ModelDescriptor; reason: string; estimate: CostEstimate; idempotencyKey: string };
+/** `spec` is what will run: the voice gate may pin a copied voice's model and id. */
+export type PreparedJob = { model: ModelDescriptor; reason: string; estimate: CostEstimate; idempotencyKey: string; spec: GenerationSpec };
 
 /**
  * Everything that can refuse, in the order that costs least. All of it runs
@@ -86,14 +87,13 @@ export type PreparedJob = { model: ModelDescriptor; reason: string; estimate: Co
  * no half-state. Shared by the queued path and the inline one.
  */
 export async function prepareJob(input: CreateJobInput): Promise<PreparedJob | { error: string }> {
-  const preview = previewJob(input.spec, input.policy);
+  // Consent BEFORE spend, and before routing: a copied voice pins its own model.
+  const gated = await voiceGate(input);
+  if ("error" in gated) return gated;
+  const spec = gated.spec;
+  const preview = previewJob(spec, input.policy);
   if ("error" in preview) return { error: preview.error ?? "No model can run this request." };
 
-  // Consent BEFORE spend. A refused voice must never reach a vendor.
-  if (input.spec.voiceId) {
-    const voice = await checkVoice(input.workspaceId, input.spec.voiceId, input.usage ?? "organic");
-    if ("error" in voice) return { error: voice.error };
-  }
   // The same rule for a face: a likeness without live consent never reaches a vendor.
   if (input.spec.presenterId) {
     const face = await checkPresenter(input.workspaceId, input.spec.presenterId, input.usage ?? "organic");
@@ -106,7 +106,7 @@ export async function prepareJob(input: CreateJobInput): Promise<PreparedJob | {
   // One key per request. Reusing it is what makes a retry safe; minting it here
   // means the vendor sees the same key for every attempt at this job. A caller
   // that is itself retried supplies its own, so its attempts share one.
-  return { ...preview, idempotencyKey: input.idempotencyKey ?? `media_${randomUUID()}` };
+  return { ...preview, spec, idempotencyKey: input.idempotencyKey ?? `media_${randomUUID()}` };
 }
 
 /** The media_job row for a prepared request, in whichever state the caller starts it. */
@@ -114,13 +114,13 @@ export function jobValues(input: CreateJobInput, prepared: PreparedJob, state: "
   return {
     organizationId: input.organizationId,
     workspaceId: input.workspaceId,
-    jobKind: input.spec.jobKind,
+    jobKind: prepared.spec.jobKind,
     adapter: prepared.model.adapter,
     modelKey: prepared.model.key,
     vendorModelId: prepared.model.vendorModelId,
     modelReason: prepared.reason,
-    spec: input.spec as unknown as Record<string, unknown>,
-    seed: input.spec.seed ?? null,
+    spec: prepared.spec as unknown as Record<string, unknown>,
+    seed: prepared.spec.seed ?? null,
     idempotencyKey: prepared.idempotencyKey,
     state,
     requestedByUserId: input.userId,

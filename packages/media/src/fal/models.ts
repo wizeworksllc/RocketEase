@@ -10,9 +10,10 @@ import type { ModelDescriptor } from "../io";
 import { AVATAR_MODELS, AVATAR_REQUESTS } from "./avatar";
 import { IMAGE_MODELS, IMAGE_REQUESTS } from "./images";
 import { KLING_MODELS, KLING_REQUESTS } from "./kling";
+import { MINIMAX_MODELS, MINIMAX_REQUESTS } from "./minimax";
 import type { FalRequest } from "./request";
 import { VOICE_MODELS, VOICE_REQUESTS } from "./voice";
 
-export const FAL_MODELS: ModelDescriptor[] = [...KLING_MODELS, ...IMAGE_MODELS, ...AVATAR_MODELS, ...VOICE_MODELS];
+export const FAL_MODELS: ModelDescriptor[] = [...KLING_MODELS, ...IMAGE_MODELS, ...AVATAR_MODELS, ...VOICE_MODELS, ...MINIMAX_MODELS];
 
-export const FAL_REQUESTS: Record<string, FalRequest> = { ...KLING_REQUESTS, ...IMAGE_REQUESTS, ...AVATAR_REQUESTS, ...VOICE_REQUESTS };
+export const FAL_REQUESTS: Record<string, FalRequest> = { ...KLING_REQUESTS, ...IMAGE_REQUESTS, ...AVATAR_REQUESTS, ...VOICE_REQUESTS, ...MINIMAX_REQUESTS };

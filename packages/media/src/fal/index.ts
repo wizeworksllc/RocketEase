@@ -19,6 +19,7 @@ import type { MediaAdapter } from "../adapter";
 import { estimate } from "../cost";
 import type { ModelDescriptor } from "../io";
 import { MediaError, type CostUnit, type GenerationSpec, type MediaJobHandle, type MediaJobState, type RawOutput } from "../types";
+import { clonedVoiceId } from "./minimax";
 import { FAL_MODELS, FAL_REQUESTS } from "./models";
 import { secondsFor, speechSeconds } from "./request";
 import { download, readResponse, readStatus, submit, type FalConfig } from "./transport";
@@ -28,6 +29,7 @@ const attempted = new Set<string>();
 
 export { FLUX_SIZES, SEEDREAM_SIZES } from "./images";
 export { ELEVEN_VOICES } from "./voice";
+export { MIN_CLONE_SAMPLE_SECONDS } from "./minimax";
 export { MAX_REFERENCE_BYTES, MAX_TOTAL_REFERENCE_BYTES, aspectFor, referenceDataUri, referenceDataUris, roleDataUri, secondsFor, speechSeconds } from "./request";
 
 const config = (): FalConfig | null => {
@@ -51,6 +53,7 @@ export function inputFor(model: ModelDescriptor, spec: GenerationSpec): Record<s
 
 /** What this job bills, carried in meta because fal never echoes it back. */
 export function billedQuantity(model: ModelDescriptor, spec: GenerationSpec): { quantity: number; unit: CostUnit } {
+  if (model.cost.unit === "renders") return { quantity: 1, unit: "renders" };
   if (model.kind === "audio") return { quantity: spec.prompt.trim().length, unit: "characters" };
   // A performance runs as long as its speech, so the speech sets the bill.
   if (model.io.inputs.referenceAudio) return { quantity: speechSeconds(model, spec), unit: "video_seconds" };
@@ -74,7 +77,16 @@ export function urlsFrom(body: unknown): string[] {
   return urls.filter((u): u is string => typeof u === "string" && u.length > 0);
 }
 
+/** A voice copy makes no file: success is the id the vendor now keeps. */
+function clonedState(handle: MediaJobHandle, model: ModelDescriptor, body: unknown): MediaJobState {
+  const voiceId = clonedVoiceId(body);
+  if (!voiceId) return { handle, status: "failed", error: new MediaError("The voice copy finished but returned no voice.", { category: "unknown" }) };
+  const cost = model.cost.amountUsd ?? undefined;
+  return { handle, status: "succeeded", result: { voiceId }, usage: { quantity: 1, unit: "renders", costUsd: model.cost.verified ? cost : undefined } };
+}
+
 function succeededState(handle: MediaJobHandle, model: ModelDescriptor, body: unknown): MediaJobState {
+  if (model.io.outputs.container === "json") return clonedState(handle, model, body);
   const outputUrls = urlsFrom(body);
   if (outputUrls.length === 0) {
     return { handle, status: "failed", error: new MediaError("The model completed but returned no output.", { category: "unknown" }) };

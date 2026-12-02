@@ -26,7 +26,7 @@ function noteFor(p: Presenter): string {
 }
 
 /** Ready-made faces first, then the workspace's own, newest first. Retired faces are left out. */
-export async function faceCards(workspaceId: string, rows: Presenter[], usage: "organic" | "paid"): Promise<FaceCard[]> {
+export async function faceCards(workspaceId: string, rows: Presenter[], usage: "organic" | "paid", own: { modelKey: string; vendorVoice: string }[] = []): Promise<FaceCard[]> {
   const rank = (p: Presenter) => (p.stockKey ? STOCK_FACES.findIndex((f) => f.key === p.stockKey) : STOCK_FACES.length);
   const live = rows.filter((p) => !p.revokedAt).sort((a, b) => rank(a) - rank(b));
   const ids = live.map((r) => r.portraitAssetId);
@@ -36,7 +36,7 @@ export async function faceCards(workspaceId: string, rows: Presenter[], usage: "
   return Promise.all(live.map(async (p) => {
     const d = presenterConsent(p, usage, now);
     const portraitUrl = p.stockKey ? `/faces/${p.stockKey}.jpg` : await url(keyOf.get(p.portraitAssetId));
-    return { id: p.id, label: p.label, kind: p.kind, stockKey: p.stockKey, portraitUrl, usable: d.allowed, reason: d.allowed ? "" : d.message, note: noteFor(p), voice: validVoice(p.voiceModelKey, p.vendorVoice) };
+    return { id: p.id, label: p.label, kind: p.kind, stockKey: p.stockKey, portraitUrl, usable: d.allowed, reason: d.allowed ? "" : d.message, note: noteFor(p), voice: validVoice(p.voiceModelKey, p.vendorVoice, own) };
   }));
 }
 

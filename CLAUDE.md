@@ -164,6 +164,12 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   editor, like any other. **Every file carries its faces** (`asset.presenter_ids`), so a real
   face's release is a LIVE rights clock at publish and promote: ended or withdrawn means no new
   posts, while posts already live stay up. The release form (PDF + email) lives in `lib/consent/`.
+- **Voice copies** (`docs/media-models.md` §9): "Add a voice" copies a real person's voice — owner-only,
+  their release first, then a recording of at least 10 s (recorded in the browser, converted to mp3 on
+  the media worker). The `voice` row holds the consent BEFORE any spend; `voiceGate` (`lib/media/voice/gate.ts`)
+  runs before routing, so a raw vendor voice id can never skip consent, and a copy pins its own speaker
+  model (`CLONE_SPEAKER`). State is derived from `clone_job_id`/`test_job_id`, never stored. The test
+  line is made at once: MiniMax deletes a copy that has not spoken within 7 days.
 - **Raising the AI limit** (`docs/billing.md`): out of credits is fixed WHERE it happened — one window
   (`components/credits/raise-dialog.tsx`) raises this month's limit and runs the waiting job in one click;
   billing owners raise, others ask. The cap stays hard; a raise is a deliberate, audited `ai.limit_raised`.
