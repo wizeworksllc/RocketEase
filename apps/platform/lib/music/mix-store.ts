@@ -13,7 +13,9 @@ import { mixFingerprint } from "./fingerprint";
 type Owner = { organizationId: string; workspaceId: string };
 
 /** The mix row for this video and choice, queuing the render the first time it is asked for. */
-export async function ensureMix(owner: Owner, videoAssetId: string, choice: MusicChoice): Promise<MusicMix> {
+export async function ensureMix(from: Owner, videoAssetId: string, choice: MusicChoice): Promise<MusicMix> {
+  // Callers pass whole rows (a content item); spreading one would copy its id onto the mix.
+  const owner = { organizationId: from.organizationId, workspaceId: from.workspaceId };
   const fingerprint = mixFingerprint(videoAssetId, choice);
   return db.transaction(async (tx) => {
     const [made] = await tx

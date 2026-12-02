@@ -59,7 +59,7 @@ export async function runMusicMix(mixId: string, log: Log): Promise<void> {
     kind: "video",
     width: video.width,
     height: video.height,
-    durationSeconds: seconds,
+    durationSeconds: Math.round(seconds),
     fileName: video.fileName.replace(/\.[^.]+$/, "") + " (with music).mp4",
     altText: video.altText,
     action: "music mixed in",
