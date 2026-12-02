@@ -32,7 +32,7 @@ export function Who({ workspaceId, people, f, set, onReleaseForm }: Props) {
     <div className="flex flex-col gap-3">
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold">Whose voice is it?</legend>
-        {people.map((p) => <Person key={p.id} id={p.id} name={p.label} note={`Already a face here · ${p.note.toLowerCase()}`} on={f.who === p.id} pick={() => set({ who: p.id })} />)}
+        {people.map((p) => <Person key={p.id} id={p.id} name={p.label} note={`Already a face here · ${p.note.charAt(0).toLowerCase()}${p.note.slice(1)}`} on={f.who === p.id} pick={() => set({ who: p.id })} />)}
         <Person id={NEW} name="Someone new" note="Upload their signed release" on={f.who === NEW} pick={() => set({ who: NEW })} />
       </fieldset>
       {face && <p className="flex items-center gap-2 rounded-field border border-base-300 px-3.5 py-3 text-sm"><Check /><span><b>Release on file.</b> {face.label}&apos;s release covers their face and voice. Nothing more to upload.</span></p>}
