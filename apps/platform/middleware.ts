@@ -11,12 +11,13 @@ import { storageOrigins } from "@/lib/storage/origins";
 // "/r" is the public client-report surface: signed, expiring share tokens carry their own proof (lib/reports/access.ts).
 // "/api/webhooks/stripe" is signed by Stripe (STRIPE_WEBHOOK_SECRET), never a session cookie.
 // "/api/scim" carries its own per-organization bearer token (lib/scim/auth.ts), never a session cookie.
+// "/internal/operator" is the WizeWorks console: a shared token, in-cluster only (docs/operator-api.md).
 // "/api/v1" is the public API: a workspace-scoped bearer key, never a session cookie (lib/api/auth.ts).
 // "/capabilities" is the public capability contract (app/(public)/capabilities): no tenant data, readable signed out.
 // "/data-deletion" is the status page a provider hands the requester; the code in the URL is the only credential.
 // "/l/" is the public link-in-bio page (M14.5): a live page is meant to be opened by anyone; an unknown or hidden one is a 404.
 // "/m/" serves publish media from our own domain to a network that pulls it (TikTok); a signed, expiring token is the credential.
-const PUBLIC = ["/login", "/signup", "/api/auth", "/api/health", "/api/webhooks", "/api/connect/mock/authorize", "/invite", "/r/", "/l/", "/m/", "/api/scim", "/api/v1", "/capabilities", "/data-deletion"];
+const PUBLIC = ["/login", "/signup", "/api/auth", "/api/health", "/api/webhooks", "/api/connect/mock/authorize", "/invite", "/r/", "/l/", "/m/", "/api/scim", "/api/v1", "/capabilities", "/data-deletion", "/internal/operator"];
 
 /* Provider-signed callbacks: verified by app-secret HMAC in the route, never by a cookie. */
 const PROVIDER_CALLBACK = /^\/api\/connect\/[^/]+\/(deauthorize|data-deletion)$/;

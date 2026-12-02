@@ -7,7 +7,7 @@
  */
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { musicTrack } from "@/db/schema/music";
+import { musicTrack, musicVendorCall } from "@/db/schema/music";
 import { getObjectBuffer, putObject } from "@/lib/storage";
 import type { MusicCatalog } from "./types";
 
@@ -21,10 +21,19 @@ async function row(catalog: string, trackId: string) {
   return r ?? null;
 }
 
-export async function cachedPreview(c: MusicCatalog, trackId: string): Promise<string> {
+/** Who the call was made for; null when no organization asked (never charged twice either way). */
+type Payer = string | null;
+
+async function recordCall(c: MusicCatalog, kind: "preview" | "download", trackId: string, organizationId: Payer) {
+  if (!c.credits) return;
+  await db.insert(musicVendorCall).values({ catalog: c.key, kind, trackId, credits: c.credits[kind], organizationId });
+}
+
+export async function cachedPreview(c: MusicCatalog, trackId: string, organizationId: Payer): Promise<string> {
   const r = await row(c.key, trackId);
   if (r?.previewUrl && r.previewExpiresAt && r.previewExpiresAt.getTime() - PREVIEW_MARGIN_MS > Date.now()) return r.previewUrl;
   const p = await c.preview(trackId);
+  await recordCall(c, "preview", trackId, organizationId);
   await db
     .insert(musicTrack)
     .values({ catalog: c.key, trackId, previewUrl: p.url, previewExpiresAt: p.expiresAt })
@@ -35,12 +44,13 @@ export async function cachedPreview(c: MusicCatalog, trackId: string): Promise<s
 const extFor = (mime: string) => (mime === "audio/wav" ? "wav" : mime === "audio/mpeg" ? "mp3" : "bin");
 
 /** The licensed file's bytes, downloading only when we have never stored it. */
-export async function licensedFile(c: MusicCatalog, trackId: string): Promise<{ bytes: Buffer; mimeType: string; fileName: string }> {
+export async function licensedFile(c: MusicCatalog, trackId: string, organizationId: Payer): Promise<{ bytes: Buffer; mimeType: string; fileName: string }> {
   const r = await row(c.key, trackId);
   if (r?.fileKey && r.fileMime) {
     return { bytes: await getObjectBuffer(r.fileKey), mimeType: r.fileMime, fileName: r.fileKey.split("/").pop()! };
   }
   const file = await c.download(trackId);
+  await recordCall(c, "download", trackId, organizationId);
   const fileName = `${trackId}.${extFor(file.mimeType)}`;
   const key = `music/${c.key}/${fileName}`;
   await putObject(key, file.bytes, file.mimeType);

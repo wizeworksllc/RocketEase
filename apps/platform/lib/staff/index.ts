@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
+import { isSelfHosted } from "@/lib/deployment";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { staffUser } from "@/db/schema/staff";
@@ -39,6 +40,8 @@ export const staffRole = cache(async (): Promise<StaffContext | null> => {
  * operator surface is worth a record; anonymous scanners are not.
  */
 export async function requireStaff(minimum: StaffRole = "support"): Promise<StaffContext> {
+  // A self-hosted install has one organization and its owner runs it: no operator surface.
+  if (isSelfHosted()) notFound();
   const ctx = await staffRole();
   if (!ctx || !staffAtLeast(ctx.role, minimum)) {
     const session = await requireUser();

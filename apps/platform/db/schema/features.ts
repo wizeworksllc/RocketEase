@@ -37,6 +37,8 @@ export const featureGrant = pgTable(
     state: text("state").$type<FeatureGrantState>().notNull().default("enabled"),
     /** Who let them in. Null once that person leaves; the record outlives them. */
     grantedByUserId: text("granted_by_user_id").references(() => user.id, { onDelete: "set null" }),
+    /** Set instead when a WizeWorks operator acted (an email; operators are not RocketEase users). */
+    grantedByOperator: text("granted_by_operator"),
     /** Why, in a sentence — shown wherever the grant is listed. */
     note: text("note"),
     /** A time-boxed pilot. Null = open-ended. An expired grant is no access. */

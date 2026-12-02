@@ -70,6 +70,13 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   being staff changes what a tenant-scoped query returns. `lib/features/` is beta enrolment
   (`feature_grant`, default closed, `hasFeature(orgId, "media.generation")`) — a fourth kind of "no",
   distinct from `lib/flags.ts` (global ops), entitlements (billing) and `can()` (role).
+- **Operator API** (`docs/operator-api.md`): WizeWorks runs RocketEase from its operator console
+  (admin.wize.works), not from `/staff`. `/internal/operator/*` answers only the console: a shared
+  token compared in constant time, only on the in-cluster host, and a 404 when the token is unset or
+  the install is self-hosted. The console checks the operator's capabilities; this side audits every
+  change against the TARGET organization with the operator's email (`feature_grant.granted_by_operator`).
+  Each charged Epidemic call is a `music_vendor_call` row, because the free credits do not renew.
+  `/staff` goes once the console section is live.
 - **AI drafting**: `lib/ai/` builds prompts that call nothing (`prompts.ts` is testable on its
   own), `lib/ai/client.ts` owns POLICY — configured, budget, metering, and never throwing —
   and `lib/ai/transport/` owns WHICH VENDOR. Two transports, selected from configuration

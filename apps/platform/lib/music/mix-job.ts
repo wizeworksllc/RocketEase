@@ -34,7 +34,7 @@ export async function runMusicMix(mixId: string, log: Log): Promise<void> {
   let track: Awaited<ReturnType<typeof licensedFile>>;
   let title: string;
   try {
-    track = await licensedFile(catalog, mix.choice.trackId);
+    track = await licensedFile(catalog, mix.choice.trackId, mix.organizationId);
     title = (await catalog.tracks([mix.choice.trackId]))[0]?.title ?? mix.choice.trackId;
   } catch (e) {
     if (e instanceof MusicError && e.category === "rate_limit") throw e;
