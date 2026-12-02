@@ -18,7 +18,11 @@ The profile page as the network will render it: one channel at a time, live tile
 
 ### Create and post detail
 
-Shared content, per-channel variants, media, accessibility fields, campaign, tracking, schedule, approvals, previews, validation, comments, and version/activity history. Mobile uses a linear focused flow.
+Shared content, per-channel variants, media, accessibility fields, campaign, tracking, schedule, approvals, previews, validation, comments, and version/activity history. Mobile uses a linear focused flow. A new post is saved on its first change, never on open, so opening Create makes no empty draft. A new post shows a thin “Pick up where you left off” row (latest three drafts or failed posts that have text or media; hideable) and keeps the full editor below it.
+
+### Posts
+
+Every post in the workspace, newest activity first: thumbnail, title and text, media count by kind, channels, status (icon + label), and when or what went wrong. Status filters (All, Drafts, In review, Scheduled, Published, Failed) each show a count, and every status belongs to exactly one filter. Search covers title and text. Paging, never load-more. A post that can still change opens in Create; one that went out opens its post page.
 
 ### Inbox and conversation detail
 
@@ -32,9 +36,9 @@ List/table with objective, status, dates, owner, channels, spend, outcomes, and 
 
 Persistent date/comparison and scope filters; scorecards; trends; channel breakdown; campaign attribution; paid/organic split; top content; freshness and definitions; save, export, and scheduled reports.
 
-### Content library
+### Media (asset library)
 
-Grid/list, asset preview, video/image/document types, folders/tags, rights/expiry, search, filters, bulk actions, usage references, templates, upload/import, and reuse. Protect referenced and scheduled assets.
+Grid/list, asset preview, video/image/document types, folders/tags, rights/expiry, search, filters, bulk actions, usage references (with a link to the posts that use a file), templates, upload/import, and reuse. Protect referenced and scheduled assets.
 
 ### Approvals
 

@@ -29,6 +29,8 @@ export type NewItemInput = {
   apiIdempotencyKey?: string | null;
   /** Dates the fallback title when there is no title and no text. */
   timeZone?: string;
+  /** The id a new composer post was opened with; its first save creates the row. */
+  id?: string;
 };
 
 export type NewItemResult = {
@@ -76,6 +78,7 @@ export async function createContentItem(actor: Actor, input: NewItemInput, surfa
     const [row] = await tx
       .insert(contentItem)
       .values({
+        ...(input.id ? { id: input.id } : {}),
         organizationId: actor.organizationId,
         workspaceId: actor.workspaceId,
         title: input.title?.trim() || deriveTitle(input.text ?? "", { kind: titleKind(assetRows.map((a) => a.kind)), timeZone: input.timeZone }),

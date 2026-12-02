@@ -6,7 +6,7 @@ import { suggestTitle } from "@/lib/actions/ai";
 import { isStaleBuildError, markUpdate } from "@/lib/release";
 import type { ComposerState } from "./use-composer";
 
-const HELP = "Names the post in Calendar and Content. YouTube uses it as the video title.";
+const HELP = "Names the post in Calendar and Posts. YouTube uses it as the video title.";
 const NOTHING_NEW = "No other title to suggest yet. Type one, or write more of the post first.";
 
 type Props = { s: ComposerState; workspaceId: string; itemId: string };

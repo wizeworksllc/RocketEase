@@ -12,7 +12,8 @@ import { LivePreview } from "./live-preview";
 import { MediaPicker } from "./media-picker";
 import { PrimaryContent } from "./primary-content";
 import { TemplateDialog } from "./template-dialog";
-import type { Approval, ComposerAsset, ComposerChannel, ComposerItem, ComposerMusic, Reviewer } from "./types";
+import type { Approval, ComposerAsset, ComposerChannel, ComposerItem, ComposerMusic, ResumeItem, Reviewer } from "./types";
+import { PickUp } from "./pick-up";
 import { useComposer, type Utm } from "./use-composer";
 
 export type { ComposerAsset, ComposerChannel, ComposerItem } from "./types";
@@ -21,33 +22,36 @@ export type ComposerProps = { workspaceId: string; timezone: string; item: Compo
   /** Workspace UTM defaults (Settings → Tracking) used to pre-fill new drafts. */
   tracking: Utm;
   /** Null when the music beta is off for this organization. */
-  music: ComposerMusic | null };
+  music: ComposerMusic | null;
+  /** Recent drafts and failed posts, shown only on a new post. */
+  resume: ResumeItem[] };
 
 // Each label names what pressing it does. "Review & schedule" did not: it wrote
 // the schedule straight away, and the word order promised a checkpoint first.
 const LABEL = { now: "Publish now", draft: "Save as draft", review: "Request approval →", schedule: "Schedule →" } as const;
 
 export function Composer(props: ComposerProps) {
-  const { workspaceId, timezone, item, channels, assets, canPublish, approval, reviewers, templates, tracking, music } = props;
+  const { workspaceId, timezone, item, channels, assets, canPublish, approval, reviewers, templates, tracking, music, resume } = props;
   const s = useComposer({ workspaceId, timezone, item, channels, assets, approval, tracking });
   const [picker, setPicker] = useState(false);
   const [deleting, startDelete] = useTransition();
-  const onDelete = () => startDelete(async () => { await deleteDraft(workspaceId, item.id); s.router.push(workspacePath(workspaceId, "calendar")); });
+  const onDelete = () => startDelete(async () => { await deleteDraft(workspaceId, item.id); s.router.push(workspacePath(workspaceId, "posts")); });
 
   return (
     <div className="mx-auto w-full max-w-360 px-6 py-5 lg:px-8">
-      <nav className="text-sm text-secondary/70" aria-label="Breadcrumb"><Link href={workspacePath(workspaceId, "content")} className="hover:underline">Content</Link> <span className="mx-1">›</span> <span className="text-base-content">Create post</span></nav>
+      <nav className="text-sm text-secondary/70" aria-label="Breadcrumb"><Link href={workspacePath(workspaceId, "posts")} className="hover:underline">Posts</Link> <span className="mx-1">›</span> <span className="text-base-content">Create post</span></nav>
       <div className="mt-2 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div><h1 className="app-title">Create post</h1><p className="mt-1 text-base text-secondary">Build, customize, and publish content across your social channels.</p></div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-secondary/70" aria-live="polite">{s.save.saving ? "Saving…" : s.save.error ?? (s.save.savedAt ? "Draft saved" : "")}</span>
-          <TemplateDialog workspaceId={workspaceId} itemId={item.id} templates={templates} canEdit trigger={<Button variant="outline" color="neutral">Templates</Button>} />
+          <span className="text-xs text-secondary/70" aria-live="polite">{s.save.saving ? "Saving…" : s.save.error ?? (s.save.savedAt ? "Draft saved" : s.isSaved ? "" : "Not saved yet")}</span>
+          <TemplateDialog workspaceId={workspaceId} itemId={item.id} templates={templates} canEdit beforeSave={s.isSaved ? undefined : s.persist} trigger={<Button variant="outline" color="neutral">Templates</Button>} />
           <Button variant="outline" color="neutral" onClick={() => s.submit("draft")} disabled={s.pending}>Save draft</Button>
-          <ConfirmDialog trigger={<Button variant="outline" color="neutral" shape="square" aria-label="Delete draft" disabled={deleting}>🗑</Button>} title="Delete this draft?" description="The draft and its per-channel variants are removed." confirmLabel="Delete" onConfirm={onDelete} />
+          {s.isSaved && <ConfirmDialog trigger={<Button variant="outline" color="neutral" shape="square" aria-label="Delete draft" disabled={deleting}>🗑</Button>} title="Delete this draft?" description="The draft and its per-channel variants are removed." confirmLabel="Delete" onConfirm={onDelete} />}
           <Button color="primary" onClick={() => s.submit(s.method)} loading={s.pending} disabled={(s.method !== "review" && !canPublish) || s.selected.length === 0}>{LABEL[s.method]}</Button>
         </div>
       </div>
       {s.submitError && (<Alert color="error" role="alert" className="mt-4"><AlertContent>{s.submitError}</AlertContent></Alert>)}
+      {!item.saved && !s.isSaved && <PickUp workspaceId={workspaceId} items={resume} timezone={timezone} />}
       {item.approvalState === "changes_requested" && (<Alert color="warning" className="mt-4"><AlertContent>Changes were requested on this post. Address them, then request approval again.</AlertContent></Alert>)}
       <div className="mt-6 grid gap-5 xl:grid-cols-[1fr_360px_260px]">
         <PrimaryContent s={s} channels={channels} workspaceId={workspaceId} itemId={item.id} music={music} onPickMedia={() => setPicker(true)} />

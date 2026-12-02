@@ -30,7 +30,7 @@ export function QuickCompose(props: ComposerProps) {
       <div className="flex items-center gap-3">
         <Link href={workspacePath(workspaceId, "home")} className="text-lg" aria-label="Back to Home">←</Link>
         <div className="min-w-0 flex-1"><h1 className="text-xl font-bold tracking-tight">Create post</h1><p className="text-sm text-secondary">Build, customize, and publish content.</p></div>
-        <Link href={workspacePath(workspaceId, `create?item=${item.id}`)} className="text-xs font-medium text-secondary hover:underline">Full editor</Link>
+        <Link href={workspacePath(workspaceId, s.isSaved ? `create?item=${item.id}` : "create")} className="text-xs font-medium text-secondary hover:underline">Full editor</Link>
       </div>
       <ol className="flex items-center gap-1" aria-label="Steps">
         {STEPS.map((label, i) => (

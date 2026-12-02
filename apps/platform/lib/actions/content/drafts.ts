@@ -27,6 +27,8 @@ const draftSchema = z.object({
   sharedAssetIds: z.array(z.string()).max(35).default([]), link: z.string().trim().url().max(2048).nullable().optional().or(z.literal("")),
   channelIds: z.array(z.string()).max(20).default([]), variants: z.record(z.string(), variantSchema).default({}),
   syntheticFlag: z.enum(SYNTHETIC_FLAGS).optional(), syntheticNote: z.string().trim().max(280).optional(),
+  /** A post opened in Create but never saved: its first save creates the row with this id. */
+  create: z.boolean().optional(),
 });
 export type DraftInput = z.input<typeof draftSchema>;
 type Draft = z.output<typeof draftSchema>;
@@ -48,7 +50,7 @@ export async function saveDraft(input: DraftInput) {
   const d = parsed.data;
   return guard(async () => {
     const ctx = await requireCapability(d.workspaceId, "content.edit");
-    const item = await db.query.contentItem.findFirst({ where: (c, { and, eq, isNull }) => and(eq(c.id, d.itemId), eq(c.workspaceId, d.workspaceId), isNull(c.deletedAt)) });
+    const item = (await findDraft(d)) ?? (d.create ? await firstSave(d) : null);
     if (!item) return fail("Draft not found.");
     if (["publishing", "published"].includes(item.status)) return fail("Published posts can't be edited. Duplicate it instead.");
     const disclosure = nextDisclosure(item.syntheticMedia, d, ctx.session.user.id);
@@ -73,6 +75,18 @@ export async function saveDraft(input: DraftInput) {
     if (disclosure) await auditDisclosure(ctx, item, disclosure);
     return { ok: "Saved", savedAt: new Date().toISOString(), validation, formats: Object.fromEntries(variants.map((v) => [v.channelId, v.format])) };
   });
+}
+
+const findDraft = (d: Draft) => db.query.contentItem.findFirst({ where: (c, { and, eq, isNull }) => and(eq(c.id, d.itemId), eq(c.workspaceId, d.workspaceId), isNull(c.deletedAt)) });
+
+/** Opening Create saves nothing; the first change makes the row, under the id the composer was given. */
+async function firstSave(d: Draft) {
+  if (!z.string().uuid().safeParse(d.itemId).success) return null;
+  const ctx = await requireCapability(d.workspaceId, "content.create");
+  const actor = { userId: ctx.session.user.id, organizationId: ctx.workspace.organizationId, workspaceId: d.workspaceId };
+  // A taken id (a deleted draft, another workspace's post) refuses the insert: nothing is overwritten.
+  const made = await createContentItem(actor, { id: d.itemId, timeZone: ctx.workspace.timezone }, "action:saveDraft").catch(() => null);
+  return made ? findDraft(d) : null;
 }
 
 /** Only records a change: re-saving the same answer must not re-stamp setBy/setAt or re-audit. */

@@ -18,7 +18,7 @@ import { recentGenerations } from "@/lib/media/recent";
 import { canvaAppConfig } from "@/lib/import/canva";
 import { ownSource } from "@/lib/import/sources";
 
-export const metadata: Metadata = { title: "Content" };
+export const metadata: Metadata = { title: "Media" };
 
 const PAGE = 12;
 

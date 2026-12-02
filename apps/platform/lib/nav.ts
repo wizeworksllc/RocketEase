@@ -2,12 +2,14 @@
  * Route map and navigation labels from docs/originals/navigation.md.
  * Names are product vocabulary: "Calendar" (never Planner), "Create" (Composer
  * is internal), "Connected accounts" (Integrations is the public ecosystem).
+ * Posts (what goes out) and Media (the files posts use) are separate items.
  */
 export type NavKey =
   | "home"
   | "calendar"
   | "grid"
   | "create"
+  | "posts"
   | "inbox"
   | "campaigns"
   | "analytics"
@@ -23,10 +25,12 @@ export const PRIMARY_NAV: { key: NavKey; label: string; segment: string }[] = [
   { key: "calendar", label: "Calendar", segment: "calendar" },
   { key: "grid", label: "Grid", segment: "grid" },
   { key: "create", label: "Create", segment: "create" },
+  { key: "posts", label: "Posts", segment: "posts" },
   { key: "inbox", label: "Inbox", segment: "inbox" },
   { key: "campaigns", label: "Campaigns", segment: "campaigns" },
   { key: "analytics", label: "Analytics", segment: "analytics" },
-  { key: "content", label: "Content", segment: "content" },
+  // Media is the asset library; its route kept the older "content" segment so links survive.
+  { key: "content", label: "Media", segment: "content" },
   { key: "brand", label: "Brand", segment: "brand" },
   { key: "approvals", label: "Approvals", segment: "approvals" },
 ];

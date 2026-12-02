@@ -62,7 +62,7 @@ export default async function PostPage({ params }: { params: Promise<{ workspace
 
   return (
     <AppPage>
-      <nav className="text-sm text-secondary/70" aria-label="Breadcrumb"><Link href={workspacePath(workspaceId, "calendar")} className="hover:underline">Calendar</Link> <span className="mx-1">›</span> <span className="text-base-content">{item.title}</span></nav>
+      <nav className="text-sm text-secondary/70" aria-label="Breadcrumb"><Link href={workspacePath(workspaceId, "posts")} className="hover:underline">Posts</Link> <span className="mx-1">›</span> <span className="text-base-content">{item.title}</span></nav>
       <div className="mt-2">
         <PageHeader
           title={item.title}

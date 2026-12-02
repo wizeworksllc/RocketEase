@@ -34,12 +34,12 @@ function Unconfigured({ workspaceId, imagesEnabled }: { workspaceId: string; ima
         title="AI drafting isn't configured"
         description={
           imagesEnabled
-            ? "This deployment has no text model set, so concepts can't be written. Image generation is a separate model and still works — generate one from the Content library. Everything else in Create works as usual."
+            ? "This deployment has no text model set, so concepts can't be written. Image generation is a separate model and still works — generate one from Media. Everything else in Create works as usual."
             : "This deployment has no model key set, so nothing can be generated. Everything else in Create works as usual — write the post yourself and publish it."
         }
         primary={
           imagesEnabled
-            ? { label: "Open Content library", href: workspacePath(workspaceId, "content") }
+            ? { label: "Open Media", href: workspacePath(workspaceId, "content") }
             : { label: "Open Create", href: workspacePath(workspaceId, "create") }
         }
         secondary={{ label: "Back to Home", href: workspacePath(workspaceId, "home") }}
