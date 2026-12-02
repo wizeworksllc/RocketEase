@@ -54,18 +54,11 @@ configMapGenerator:
       # missing CLAMAV_HOST fail closed instead of passing uploads unscanned.
       - CLAMAV_HOST=clamav:3310
       - REQUIRE_ASSET_SCAN=1
-      # RocketEase's own operators, who reach /staff and grant betas. NOT a
-      # credential, and deliberately here rather than in Key Vault: granting
-      # operator access should need a reviewed change, not one silent az command.
-      #
-      # Bootstrap only — a `staff_user` row wins over this list, and the address
-      # must have a VERIFIED email before it is honoured.
-      - STAFF_EMAILS=bkorous@gmail.com
       # BETA_FEATURES is deliberately NOT set here. It is the same kind of
       # bootstrap, but a beta grant is per-TENANT state: putting organization ids
       # in git makes every enrolment a deploy and every revocation a rollback.
-      # /staff writes an audited feature_grant row instead — which is why
-      # STAFF_EMAILS above has to work first.
+      # The WizeWorks operator console writes an audited feature_grant row
+      # instead (docs/operator-api.md).
 
       # Drafting spend, per MILLION tokens. Keyed on what aiModel() returns,
       # which on Azure is the DEPLOYMENT name — so if that deployment is ever
