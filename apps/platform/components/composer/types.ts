@@ -7,10 +7,12 @@ export type ComposerChannel = { id: string; provider: string; network: string; k
 export type ComposerAsset = { id: string; kind: "image" | "video"; fileName: string; altText: string | null; thumbUrl: string | null; previewUrl: string | null; scanClean: boolean; width: number | null; height: number | null; durationSeconds: number | null };
 /** `settings`: the network's own knobs for this variant (a Business Profile post's type, button, event or offer). */
 export type VariantState = { format: string; textOverride: string | null; assetIdsOverride: string[] | null; firstComment: string | null; linkOverride: string | null; settings: Record<string, unknown>; validation: ValidationIssue[] };
-/** `createdAt` is ISO; it dates the title of a post with no text. */
-export type ComposerItem = { id: string; title: string; createdAt: string; status: string; approvalState: string; sharedText: string; sharedAssetIds: string[]; link: string | null; scheduledAtLocal: string | null; channelIds: string[]; variants: Record<string, VariantState>; syntheticFlag: SyntheticFlag; syntheticNote: string };
+/** `createdAt` is ISO; it dates the title of a post with no text. `saved` is false until a new post's first change. */
+export type ComposerItem = { id: string; saved: boolean; title: string; createdAt: string; status: string; approvalState: string; sharedText: string; sharedAssetIds: string[]; link: string | null; scheduledAtLocal: string | null; channelIds: string[]; variants: Record<string, VariantState>; syntheticFlag: SyntheticFlag; syntheticNote: string };
 /** The music library for this workspace, or null when the beta is off (absent, not locked). */
 export type ComposerMusic = { catalogLabel: string; demo: boolean; unavailable: string | null; creditsPerPost: number | null };
+/** A draft or failed post offered on a new post's page, newest first. `updatedAt` is ISO. */
+export type ResumeItem = { id: string; title: string; status: string; updatedAt: string; thumbUrl: string | null };
 export type Override = { textOverride: string | null; firstComment: string; linkOverride: string | null; settings: Record<string, unknown> };
 export const EMPTY_OVERRIDE: Override = { textOverride: null, firstComment: "", linkOverride: null, settings: {} };
 export type Method = "now" | "schedule" | "draft" | "review";

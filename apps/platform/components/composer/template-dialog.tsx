@@ -6,14 +6,15 @@ import { createFromTemplate, deleteTemplate, saveAsTemplate, type TemplateRow } 
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { workspacePath } from "@/lib/nav";
 
-type Props = { workspaceId: string; itemId: string; templates: TemplateRow[]; canEdit: boolean; trigger: React.ReactElement };
+/** `beforeSave` stores a post that has no row yet; it resolves to an error, or null once saved. */
+type Props = { workspaceId: string; itemId: string; templates: TemplateRow[]; canEdit: boolean; trigger: React.ReactElement; beforeSave?: () => Promise<string | null> };
 
 /** "Save as template" + "Start from template" (content-model.md "Templates and reuse"). */
-export function TemplateDialog({ workspaceId, itemId, templates, canEdit, trigger }: Props) {
+export function TemplateDialog({ workspaceId, itemId, templates, canEdit, trigger, beforeSave }: Props) {
   const { run, pending, router } = useActionFeedback();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
-  const save = (e: React.FormEvent) => { e.preventDefault(); run(() => saveAsTemplate({ workspaceId, itemId, name }), (r) => { if (!r.error) setName(""); }); };
+  const save = (e: React.FormEvent) => { e.preventDefault(); run(async () => { const error = await beforeSave?.(); return error ? { error } : saveAsTemplate({ workspaceId, itemId, name }); }, (r) => { if (!r.error) setName(""); }); };
   const start = (id: string) => run(async () => { const r = await createFromTemplate(workspaceId, id); if ("itemId" in r) { setOpen(false); router.push(workspacePath(workspaceId, `create?item=${r.itemId}`)); return { ok: "Draft created from template." }; } return r; });
   return (
     <Dialog open={open} onOpenChange={setOpen}>

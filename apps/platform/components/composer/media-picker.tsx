@@ -79,7 +79,7 @@ export function MediaPicker({ assets, selected, onChange, onClose, workspaceId }
               Upload
             </Button>
             <Link href={workspacePath(workspaceId, "content")} target="_blank" rel="noopener" className="text-sm font-medium hover:underline">
-              Content Library ↗
+              Media ↗
             </Link>
           </div>
         </div>
@@ -102,7 +102,7 @@ export function MediaPicker({ assets, selected, onChange, onClose, workspaceId }
             {failed.length ? (
               <span className="text-error">{failed[0]?.error ?? "Upload failed"}</span>
             ) : timedOut ? (
-              "Still processing. It will appear in the Content Library when it is ready."
+              "Still processing. It will appear in Media when it is ready."
             ) : pending.length ? (
               `Processing ${pending.length} file${pending.length === 1 ? "" : "s"} — it will be selected automatically.`
             ) : (

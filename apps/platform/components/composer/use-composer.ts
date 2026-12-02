@@ -76,23 +76,40 @@ type Delivery = ReturnType<typeof useDelivery>;
 /** The title always travels: an empty one is refused by the server, which is the authority. */
 function draftInput({ workspaceId, item }: Args, c: Content, title: string): DraftInput {
   return {
-    workspaceId, itemId: item.id, title, sharedText: c.text, sharedAssetIds: c.assetIds, link: c.effectiveLink || "", channelIds: c.selected,
+    workspaceId, itemId: item.id, create: !item.saved, title, sharedText: c.text, sharedAssetIds: c.assetIds, link: c.effectiveLink || "", channelIds: c.selected,
     // Network settings (TikTok's privacy, YouTube's title) always travel; only text overrides follow "Customize".
     variants: Object.fromEntries(c.selected.map((id) => { const o = c.overrides[id]; const settings = withMusic(o?.settings ?? {}, c.music); return [id, c.customize && o ? { textOverride: o.textOverride, firstComment: o.firstComment || null, linkOverride: o.linkOverride, settings } : { textOverride: null, firstComment: null, linkOverride: null, settings }]; })),
     syntheticFlag: c.syntheticFlag, syntheticNote: c.syntheticNote || undefined,
   };
 }
 
-/** Debounced autosave; the very first render only saves when the draft has no variants yet. */
+/** Once a new post is saved, its address names it, so a reload or a shared link opens the same post. */
+function nameInUrl(id: string) {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("item") === id) return;
+  url.search = `?item=${id}`;
+  window.history.replaceState(null, "", url.toString());
+}
+
+/** First render: a saved post with no variants stores its default channels; a new post saves only if it arrived with text or media. */
+function saveOnOpen(input: DraftInput, item: ComposerItem) {
+  if (!item.saved) return Boolean(item.sharedText || item.sharedAssetIds.length);
+  return item.channelIds.length === 0 && Boolean(input.channelIds?.length);
+}
+
+/** Debounced autosave. A new post has no row until this first succeeds. */
 function useAutosave(input: DraftInput, item: ComposerItem) {
   const [validation, setValidation] = useState<Record<string, ValidationIssue[]>>(Object.fromEntries(Object.entries(item.variants).map(([k, v]) => [k, v.validation])));
   const [save, setSave] = useState<{ saving: boolean; savedAt: string | null; error: string | null }>({ saving: false, savedAt: null, error: null });
   const firstRun = useRef(true);
+  const [stored, setStored] = useState(item.saved);
   /** Resolves to the error, or null once saved. */
   const persist = async (): Promise<string | null> => {
     setSave((s) => ({ ...s, saving: true, error: null }));
     const r = await saveDraft(input);
     if ("validation" in r) {
+      if (!item.saved) nameInUrl(item.id);
+      setStored(true);
       setValidation(Object.fromEntries(Object.entries(r.validation).map(([k, v]) => [k, v.issues])));
       setSave({ saving: false, savedAt: r.savedAt, error: null });
       return null;
@@ -105,14 +122,14 @@ function useAutosave(input: DraftInput, item: ComposerItem) {
   useEffect(() => {
     if (firstRun.current) {
       firstRun.current = false;
-      if (item.channelIds.length === 0 && input.channelIds?.length) void persist();
+      if (saveOnOpen(input, item)) void persist();
       return;
     }
     const t = setTimeout(() => void persist(), 1200);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  return { validation, save, persist };
+  return { validation, save, persist, isSaved: stored };
 }
 
 function useSubmit({ workspaceId, item }: Args, persist: () => Promise<string | null>, d: Delivery, router: ReturnType<typeof useRouter>) {
@@ -140,10 +157,10 @@ export function useComposer(args: Args) {
   const c = useContent(args);
   const t = useTitle(args.item, args.timezone, c.text, c.chosenAssets.map((a) => a.kind));
   const d = useDelivery(args);
-  const { validation, save, persist } = useAutosave(draftInput(args, c, t.title), args.item);
+  const { validation, save, persist, isSaved } = useAutosave(draftInput(args, c, t.title), args.item);
   const s = useSubmit(args, persist, d, router);
   const issues = c.selected.flatMap((id) => (validation[id] ?? []).map((i) => ({ ...i, channelId: id })));
-  return { ...c, ...t, ...d, ...s, validation, save, issues, router };
+  return { ...c, ...t, ...d, ...s, validation, save, isSaved, persist, issues, router };
 }
 
 export type ComposerState = ReturnType<typeof useComposer>;

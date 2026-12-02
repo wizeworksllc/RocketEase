@@ -50,7 +50,7 @@ describe("suggestTitle", () => {
     expect(await suggestTitle({ workspaceId: "ws1", itemId: "i1", text: "Launch day is here." })).toEqual({ title: "Launch day, in full", source: "ai" });
   });
 
-  it("refuses a post outside the workspace", async () => {
-    expect(await suggestTitle({ workspaceId: "ws1", itemId: "missing", text: "x" })).toEqual({ error: "Post not found." });
+  it("titles a post not saved yet from its text alone, reading nothing outside the workspace", async () => {
+    expect(await suggestTitle({ workspaceId: "ws1", itemId: "missing", text: "Fresh bread daily" })).toEqual({ title: "Fresh bread daily", source: "derived", note: "AI drafting isn't configured for this workspace." });
   });
 });

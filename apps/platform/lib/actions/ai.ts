@@ -73,8 +73,8 @@ export async function suggestTitle(input: z.input<typeof titleSchema>): Promise<
   const { workspaceId: ws, itemId, text, current } = parsed.data;
   return guard(async () => {
     const ctx = await requireCapability(ws, "content.edit");
-    const subject = await loadTitleSubject(ws, itemId);
-    if (!subject) return { error: "Post not found." };
+    // A post not saved yet has no row: date it today, with no media.
+    const subject = (await loadTitleSubject(ws, itemId)) ?? { createdAt: new Date(), assetKinds: [] };
     const titleCtx = { kind: titleKind(subject.assetKinds), at: subject.createdAt, timeZone: ctx.workspace.timezone };
     const offline = { text, current, voice: EMPTY_BRAND_VOICE, ctx: titleCtx };
     if (!text.trim()) return suggestTitleWith(offline, null);

@@ -37,10 +37,10 @@ const guard = async <T>(fn: () => Promise<T>): Promise<T | ActionState> => {
 export async function approvalRequirement(workspaceId: string, itemId: string): Promise<{ required: boolean; policyName?: string; state: string; dueHours: number }> {
   const ctx = await requireWorkspace(workspaceId);
   const item = await db.query.contentItem.findFirst({ where: (c, { and, eq }) => and(eq(c.id, itemId), eq(c.workspaceId, workspaceId)) });
-  if (!item) return { required: false, state: "not_required", dueHours: 24 };
-  if (item.approvalState === "approved") return { required: false, state: "approved", dueHours: 24 };
-  const policy = await matchPolicy({ workspaceId, itemId, authorRole: ctx.workspace.role, campaignId: item.campaignId });
-  return { required: Boolean(policy), policyName: policy?.name, state: item.approvalState, dueHours: policy?.dueHours ?? 24 };
+  // A post not saved yet still answers to the policies, so the composer shows the right method.
+  if (item?.approvalState === "approved") return { required: false, state: "approved", dueHours: 24 };
+  const policy = await matchPolicy({ workspaceId, itemId, authorRole: ctx.workspace.role, campaignId: item?.campaignId ?? null });
+  return { required: Boolean(policy), policyName: policy?.name, state: item?.approvalState ?? "not_required", dueHours: policy?.dueHours ?? 24 };
 }
 
 /** `dueAt` is "YYYY-MM-DDTHH:mm" in the workspace timezone, like `scheduleOnApprove`; empty means the policy window. */

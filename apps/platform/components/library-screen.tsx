@@ -65,7 +65,7 @@ export function LibraryScreen({ data }: { data: LibraryData }) {
 function Header({ data, nav, onUpload }: { data: LibraryData; nav: Nav; onUpload: () => void }) {
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-      <div><h1 className="app-title">Content Library</h1><p className="mt-1 text-base text-secondary">Organize, manage, and reuse your content across all platforms.</p></div>
+      <div><h1 className="app-title">Media</h1><p className="mt-1 text-base text-secondary">Every file your posts use: images, videos and documents.</p></div>
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput placeholder="Search assets..." defaultValue={data.query.q} onChange={(e) => nav({ q: e.target.value || null })} className="w-60" aria-label="Search assets" />
         <Button variant="outline" color="neutral" iconStart={LibIcon.filter} onClick={() => nav({ smart: data.query.smart ? null : "review" })}>Filters</Button>
@@ -81,7 +81,7 @@ function Header({ data, nav, onUpload }: { data: LibraryData; nav: Nav; onUpload
 function Tabs({ data, nav }: { data: LibraryData; nav: Nav }) {
   const tabs = [
     { key: "all", label: "All Assets", n: data.tabs.all }, { key: "images", label: "Images", n: data.tabs.images }, { key: "videos", label: "Videos", n: data.tabs.videos },
-    { key: "drafts", label: "Drafts", n: data.tabs.drafts, href: workspacePath(data.workspaceId, "calendar?view=list&status=draft") }, { key: "templates", label: "Templates", n: data.tabs.templates }, { key: "copy", label: "Copy", n: data.tabs.copy },
+    { key: "drafts", label: "Drafts", n: data.tabs.drafts, href: workspacePath(data.workspaceId, "posts?status=drafts") }, { key: "templates", label: "Templates", n: data.tabs.templates }, { key: "copy", label: "Copy", n: data.tabs.copy },
   ];
   return (
     <div className="flex gap-6 overflow-x-auto border-b border-base-300 px-5" role="tablist">
@@ -89,10 +89,10 @@ function Tabs({ data, nav }: { data: LibraryData; nav: Nav }) {
         const active = data.query.tab === t.key || (t.key === "all" && !data.query.tab);
         const cls = `flex items-center gap-2 whitespace-nowrap border-b-2 py-3.5 text-sm ${active ? "border-base-content font-semibold" : "border-transparent text-secondary hover:text-base-content"}`;
         const inner = <><span>{t.label}</span><span className="rounded-full bg-base-200 px-2 py-0.5 text-xs text-secondary">{t.n.toLocaleString()}</span></>;
-        // Drafts lives on the Calendar, not in this collection. It is a link out
+        // Drafts are posts, not files. It is a link out
         // of the section, so it says so rather than looking like a sibling tab.
         return t.href ? (
-          <Hint key={t.key} text="Drafts are listed on the Calendar">
+          <Hint key={t.key} text="Drafts are listed in Posts">
             <Link href={t.href} className={cls} role="link">
               {inner}
               <span aria-hidden className="text-xs text-secondary">↗</span>

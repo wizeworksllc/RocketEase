@@ -296,6 +296,7 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   preference and per channel (in-app, email); publish failures are locked to in-app. Every tab count
   has a definition. `connection.health` fires on the TRANSITION into a broken state only
   (`health-rules.ts`), never on every sync of a channel that is already broken.
+- **Posts** (`/posts`, `lib/posts/`): every post, one click from the sidebar. `lib/posts/groups.ts` puts each status in exactly ONE filter, so All is the sum. **Opening Create saves nothing**: a new post gets an id and `saved: false`, and its first change creates the row through `saveDraft` (`create: true`) under that id, then the address becomes `?item=`. Only a template start saves on open.
 - **Feedback is toasts, not inline alerts.** `useActionFeedback()` (`lib/use-action-feedback.ts`) wraps a server action: error → red toast, ok → green toast, then `router.refresh()`. Server-derived one-shot messages use `<QueryToast>`. Keep `Alert` only for persistent/blocking states (e.g. a connection that must be fixed before continuing).
 - **Explaining something** (`components/shared/hint.tsx`, mockup `images/tooltips.png`): a `Hint` is one or
   two lines on hover and focus — pass plain text, never `text-secondary`/`text-xs` (grey made for white pages
@@ -351,7 +352,7 @@ the RocketEase change that needs it.
 - The docs are declared **canonical until superseded by a recorded product decision**. Treat them as the source of truth; don't silently contradict them — change the doc.
 - **Never invent** customer proof, metrics, testimonials, benchmarks, or platform/provider capabilities. The docs repeat this; honor it in any copy, mock data, or UI you produce.
 - Use the shared vocabulary from `README.md`: Organization (billing boundary) → Workspace (brand/client) → Channel (connected profile/page/ad account); Campaign; Content item → Post variant; Conversation; Report.
-- Naming rules (`navigation.md`): say "Calendar" (not Planner/Scheduler), "Create" in UI ("Composer" only internally), "Connected accounts" in-product vs "Integrations" for the public ecosystem, "Campaigns" for the organic+paid container and "Ads" inside campaign detail.
+- Naming rules (`navigation.md`): say "Calendar" (not Planner/Scheduler), "Create" in UI ("Composer" only internally), "Connected accounts" in-product vs "Integrations" for the public ecosystem, "Campaigns" for the organic+paid container and "Ads" inside campaign detail, "Posts" for the list of every post and "Media" for the file library (its route is still `/content`).
 
 ## Design constraints (apply to any UI/landing work)
 

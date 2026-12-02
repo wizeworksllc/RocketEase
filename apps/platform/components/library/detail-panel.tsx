@@ -34,7 +34,10 @@ export function DetailPanel({ a, workspaceId, canEdit, timezone, collections, on
       {a.generation && <Generation g={a.generation} />}
       <h3 className="mt-4 text-sm font-semibold">Used in</h3>
       {used.length ? <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">{used.map(([network, n]) => (<li key={network} className="flex items-center gap-1.5"><NetMark network={network} />{n} post{n === 1 ? "" : "s"}</li>))}</ul> : <p className="mt-1 text-sm text-secondary/70">Not used in any post yet.</p>}
-      <Link href={workspacePath(workspaceId, `create?asset=${a.id}`)} className="mt-2 inline-block text-sm font-medium hover:underline">+ Add to post</Link>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+        <Link href={workspacePath(workspaceId, `create?asset=${a.id}`)} className="hover:underline">+ Add to post</Link>
+        <Link href={workspacePath(workspaceId, `posts?asset=${a.id}`)} className="hover:underline">Posts with this file →</Link>
+      </div>
       {canEdit ? <EditForm a={a} workspaceId={workspaceId} collections={collections} onClose={onClose} /> : <p className="mt-4 text-sm text-secondary/70">You can view this asset but not edit it.</p>}
     </div>
   );

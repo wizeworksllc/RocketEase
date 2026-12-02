@@ -6,7 +6,7 @@
 /** What rows were called before every post had a title; still recognised as ours. */
 export const LEGACY_DEFAULT_TITLE = "Untitled post";
 export const TITLE_MAX = 60;
-export const TITLE_REQUIRED = "Give this post a title. It names the post in Calendar and Content.";
+export const TITLE_REQUIRED = "Give this post a title. It names the post in Calendar and Posts.";
 
 export const TITLE_KINDS = ["Post", "Video", "Photo", "Carousel", "Ad"] as const;
 export type TitleKind = (typeof TITLE_KINDS)[number];
