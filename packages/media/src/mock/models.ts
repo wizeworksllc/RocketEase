@@ -10,6 +10,7 @@
  *   - mock-image   multi-reference, byte delivery, several at once
  *   - mock-audio   separate audio, character-billed (like TTS)
  *   - mock-performance  portrait + speech in, a clip as long as the speech
+ *   - mock-voice-clone  a recording in, a voice id out (no file)
  */
 import type { ModelDescriptor } from "../io";
 
@@ -118,5 +119,20 @@ export const MOCK_MODELS: ModelDescriptor[] = [
     provenance: { c2pa: false, watermark: null },
     terms,
     checkedAt: CHECKED_AT,
+  },  {
+    key: "mock-voice-clone",
+    adapter: "mock",
+    vendorModelId: "mock-voice-clone-1",
+    label: "Mock voice copy",
+    kind: "audio",
+    jobs: ["voice_clone"],
+    io: {
+      inputs: { text: false, referenceAudio: { max: 1 } },
+      outputs: { container: "json", resolutions: [], aspects: [], audio: "none", count: { min: 1, max: 1 }, delivery: "bytes" },
+    },
+    cost: { unit: "renders", amountUsd: null, verified: false, sourceUrl: SOURCE },
+    provenance: { c2pa: false, watermark: null },
+    terms,
+    checkedAt: "2026-12-02",
   },
 ];

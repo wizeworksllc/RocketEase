@@ -17,3 +17,11 @@ export const STOCK_VOICES: Record<string, readonly string[]> = {
 export const stockVoicesFor = (modelKey: string): readonly string[] => STOCK_VOICES[modelKey] ?? [];
 
 export const isStockVoice = (modelKey: string, voice: string) => stockVoicesFor(modelKey).includes(voice);
+
+/** The model that speaks a voice each copy model makes. A copy is useless to any other. */
+export const CLONE_SPEAKER: Record<string, string> = {
+  "mock-voice-clone": "mock-audio",
+  "fal-minimax-voice-clone": "fal-minimax-tts",
+};
+
+export { MIN_CLONE_SAMPLE_SECONDS } from "./fal/minimax";

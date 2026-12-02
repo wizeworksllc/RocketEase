@@ -19,6 +19,7 @@ const KIND_GROUP: Record<JobKind, { kind: string; label: string }> = {
   performance: { kind: "video", label: "Video" },
   voiceover: { kind: "voice", label: "Voice" },
   dub: { kind: "voice", label: "Voice" },
+  voice_clone: { kind: "voice", label: "Voice" },
   music: { kind: "sound", label: "Sound" },
   sfx: { kind: "sound", label: "Sound" },
   transcribe: { kind: "transcript", label: "Transcripts" },

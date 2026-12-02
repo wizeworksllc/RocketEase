@@ -145,7 +145,9 @@ configMapGenerator:
       # UGC (M12.8), same ~120/$ video ratio: HeyGen Avatar 6 $0.10/s -> 12,
       # Turbo $0.05/s -> 6, OmniHuman 2 $0.105/s -> 12.6 (per second of
       # speech); ElevenLabs v4 $0.08/1k chars -> 0.0096 per character.
-      - AI_MEDIA_CREDIT_RATES_JSON={"fal-avatar-6":12,"fal-avatar-6-turbo":6,"fal-omnihuman-2":12.6,"fal-eleven-v4":0.0096,"azure-sora-2":12,"fal-kling-4-t2v":28.2,"fal-kling-4-i2v":28.2,"fal-kling-3-pro-t2v":13.4,"fal-kling-3-pro-i2v":13.4,"fal-kling-25-pro-t2v":12,"fal-kling-25-pro-i2v":12,"fal-flux-3-edit":0.8,"fal-flux-3":0.8,"fal-seedream-55":0.5,"fal-flux-2-pro":0.5,"azure-gpt-4o-mini-tts":0.003}
+      # Voice copy (2026-12-02), same ~120/$ placeholder: MiniMax copy $1.50 -> 180
+      # per copy; MiniMax speech $0.10/1k chars -> 0.012 per character.
+      - AI_MEDIA_CREDIT_RATES_JSON={"fal-avatar-6":12,"fal-avatar-6-turbo":6,"fal-omnihuman-2":12.6,"fal-eleven-v4":0.0096,"azure-sora-2":12,"fal-kling-4-t2v":28.2,"fal-kling-4-i2v":28.2,"fal-kling-3-pro-t2v":13.4,"fal-kling-3-pro-i2v":13.4,"fal-kling-25-pro-t2v":12,"fal-kling-25-pro-i2v":12,"fal-flux-3-edit":0.8,"fal-flux-3":0.8,"fal-seedream-55":0.5,"fal-flux-2-pro":0.5,"azure-gpt-4o-mini-tts":0.003,"fal-minimax-voice-clone":180,"fal-minimax-tts":0.012}
       # $3.00 is set by VIDEO (user decision 2026-11-30, was $1.50 for Sora).
       # Kling 4.0 at 1080p is $0.235/s, so a 10-second take is $2.35 and
       # clears with headroom; a 15-second take ($3.53) is refused, and the

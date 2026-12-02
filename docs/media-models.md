@@ -338,6 +338,17 @@ record like any avatar. Every performance spec carries `presenterId`, and `creat
 before spend, beside the voice check. Routed models: `fal-avatar-6` (HeyGen Avatar 6), its Turbo,
 and `fal-omnihuman-2`; voices from `fal-eleven-v4`. See `docs/plans/m12.8-ugc.md`.
 
+**Voice copies (2026-12-02)** — "Add a voice" in Person talking copies a real person's voice from
+a recording of at least 10 seconds (`voice_clone` → `fal-minimax-voice-clone`, $1.50 per copy;
+it speaks through `fal-minimax-tts`, $0.10 per 1k characters). The `voice` row holds the consent
+BEFORE the copy is made (`remote_voice_id` stays null until it exists), and the browser's webm is
+converted to mono mp3 on the media worker. `voiceGate` (`lib/media/voice/gate.ts`) runs before
+routing: a stock name needs nothing; any other vendor voice must be THIS workspace's copy with
+live consent, and the copy pins its own speaker model. MiniMax deletes a copy that has not spoken
+within 7 days, so the test line is made at once, which also keeps it. Only
+`fal-ai/minimax-tts/text-to-speech` takes a `custom_voice_id`; the newer MiniMax speech
+endpoints do not (checked 2026-12-02).
+
 ---
 
 ## 10. Keeping the registry honest

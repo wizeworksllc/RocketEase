@@ -5,8 +5,8 @@
  * first, then the workspace's own, then "Add a face". Picking a face also
  * picks its voice; the voice can still be changed.
  */
-import { NativeSelect } from "@wizeworks/silicaui-react";
 import { AddFaceDialog } from "./add-face-dialog";
+import { VoicePicker } from "./voice-picker";
 import type { FaceCard, TalkingData } from "./types";
 import type { TalkingState } from "./use-talking";
 
@@ -30,20 +30,6 @@ function Face({ face, on, disabled, onPick }: { face: FaceCard; on: boolean; dis
   );
 }
 
-function Voice({ data, state }: { data: TalkingData; state: TalkingState }) {
-  const value = state.voice.modelKey && state.voice.vendorVoice ? `${state.voice.modelKey}|${state.voice.vendorVoice}` : "";
-  const many = data.voices.length > 1;
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <label htmlFor="mk-voice" className="text-sm text-secondary">Voice</label>
-      <NativeSelect id="mk-voice" size="sm" value={value} disabled={state.rendering} onChange={(e) => { const [modelKey, vendorVoice] = e.target.value.split("|"); state.setVoice({ modelKey, vendorVoice }); }}>
-        {!value && <option value="">Pick a voice</option>}
-        {data.voices.map((o) => o.voices.map((v) => <option key={`${o.modelKey}|${v}`} value={`${o.modelKey}|${v}`}>{many ? `${v} · ${o.label}` : v}</option>))}
-      </NativeSelect>
-    </div>
-  );
-}
-
 export function FacesSection({ data, state }: { data: TalkingData; state: TalkingState }) {
   const pick = (f: FaceCard) => {
     state.setPresenterId(f.id);
@@ -58,7 +44,7 @@ export function FacesSection({ data, state }: { data: TalkingData; state: Talkin
         <AddFaceDialog workspaceId={data.workspaceId} isOwner={data.isOwner} disabled={state.rendering} />
       </div>
       {chosen && !chosen.usable && <p className="text-sm text-error" role="alert">{chosen.reason}</p>}
-      <Voice data={data} state={state} />
+      <VoicePicker data={data} state={state} />
     </section>
   );
 }

@@ -2,6 +2,7 @@
 import type { UgcBrief, UgcCaptions, UgcEndCard, UgcLine, UgcState } from "@/db/schema/ugc";
 import type { UgcEstimate } from "@/lib/ugc/estimate";
 import type { LineStatus } from "@/lib/ugc/status";
+import type { OwnVoice } from "@/lib/ugc/own-voices";
 import type { VoiceOption } from "@/lib/ugc/voices";
 
 export type FaceCard = {
@@ -43,6 +44,8 @@ export type TalkingData = {
   brandEndCard: { cta: string; holdSeconds: number; totalSeconds: number };
   faces: FaceCard[];
   voices: VoiceOption[];
+  /** Copied voices of real people, made and with live consent. */
+  ownVoices: OwnVoice[];
   library: LibraryPick[];
   statuses: LineStatus[];
   estimate: UgcEstimate;
@@ -56,4 +59,7 @@ export type TalkingData = {
   aiReady: boolean;
   canPerform: boolean;
   canPortrait: boolean;
+  canCopyVoice: boolean;
+  /** One voice copy, in credits; null when no rate is set. */
+  voiceCopyCredits: number | null;
 };

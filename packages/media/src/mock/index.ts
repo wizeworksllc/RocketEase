@@ -72,6 +72,8 @@ export function mockAdapter(): MediaAdapter {
         return { handle, status: "running", progress: Math.round((job.polls / (MOCK_POLLS_BEFORE_DONE + 1)) * 100) };
       }
       const ttl = job.model.io.outputs.urlTtlSeconds;
+      // A voice copy makes no file, only an id the "vendor" now keeps.
+      if (job.model.io.outputs.container === "json") return { handle, status: "succeeded", progress: 100, result: { voiceId: `mock-voice-${handle.remoteJobId}` }, usage: usageFor(job) };
       return {
         handle,
         status: "succeeded",

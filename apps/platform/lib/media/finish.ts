@@ -19,6 +19,7 @@ import { recordAiUsage } from "@/lib/ai/usage/record";
 import { creditsForQuantity, parseCreditRates } from "./credit-rates";
 import { vendorCostUsd } from "./vendor-cost";
 import { normalizeOutputs } from "./normalize";
+import { finishVoiceCopy } from "./voice/copy-finish";
 import { loadVoice, rightsScopeForVoice } from "./voice/store";
 import { emit } from "@/lib/jobs/outbox";
 
@@ -137,6 +138,12 @@ export async function completeMediaJob(
   adapter: MediaAdapter,
   state: VendorState,
 ): Promise<FinishResult> {
+  // A voice copy makes no file: the vendor keeps the voice and we keep its id.
+  if (row.jobKind === "voice_clone") {
+    await recordSuccess(row, state, await chargeCredits(row, state), [], []);
+    await finishVoiceCopy(row, state);
+    return { assetIds: [], mismatches: [] };
+  }
   const outputs = await adapter.fetch(state);
   /*
    * Metered in the SAME ledger as drafting, so one credit means one thing

@@ -15,6 +15,12 @@ export const loadVoice = async (workspaceId: string, voiceId: string): Promise<V
   return row ?? null;
 };
 
+/** A copied voice by the vendor's id, in THIS workspace only. */
+export const voiceByRemoteId = async (workspaceId: string, remoteVoiceId: string): Promise<Voice | null> => {
+  const [row] = await db.select().from(voice).where(and(eq(voice.workspaceId, workspaceId), eq(voice.remoteVoiceId, remoteVoiceId)));
+  return row ?? null;
+};
+
 export const listVoices = (workspaceId: string) =>
   db.select().from(voice).where(eq(voice.workspaceId, workspaceId)).orderBy(voice.label);
 
@@ -25,11 +31,13 @@ export type VoiceCheck = { ok: true; voice: Voice; decision: ConsentDecision } |
  * both come back as a reason string, because to the person asking they are the
  * same event: this voice can't be used, and here is why.
  */
-export async function checkVoice(workspaceId: string, voiceId: string, usage: UsageScope, now = new Date()): Promise<VoiceCheck> {
+export async function checkVoice(workspaceId: string, voiceId: string, usage: UsageScope, now = new Date(), opts: { making?: boolean } = {}): Promise<VoiceCheck> {
   const row = await loadVoice(workspaceId, voiceId);
   if (!row) return { error: "That voice isn't available in this workspace." };
   const decision = decideConsent(row, usage, now);
   if (!decision.allowed) return { error: decision.message };
+  // Only the job that makes the copy may run before the copy exists.
+  if (!row.remoteVoiceId && !opts.making) return { error: `“${row.label}” is still being made.` };
   return { ok: true, voice: row, decision };
 }
 

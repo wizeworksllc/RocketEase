@@ -20,6 +20,7 @@ import { getObjectBuffer } from "@/lib/storage";
 // load.ts, NOT store.ts: store is server-only and this runs in the worker.
 import { loadBrandKit } from "@/lib/brand/load";
 import { fitForInline } from "./reference-fit";
+import { SAMPLE_MIME, toSampleMp3 } from "./voice/sample";
 
 /** The size the model wants for this aspect, or null when it declares none. */
 export function targetSize(model: ModelDescriptor, aspect: string | undefined): { width: number; height: number } | null {
@@ -47,7 +48,13 @@ export async function hydrateReferences(spec: GenerationSpec, model: ModelDescri
   const rows = await loadRows(workspaceId, wanted.map((r) => r.assetId));
   const pictures = await hydratePictures(wanted.filter((r) => r.role !== "speech"), rows, model, spec.aspect, capacity.images, workspaceId);
   const speech = await hydrateSpeech(wanted.filter((r) => r.role === "speech"), rows, capacity.audio);
-  return { ...spec, references: [...pictures, ...speech] };
+  // A voice copy is made from a sample, not lip-synced to it, so it may be converted.
+  const ready = model.jobs.includes("voice_clone") ? await Promise.all(speech.map(asSample)) : speech;
+  return { ...spec, references: [...pictures, ...ready] };
+}
+
+async function asSample(ref: ReferenceInput): Promise<ReferenceInput> {
+  return { ...ref, bytes: await toSampleMp3(ref.bytes!), mimeType: SAMPLE_MIME };
 }
 
 type Row = { id: string; storageKey: string; mimeType: string; kind: string; uploadStatus: string };
