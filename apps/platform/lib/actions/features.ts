@@ -4,8 +4,8 @@
  * Beta participation.
  *
  * An organization can LEAVE a beta it was invited to, and rejoin it. It cannot
- * grant itself one: enrolment is RocketEase's decision, made by staff
- * (`lib/actions/staff.ts`) or bootstrapped through BETA_FEATURES. This module is
+ * grant itself one: enrolment is RocketEase's decision, made by a WizeWorks operator
+ * (the operator console, docs/operator-api.md) or bootstrapped through BETA_FEATURES. This module is
  * the customer's half of that — the half that is genuinely theirs.
  */
 import { requireOrgAdmin } from "@/lib/actions/agency/shared";

@@ -45,7 +45,6 @@ Images are public on GHCR: `ghcr.io/wizeworksllc/rocketease-{platform,worker,web
    app:
      url: https://social.your-agency.example
      mailFrom: "Your Agency <noreply@your-agency.example>"
-     staffEmails: you@your-agency.example
    updates:
      channel: stable
    ingress:

@@ -64,19 +64,17 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
 - **Providers**: `packages/providers` is the adapter contract; `mock` (dev, `PROVIDERS_ENABLE_MOCK=1`) exercises the full connect → select → sync → publish → reconcile loop locally; `meta`/`linkedin`/`tiktok`/`threads`/`bluesky` and the rest are real API code, untested live until credentials exist. Tokens are AES-GCM envelopes bound to the row id (`lib/crypto.ts`, `lib/providers.ts`); never log or return them. A network with no OAuth (Bluesky app passwords) declares `credentialsForm` + `signIn`; the start route sends it to `/accounts/connect/:provider` and the action seals the credential through the same `persistConnection` the OAuth callback uses. Every sourced limit lives in the adapter's `LIMITS` with the doc it came from; a number nobody published is not declared.
 - **Jobs**: enqueue only via the transactional outbox (`emit(tx, name, payload)` in `lib/jobs/outbox.ts`); the worker relays. Queue names/payloads live in `lib/jobs/queues.ts`; handlers in `worker/handlers/`. Worker code must not import `server-only` or `next/headers` (use `lib/audit.ts`'s dynamic pattern).
 - **Publishing**: `post_variant` state is authoritative; `content_item.status` is a summary (`summarizeItem`). The publish worker revalidates everything first, treats ambiguous provider errors by **reconciling before any retry**, and only retries retryable categories with backoff. Never bypass `idempotencyKey`.
-- **Staff & betas**: `lib/staff/` is RocketEase's own operator surface at `/staff` (`requireStaff`, 404 for
-  everyone else, `STAFF_EMAILS` bootstrap requires a verified email). Staff is a property of a PERSON,
-  orthogonal to tenancy — it never composes with `requireWorkspace`, and there is no code path where
-  being staff changes what a tenant-scoped query returns. `lib/features/` is beta enrolment
-  (`feature_grant`, default closed, `hasFeature(orgId, "media.generation")`) — a fourth kind of "no",
-  distinct from `lib/flags.ts` (global ops), entitlements (billing) and `can()` (role).
+- **Betas**: `lib/features/` is beta enrolment (`feature_grant`, default closed,
+  `hasFeature(orgId, "media.generation")`) — a fourth kind of "no", distinct from `lib/flags.ts`
+  (global ops), entitlements (billing) and `can()` (role). Grants come from the operator console,
+  `BETA_FEATURES`, or (self-hosted) the licence's `features`.
 - **Operator API** (`docs/operator-api.md`): WizeWorks runs RocketEase from its operator console
   (admin.wize.works), not from `/staff`. `/internal/operator/*` answers only the console: a shared
   token compared in constant time, only on the in-cluster host, and a 404 when the token is unset or
   the install is self-hosted. The console checks the operator's capabilities; this side audits every
   change against the TARGET organization with the operator's email (`feature_grant.granted_by_operator`).
   Each charged Epidemic call is a `music_vendor_call` row, because the free credits do not renew.
-  `/staff` goes once the console section is live.
+  There is no in-app operator surface (`/staff` was removed 2026-12-02); never add one back.
 - **AI drafting**: `lib/ai/` builds prompts that call nothing (`prompts.ts` is testable on its
   own), `lib/ai/client.ts` owns POLICY — configured, budget, metering, and never throwing —
   and `lib/ai/transport/` owns WHICH VENDOR. Two transports, selected from configuration

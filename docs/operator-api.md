@@ -5,9 +5,9 @@ RocketEase is run from the WizeWorks operator console (`admin.wize.works`, repo
 capabilities; RocketEase only answers calls that carry the shared token. Mockup
 approved 2026-12-01: https://claude.ai/artifact/1spbZ1AGnAS5A7SqP9Py5h
 
-`/staff` stays until the console section is live and checked, then it is removed.
-A self-hosted install has no operator API and no `/staff`: its owner runs it, and
-its betas come from the licence or `BETA_FEATURES`.
+`/staff` and `staff_user` were removed on 2026-12-02, after the console section was
+checked live. A self-hosted install has no operator API: its owner runs it, and its
+betas come from the licence's `features` or `BETA_FEATURES`.
 
 ## Transport
 

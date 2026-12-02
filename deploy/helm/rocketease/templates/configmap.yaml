@@ -10,7 +10,6 @@ data:
   MAIL_FROM: {{ .Values.app.mailFrom | quote }}
   LOG_LEVEL: {{ .Values.app.logLevel | quote }}
   STORAGE_DRIVER: {{ .Values.app.storageDriver | quote }}
-  STAFF_EMAILS: {{ .Values.app.staffEmails | quote }}
   CLIENT_IP_HEADER: {{ .Values.app.clientIpHeader | quote }}
   DEPLOYMENT_MODE: {{ .Values.deployment.mode | quote }}
   UPDATE_CHANNEL: {{ .Values.updates.channel | quote }}
