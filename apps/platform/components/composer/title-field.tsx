@@ -39,8 +39,8 @@ export function TitleField(props: Props) {
     <div className="flex flex-col gap-1.5">
       <Label htmlFor="post-title" className="text-sm font-semibold">Title <span className="ml-1 text-xs font-normal text-secondary">Required</span></Label>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Input id="post-title" size="lg" value={s.title} onChange={(e) => s.setTitle(e.target.value)} required aria-required="true" aria-invalid={Boolean(s.titleError)} aria-describedby="post-title-help" color={s.titleError ? "error" : undefined} maxLength={200} placeholder="Name this post" className="flex-1 text-lg font-semibold" />
-        <Button size="lg" variant="outline" color="neutral" onClick={suggest} loading={pending}>Suggest another</Button>
+        <Input id="post-title" value={s.title} onChange={(e) => s.setTitle(e.target.value)} required aria-required="true" aria-invalid={Boolean(s.titleError)} aria-describedby="post-title-help" color={s.titleError ? "error" : undefined} maxLength={200} placeholder="Name this post" className="flex-1 font-semibold" />
+        <Button variant="outline" color="neutral" onClick={suggest} loading={pending}>Suggest another</Button>
       </div>
       <p id="post-title-help" className={`text-xs ${s.titleError ? "font-semibold text-error" : "text-secondary"}`} role={s.titleError ? "alert" : undefined}>{s.titleError ?? HELP}</p>
     </div>

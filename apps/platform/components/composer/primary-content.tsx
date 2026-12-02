@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Input, Label, Switch, Textarea } from "@wizeworks/silicaui-react";
 import { workspacePath } from "@/lib/nav";
 import { NetMark } from "../library-screen";
+import { NetDot } from "../net-mark";
 import { PlayBadge, useMediaLightbox } from "../shared/media-lightbox";
 import { ChannelOverride } from "./channel-override";
 import { HashtagSets } from "./hashtag-sets";
@@ -63,8 +64,8 @@ function ChannelRow({ s, channels, workspaceId, onCustomize }: { s: ComposerStat
           return (
             <Hint key={c.id} text={off ? `${c.name} is read-only` : `${c.name} (${NETWORK_LABEL[c.network] ?? c.network})`}>
               <span tabIndex={off ? 0 : undefined} className="inline-flex">
-                <button type="button" onClick={() => !off && s.toggleChannel(c.id)} aria-pressed={on} disabled={off} aria-label={`${c.name} (${NETWORK_LABEL[c.network] ?? c.network})${off ? ", read-only" : ""}`} className={`rounded-full p-0.5 transition ${on ? "ring-2 ring-base-content ring-offset-2" : "opacity-40 hover:opacity-80"} ${off ? "cursor-not-allowed" : ""}`}>
-                  <NetMark network={c.network} size={30} />
+                <button type="button" onClick={() => !off && s.toggleChannel(c.id)} aria-pressed={on} disabled={off} aria-label={`${c.name} (${NETWORK_LABEL[c.network] ?? c.network})${off ? ", read-only" : ""}`} className={`rounded-full transition ${on ? "ring-2 ring-base-content ring-offset-2" : "opacity-40 hover:opacity-80"} ${off ? "cursor-not-allowed" : ""}`}>
+                  <NetDot network={c.network} size={32} />
                 </button>
               </span>
             </Hint>
