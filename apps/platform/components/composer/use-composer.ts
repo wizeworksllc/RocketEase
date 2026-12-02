@@ -10,6 +10,7 @@ import type { Approval, ComposerAsset, ComposerChannel, ComposerItem, Method, Ov
 import { useTitle } from "./use-title";
 import { splitLink, withUtm, type Utm } from "./utm";
 import { readMusicChoice, withMusic, type MusicChoice } from "@/lib/music/choice";
+import { saveOnChange, saveOnOpen } from "./save-rules";
 
 export type { Utm } from "./utm";
 
@@ -91,12 +92,6 @@ function nameInUrl(id: string) {
   window.history.replaceState(null, "", url.toString());
 }
 
-/** First render: a saved post with no variants stores its default channels; a new post saves only if it arrived with text or media. */
-function saveOnOpen(input: DraftInput, item: ComposerItem) {
-  if (!item.saved) return Boolean(item.sharedText || item.sharedAssetIds.length);
-  return item.channelIds.length === 0 && Boolean(input.channelIds?.length);
-}
-
 /** Debounced autosave. A new post has no row until this first succeeds. */
 function useAutosave(input: DraftInput, item: ComposerItem) {
   const [validation, setValidation] = useState<Record<string, ValidationIssue[]>>(Object.fromEntries(Object.entries(item.variants).map(([k, v]) => [k, v.validation])));
@@ -125,6 +120,7 @@ function useAutosave(input: DraftInput, item: ComposerItem) {
       if (saveOnOpen(input, item)) void persist();
       return;
     }
+    if (!saveOnChange(input, item, stored)) return;
     const t = setTimeout(() => void persist(), 1200);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
