@@ -306,6 +306,10 @@ jobs:
             # Epidemic Sound: the licensed music library on posts (M15). Missing =
             # the Music box says the library isn't set up; nothing else changes.
             EPIDEMIC_API_KEY
+            # The WizeWorks operator console's shared secret (docs/operator-api.md).
+            # The same value lives in kv-wizeworks-prod-cus. Missing = the operator
+            # API answers 404 and the console says RocketEase isn't connected.
+            ROCKETEASE_OPERATOR_TOKEN
             # A FOURTH data plane, shared by /audio/speech and
             # /audio/transcriptions. Voice-over is offered only when the speech
             # pair is present, and captions only when the transcribe deployment

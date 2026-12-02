@@ -58,3 +58,19 @@ export const musicMix = pgTable(
 );
 
 export type MusicMix = typeof musicMix.$inferSelect;
+
+export const MUSIC_CALL_KINDS = ["preview", "download"] as const;
+
+/**
+ * One row per CHARGED call to a music vendor. The free Epidemic credits do not
+ * renew, so the operator console counts these to say how many are left.
+ */
+export const musicVendorCall = pgTable("music_vendor_call", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  catalog: text("catalog").notNull(),
+  kind: text("kind", { enum: MUSIC_CALL_KINDS }).notNull(),
+  trackId: text("track_id").notNull(),
+  credits: integer("credits").notNull(),
+  organizationId: text("organization_id").references(() => organization.id, { onDelete: "set null" }),
+  createdAt: now("created_at"),
+});

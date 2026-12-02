@@ -14,12 +14,12 @@ import { hasCapability, requireWorkspace } from "@/lib/session";
 
 const NO_ACCESS = "Music isn't available for this organization yet.";
 
-async function catalogFor(workspaceId: string): Promise<{ catalog: MusicCatalog } | { error: string }> {
+async function catalogFor(workspaceId: string): Promise<{ catalog: MusicCatalog; organizationId: string } | { error: string }> {
   const ctx = await requireWorkspace(workspaceId);
   if (!hasCapability(ctx.workspace, "content.create")) return { error: "You can't edit posts in this workspace." };
   if (!(await hasFeature(ctx.workspace.organizationId, "music.library"))) return { error: NO_ACCESS };
   const catalog = musicCatalog();
-  return catalog ? { catalog } : { error: "The music library isn't set up on this server." };
+  return catalog ? { catalog, organizationId: ctx.workspace.organizationId } : { error: "The music library isn't set up on this server." };
 }
 
 const searchSchema = z.object({
@@ -55,7 +55,7 @@ export async function previewMusic(input: z.input<typeof trackSchema>): Promise<
   const c = await catalogFor(parsed.data.workspaceId);
   if ("error" in c) return { error: c.error };
   try {
-    return { url: await cachedPreview(c.catalog, parsed.data.trackId) };
+    return { url: await cachedPreview(c.catalog, parsed.data.trackId, c.organizationId) };
   } catch (e) {
     return { error: musicErrorText(e) };
   }

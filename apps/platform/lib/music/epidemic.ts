@@ -82,6 +82,8 @@ export function epidemicCatalog(apiKey: string, f: Fetch = fetch): MusicCatalog 
   return {
     key: "epidemic",
     label: "Epidemic Sound",
+    // developers.epidemicsound.com pricing, read 2026-12-01: stream 100, download 1,000 per call.
+    credits: { preview: 100, download: 1000 },
     async search(q: MusicSearch): Promise<MusicPage> {
       const limit = Math.min(q.limit ?? 30, SEARCH_MAX);
       const offset = q.offset ?? 0;

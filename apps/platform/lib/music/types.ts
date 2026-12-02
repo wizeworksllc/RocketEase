@@ -38,6 +38,8 @@ export type MusicCatalog = {
   /** The vendor's key, stored with every choice so a later vendor swap can tell old ids apart. */
   key: string;
   label: string;
+  /** What one charged call costs in the vendor's own credits, where it bills that way. */
+  credits?: { preview: number; download: number };
   search(q: MusicSearch): Promise<MusicPage>;
   moods(): Promise<MusicMood[]>;
   /** Metadata for chosen tracks. Free on every vendor we use; never charged. */
