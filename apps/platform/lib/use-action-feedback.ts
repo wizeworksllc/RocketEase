@@ -4,6 +4,8 @@ import { useCallback, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@wizeworks/silicaui-react";
 import { isStaleBuildError, markUpdate } from "@/lib/release";
+import { isAiCapError } from "@/lib/ai/usage/cap-message";
+import { useCreditOffer } from "@/components/credits/offer-context";
 
 export type ActionState = { error?: string; ok?: string };
 
@@ -21,6 +23,9 @@ export type ActionState = { error?: string; ok?: string };
  * The toast handle goes through a ref rather than a useCallback dependency,
  * so this stays stable even if the provider hands back a new object.
  *
+ * An AI action refused at the monthly cap opens the raise window instead of a
+ * dead-end toast; "Raise limit and try again" re-runs it.
+ *
  * An action from a build that is no longer deployed did not run: `run` shows
  * the update card instead of letting the page crash (images/update-prompt.png).
  */
@@ -30,6 +35,9 @@ export function useActionFeedback() {
   toastRef.current = toast;
   const router = useRouter();
   const [pending, start] = useTransition();
+  const offerCtx = useCreditOffer();
+  const offerRef = useRef(offerCtx);
+  offerRef.current = offerCtx;
 
   const notify = useCallback((state: ActionState | undefined | null, opts: { silentOk?: boolean } = {}) => {
     if (!state) return;
@@ -48,7 +56,10 @@ export function useActionFeedback() {
           markUpdate("failed");
           return;
         }
-        notify(r);
+        // Out of AI credits: offer the raise window, which runs this same action again.
+        const offer = offerRef.current;
+        if (offer && isAiCapError(r.error)) offer.offer({ run: () => run(fn, after), label: "try again" });
+        else notify(r);
         after?.(r);
         router.refresh();
       }),

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@wizeworks/silicaui-react";
+import { useCreditOffer } from "@/components/credits/offer-context";
+import { isAiCapError } from "@/lib/ai/usage/cap-message";
 import { generateConcepts, generateImage, regenerateConcept, saveBrief, sendToCreate } from "@/lib/actions/generator";
 import type { AdSet, Brief, Concept } from "@/lib/ai/generator/types";
 import type { ImageAspect } from "@/lib/ai/generator/image-spec";
@@ -26,7 +28,12 @@ export function useGenerator(workspaceId: string, channels: GeneratorChannel[]) 
   const [busy, setBusy] = useState<string | null>(null);
   const [ran, setRan] = useState(false);
 
-  const fail = (message: string) => toast.add({ title: message, type: "error", timeout: 7000 });
+  const credits = useCreditOffer();
+  /** Out of credits opens the raise window, which runs `retry` again; anything else is a toast. */
+  const fail = (message: string, retry?: () => void) => {
+    if (credits && retry && isAiCapError(message)) return credits.offer({ run: retry, label: "try again" });
+    toast.add({ title: message, type: "error", timeout: 7000 });
+  };
   const set = (patch: Partial<Brief>) => setBrief((b) => ({ ...b, ...patch }));
 
   const run = async () => {
@@ -34,7 +41,7 @@ export function useGenerator(workspaceId: string, channels: GeneratorChannel[]) 
     const res = await generateConcepts({ workspaceId, brief: cleanBrief(brief) });
     setBusy(null);
     setRan(true);
-    if (res.error) return fail(res.error);
+    if (res.error) return fail(res.error, run);
     setConcepts(res.concepts ?? []);
     setAdSets(res.adSets ?? []);
     setNotes(res.notes ?? []);
@@ -45,7 +52,7 @@ export function useGenerator(workspaceId: string, channels: GeneratorChannel[]) 
     const avoid = concepts.filter((c) => c.channelId === concept.channelId).map((c) => c.rationale || c.hook).filter(Boolean);
     const res = await regenerateConcept({ workspaceId, brief: cleanBrief(brief), channelId: concept.channelId, avoid });
     setBusy(null);
-    if (res.error || !res.concept) return fail(res.error ?? "Nothing came back. Try again.");
+    if (res.error || !res.concept) return fail(res.error ?? "Nothing came back. Try again.", () => regenerate(concept));
     setConcepts((list) => list.map((c) => (c.id === concept.id ? res.concept! : c)));
   };
 

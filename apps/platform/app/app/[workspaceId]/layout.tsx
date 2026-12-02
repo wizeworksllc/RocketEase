@@ -3,6 +3,7 @@ import { unreadCount } from "@/lib/notifications";
 import { conversationSummary } from "@/lib/engagement/summary";
 import { overdueRequestsFor } from "@/lib/approvals/due";
 import { WorkspaceShell } from "@/components/app-shell";
+import { CreditRaiseProvider } from "@/components/credits/credit-raise-host";
 
 export default async function WorkspaceLayout({
   children,
@@ -25,7 +26,7 @@ export default async function WorkspaceLayout({
       unread={unread}
       badges={{ inbox: convs.unread, approvals: overdue.length }}
     >
-      {children}
+      <CreditRaiseProvider workspaceId={workspaceId}>{children}</CreditRaiseProvider>
     </WorkspaceShell>
   );
 }

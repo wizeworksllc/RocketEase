@@ -36,3 +36,13 @@ describe("raising the monthly AI limit", () => {
     expect(ai).toMatchObject({ allowanceCredits: 500, capCredits: 1000 });
   });
 });
+
+describe("recognising the cap refusal", async () => {
+  const { aiCapMessage } = await import("./budget");
+  const { isAiCapError } = await import("./cap-message");
+  test("the browser knows the server's refusal, and nothing else", () => {
+    expect(isAiCapError(aiCapMessage(new Date("2027-01-01T08:00:00Z"), "America/Los_Angeles"))).toBe(true);
+    expect(isAiCapError("The model didn't return anything usable. Try again.")).toBe(false);
+    expect(isAiCapError(undefined)).toBe(false);
+  });
+});

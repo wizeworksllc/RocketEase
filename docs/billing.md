@@ -30,6 +30,11 @@ From the 2026 positioning decision:
   cost computed from the overage price Stripe returns (unknown price = no number, never a guess);
   Stripe with no live plan = Checkout first, which returns to the same page, and the raise is applied
   only after Stripe confirms that Checkout session.
+- **AI writing hits the same cap and gets the same window.** `CreditRaiseProvider` (workspace layout)
+  holds one window; `useActionFeedback.run`, Create › Generate and the "Draft with AI" popover open it
+  when an action returns the cap refusal (`isAiCapError`, words shared in
+  `lib/ai/usage/cap-message.ts`), and "Raise limit and try again" re-runs that same action. Generate
+  reports the cap once, without a channel name, so it is recognised.
 
 **No amount of money appears in this repository.** Prices, the meter and the product are Stripe
 objects named by environment variables; the UI formats whatever Stripe returns.

@@ -131,4 +131,11 @@ describe("runGenerator", () => {
     const r = await runGenerator({ brief: { ...brief, count: 1 }, channels: [withAds], voice: EMPTY_BRAND_VOICE }, gen);
     expect(r.adSets).toEqual([]);
   });
+
+  it("says the monthly cap once, without a channel name, so the page can offer the raise", async () => {
+    const cap = "This workspace has used its AI credits for the month. Credits reset on January 1, 2027.";
+    const gen = vi.fn().mockResolvedValue({ error: cap });
+    const r = await runGenerator({ brief: { ...brief, count: 1, channels: ["ch1", "ch2"] }, channels: [channel(), channel({ channelId: "ch2", networkLabel: "Instagram" })], voice: EMPTY_BRAND_VOICE }, gen);
+    expect(r.error).toBe(cap);
+  });
 });

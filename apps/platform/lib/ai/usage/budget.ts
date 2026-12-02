@@ -4,6 +4,7 @@
  * `workspace.settings.ai`; the billing agent replaces `readAiLimits` only.
  */
 import { formatInZone } from "@/lib/time";
+import { aiCapText } from "./cap-message";
 import { roundCredits } from "./credits";
 
 export const DEFAULT_AI_ALLOWANCE_CREDITS = 200;
@@ -60,5 +61,5 @@ export function budgetFrom(input: { used: number; limits: AiLimits; resetsAt: Da
 }
 
 export function aiCapMessage(resetsAt: Date, timezone: string): string {
-  return `This workspace has used its AI credits for the month. Credits reset on ${formatInZone(resetsAt, timezone, { dateStyle: "long" })}.`;
+  return aiCapText(formatInZone(resetsAt, timezone, { dateStyle: "long" }));
 }
