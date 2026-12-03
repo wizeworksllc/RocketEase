@@ -26,9 +26,9 @@ function QueryCard({ q, data, active }: { q: QueryRow; data: ListeningScreenData
       {active && data.canEdit && (
         <div className="mt-1 flex flex-wrap items-center gap-1">
           <QueryDialog workspaceId={ws} networkState={data.networkState} initial={q} />
-          <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => checkListeningNow(ws, q.id))}>Check now</Button>
-          <Button size="xs" variant="ghost" color="neutral" disabled={pending} onClick={() => run(() => setListeningQueryEnabled(ws, q.id, !q.enabled))}>{q.enabled ? "Pause" : "Resume"}</Button>
-          <ConfirmDialog trigger={<Button size="xs" variant="ghost" color="neutral">Delete</Button>} title={`Delete “${q.name}”?`} description="The query and every hit it captured are removed." confirmLabel="Delete" onConfirm={() => run(() => deleteListeningQuery(ws, q.id))} />
+          <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => checkListeningNow(ws, q.id))}>Check now</Button>
+          <Button size="sm" variant="ghost" color="neutral" disabled={pending} onClick={() => run(() => setListeningQueryEnabled(ws, q.id, !q.enabled))}>{q.enabled ? "Pause" : "Resume"}</Button>
+          <ConfirmDialog trigger={<Button size="sm" variant="ghost" color="neutral">Delete</Button>} title={`Delete “${q.name}”?`} description="The query and every hit it captured are removed." confirmLabel="Delete" onConfirm={() => run(() => deleteListeningQuery(ws, q.id))} />
         </div>
       )}
     </li>

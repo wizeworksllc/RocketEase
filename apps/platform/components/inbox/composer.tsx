@@ -15,7 +15,7 @@ type Mode = "reply" | "note";
 function SavedReplies({ d, workspaceId, onPick, onSave, text }: { d: ConversationDetailData; workspaceId: string; onPick: (body: string) => void; onSave: (title: string) => void; text: string }) {
   return (
     <div className="flex items-center gap-1">
-      <select className="select select-xs w-auto max-w-45" value="" onChange={(e) => { const r = d.savedReplies.find((x) => x.id === e.target.value); if (r) onPick(r.body); }} aria-label="Insert saved reply">
+      <select className="select select-sm w-auto max-w-45" value="" onChange={(e) => { const r = d.savedReplies.find((x) => x.id === e.target.value); if (r) onPick(r.body); }} aria-label="Insert saved reply">
         <option value="">Saved replies{d.savedReplies.length ? ` (${d.savedReplies.length})` : ""}</option>
         {d.savedReplies.map((r) => (<option key={r.id} value={r.id}>{r.title}</option>))}
       </select>
@@ -25,7 +25,7 @@ function SavedReplies({ d, workspaceId, onPick, onSave, text }: { d: Conversatio
         onUsed={() => { void recordDraftUsed(workspaceId, "reply"); }}
         title="Reply suggestions to edit"
       />
-      {text.trim().length > 0 && <TextPopover trigger={<Button size="xs" variant="ghost" color="neutral">Save as reply</Button>} title="Name this saved reply" placeholder="e.g. Shipping times" initial={text.slice(0, 40)} maxLength={80} onSubmit={onSave} />}
+      {text.trim().length > 0 && <TextPopover trigger={<Button size="sm" variant="ghost" color="neutral">Save as reply</Button>} title="Name this saved reply" placeholder="e.g. Shipping times" initial={text.slice(0, 40)} maxLength={80} onSubmit={onSave} />}
     </div>
   );
 }

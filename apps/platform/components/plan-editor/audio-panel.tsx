@@ -39,7 +39,7 @@ export function AudioPanel({ state, data }: { state: PlanEditorState; data: Edit
       </div>
       <div className="mt-3 flex items-center gap-4">
         <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" className="checkbox checkbox-xs" checked={captions.burnIn} onChange={(e) => state.setCaptions({ burnIn: e.target.checked })} />
+          <input type="checkbox" className="checkbox checkbox-sm" checked={captions.burnIn} onChange={(e) => state.setCaptions({ burnIn: e.target.checked })} />
           Burn captions into the pixels (default — social autoplays muted)
         </label>
         <label className="flex items-center gap-1 text-xs text-secondary">

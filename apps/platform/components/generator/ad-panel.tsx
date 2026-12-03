@@ -86,7 +86,7 @@ function AdVariantCard({ variant, spec }: { variant: AdVariant; spec: AdSpec }) 
       })}
       <div className="flex items-center justify-between gap-2">
         <Badge size="sm" variant="soft" color="neutral">{AD_CTA_LABELS[variant.cta]}</Badge>
-        <Button size="xs" variant="ghost" color="neutral" onClick={copyAll}>Copy</Button>
+        <Button size="sm" variant="ghost" color="neutral" onClick={copyAll}>Copy</Button>
       </div>
       <IssueList issues={issues} />
     </div>

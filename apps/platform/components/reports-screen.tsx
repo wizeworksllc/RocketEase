@@ -26,7 +26,7 @@ function DefinitionRow({ d, workspaceId, canManage }: { d: ReportListRow; worksp
       <td className="py-2 text-sm">{CADENCE[d.cadence]}{d.recipients ? ` · ${d.recipients} recipient${d.recipients > 1 ? "s" : ""}` : ""}<div className="text-xs text-secondary">{d.clientFacing ? "Branded client document" : d.format === "html" ? "Branded document" : "CSV export"}</div></td>
       <td className="py-2 text-xs text-secondary">{d.lastRun ?? "Never"}</td>
       <td className="py-2 text-xs text-secondary">{d.nextRun ?? "—"}</td>
-      <td className="py-2 text-right">{canManage && (<span className="flex justify-end gap-1"><Button size="xs" variant="outline" color="neutral" loading={pending} onClick={() => run(() => runReportNow(workspaceId, d.id))}>Run now</Button><ConfirmDialog trigger={<Button size="xs" variant="ghost" color="error" disabled={pending}>Delete</Button>} title={`Delete "${d.name}"?`} description="Scheduled deliveries stop. Generated files stay in the history below." confirmLabel="Delete" onConfirm={() => run(() => deleteReport(workspaceId, d.id))} /></span>)}</td>
+      <td className="py-2 text-right">{canManage && (<span className="flex justify-end gap-1"><Button size="sm" variant="outline" color="neutral" loading={pending} onClick={() => run(() => runReportNow(workspaceId, d.id))}>Run now</Button><ConfirmDialog trigger={<Button size="sm" variant="ghost" color="error" disabled={pending}>Delete</Button>} title={`Delete "${d.name}"?`} description="Scheduled deliveries stop. Generated files stay in the history below." confirmLabel="Delete" onConfirm={() => run(() => deleteReport(workspaceId, d.id))} /></span>)}</td>
     </tr>
   );
 }
@@ -70,7 +70,7 @@ export function ReportsScreen({ data }: { data: ReportsData }) {
                 <td className="py-2 text-xs text-secondary">{r.by ?? "Schedule"}</td>
                 <td className="py-2 text-xs">{r.format}{r.sizeBytes ? ` · ${(r.sizeBytes / 1024).toFixed(1)} KB` : ""}</td>
                 <td className="py-2"><RunStatus status={r.status} />{r.error && <span className="ml-2 text-xs text-error">{r.error}</span>}</td>
-                <td className="py-2 text-right">{r.status === "done" && r.objectKey && (<span className="flex items-center justify-end gap-2"><a href={workspacePath(data.workspaceId, `reports/download?run=${r.id}`)} className="btn btn-ghost btn-xs">Download</a>{data.canManage && <SharePopover workspaceId={data.workspaceId} runId={r.id} runName={r.name} />}</span>)}</td>
+                <td className="py-2 text-right">{r.status === "done" && r.objectKey && (<span className="flex items-center justify-end gap-2"><a href={workspacePath(data.workspaceId, `reports/download?run=${r.id}`)} className="btn btn-ghost btn-sm">Download</a>{data.canManage && <SharePopover workspaceId={data.workspaceId} runId={r.id} runName={r.name} />}</span>)}</td>
               </tr>
             ))}
             {data.runs.length === 0 && <tr><td colSpan={6} className="py-6 text-center text-sm text-secondary">No reports made yet.</td></tr>}

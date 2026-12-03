@@ -39,7 +39,7 @@ export function ImageControls({ api, conceptId, estimate, onGenerate }: Props) {
         {ASPECTS.map((a) => (
           <Hint key={a.key} text={a.hint}>
             <Button
-              size="xs"
+              size="sm"
               variant={aspect === a.key ? "solid" : "ghost"}
               color="neutral"
               disabled={busy}

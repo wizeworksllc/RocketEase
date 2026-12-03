@@ -62,8 +62,7 @@ export function ChannelSelectForm({ workspaceId, connectionId, channels, error, 
               </Avatar>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <NetMark network={c.network} />
-                  <span className="font-semibold">{c.name}</span>
+                  <span className="flex min-w-0 items-center gap-2"><NetMark network={c.network} /><span className="font-semibold">{c.name}</span></span>
                   {c.handle && <span className="text-sm text-secondary">{c.handle}</span>}
                   {c.already && <Badge size="sm" variant="soft" color="neutral">Already connected</Badge>}
                 </span>

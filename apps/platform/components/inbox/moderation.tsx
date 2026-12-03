@@ -16,11 +16,11 @@ export function ModerationLine({ m, messageId, workspaceId, canHandle }: Target 
     <div className={`mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-field px-2 py-1 text-xs ${trouble ? "bg-error/10" : "bg-base-200"}`} role="status">
       <span className="font-semibold"><span aria-hidden="true">{m.glyph}</span> {m.label}</span>
       <span className="text-secondary">{m.detail}</span>
-      {canHandle && m.remote === "hidden" && <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={clear}>Show again</Button>}
-      {canHandle && (m.remote === "none" || m.remote === "unsupported") && <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={clear}>Clear flag</Button>}
-      {canHandle && m.remote === "failed" && m.action === "hide" && <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => hideMessage(workspaceId, messageId, m.reason))}>Try again</Button>}
-      {canHandle && m.remote === "failed" && m.action === "unhide" && <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={clear}>Try again</Button>}
-      {canHandle && m.remote === "failed" && <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={clear}>Clear</Button>}
+      {canHandle && m.remote === "hidden" && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={clear}>Show again</Button>}
+      {canHandle && (m.remote === "none" || m.remote === "unsupported") && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={clear}>Clear flag</Button>}
+      {canHandle && m.remote === "failed" && m.action === "hide" && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => hideMessage(workspaceId, messageId, m.reason))}>Try again</Button>}
+      {canHandle && m.remote === "failed" && m.action === "unhide" && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={clear}>Try again</Button>}
+      {canHandle && m.remote === "failed" && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={clear}>Clear</Button>}
     </div>
   );
 }
@@ -30,8 +30,8 @@ export function ModerateButtons({ messageId, workspaceId }: Target) {
   const { run, pending } = useActionFeedback();
   return (
     <>
-      <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => hideMessage(workspaceId, messageId))}>Hide</Button>
-      <Button size="xs" variant="ghost" color="neutral" disabled={pending} onClick={() => run(() => flagMessage(workspaceId, messageId))}>Flag</Button>
+      <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => hideMessage(workspaceId, messageId))}>Hide</Button>
+      <Button size="sm" variant="ghost" color="neutral" disabled={pending} onClick={() => run(() => flagMessage(workspaceId, messageId))}>Flag</Button>
     </>
   );
 }

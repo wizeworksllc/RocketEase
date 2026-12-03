@@ -22,7 +22,7 @@ function Row({ h, workspaceId, canEdit }: { h: HitRow; workspaceId: string; canE
         <p className="text-sm leading-relaxed">{h.text}</p>
         <div className="flex gap-3 text-xs">
           {h.url && <a href={h.url} target="_blank" rel="noreferrer" className="underline">Open {h.network === "youtube" ? "video" : "post"} ↗</a>}
-          {canEdit && <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => hideListeningHit(workspaceId, h.id))}>Hide from feed</Button>}
+          {canEdit && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => hideListeningHit(workspaceId, h.id))}>Hide from feed</Button>}
         </div>
       </div>
     </li>

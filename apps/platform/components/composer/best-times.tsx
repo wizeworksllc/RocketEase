@@ -49,7 +49,7 @@ export function BestTimes({ s, timezone }: { s: ComposerState; timezone: string 
                 <span className="block truncate text-xs font-medium">{slotLabel(slot)}</span>
                 <span className="block text-xs text-secondary">{(slot.score * 100).toFixed(1)}% engagement rate · {slot.sampleSize} post{slot.sampleSize === 1 ? "" : "s"}</span>
               </span>
-              <Button size="xs" variant="outline" color="neutral" onClick={() => use(slot)}>Use this time</Button>
+              <Button size="sm" variant="outline" color="neutral" onClick={() => use(slot)}>Use this time</Button>
             </li>
           ))}
         </ul>

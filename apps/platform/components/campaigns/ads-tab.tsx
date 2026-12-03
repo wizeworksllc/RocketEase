@@ -18,7 +18,7 @@ import { MissingValue } from "@/components/shared/hint";
 function AccountsPanel({ data, ads, nav }: { data: CampaignDetailData; ads: AdsData; nav: TabNav }) {
   const { run, pending } = useActionFeedback();
   return (
-    <Panel title="Ad accounts" action={data.canManage ? <span className="flex gap-1"><Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => syncAdsNow(data.workspaceId))}>Sync now</Button><Button size="xs" variant="outline" color="neutral" onClick={() => nav({ connect: ads.available ? null : "1" })}>{ads.available ? "Close" : "Connect ad account"}</Button></span> : undefined}>
+    <Panel title="Ad accounts" action={data.canManage ? <span className="flex gap-1"><Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => syncAdsNow(data.workspaceId))}>Sync now</Button><Button size="sm" variant="outline" color="neutral" onClick={() => nav({ connect: ads.available ? null : "1" })}>{ads.available ? "Close" : "Connect ad account"}</Button></span> : undefined}>
       {ads.accounts.length === 0 && !ads.available && <Empty>No ad account connected. Connect one to import paid campaigns, spend and conversions (read-only).</Empty>}
       <ul className="divide-y divide-base-300 text-sm">
         {ads.accounts.map((a) => (<li key={a.id} className="flex flex-wrap items-center gap-3 py-2"><NetMark network={a.network ?? a.provider} size={16} /><span className="min-w-0 flex-1"><span className="block font-medium">{a.name} <span className="text-xs text-secondary">({a.currency})</span></span><span className="block text-xs text-secondary">{a.lastError ? <span className="text-warning">{a.lastError}</span> : a.lastSync ? `Imported ${a.lastSync}` : "Import queued"}</span></span><Badge size="sm" variant="soft" color={a.status === "active" ? "success" : "warning"}>{a.status}</Badge>{a.managerUrl && <a href={a.managerUrl} target="_blank" rel="noreferrer" className="text-xs font-medium hover:underline">Open in manager ↗</a>}{data.canManage && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => { if (window.confirm(`Disconnect ${a.name}? Imported history stays.`)) run(() => disconnectAdAccount(data.workspaceId, a.id)); }}>Disconnect</Button>}</li>))}
@@ -31,7 +31,7 @@ function AccountsPanel({ data, ads, nav }: { data: CampaignDetailData; ads: AdsD
             <div key={g.connectionId} className="mt-2">
               <div className="text-sm font-medium">{g.providerName}{g.error && <span className="ml-2 text-xs text-error">{g.error}</span>}</div>
               {g.accounts.length === 0 && !g.error && <div className="text-xs text-secondary">All ad accounts on this login are already connected.</div>}
-              <ul className="mt-1 flex flex-col gap-1">{g.accounts.map((a) => (<li key={a.remoteId} className="flex items-center justify-between gap-2 text-sm"><span>{a.name} <span className="text-xs text-secondary">({a.currency} · {a.status})</span></span><Button size="xs" color="primary" loading={pending} onClick={() => run(() => connectAdAccount(data.workspaceId, g.connectionId, a.remoteId), () => nav({ connect: null }))}>Connect</Button></li>))}</ul>
+              <ul className="mt-1 flex flex-col gap-1">{g.accounts.map((a) => (<li key={a.remoteId} className="flex items-center justify-between gap-2 text-sm"><span>{a.name} <span className="text-xs text-secondary">({a.currency} · {a.status})</span></span><Button size="sm" color="primary" loading={pending} onClick={() => run(() => connectAdAccount(data.workspaceId, g.connectionId, a.remoteId), () => nav({ connect: null }))}>Connect</Button></li>))}</ul>
             </div>
           ))}
         </div>
@@ -54,9 +54,9 @@ function CampaignRow({ r, data, ads }: { r: AdCampaignRow; data: CampaignDetailD
       <td className="py-2 text-right">{m(r.ctr, "ctr_paid")}</td>
       <td className="py-2 text-right">{m(r.conversions, "conversions")}</td>
       <td className="py-2 text-right"><span className="flex justify-end gap-1">
-        {data.canManage && ads.showAll && <select className="select select-xs w-auto" value={r.linked?.id ?? ""} onChange={(e) => run(() => linkAdCampaign(data.workspaceId, r.id, e.target.value || null))} aria-label="Link to campaign"><option value="">Unlinked</option>{ads.campaigns.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}</select>}
-        {data.canManage && r.canToggle && <Button size="xs" variant="outline" color="neutral" loading={pending} onClick={() => run(() => setAdCampaignStatus(data.workspaceId, r.id, r.status === "active" ? "paused" : "active"))}>{r.status === "active" ? "Pause" : "Resume"}</Button>}
-        {r.managerUrl && <a href={r.managerUrl} target="_blank" rel="noreferrer" className="btn btn-ghost btn-xs">Manager ↗</a>}
+        {data.canManage && ads.showAll && <select className="select select-sm w-auto" value={r.linked?.id ?? ""} onChange={(e) => run(() => linkAdCampaign(data.workspaceId, r.id, e.target.value || null))} aria-label="Link to campaign"><option value="">Unlinked</option>{ads.campaigns.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}</select>}
+        {data.canManage && r.canToggle && <Button size="sm" variant="outline" color="neutral" loading={pending} onClick={() => run(() => setAdCampaignStatus(data.workspaceId, r.id, r.status === "active" ? "paused" : "active"))}>{r.status === "active" ? "Pause" : "Resume"}</Button>}
+        {r.managerUrl && <a href={r.managerUrl} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">Manager ↗</a>}
       </span></td>
     </tr>
   );
@@ -68,9 +68,9 @@ function PromotePanel({ data, ads }: { data: CampaignDetailData; ads: AdsData })
   return (
     <Panel title="Promote a post">
       {post && <PromoteDialog post={post} data={data} onClose={() => setOpen(null)} />}
-      {ads.eligible.length === 0 && <Empty>No published posts in this campaign yet. Promotion candidates appear after publication (flows.md).</Empty>}
+      {ads.eligible.length === 0 && <Empty>No published posts in this campaign yet. A post can be promoted once it is live.</Empty>}
       <ul className="divide-y divide-base-300 text-sm">
-        {ads.eligible.map((p) => (<li key={p.variantId} className="flex flex-wrap items-center gap-3 py-2"><NetMark network={p.channel.network} size={16} /><span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.title}</span><span className="block truncate text-xs text-secondary">{p.channel.name} · {p.publishedAt}{p.url ? " · " : ""}{p.url && <a href={p.url} target="_blank" rel="noreferrer" className="hover:underline">View post ↗</a>}</span></span>{p.blocked ? <span className="text-xs text-secondary" title={p.blocked}>Not eligible · {p.blocked}</span> : data.canManage ? <Button size="xs" color="primary" variant="outline" onClick={() => setOpen(p.variantId)}>Promote</Button> : <span className="text-xs text-secondary">Eligible (manager only)</span>}</li>))}
+        {ads.eligible.map((p) => (<li key={p.variantId} className="flex flex-wrap items-center gap-3 py-2"><NetMark network={p.channel.network} size={16} /><span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.title}</span><span className="block truncate text-xs text-secondary">{p.channel.name} · {p.publishedAt}{p.url ? " · " : ""}{p.url && <a href={p.url} target="_blank" rel="noreferrer" className="hover:underline">View post ↗</a>}</span></span>{p.blocked ? <span className="text-xs text-secondary" title={p.blocked}>Not eligible · {p.blocked}</span> : data.canManage ? <Button size="sm" color="primary" variant="outline" onClick={() => setOpen(p.variantId)}>Promote</Button> : <span className="text-xs text-secondary">Eligible (manager only)</span>}</li>))}
       </ul>
       {ads.promotions.length > 0 && (
         <div className="mt-4">
@@ -93,16 +93,17 @@ export function AdsTab({ data, nav }: { data: CampaignDetailData; nav: TabNav })
         <AccountsPanel data={data} ads={ads} nav={nav} />
         <PromotePanel data={data} ads={ads} />
       </div>
-      <Panel title={ads.showAll ? "All imported ad campaigns" : "Ad campaigns linked to this campaign"} action={<Button size="xs" variant="ghost" color="neutral" onClick={() => nav({ all: ads.showAll ? null : "1" })}>{ads.showAll ? "Show linked only" : "Show all in workspace"}</Button>}>
+      <Panel title={ads.showAll ? "All imported ad campaigns" : "Ad campaigns linked to this campaign"} action={<Button size="sm" variant="ghost" color="neutral" onClick={() => nav({ all: ads.showAll ? null : "1" })}>{ads.showAll ? "Show linked only" : "Show all in workspace"}</Button>}>
+        {ads.adCampaigns.length === 0 ? <Empty>{ads.showAll ? "Nothing imported yet. Connect an ad account and sync." : "No ad campaign is linked. Show all in workspace and link one, or promote a post."}</Empty> : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-200 text-sm">
             <thead className="text-xs text-secondary"><tr><th className="pb-2 text-left font-medium">Campaign</th><th className="pb-2 text-left font-medium">Objective</th><th className="pb-2 text-left font-medium">Status</th><th className="pb-2 text-right font-medium">Spend</th><th className="pb-2 text-right font-medium">CPM</th><th className="pb-2 text-right font-medium">CPC</th><th className="pb-2 text-right font-medium">CTR</th><th className="pb-2 text-right font-medium">Conversions</th><th /></tr></thead>
             <tbody className="divide-y divide-base-300">
               {ads.adCampaigns.map((r) => (<CampaignRow key={r.id} r={r} data={data} ads={ads} />))}
-              {ads.adCampaigns.length === 0 && <tr><td colSpan={9}><Empty>{ads.showAll ? "Nothing imported yet. Connect an ad account and sync." : "No ad campaign is linked. Show all in workspace and link one, or promote a post."}</Empty></td></tr>}
             </tbody>
           </table>
         </div>
+        )}
         <p className="mt-2 text-xs text-secondary">Figures are for {data.periodLabel} in each account's currency. CPM/CPC/CTR derive from imported spend, impressions and link clicks; “—” means the provider reported nothing for that metric.</p>
       </Panel>
     </>

@@ -33,7 +33,7 @@ export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiK
             <AlertContent>
               <p className="font-semibold">Copy this key now — it isn&apos;t shown again.</p>
               <p className="mt-1 break-all font-mono text-xs">{minted}</p>
-              <Button size="xs" variant="outline" color="neutral" className="mt-2" onClick={() => copy(minted)}>Copy key</Button>
+              <Button size="sm" variant="outline" color="neutral" className="mt-2" onClick={() => copy(minted)}>Copy key</Button>
             </AlertContent>
           </Alert>
         )}
@@ -53,7 +53,7 @@ export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiK
                 <td className="py-2 text-right">
                   {data.canManage && !k.revoked && (
                     <ConfirmDialog
-                      trigger={<Button size="xs" variant="ghost" color="error" disabled={pending}>Revoke</Button>}
+                      trigger={<Button size="sm" variant="ghost" color="error" disabled={pending}>Revoke</Button>}
                       title={`Revoke "${k.name}"?`}
                       description="Requests using this key start failing immediately. Anything it already created stays, with its audit trail."
                       confirmLabel="Revoke"

@@ -111,16 +111,16 @@ function Tabs({ data, nav }: { data: LibraryData; nav: Nav }) {
 
 function BottomRow({ data, nav }: { data: LibraryData; nav: Nav }) {
   return (
-    <div className="mt-6 grid gap-4 lg:grid-cols-3">
+    <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3 *:min-w-0">
       <section className="rounded-box border border-base-300 p-4" aria-labelledby="recent-h">
-        <div className="flex items-center justify-between"><h2 id="recent-h" className="text-sm font-semibold">Recent uploads</h2><button type="button" className="text-xs font-medium hover:underline" onClick={() => nav({ sort: "newest", tab: null, folder: null, smart: null })}>View all</button></div>
+        <div className="flex items-center justify-between"><h2 id="recent-h" className="text-sm font-semibold">Recent uploads</h2><button type="button" className="inline-block py-1 text-xs font-medium hover:underline" onClick={() => nav({ sort: "newest", tab: null, folder: null, smart: null })}>View all</button></div>
         <ul className="mt-3 flex flex-col gap-2.5">
           {data.recent.map((r) => (<li key={r.id}><button type="button" onClick={() => nav({ asset: r.id })} className="flex w-full items-center gap-3 text-left"><span className="h-8 w-8 shrink-0 overflow-hidden rounded-md bg-base-200">{r.thumbUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{r.fileName}</span><span className="block text-xs text-secondary">{fmtDate(r.createdAt, data.timezone)}</span></span><span className="text-xs text-secondary">{fmtBytes(r.bytes)}</span></button></li>))}
           {data.recent.length === 0 && <li className="text-sm text-secondary">Nothing uploaded yet.</li>}
         </ul>
       </section>
       <section className="rounded-box border border-base-300 p-4" aria-labelledby="tpl-h">
-        <div className="flex items-center justify-between"><h2 id="tpl-h" className="text-sm font-semibold">Saved templates</h2><button type="button" className="text-xs font-medium hover:underline" onClick={() => nav({ tab: "templates", folder: null, smart: null })}>View all</button></div>
+        <div className="flex items-center justify-between"><h2 id="tpl-h" className="text-sm font-semibold">Saved templates</h2><button type="button" className="inline-block py-1 text-xs font-medium hover:underline" onClick={() => nav({ tab: "templates", folder: null, smart: null })}>View all</button></div>
         <p className="mt-3 text-sm leading-relaxed text-secondary">Save a post as a template from the post page to reuse its structure. Templates carry structure and defaults, never live results.</p>
       </section>
       <BrandKitPanel workspaceId={data.workspaceId} brand={data.brand} />

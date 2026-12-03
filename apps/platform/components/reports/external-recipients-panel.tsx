@@ -47,7 +47,7 @@ export function ExternalRecipientsPanel({ workspaceId, rows, canManage }: { work
               <Badge size="sm" variant="soft" color={TONE[r.status] ?? "neutral"}>{LABEL[r.status] ?? r.status}</Badge>
               {canManage && (
                 <ConfirmDialog
-                  trigger={<Button size="xs" variant="ghost" color="error" disabled={pending}>Remove</Button>}
+                  trigger={<Button size="sm" variant="ghost" color="error" disabled={pending}>Remove</Button>}
                   title={`Remove ${r.email}?`}
                   description="They stop receiving reports immediately. Adding them again requires a fresh opt-in."
                   confirmLabel="Remove"

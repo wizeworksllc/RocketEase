@@ -38,15 +38,15 @@ export function ActionList({ trigger, actions, options, onChange }: Props) {
             </select>
             <ActionConfig action={a} options={options} onChange={(next) => set(i, next)} />
             <span className="ml-auto flex gap-1">
-              <Button type="button" size="xs" variant="ghost" color="neutral" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move action ${i + 1} up`}>↑</Button>
-              <Button type="button" size="xs" variant="ghost" color="neutral" onClick={() => move(i, 1)} disabled={i === actions.length - 1} aria-label={`Move action ${i + 1} down`}>↓</Button>
-              <Button type="button" size="xs" variant="ghost" color="neutral" onClick={() => onChange(actions.filter((_, n) => n !== i))} aria-label={`Remove action ${i + 1}`}>Remove</Button>
+              <Button type="button" size="sm" variant="ghost" color="neutral" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move action ${i + 1} up`}>↑</Button>
+              <Button type="button" size="sm" variant="ghost" color="neutral" onClick={() => move(i, 1)} disabled={i === actions.length - 1} aria-label={`Move action ${i + 1} down`}>↓</Button>
+              <Button type="button" size="sm" variant="ghost" color="neutral" onClick={() => onChange(actions.filter((_, n) => n !== i))} aria-label={`Remove action ${i + 1}`}>Remove</Button>
             </span>
           </li>
         ))}
       </ol>
       <div>
-        <Button type="button" size="xs" variant="outline" color="neutral" disabled={actions.length >= 8} onClick={() => onChange([...actions, blankAction(allowed[0])])}>
+        <Button type="button" size="sm" variant="outline" color="neutral" disabled={actions.length >= 8} onClick={() => onChange([...actions, blankAction(allowed[0])])}>
           Add action
         </Button>
       </div>

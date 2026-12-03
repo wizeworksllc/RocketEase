@@ -23,6 +23,8 @@ export function WorkspaceStep() {
   const [org, setOrg] = useState("");
   const [ws, setWs] = useState<string | null>(null); // null = follows the organization name
   const [agency, setAgency] = useState(false);
+  const [kind, setKind] = useState<"client" | "brand">("client");
+  const forClient = agency && kind === "client"; // a client workspace is named for the client, not the agency
   useEffect(() => { const guess = Intl.DateTimeFormat().resolvedOptions().timeZone; if (guess) setTz(guess); }, []);
   const zones = COMMON_TIMEZONES.includes(tz) ? COMMON_TIMEZONES : [tz, ...COMMON_TIMEZONES];
   return (
@@ -30,19 +32,19 @@ export function WorkspaceStep() {
       <StepIntro icon={<FolderIcon />} title="Let's create your workspace" copy="This will be the home for your team, content, and social growth." />
       {state.error && <Alert color="error" role="alert"><AlertContent>{state.error}</AlertContent></Alert>}
       <Field id="organizationName" label="Organization name" error={state.fieldErrors?.organizationName}><Input id="organizationName" name="organizationName" placeholder="BrightFit" required autoFocus value={org} onChange={(e) => setOrg(e.target.value)} /></Field>
-      <Field id="workspaceName" label="Workspace name" error={state.fieldErrors?.workspaceName}><Input id="workspaceName" name="workspaceName" placeholder="BrightFit" required value={ws ?? org} onChange={(e) => setWs(e.target.value)} /></Field>
+      <label className="flex items-start gap-2 text-sm"><Checkbox name="isAgency" className="mt-0.5" checked={agency} onChange={(e) => setAgency(e.target.checked)} /><span>We run social for clients (an agency)<span className="block text-secondary">Each client gets its own workspace.</span></span></label>
+      {agency && (
+        <Field id="workspaceType" label="This first workspace is for">
+          <NativeSelect id="workspaceType" name="workspaceType" value={kind} onChange={(e) => setKind(e.target.value as "client" | "brand")}><option value="client">A client</option><option value="brand">Our own agency</option></NativeSelect>
+        </Field>
+      )}
+      <Field id="workspaceName" label={forClient ? "Your first client's name" : "Workspace name"} error={state.fieldErrors?.workspaceName}><Input id="workspaceName" name="workspaceName" placeholder={forClient ? "Harbor Street Dental" : "BrightFit"} required value={ws ?? (forClient ? "" : org)} onChange={(e) => setWs(e.target.value)} /></Field>
       <Field id="industry" label="Industry">
         <NativeSelect id="industry" name="industry" defaultValue=""><option value="">Choose an industry</option>{INDUSTRIES.map((i) => (<option key={i} value={i}>{i}</option>))}</NativeSelect>
       </Field>
       <Field id="timezone" label="Time zone">
         <NativeSelect id="timezone" name="timezone" value={tz} onChange={(e) => setTz(e.target.value)}>{zones.map((z) => (<option key={z} value={z}>{tzLabel(z)}</option>))}</NativeSelect>
       </Field>
-      <label className="flex items-start gap-2 text-sm"><Checkbox name="isAgency" className="mt-0.5" checked={agency} onChange={(e) => setAgency(e.target.checked)} /><span>We run social for clients (an agency)<span className="block text-secondary">Each client gets its own workspace.</span></span></label>
-      {agency && (
-        <Field id="workspaceType" label="This first workspace is for">
-          <NativeSelect id="workspaceType" name="workspaceType" defaultValue="client"><option value="client">A client</option><option value="brand">Our own agency</option></NativeSelect>
-        </Field>
-      )}
       <Button type="submit" color="primary" size="lg" block loading={pending}>Continue</Button>
     </form>
   );

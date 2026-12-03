@@ -37,7 +37,7 @@ export function ScimPanel({ workspaceId, scim, canManage }: Props) {
         <dt className="text-secondary">Base URL</dt>
         <dd className="flex min-w-0 items-center gap-2">
           <span className="truncate font-mono text-xs">{scim.baseUrl}</span>
-          <Button size="xs" variant="outline" color="neutral" onClick={() => copy(scim.baseUrl, "Base URL")}>Copy</Button>
+          <Button size="sm" variant="outline" color="neutral" onClick={() => copy(scim.baseUrl, "Base URL")}>Copy</Button>
         </dd>
         <dt className="text-secondary">Token</dt>
         <dd>{scim.token ? <span className="font-mono text-xs">{scim.token.prefix}… · created {scim.token.createdAt}</span> : <span className="text-secondary">Not issued</span>}</dd>
@@ -52,7 +52,7 @@ export function ScimPanel({ workspaceId, scim, canManage }: Props) {
           <AlertContent>
             <p className="font-semibold">Copy this token now — it isn&apos;t shown again.</p>
             <p className="mt-1 break-all font-mono text-xs">{minted}</p>
-            <Button size="xs" variant="outline" color="neutral" className="mt-2" onClick={() => copy(minted, "Token")}>Copy token</Button>
+            <Button size="sm" variant="outline" color="neutral" className="mt-2" onClick={() => copy(minted, "Token")}>Copy token</Button>
           </AlertContent>
         </Alert>
       )}

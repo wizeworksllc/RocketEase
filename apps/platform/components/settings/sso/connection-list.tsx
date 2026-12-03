@@ -59,8 +59,8 @@ function Row({ c, workspaceId, canManage, editing, onEdit }: RowProps) {
           <Switch checked={c.enforced} disabled={!canManage || pending} onCheckedChange={(v: boolean) => run(() => setSsoEnforcement({ workspaceId, providerId: c.providerId, enforced: v }))} />
           <span>Require SSO</span>
         </label>
-        {canManage && <Button size="xs" variant="outline" color="neutral" onClick={onEdit}>{editing ? "Close" : "Edit"}</Button>}
-        {canManage && <Button size="xs" variant="ghost" color="error" loading={pending} onClick={() => run(() => removeSsoProvider({ workspaceId, providerId: c.providerId }))}>Remove</Button>}
+        {canManage && <Button size="sm" variant="outline" color="neutral" onClick={onEdit}>{editing ? "Close" : "Edit"}</Button>}
+        {canManage && <Button size="sm" variant="ghost" color="error" loading={pending} onClick={() => run(() => removeSsoProvider({ workspaceId, providerId: c.providerId }))}>Remove</Button>}
       </div>
     </div>
   );

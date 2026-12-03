@@ -23,7 +23,7 @@ export function QueryDialog({ workspaceId, networkState, initial }: Props) {
   };
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {initial ? <Button size="xs" variant="ghost" color="neutral" onClick={() => setOpen(true)}>Edit</Button> : <Button color="primary" onClick={() => setOpen(true)}>New query</Button>}
+      {initial ? <Button size="sm" variant="ghost" color="neutral" onClick={() => setOpen(true)}>Edit</Button> : <Button color="primary" onClick={() => setOpen(true)}>New query</Button>}
       <DialogContent className="max-w-130">
         <DialogTitle>{initial ? `Edit “${initial.name}”` : "New listening query"}</DialogTitle>
         <DialogDescription className="mt-1 text-sm text-secondary">Words or “quoted phrases”, one per comma. Each term is searched on its own; a post that matches any of them is a hit.</DialogDescription>

@@ -96,11 +96,11 @@ function RuleList({ workspaceId, rules, runs, canEdit, pending, onEdit, onEnable
             <Switch checked={r.enabled} disabled={!canEdit || pending} onCheckedChange={(on: boolean) => onEnable(r, on)} aria-label={`Enable ${r.name}`} />
             <span className="flex gap-1">
               <button type="button" className="text-sm text-secondary hover:underline" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id}>{r.runCount} run{r.runCount === 1 ? "" : "s"}</button>
-              {canEdit && <Button size="xs" variant="ghost" color="neutral" disabled={pending} onClick={() => onRun(r)}>Run now</Button>}
-              {canEdit && <Button size="xs" variant="outline" color="neutral" onClick={() => onEdit(r)}>Edit</Button>}
+              {canEdit && <Button size="sm" variant="ghost" color="neutral" disabled={pending} onClick={() => onRun(r)}>Run now</Button>}
+              {canEdit && <Button size="sm" variant="outline" color="neutral" onClick={() => onEdit(r)}>Edit</Button>}
               {canEdit && (
                 <ConfirmDialog
-                  trigger={<Button size="xs" variant="ghost" color="error" disabled={pending}>Delete</Button>}
+                  trigger={<Button size="sm" variant="ghost" color="error" disabled={pending}>Delete</Button>}
                   title={`Delete "${r.name}"?`}
                   description="The rule stops immediately. Drafts and posts it already made stay exactly as they are."
                   confirmLabel="Delete"

@@ -27,7 +27,7 @@ export function AssetGrid({ data, nav, checked, setChecked, onDropFiles }: Props
           <span className="text-secondary">{checked.size} selected</span>
           {checked.size > 0 && <button type="button" className="font-medium hover:underline" onClick={() => setChecked(new Set())}>Deselect</button>}
           {checked.size > 0 && data.canEdit && (
-            <select className="select select-xs w-auto" defaultValue="" onChange={(e) => e.target.value && move(e.target.value === "__root" ? null : e.target.value)} aria-label="Move selected to collection">
+            <select className="select select-sm w-auto" defaultValue="" onChange={(e) => e.target.value && move(e.target.value === "__root" ? null : e.target.value)} aria-label="Move selected to collection">
               <option value="">Move to…</option><option value="__root">No collection</option>{data.collections.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
             </select>
           )}

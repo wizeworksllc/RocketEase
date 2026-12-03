@@ -5,10 +5,21 @@ import { Avatar } from "@wizeworks/silicaui-react";
 import type { ConversationRow } from "@/lib/engagement/queries";
 import { workspacePath } from "@/lib/nav";
 import { NetMark } from "../net-mark";
-import { TABS, type InboxScreenData, type Nav } from "./types";
+import type { InboxScreenData, Nav } from "./types";
+import { QueueTabs } from "./queue-tabs";
+import { TABS } from "./types";
+
+const TAB_LABEL: Record<string, string> = Object.fromEntries(TABS.map((t) => [t.key, t.label]));
 import { FlagIcon } from "@rocketease/ui/icons";
 
-function rowHref(data: InboxScreenData, id: string) {
+/** Says which list is empty, so an empty Flagged tab never reads as "inbox zero". */
+function emptyText(tab: string, status: string): string {
+  const what = tab === "all" ? "conversations" : (TAB_LABEL[tab] ?? tab).toLowerCase();
+  if (status === "open") return tab === "all" ? "No open conversations. Nice work." : `No open ${what}.`;
+  return `No ${what} here.`;
+}
+
+export function rowHref(data: InboxScreenData, id: string) {
   const q = new URLSearchParams();
   const f = data.filters;
   if (f.tab !== "all") q.set("tab", f.tab);
@@ -64,13 +75,7 @@ export function InboxQueue({ data, nav }: { data: InboxScreenData; nav: Nav }) {
         </div>
       </div>
       <div className="mt-2 flex items-center justify-between border-b border-base-300 px-4">
-        <div className="flex flex-wrap gap-x-4 gap-y-1" role="tablist">
-          {TABS.map((t) => (
-            <button key={t.key} type="button" role="tab" aria-selected={f.tab === t.key} onClick={() => nav({ tab: t.key === "all" ? null : t.key })} className={`flex items-center gap-1.5 whitespace-nowrap border-b-2 px-1 py-2.5 text-sm ${f.tab === t.key ? "border-base-content font-semibold" : "border-transparent text-secondary"}`}>
-              {t.label}{(t.key === "unread" || t.key === "flagged") && data.counts[t.key] > 0 && <span className="rounded-full bg-base-content px-1.5 text-xs font-semibold text-base-100">{data.counts[t.key]}</span>}
-            </button>
-          ))}
-        </div>
+        <QueueTabs data={data} nav={nav} />
       </div>
       <div className="flex items-center justify-between gap-2 px-4 py-2 text-xs text-secondary">
         <input className="input input-sm min-w-0 flex-1" placeholder="Search" defaultValue={f.q} aria-label="Search conversations" onKeyDown={(e) => { if (e.key === "Enter") nav({ q: (e.target as HTMLInputElement).value || null }); }} />
@@ -79,7 +84,7 @@ export function InboxQueue({ data, nav }: { data: InboxScreenData; nav: Nav }) {
         </select>
       </div>
       <ul className="min-h-0 flex-1 divide-y divide-base-300 overflow-y-auto">
-        {data.rows.length === 0 && <li className="p-8 text-center text-sm text-secondary">{f.status === "open" ? "No open conversations. Nice work." : "Nothing here."}</li>}
+        {data.rows.length === 0 && <li className="p-8 text-center text-sm text-secondary">{emptyText(f.tab, f.status)}</li>}
         {data.rows.map((r) => (<Row key={r.id} r={r} href={rowHref(data, r.id)} active={data.detail?.id === r.id} />))}
       </ul>
     </section>

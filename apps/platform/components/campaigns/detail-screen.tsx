@@ -80,7 +80,7 @@ export function CampaignDetailScreen({ data }: { data: CampaignDetailData }) {
       )}
       <div className="border-b border-base-300">
         <div className="flex gap-5 overflow-x-auto" role="tablist">
-          {CAMPAIGN_TABS.map((t) => (<Link key={t.key} href={tabHref(t.key)} role="tab" aria-selected={data.tab === t.key} className={`whitespace-nowrap border-b-2 py-2 text-sm ${data.tab === t.key ? "border-base-content font-semibold" : "border-transparent text-secondary hover:text-base-content"}`}>{t.label}</Link>))}
+          {CAMPAIGN_TABS.map((t) => (<Link key={t.key} href={tabHref(t.key)} role="tab" aria-selected={data.tab === t.key} className={`min-w-6 whitespace-nowrap border-b-2 py-2 text-center text-sm ${data.tab === t.key ? "border-base-content font-semibold" : "border-transparent text-secondary hover:text-base-content"}`}>{t.label}</Link>))}
         </div>
       </div>
       <ClocksStrip clocks={data.clocks} />

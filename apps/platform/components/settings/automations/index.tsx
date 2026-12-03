@@ -153,10 +153,10 @@ function RuleRowView({ r, runs, canEdit, pending, open, onToggleRuns, onEdit, on
         <td className="py-2 text-right">
           {canEdit && (
             <span className="flex justify-end gap-1">
-              <Button size="xs" variant="ghost" color="neutral" disabled={pending} onClick={() => onTest(r)}>Test</Button>
-              <Button size="xs" variant="outline" color="neutral" onClick={() => onEdit(r)}>Edit</Button>
+              <Button size="sm" variant="ghost" color="neutral" disabled={pending} onClick={() => onTest(r)}>Test</Button>
+              <Button size="sm" variant="outline" color="neutral" onClick={() => onEdit(r)}>Edit</Button>
               <ConfirmDialog
-                trigger={<Button size="xs" variant="ghost" color="error" disabled={pending}>Delete</Button>}
+                trigger={<Button size="sm" variant="ghost" color="error" disabled={pending}>Delete</Button>}
                 title={`Delete "${r.name}"?`}
                 description="The rule stops immediately and its run history goes with it. Anything it already did stays."
                 confirmLabel="Delete"

@@ -41,8 +41,8 @@ function TemplateList({ templates, canEdit, pending, onStart, onDelete }: { temp
       {templates.map((t) => (
         <li key={t.id} className="flex items-center gap-3 px-3 py-2">
           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{t.name}</span><span className="block truncate text-xs text-secondary">{t.text || "No text"} · {t.channelCount} channel{t.channelCount === 1 ? "" : "s"} · used {t.usageCount}×</span></span>
-          <Button size="xs" variant="outline" color="neutral" disabled={pending} onClick={() => onStart(t.id)}>Use</Button>
-          {canEdit && <Button size="xs" variant="ghost" color="error" disabled={pending} onClick={() => onDelete(t.id)} aria-label={`Delete template ${t.name}`}>×</Button>}
+          <Button size="sm" variant="outline" color="neutral" disabled={pending} onClick={() => onStart(t.id)}>Use</Button>
+          {canEdit && <Button size="sm" variant="ghost" color="error" disabled={pending} onClick={() => onDelete(t.id)} aria-label={`Delete template ${t.name}`}>×</Button>}
         </li>
       ))}
     </ul>

@@ -31,7 +31,7 @@ export function VoiceForm({ workspaceId, voice, rules, canEdit, aiEnabled }: Pro
   return (
     <form onSubmit={save} className="mt-4 flex max-w-180 flex-col gap-6">
       <SectionIntro>
-        How this brand sounds. Drafting uses it as guidance — it never invents facts, offers, or prices, and nothing is published, spent, or answered until a person presses send.
+        AI writing uses this as a guide. It never invents facts, offers or prices, and nothing goes out until a person presses send.
       </SectionIntro>
       {!aiEnabled && <Alert color="info" variant="soft" role="status">AI writing is not switched on yet. Your voice is saved now and used as soon as it is.</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">

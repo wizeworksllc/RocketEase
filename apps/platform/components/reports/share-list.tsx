@@ -32,7 +32,7 @@ export function ShareList({ shares, onRevoke, pending }: { shares: ShareRow[] | 
               </span>
             </span>
             {st.live && (
-              <Button size="xs" variant="ghost" color="error" disabled={pending} onClick={() => onRevoke(s.id)}>
+              <Button size="sm" variant="ghost" color="error" disabled={pending} onClick={() => onRevoke(s.id)}>
                 Revoke
               </Button>
             )}

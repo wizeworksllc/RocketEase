@@ -41,11 +41,11 @@ export function LogoPanel({ organizationId, logoUrl, canEdit }: { organizationId
       {canEdit && (
         <div className="flex gap-2">
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-          <Button size="xs" variant="outline" color="neutral" loading={uploading} onClick={() => fileRef.current?.click()}>
+          <Button size="sm" variant="outline" color="neutral" loading={uploading} onClick={() => fileRef.current?.click()}>
             {logoUrl ? "Replace" : "Upload"}
           </Button>
           {logoUrl && (
-            <Button size="xs" variant="ghost" color="error" onClick={() => run(() => removeAgencyLogo(organizationId))}>
+            <Button size="sm" variant="ghost" color="error" onClick={() => run(() => removeAgencyLogo(organizationId))}>
               Remove
             </Button>
           )}

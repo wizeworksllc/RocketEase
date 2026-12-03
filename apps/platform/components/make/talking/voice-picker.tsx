@@ -38,7 +38,7 @@ function VoiceChip({ c, on, disabled, pick }: { c: Chip; on: boolean; disabled: 
   return (
     <span className={`inline-flex h-11 items-center gap-2 rounded-full pr-3.5 ${c.sampleUrl ? "pl-2" : "pl-3.5"} ${on ? "border-2 border-neutral" : "border border-base-300"}`}>
       {c.sampleUrl && <Play url={c.sampleUrl} name={c.name} />}
-      <button type="button" role="radio" aria-checked={on} disabled={disabled} onClick={pick} className="text-sm font-semibold disabled:opacity-60">{c.name}</button>
+      <button type="button" role="radio" aria-checked={on} disabled={disabled} onClick={pick} className="flex items-center self-stretch text-sm font-semibold disabled:opacity-60">{c.name}</button>
       {c.own && <span className="rounded-full border border-base-300 px-2 text-xs">Their own voice</span>}
     </span>
   );

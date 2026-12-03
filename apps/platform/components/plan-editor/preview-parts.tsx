@@ -35,11 +35,11 @@ type StepperProps = { index: number; count: number; onStep: (index: number) => v
 export function TakeStepper({ index, count, onStep }: StepperProps) {
   return (
     <div className="flex items-center gap-2 text-xs text-secondary">
-      <button type="button" className="btn btn-outline btn-xs" onClick={() => onStep(Math.max(0, index - 1))} disabled={index === 0}>
+      <button type="button" className="btn btn-outline btn-sm" onClick={() => onStep(Math.max(0, index - 1))} disabled={index === 0}>
         ‹
       </button>
       Take {index + 1} of {count} — plays through in plan order; assembly joins them into one file on accept
-      <button type="button" className="btn btn-outline btn-xs" onClick={() => onStep(Math.min(count - 1, index + 1))} disabled={index >= count - 1}>
+      <button type="button" className="btn btn-outline btn-sm" onClick={() => onStep(Math.min(count - 1, index + 1))} disabled={index >= count - 1}>
         ›
       </button>
     </div>

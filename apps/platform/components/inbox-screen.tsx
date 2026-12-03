@@ -6,6 +6,7 @@ import { workspacePath } from "@/lib/nav";
 import { ContextPanel } from "./inbox/context-panel";
 import { InboxDevTools } from "./inbox/dev-tools";
 import { InboxQueue } from "./inbox/queue";
+import { NextUp } from "./inbox/next-up";
 import { InboxStatsRow } from "./inbox/stats";
 import { ConversationThread } from "./inbox/thread";
 import type { InboxScreenData, Nav } from "./inbox/types";
@@ -25,6 +26,7 @@ export function InboxScreen({ data }: { data: InboxScreenData }) {
     router.push(`${workspacePath(data.workspaceId, "inbox")}?${next.toString()}`);
   };
   const d = data.detail;
+  const empty = !d && data.rows.length === 0;
   const threadRemote = d?.remoteThreadId;
 
   return (
@@ -42,15 +44,15 @@ export function InboxScreen({ data }: { data: InboxScreenData }) {
       </div>
       <div className={d ? "hidden lg:block" : ""}><InboxStatsRow stats={data.stats} /></div>
       <InboxDevTools workspaceId={data.workspaceId} channels={data.devChannels} threadRemoteId={threadRemote} preferredChannelId={d?.channel.id} />
-      <div className="grid min-h-150 grid-cols-1 gap-4 lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)_18rem]">
-        <div className={`min-h-0 ${d ? "hidden lg:block" : ""}`}><InboxQueue data={data} nav={nav} /></div>
+      <div className={`grid grid-cols-1 gap-4 lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)_18rem] ${empty ? "" : "min-h-150"}`}>
+        <div className={`min-h-0 ${d ? "hidden lg:block" : ""} ${empty ? "lg:col-span-2 xl:col-span-3" : ""}`}><InboxQueue data={data} nav={nav} /></div>
         {d ? (
           <>
             <ConversationThread data={data} d={d} />
             <ContextPanel data={data} d={d} />
           </>
-        ) : (
-          <div className="hidden items-center justify-center rounded-box border border-dashed border-base-300 p-8 text-center text-sm text-secondary lg:flex xl:col-span-2">Select a conversation to read and reply.</div>
+        ) : empty ? null : (
+          <div className="hidden items-center justify-center rounded-box border border-dashed border-base-300 p-8 text-center lg:flex xl:col-span-2"><NextUp data={data} /></div>
         )}
       </div>
     </div>

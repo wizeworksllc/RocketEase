@@ -43,7 +43,7 @@ export function SharePopover({ workspaceId, runId, runName }: { workspaceId: str
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger>
-        <Button size="xs" variant="ghost" color="neutral">Share</Button>
+        <Button size="sm" variant="ghost" color="neutral">Share</Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-96 p-3">
         <PopoverTitle className="text-sm font-semibold">Share &ldquo;{runName}&rdquo;</PopoverTitle>

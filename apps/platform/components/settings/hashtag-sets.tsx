@@ -82,9 +82,9 @@ function SetTable({ sets, canEdit, pending, onEdit, onDelete }: { sets: HashtagS
           </span>
           {canEdit && (
             <span className="flex gap-1">
-              <Button size="xs" variant="outline" color="neutral" onClick={() => onEdit(s)}>Edit</Button>
+              <Button size="sm" variant="outline" color="neutral" onClick={() => onEdit(s)}>Edit</Button>
               <ConfirmDialog
-                trigger={<Button size="xs" variant="ghost" color="error" disabled={pending}>Delete</Button>}
+                trigger={<Button size="sm" variant="ghost" color="error" disabled={pending}>Delete</Button>}
                 title={`Delete "${s.name}"?`}
                 description="Posts that already used this set keep their hashtags."
                 confirmLabel="Delete"

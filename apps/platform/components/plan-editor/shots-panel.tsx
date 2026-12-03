@@ -88,7 +88,7 @@ export function ShotsPanel({ state, data }: { state: PlanEditorState; data: Edit
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="text-xs text-secondary">Length</span>
         {TARGET_LENGTHS.map((t) => (
-          <button key={t} type="button" className={`btn btn-xs ${current === t ? "btn-primary" : "btn-outline"}`} onClick={() => setLength(t)}>
+          <button key={t} type="button" className={`btn btn-sm ${current === t ? "btn-primary" : "btn-outline"}`} onClick={() => setLength(t)}>
             {t}s
           </button>
         ))}

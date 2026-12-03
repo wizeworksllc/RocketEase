@@ -28,7 +28,7 @@ export function SavedReplies({ workspaceId, replies, canHandle }: { workspaceId:
               <td className="max-w-80 truncate py-2 pr-3 text-secondary">{r.body}</td>
               <td className="py-2 pr-3 font-mono text-xs">{r.shortcut ?? "—"}</td>
               <td className="py-2 pr-3 text-xs text-secondary">{r.updatedAt}</td>
-              <td className="py-2 text-right">{canHandle && (<span className="flex justify-end gap-1"><Button size="xs" variant="outline" color="neutral" onClick={() => setDraft({ id: r.id, title: r.title, body: r.body, shortcut: r.shortcut ?? "" })}>Edit</Button><ConfirmDialog trigger={<Button size="xs" variant="ghost" color="error" disabled={pending}>Delete</Button>} title={`Delete "${r.title}"?`} description="It disappears from the inbox reply picker for everyone." confirmLabel="Delete" onConfirm={() => run(() => deleteSavedReply(workspaceId, r.id))} /></span>)}</td>
+              <td className="py-2 text-right">{canHandle && (<span className="flex justify-end gap-1"><Button size="sm" variant="outline" color="neutral" onClick={() => setDraft({ id: r.id, title: r.title, body: r.body, shortcut: r.shortcut ?? "" })}>Edit</Button><ConfirmDialog trigger={<Button size="sm" variant="ghost" color="error" disabled={pending}>Delete</Button>} title={`Delete "${r.title}"?`} description="It disappears from the inbox reply picker for everyone." confirmLabel="Delete" onConfirm={() => run(() => deleteSavedReply(workspaceId, r.id))} /></span>)}</td>
             </tr>
           ))}
           {replies.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-xs text-secondary">No saved replies yet.</td></tr>}

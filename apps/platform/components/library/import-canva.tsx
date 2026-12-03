@@ -94,7 +94,7 @@ export function ImportCanvaDialog({ workspaceId, canva, trigger }: Props) {
                 <Button size="sm" variant="ghost" color="neutral" disabled={tokens.length <= 1 || loading} onClick={back}>Previous page</Button>
                 <Button size="sm" variant="ghost" color="neutral" disabled={!next || loading} onClick={forward}>Next page</Button>
                 <label className="flex items-center gap-1.5 text-xs text-secondary">Format
-                  <select className="select select-xs w-auto" value={format} onChange={(e) => setFormat(e.target.value as Format)} aria-label="Export format"><option value="png">PNG (lossless)</option><option value="jpg">JPG (quality 90)</option></select>
+                  <select className="select select-sm w-auto" value={format} onChange={(e) => setFormat(e.target.value as Format)} aria-label="Export format"><option value="png">PNG (lossless)</option><option value="jpg">JPG (quality 90)</option></select>
                 </label>
               </div>
               <div className="flex gap-2">

@@ -30,7 +30,7 @@ function Variant({ v, onPick }: { v: DraftVariant; onPick: () => void }) {
     <li className="rounded-field border border-base-300 p-2">
       <div className="flex items-center justify-between gap-2">
         <span className="truncate text-xs font-medium text-secondary">{v.label}</span>
-        <Button size="xs" variant="outline" color="neutral" onClick={onPick}>Use this</Button>
+        <Button size="sm" variant="outline" color="neutral" onClick={onPick}>Use this</Button>
       </div>
       <p className="mt-1 whitespace-pre-wrap text-sm">{v.text}</p>
       {v.note && <Badge size="sm" variant="soft" color="warning" className="mt-1">{v.note}</Badge>}
@@ -74,8 +74,8 @@ export function AiDraftButton({ load, onUse, onUsed, label = "Draft with AI", ti
             <p className="text-sm text-error">{state.error}</p>
             <div>
               {credits && isAiCapError(state.error)
-                ? <Button size="xs" color="primary" onClick={() => { setOpen(false); credits.offer({ run: () => { setOpen(true); fetchDrafts(); }, label: "draft again" }); }}>Raise my limit</Button>
-                : <Button size="xs" variant="outline" color="neutral" onClick={fetchDrafts}>Try again</Button>}
+                ? <Button size="sm" color="primary" onClick={() => { setOpen(false); credits.offer({ run: () => { setOpen(true); fetchDrafts(); }, label: "draft again" }); }}>Raise my limit</Button>
+                : <Button size="sm" variant="outline" color="neutral" onClick={fetchDrafts}>Try again</Button>}
             </div>
           </div>
         )}
@@ -86,7 +86,7 @@ export function AiDraftButton({ load, onUse, onUsed, label = "Draft with AI", ti
             </ul>
             <div className="mt-2 flex items-center justify-between gap-2 border-t border-base-300 pt-2">
               <span className="text-xs text-secondary">Drafts only. You edit and send.</span>
-              <Button size="xs" variant="ghost" color="neutral" onClick={fetchDrafts}>Redraft</Button>
+              <Button size="sm" variant="ghost" color="neutral" onClick={fetchDrafts}>Redraft</Button>
             </div>
           </>
         ) : null}

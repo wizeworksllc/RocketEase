@@ -33,7 +33,7 @@ export function Repeater<T>({ label, hint, rows, blank, max, canEdit, addLabel, 
               {render(row, set(i), i)}
               {canEdit && (
                 <div className="flex justify-end">
-                  <Button type="button" size="xs" variant="ghost" color="neutral" onClick={() => remove(i)}>Remove</Button>
+                  <Button type="button" size="sm" variant="ghost" color="neutral" onClick={() => remove(i)}>Remove</Button>
                 </div>
               )}
             </div>

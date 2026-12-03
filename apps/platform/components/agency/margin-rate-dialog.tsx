@@ -45,7 +45,7 @@ export function RateDialog({ organizationId, workspaceId, clientName, initial }:
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button size="xs" variant="outline" color="neutral" onClick={() => setOpen(true)}>
+      <Button size="sm" variant="outline" color="neutral" onClick={() => setOpen(true)}>
         {initial ? "Edit rate" : "Set rate"}
       </Button>
       <DialogContent className="max-w-130">

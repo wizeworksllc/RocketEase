@@ -11,7 +11,8 @@ import type { InboxScreenData } from "./types";
 import { FlagIcon, MailIcon } from "@rocketease/ui/icons";
 import { initials } from "@/lib/initials";
 
-const TAG_COLORS = ["bg-info/10 text-info", "bg-success/10 text-success", "bg-warning/10 text-warning", "bg-base-200 text-base-content"];
+// Tags are names, not states: one neutral style, so no tag reads as good or bad.
+const TAG_COLORS = ["bg-base-200 text-base-content"];
 
 function ContactFields({ d, workspaceId, canHandle }: { d: ConversationDetailData; workspaceId: string; canHandle: boolean }) {
   const { run, pending } = useActionFeedback();
@@ -23,7 +24,7 @@ function ContactFields({ d, workspaceId, canHandle }: { d: ConversationDetailDat
       <form className="mt-3 flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); run(() => updateContact(workspaceId, d.contact.id, { email, location }), (r) => { if (!r.error) setEditing(false); }); }}>
         <input className="input input-sm" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" aria-label="Email" />
         <input className="input input-sm" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" aria-label="Location" />
-        <div className="flex gap-2"><Button type="submit" size="xs" color="primary" loading={pending}>Save</Button><Button size="xs" variant="ghost" color="neutral" onClick={() => setEditing(false)}>Cancel</Button></div>
+        <div className="flex gap-2"><Button type="submit" size="sm" color="primary" loading={pending}>Save</Button><Button size="sm" variant="ghost" color="neutral" onClick={() => setEditing(false)}>Cancel</Button></div>
       </form>
     );
   }
@@ -48,7 +49,7 @@ function Tags({ d, workspaceId, canHandle }: { d: ConversationDetailData; worksp
         {d.contact.tags.map((t, i) => (
           <span key={t} className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${TAG_COLORS[i % TAG_COLORS.length]}`}>{t}{canHandle && <button type="button" aria-label={`Remove ${t}`} className="opacity-60 hover:opacity-100" onClick={() => run(() => setContactTags(workspaceId, d.contact.id, d.contact.tags.filter((x) => x !== t)))}>×</button>}</span>
         ))}
-        {canHandle && <TextPopover trigger={<button type="button" className="flex h-6 w-6 items-center justify-center rounded-full border border-base-300 text-sm hover:bg-base-200" aria-label="Add tag">+</button>} title="Add a tag" placeholder="e.g. Lead, VIP" maxLength={30} submitLabel="Add" pending={pending} onSubmit={add} />}
+        {canHandle && <TextPopover trigger={<button type="button" className="inline-block rounded-full border border-dashed border-base-300 px-2.5 py-1 text-xs font-medium hover:bg-base-200">+ Add tag</button>} title="Add a tag" placeholder="e.g. Lead, VIP" maxLength={30} submitLabel="Add" pending={pending} onSubmit={add} />}
         {d.contact.tags.length === 0 && !canHandle && <span className="text-xs text-secondary">No tags</span>}
       </div>
     </div>

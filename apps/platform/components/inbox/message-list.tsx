@@ -50,8 +50,8 @@ function Bubble({ m, d, workspaceId, canHandle }: { m: MessageRow; d: Conversati
           {out && <span>· Sent by {m.by ?? "you"}</span>}
           {out && m.state !== "sent" && <span className={m.state === "failed" ? "font-medium text-error" : ""}>· {m.state === "queued" && m.error ? `Waiting — ${m.error}` : (DELIVERY_LABEL[m.state] ?? m.state)}{m.state === "failed" && m.error ? ` — ${m.error}` : ""}</span>}
           {out && m.state === "sent" && <span className="flex items-center gap-1 text-success"><CheckIcon size={12} />Sent</span>}
-          {out && m.state === "failed" && <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => retryReply(workspaceId, m.id))}>Retry</Button>}
-          {out && m.state === "draft" && <Button size="xs" variant="outline" color="neutral" loading={pending} onClick={() => run(() => sendDraftReply(workspaceId, m.id))}>Send</Button>}
+          {out && m.state === "failed" && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => retryReply(workspaceId, m.id))}>Retry</Button>}
+          {out && m.state === "draft" && <Button size="sm" variant="outline" color="neutral" loading={pending} onClick={() => run(() => sendDraftReply(workspaceId, m.id))}>Send</Button>}
           {!out && canHandle && !m.moderation && <ModerateButtons messageId={m.id} workspaceId={workspaceId} />}
         </div>
       </div>

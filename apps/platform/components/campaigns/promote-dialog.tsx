@@ -63,7 +63,7 @@ export function PromoteDialog({ post, data, onClose }: { post: EligiblePost; dat
     );
   return (
     <section className="rounded-box border border-base-300 p-4" aria-label="Promote post">
-      <div className="flex items-start justify-between gap-2"><h3 className="text-sm font-semibold">Promote “{post.title}”</h3><Button size="xs" variant="ghost" color="neutral" onClick={onClose}>Close</Button></div>
+      <div className="flex items-start justify-between gap-2"><h3 className="text-sm font-semibold">Promote “{post.title}”</h3><Button size="sm" variant="ghost" color="neutral" onClick={onClose}>Close</Button></div>
       <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); setReview(true); }}>
         <label className="flex flex-col gap-1 text-sm"><span className="text-xs font-medium text-secondary">Ad account</span><select className="select select-sm" value={d.adAccountId} onChange={(e) => set("adAccountId", e.target.value)} required>{post.accounts.map((a) => (<option key={a.id} value={a.id}>{a.name} ({a.currency})</option>))}</select></label>
         <label className="flex flex-col gap-1 text-sm"><span className="text-xs font-medium text-secondary">Name</span><input className="input input-sm" value={d.name} onChange={(e) => set("name", e.target.value)} required /></label>

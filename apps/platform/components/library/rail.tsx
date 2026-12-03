@@ -19,7 +19,7 @@ export function CollectionsRail({ data, nav }: { data: LibraryData; nav: Nav }) 
   const [adding, setAdding] = useState(false);
   const { run, pending } = useActionFeedback();
   return (
-    <aside className="border-b border-base-300 p-4 md:border-b-0 md:border-r">
+    <aside className="order-last border-t border-base-300 p-4 md:order-none md:border-t-0 md:border-r">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold">Collections</h2>
         {canEdit && <button type="button" className="text-lg leading-none text-secondary hover:text-base-content" aria-label="New collection" onClick={() => setAdding(true)}>+</button>}

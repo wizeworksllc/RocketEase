@@ -46,8 +46,8 @@ function Slot({ workspaceId, role, current, canEdit }: { workspaceId: string; ro
       {canEdit && (
         <div className="flex gap-1">
           <input ref={fileRef} type="file" accept={ACCEPT} className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-          <Button size="xs" variant="outline" color="neutral" loading={busy} onClick={() => fileRef.current?.click()}>{current ? "Replace" : "Upload"}</Button>
-          {current && <Button size="xs" variant="ghost" color="error" onClick={() => run(() => removeBrandLogo({ workspaceId, role }))}>Remove</Button>}
+          <Button size="sm" variant="outline" color="neutral" loading={busy} onClick={() => fileRef.current?.click()}>{current ? "Replace" : "Upload"}</Button>
+          {current && <Button size="sm" variant="ghost" color="error" onClick={() => run(() => removeBrandLogo({ workspaceId, role }))}>Remove</Button>}
         </div>
       )}
     </div>
