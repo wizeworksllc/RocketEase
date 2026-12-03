@@ -16,7 +16,7 @@ export function validateAgainstCapabilities(caps: Capabilities, req: Omit<Publis
     issues.push({
       severity: "error",
       code: "text_too_long",
-      message: `Text is ${req.text.length - limits.textMaxChars} characters over the ${limits.textMaxChars} limit.`,
+      message: `Text is ${(req.text.length - limits.textMaxChars).toLocaleString("en-US")} characters over the ${limits.textMaxChars.toLocaleString("en-US")} limit.`,
       field: "text",
     });
   }

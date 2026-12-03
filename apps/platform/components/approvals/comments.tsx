@@ -6,6 +6,7 @@ import { addComment, resolveComment } from "@/lib/actions/approvals";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { AnchorBadge } from "./preview";
 import { FIELD_LABEL, anchorKey, type Anchor, type ApprovalDetailData, type ApprovalsData, type CommentRow } from "./types";
+import { initials } from "@/lib/initials";
 
 const POST_ANCHOR: Anchor = { field: null, assetId: null };
 const anchorLabel = (a: Anchor, media: { id: string; alt: string }[]) =>
@@ -36,7 +37,7 @@ function Comment({ c, replies, data, itemId, canComment }: { c: CommentRow; repl
   const [replying, setReplying] = useState(false);
   return (
     <li className={`flex gap-2 text-xs ${c.resolved ? "opacity-60" : ""}`}>
-      <Avatar size="xs" color="neutral" alt="" src={c.image ?? undefined}>{c.by.slice(0, 2).toUpperCase()}</Avatar>
+      <Avatar size="xs" color="neutral" alt="" src={c.image ?? undefined}>{initials(c.by)}</Avatar>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1"><span className="font-semibold">{c.mine ? "You" : c.by}</span><span className="text-secondary">{c.at}</span><AnchorBadge c={c} />{c.resolved && <Badge size="sm" variant="soft" color="success">Resolved</Badge>}</span>
         <span className="block whitespace-pre-wrap">{c.body}</span>

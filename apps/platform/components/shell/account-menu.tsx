@@ -4,6 +4,7 @@ import { Avatar, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownM
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { workspacePath } from "@/lib/nav";
+import { initials } from "@/lib/initials";
 
 export type ShellUser = { name: string; email: string; image?: string | null };
 
@@ -15,12 +16,12 @@ export function useSignOut() {
 export function AccountMenu({ user, role, workspaceId }: { user: ShellUser; role: string; workspaceId: string }) {
   const router = useRouter();
   const signOut = useSignOut();
-  const initials = user.name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+  const short = initials(user.name);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
         <button type="button" className="flex w-full items-center gap-2.5 rounded-field px-2 py-2 text-left hover:bg-base-200" aria-label="Account menu">
-          <Avatar size="xs" color="neutral" alt="" src={user.image ?? undefined}>{initials || "?"}</Avatar>
+          <Avatar size="xs" color="neutral" alt="" src={user.image ?? undefined}>{short}</Avatar>
           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium leading-tight">{user.name}</span><span className="block truncate text-xs capitalize leading-tight opacity-60">{role.replace("_", " ")}</span></span>
         </button>
       </DropdownMenuTrigger>

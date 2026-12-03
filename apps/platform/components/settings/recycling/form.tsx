@@ -2,6 +2,7 @@
 
 import { Button, Input, Label, Switch } from "@wizeworks/silicaui-react";
 import type { RecycleOptions, RecycleRuleRow } from "@/lib/recycling/queries";
+import { tzLabel } from "@/lib/time";
 
 export type Draft = { id?: string; name: string; enabled: boolean; tagIds: string[]; channelIds: string[]; everyDays: string; atTime: string; maxRepeatsPerItem: string; pauseUntil: string };
 
@@ -22,7 +23,7 @@ export function RuleForm({ draft, options, timezone, pending, onChange, onSave, 
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5"><Label htmlFor="rr-every">Every (days)</Label><Input id="rr-every" type="number" min={1} max={365} value={draft.everyDays} onChange={(e) => onChange({ ...draft, everyDays: e.target.value })} /></div>
-        <div className="flex flex-col gap-1.5"><Label htmlFor="rr-at">At ({timezone})</Label><Input id="rr-at" type="time" value={draft.atTime} onChange={(e) => onChange({ ...draft, atTime: e.target.value })} /></div>
+        <div className="flex flex-col gap-1.5"><Label htmlFor="rr-at">At ({tzLabel(timezone)})</Label><Input id="rr-at" type="time" value={draft.atTime} onChange={(e) => onChange({ ...draft, atTime: e.target.value })} /></div>
         <div className="flex flex-col gap-1.5"><Label htmlFor="rr-max">Max reuses per post</Label><Input id="rr-max" type="number" min={1} max={50} value={draft.maxRepeatsPerItem} onChange={(e) => onChange({ ...draft, maxRepeatsPerItem: e.target.value })} /></div>
       </div>
       <Picker legend="Categories" hint="Only reuse posts carrying one of these tags. None selected = any post." items={options.tags} selected={draft.tagIds} onToggle={(id) => toggle("tagIds", id)} empty="Tag some content to filter by category." />

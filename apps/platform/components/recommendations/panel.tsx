@@ -12,9 +12,8 @@ export function RecommendationsPulse({ workspaceId, recs, hasChannels, hasPublis
   if (!recs.length) {
     return (
       <div className="flex flex-col items-center py-4 text-center">
-        <div className="h-14 w-20 rounded-lg border border-dashed border-base-300" aria-hidden="true" />
-        <h3 className="mt-3 text-sm font-semibold">Not enough data yet</h3>
-        <p className="mt-1 max-w-65 text-xs leading-normal text-secondary">
+        <h3 className="text-sm font-semibold">Not enough data yet</h3>
+        <p className="mt-1 max-w-65 text-sm leading-normal text-secondary">
           {!hasChannels
             ? "Connect a channel so insights can be ingested. Recommendations are computed from your own published posts, never from benchmarks."
             : !hasPublished

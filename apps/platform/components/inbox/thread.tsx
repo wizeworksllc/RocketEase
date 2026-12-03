@@ -11,6 +11,7 @@ import { ReplyComposer } from "./composer";
 import { MessageList } from "./message-list";
 import { SnoozePopover } from "./snooze-popover";
 import { STATUS_BADGE, type InboxScreenData } from "./types";
+import { initials } from "@/lib/initials";
 
 function Controls({ data, d }: { data: InboxScreenData; d: ConversationDetailData }) {
   const { run, pending } = useActionFeedback();
@@ -60,7 +61,7 @@ export function ConversationThread({ data, d }: { data: InboxScreenData; d: Conv
     <section className="flex min-h-0 flex-col rounded-box border border-base-300" aria-label="Conversation">
       <div className="flex items-center gap-3 border-b border-base-300 px-4 py-3">
         <Link href={workspacePath(data.workspaceId, "inbox")} className="text-sm lg:hidden" aria-label="Back to inbox">←</Link>
-        <Avatar size="md" color="neutral" alt="" src={d.contact.avatarUrl ?? undefined}>{d.contact.name.slice(0, 2).toUpperCase()}</Avatar>
+        <Avatar size="md" color="neutral" alt="" src={d.contact.avatarUrl ?? undefined}>{initials(d.contact.name)}</Avatar>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2"><span className="truncate text-base font-bold">{d.contact.name}</span><Badge size="sm" variant="soft" color={st.color}>{st.label}</Badge>{d.overdue && <Badge size="sm" variant="soft" color="error">Past response target</Badge>}</div>
           <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-secondary"><NetMark network={d.channel.network} size={12} /><span className="truncate">{d.channel.name}{d.contact.handle ? ` • ${d.contact.handle}` : ""} • {d.kindLabel}</span>{d.postUrl && <a href={d.postUrl} target="_blank" rel="noreferrer" className="hover:underline">• View post ↗</a>}</div>

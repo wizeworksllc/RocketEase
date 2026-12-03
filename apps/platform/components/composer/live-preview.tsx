@@ -6,6 +6,7 @@ import { NetMark } from "../library-screen";
 import { NETWORK_LABEL, type ComposerChannel } from "./types";
 import type { ComposerState } from "./use-composer";
 import { ChatIcon, MonitorIcon, PhoneIcon, SendIcon } from "@rocketease/ui/icons";
+import { initials } from "@/lib/initials";
 
 export function LivePreview({ s, channels }: { s: ComposerState; channels: ComposerChannel[] }) {
   const [channelId, setChannelId] = useState(s.selected[0] ?? "");
@@ -47,7 +48,7 @@ function PreviewCard({ ch, text, s, mobile }: { ch: ComposerChannel; text: strin
   return (
     <div className={`mt-3 overflow-hidden rounded-xl border border-base-300 ${mobile ? "mx-auto max-w-75" : ""}`}>
       <div className="flex items-center gap-2 px-3 py-2.5">
-        <Avatar size="sm" color="neutral" alt="" src={ch.avatarUrl ?? undefined}>{ch.name.slice(0, 2).toUpperCase()}</Avatar>
+        <Avatar size="sm" color="neutral" alt="" src={ch.avatarUrl ?? undefined}>{initials(ch.name)}</Avatar>
         <div className="min-w-0 flex-1 leading-tight"><div className="truncate text-sm font-semibold">{ch.handle ?? ch.name}</div><div className="truncate text-xs text-secondary">{ch.name}</div></div>
         <NetMark network={ch.network} size={16} />
       </div>

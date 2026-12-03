@@ -21,13 +21,16 @@ function rowHref(data: InboxScreenData, id: string) {
   return workspacePath(data.workspaceId, `inbox/${id}${s ? `?${s}` : ""}`);
 }
 
+/** First and last initial, so "Sarah Patterson" is SP, not SA. */
+const initials = (name: string) => { const w = name.trim().split(/\s+/); return ((w[0]?.[0] ?? "") + (w.length > 1 ? w[w.length - 1][0] : (w[0]?.[1] ?? ""))).toUpperCase(); };
+
 function Row({ r, href, active }: { r: ConversationRow; href: string; active: boolean }) {
   return (
     <li>
       <Link href={href} className={`flex items-start gap-3 px-4 py-3 ${active ? "bg-base-200" : "hover:bg-base-200/50"}`} aria-current={active ? "true" : undefined}>
         <span className="relative shrink-0">
-          <Avatar size="sm" color="neutral" alt="" src={r.contact.avatarUrl ?? undefined}>{r.contact.name.slice(0, 2).toUpperCase()}</Avatar>
-          <span className="absolute -bottom-0.5 -right-0.5 rounded-full bg-base-100 p-px"><NetMark network={r.channel.network} size={14} /></span>
+          <Avatar size="sm" color="neutral" alt="" src={r.contact.avatarUrl ?? undefined}>{initials(r.contact.name)}</Avatar>
+          <span className="absolute -bottom-1 -right-1.5 rounded-full bg-base-100 p-px"><NetMark network={r.channel.network} size={12} /></span>
         </span>
         <span className="min-w-0 flex-1">
           <span className={`block truncate text-sm ${r.unread ? "font-semibold" : "font-medium"}`}>{r.contact.name}</span>
@@ -48,14 +51,14 @@ export function InboxQueue({ data, nav }: { data: InboxScreenData; nav: Nav }) {
   const f = data.filters;
   return (
     <section className="flex min-h-0 flex-col rounded-box border border-base-300" aria-label="Conversation queue">
-      <div className="flex items-center justify-between gap-2 px-4 pt-3">
-        <h2 className="text-base font-bold">Inbox</h2>
-        <div className="flex items-center gap-2">
-          <select className="select select-sm w-auto" value={f.channel} onChange={(e) => nav({ channel: e.target.value || null })} aria-label="Channel">
+      <div className="flex flex-col gap-2 px-4 pt-3">
+        <h2 className="text-base font-semibold">Conversations</h2>
+        <div className="grid grid-cols-2 gap-2">
+          <select className="select select-sm w-full" value={f.channel} onChange={(e) => nav({ channel: e.target.value || null })} aria-label="Channel">
             <option value="">All channels</option>
             {data.channels.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
           </select>
-          <select className="select select-sm w-auto" value={f.status} onChange={(e) => nav({ status: e.target.value })} aria-label="Status">
+          <select className="select select-sm w-full" value={f.status} onChange={(e) => nav({ status: e.target.value })} aria-label="Status">
             <option value="open">Open</option><option value="snoozed">Snoozed</option><option value="resolved">Resolved</option><option value="all">Everything</option>
           </select>
         </div>
@@ -70,8 +73,8 @@ export function InboxQueue({ data, nav }: { data: InboxScreenData; nav: Nav }) {
         </div>
       </div>
       <div className="flex items-center justify-between gap-2 px-4 py-2 text-xs text-secondary">
-        <input className="input input-xs w-full max-w-45" placeholder="Search" defaultValue={f.q} aria-label="Search conversations" onKeyDown={(e) => { if (e.key === "Enter") nav({ q: (e.target as HTMLInputElement).value || null }); }} />
-        <select className="select select-xs w-auto" value={f.sort} onChange={(e) => nav({ sort: e.target.value === "newest" ? null : e.target.value })} aria-label="Sort">
+        <input className="input input-sm min-w-0 flex-1" placeholder="Search" defaultValue={f.q} aria-label="Search conversations" onKeyDown={(e) => { if (e.key === "Enter") nav({ q: (e.target as HTMLInputElement).value || null }); }} />
+        <select className="select select-sm w-auto" value={f.sort} onChange={(e) => nav({ sort: e.target.value === "newest" ? null : e.target.value })} aria-label="Sort">
           <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="due">Response due</option>
         </select>
       </div>

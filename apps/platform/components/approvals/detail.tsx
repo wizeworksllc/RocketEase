@@ -11,6 +11,7 @@ import { Comments } from "./comments";
 import { DueDateCard, OverdueBadge } from "./due";
 import { Details, Preview, Timeline, Versions } from "./preview";
 import { STATE, type Anchor, type ApprovalDetailData, type ApprovalsData } from "./types";
+import { initials } from "@/lib/initials";
 
 type Tab = "preview" | "details" | "history" | "activity";
 const POST_ANCHOR: Anchor = { field: null, assetId: null };
@@ -82,7 +83,7 @@ function Assignee({ d, data }: { d: ApprovalDetailData; data: ApprovalsData }) {
   return (
     <div className="rounded-xl border border-base-300 p-3">
       <h3 className="text-sm font-semibold">Assignee</h3>
-      {d.assignee ? <div className="mt-2 flex items-center gap-2"><Avatar size="sm" color="neutral" alt="" src={d.assignee.image ?? undefined}>{d.assignee.name.slice(0, 2).toUpperCase()}</Avatar><span className="min-w-0"><span className="block truncate text-sm font-medium">{d.assignee.name}</span><span className="block text-xs capitalize text-secondary">{d.assignee.role.replace("_", " ")}</span></span></div> : <p className="mt-2 text-xs text-secondary">Any approver</p>}
+      {d.assignee ? <div className="mt-2 flex items-center gap-2"><Avatar size="sm" color="neutral" alt="" src={d.assignee.image ?? undefined}>{initials(d.assignee.name)}</Avatar><span className="min-w-0"><span className="block truncate text-sm font-medium">{d.assignee.name}</span><span className="block text-xs capitalize text-secondary">{d.assignee.role.replace("_", " ")}</span></span></div> : <p className="mt-2 text-xs text-secondary">Any approver</p>}
       {!data.isClientApprover && d.state === "pending" && (<select className="select select-sm mt-2 w-full" value={d.assignee?.userId ?? ""} onChange={(e) => run(() => assignRequest(data.workspaceId, d.id, e.target.value || null))} aria-label="Reassign"><option value="">Reassign…</option>{data.reviewers.map((r) => (<option key={r.userId} value={r.userId}>{r.name} · {r.role.replace("_", " ")}</option>))}</select>)}
     </div>
   );

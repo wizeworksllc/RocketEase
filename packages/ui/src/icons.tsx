@@ -139,3 +139,5 @@ export const HashIcon = lineIcon(<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16" 
 
 /* Platform marks (the only place color appears) live in platform-icon.tsx; re-exported so `@rocketease/ui/icons` stays the one import. */
 export { PlatformIcon, PLATFORM_NAMES, type Platform } from "./platform-icon";
+export const TargetIcon = lineIcon(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>);
+export const PaletteIcon = lineIcon(<><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.2-1.6-.4-1 .2-2.4 1.6-2.4H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10Z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7" r="1" /><circle cx="15" cy="7.5" r="1" /></>);

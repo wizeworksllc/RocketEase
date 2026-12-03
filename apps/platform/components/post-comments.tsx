@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Avatar, Button, Textarea } from "@wizeworks/silicaui-react";
 import { addComment, resolveComment } from "@/lib/actions/approvals";
 import { useActionFeedback } from "@/lib/use-action-feedback";
+import { initials } from "@/lib/initials";
 
 export type CommentRow = { id: string; by: string; image: string | null; body: string; at: string; mine: boolean; resolved: boolean; version: number | null };
 
@@ -16,7 +17,7 @@ export function PostComments({ workspaceId, itemId, comments, canComment }: { wo
       <ul className="mt-3 flex flex-col gap-3">
         {comments.map((c) => (
           <li key={c.id} className={`flex gap-3 text-sm ${c.resolved ? "opacity-60" : ""}`}>
-            <Avatar size="sm" color="neutral" alt="" src={c.image ?? undefined}>{c.by.slice(0, 2).toUpperCase()}</Avatar>
+            <Avatar size="sm" color="neutral" alt="" src={c.image ?? undefined}>{initials(c.by)}</Avatar>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold">{c.mine ? "You" : c.by}</span><span className="text-xs text-secondary">{c.at}{c.version ? ` · v${c.version}` : ""}</span>

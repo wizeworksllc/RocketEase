@@ -24,7 +24,7 @@ import { postPerformance } from "@/lib/analytics/post-performance";
 import { hasFeature } from "@/lib/features";
 import { recommendationsForItem } from "@/lib/recommendations/store";
 import { hasCapability, requireWorkspace } from "@/lib/session";
-import { formatInZone, utcToZonedInput } from "@/lib/time";
+import { formatInZone, utcToZonedInput, tzLabel } from "@/lib/time";
 import { workspacePath } from "@/lib/nav";
 import { ApprovalBanner } from "./banners";
 import { loadComments, loadContent, loadReceipts } from "./load";
@@ -65,7 +65,7 @@ export default async function PostPage({ params }: { params: Promise<{ workspace
       <div className="mt-2">
         <PageHeader
           title={item.title}
-          description={item.scheduledAt ? `${allDrafts ? "Sent to drafts" : item.status === "published" ? "Published" : "Scheduled for"} ${formatInZone(item.scheduledAt, tz)} · ${tz}` : "Not scheduled"}
+          description={item.scheduledAt ? `${allDrafts ? "Sent to drafts" : item.status === "published" ? "Published" : "Scheduled for"} ${formatInZone(item.scheduledAt, tz)} · ${tzLabel(tz)}` : "Not scheduled"}
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <PostStatusChip status={item.status} group={groupOf(item.status)} sentToDrafts={allDrafts} />

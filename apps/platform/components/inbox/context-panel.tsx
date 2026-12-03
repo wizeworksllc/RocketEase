@@ -9,6 +9,7 @@ import { NetMark } from "../net-mark";
 import { TextPopover } from "./text-popover";
 import type { InboxScreenData } from "./types";
 import { FlagIcon, MailIcon } from "@rocketease/ui/icons";
+import { initials } from "@/lib/initials";
 
 const TAG_COLORS = ["bg-info/10 text-info", "bg-success/10 text-success", "bg-warning/10 text-warning", "bg-base-200 text-base-content"];
 
@@ -75,7 +76,7 @@ export function ContextPanel({ data, d }: { data: InboxScreenData; d: Conversati
     <aside className="hidden min-h-0 overflow-y-auto rounded-box border border-base-300 p-4 xl:block" aria-label="Customer context">
       <h3 className="text-base font-bold">About {first}</h3>
       <div className="mt-3 flex items-center gap-3">
-        <Avatar size="lg" color="neutral" alt="" src={d.contact.avatarUrl ?? undefined}>{d.contact.name.slice(0, 2).toUpperCase()}</Avatar>
+        <Avatar size="lg" color="neutral" alt="" src={d.contact.avatarUrl ?? undefined}>{initials(d.contact.name)}</Avatar>
         <div className="min-w-0">
           <div className="truncate text-sm font-semibold">{d.contact.name}</div>
           {d.contact.handle && (d.contact.profileUrl ? <a href={d.contact.profileUrl} target="_blank" rel="noreferrer" className="block truncate text-xs text-secondary hover:underline">{d.contact.handle} ↗</a> : <div className="truncate text-xs text-secondary">{d.contact.handle}</div>)}

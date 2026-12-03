@@ -4,8 +4,8 @@
 **Author:** Claude (persona round 1)
 **Last Updated:** 2026-12-02
 
-**Status:** not started
-**Run:** —
+**Status:** done
+**Run:** 2026-12-02, local stack (:5101, `rocketease_pt`), desktop 1440 + phone 390
 **Customer type:** solo local business, desktop, organic only — **the deep spine**
 
 ## Account
@@ -156,11 +156,22 @@ definition and the raw counts.
 
 | | Result |
 | --- | --- |
-| Acts completed | |
-| Issues filed | |
-| Issues fixed and confirmed | |
-| Issues blocked, and on what | |
-| Screens scored | |
-| **Not checked** | |
+| Acts completed | 9 of 9 |
+| Issues filed | 9 — [001](issues/001-reopened-draft-posts-on-the-wrong-day.md) to [009](issues/009-dead-end-404-and-no-skip-link.md) |
+| Issues fixed and confirmed | 9 of 9 |
+| Issues blocked, and on what | none |
+| Screens scored | 15 (see [rating.md](rating.md)) |
+| **Not checked** | Real networks (demo network only); AI drafting (not configured locally); Google sign-in (origin not allowed locally); month view and Grid at 390 |
 
 ## Run log
+
+- **Act 1** — signed up from `/signup`. Terms link bounced to login and lost the form → #005, fixed.
+- **Act 2** — onboarding: workspace type and UTC copy confused; goals promised tailoring → #005, fixed.
+- **Act 3** — connected Demo network › Demo Brand. Works; the select step opens inside the full app shell (scored, not filed).
+- **Act 4** — Brand identity and voice saved ("Identity saved.", "Voice saved."). Banned word "artisanal" refused at schedule time with the Brand › Voice pointer.
+- **Act 5** — Publish now, double-clicked: one `publish_job`, one `remote_publication`. Holds.
+- **Act 6** — reopened draft scheduled on a day she never chose (Wed 5:45 PM instead of Sat 6:00 AM) → **#001 blocker**, fixed and re-proved. Post page codes → #002. Calendar clipped Sunday, no titles → #003.
+- **Act 7** — edited Dec 24 hours 14:00 → 13:00 and moved the post Dec 20 → Dec 19 from Edit post. Both stuck; old job `canceled`, one `queued`.
+- **Act 8** — Analytics: the user's screenshot reproduced exactly → #004, rebuilt and re-proved at 1440 and 390. Best post: "Meet Tomás…" (748 engagements). Home false copy and a campaigns card that never loaded → #008.
+- **Act 9** — replied to Sarah; "Sending…" never turned to "Sent" without a reload → #007, fixed (Mike Chen: Sent at 6 s).
+- **Standing checks** — isolation: another bakery's workspace, post, conversation and draft ids all refused (redirect or 404, no leak); bare 404 page and no skip link → #009. 5,000-character paste: counter "5,000 / 2,200", schedule refused with the reason (numbers now comma-formatted). Keyboard: every stop has a ring.

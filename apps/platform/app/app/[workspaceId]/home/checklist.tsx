@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { and, count, eq, isNull, ne } from "drizzle-orm";
 import { buttonClasses } from "@wizeworks/silicaui-react/server";
-import { CheckIcon } from "@rocketease/ui/icons";
+import { CheckIcon, PaletteIcon, PencilIcon, PeopleIcon, SendIcon, TargetIcon } from "@rocketease/ui/icons";
 import { NetMark } from "@/components/library-screen";
 import { db } from "@/db";
 import { workspace, workspaceInvitation, workspaceMembership } from "@/db/schema/app";
@@ -39,24 +39,29 @@ export async function loadChecklist(workspaceId: string): Promise<{ steps: Check
   return { steps, allDone: steps.every((s) => s.done) };
 }
 
-const ICONS = ["◎", "", "◆", "✎", "👥", "✈"];
+const ICONS = [TargetIcon, null, PaletteIcon, PencilIcon, PeopleIcon, SendIcon];
+
+function StepIcon({ i }: { i: number }) {
+  const Icon = ICONS[i];
+  return Icon ? <Icon size={24} className="text-secondary" /> : null;
+}
 
 export function Checklist({ steps }: { steps: ChecklistStep[] }) {
   const done = steps.filter((s) => s.done).length;
   return (
     <section className="mt-5 rounded-box border border-base-300 p-5" aria-labelledby="steps-h">
-      <div className="flex items-center justify-between"><h2 id="steps-h" className="text-base font-semibold">Get started in 5 simple steps</h2><span className="text-xs text-secondary">{done} of {steps.length} done</span></div>
+      <div className="flex items-center justify-between"><h2 id="steps-h" className="text-base font-semibold">Get started in {steps.length} steps</h2><span className="text-xs text-secondary">{done} of {steps.length} done</span></div>
       <p className="text-sm text-secondary">Follow these steps to get the most out of RocketEase.</p>
-      <ol className="mt-5 grid gap-6 md:grid-cols-5">
+      <ol className="mt-5 grid gap-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
         {steps.map((s, i) => (
           <li key={s.n} className="relative flex flex-col items-center text-center">
             <span className={`absolute left-0 top-0 flex h-6 w-6 items-center justify-center rounded-full border text-xs font-semibold ${s.done ? "border-base-content bg-base-content text-base-100" : "border-base-300"}`}>{s.done ? <CheckIcon size={12} /> : s.n}</span>
             <div className={`mt-2 flex h-16 w-24 items-center justify-center rounded-lg border border-base-300 ${s.done ? "bg-base-200" : ""}`}>
-              {i === 1 ? <span className="flex gap-1"><NetMark network="instagram" /><NetMark network="facebook" /><NetMark network="linkedin" /></span> : <span className="text-2xl text-secondary">{ICONS[i]}</span>}
+              {i === 1 ? <span className="flex gap-1"><NetMark network="instagram" /><NetMark network="facebook" /><NetMark network="linkedin" /></span> : <StepIcon i={i} />}
             </div>
             <h3 className="mt-3 text-sm font-semibold">{s.title}</h3>
-            <p className="mt-1 text-xs text-secondary">{s.desc}</p>
-            <Link href={s.href} className={`${buttonClasses({ variant: "outline", color: "neutral", size: "sm" })} mt-3`}>{s.done ? "Review" : s.cta}</Link>
+            <p className="mb-3 mt-1 text-xs text-secondary">{s.desc}</p>
+            <Link href={s.href} className={`${buttonClasses(s.done ? { variant: "outline", color: "neutral", size: "sm" } : { color: "primary", size: "sm" })} mt-auto`}>{s.done ? "Review" : s.cta}</Link>
           </li>
         ))}
       </ol>

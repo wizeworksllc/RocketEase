@@ -39,3 +39,6 @@ export function formatInZone(at: Date, tz: string, opts: Intl.DateTimeFormatOpti
 export function dayKey(at: Date, tz: string) {
   return utcToZonedInput(at, tz).slice(0, 10);
 }
+
+/** An IANA zone as people read it: "America/Los_Angeles" → "America/Los Angeles". */
+export const tzLabel = (tz: string) => tz.replace(/_/g, " ");

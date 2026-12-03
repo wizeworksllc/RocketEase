@@ -5,6 +5,7 @@ import { Avatar, Badge, Button, Input, Label, NativeSelect, Table } from "@wizew
 import { WORKSPACE_ROLES, type WorkspaceRole } from "@/db/schema/app";
 import { inviteMember, removeMember, revokeInvitation, updateMemberRole, type ActionState } from "@/lib/actions/team";
 import { useActionFeedback } from "@/lib/use-action-feedback";
+import { initials } from "@/lib/initials";
 
 export type MemberRow = { id: string; userId: string; name: string; email: string; image?: string | null; role: WorkspaceRole; grants: string[]; isYou: boolean };
 export type InvitationRow = { id: string; email: string; role: WorkspaceRole; expiresAt: string; invitedBy: string | null };
@@ -59,7 +60,7 @@ function MembersTable({ workspaceId, members, roles, canManage, myRole }: { work
         <tbody>
           {members.map((m) => (
             <tr key={m.id}>
-              <td><span className="flex items-center gap-3"><Avatar size="sm" color="neutral" alt="" src={m.image ?? undefined}>{m.name.slice(0, 2).toUpperCase()}</Avatar><span className="min-w-0"><span className="block truncate font-medium">{m.name} {m.isYou && <Badge size="sm" variant="soft" color="neutral">You</Badge>}</span><span className="block truncate text-sm text-secondary">{m.email}</span></span></span></td>
+              <td><span className="flex items-center gap-3"><Avatar size="sm" color="neutral" alt="" src={m.image ?? undefined}>{initials(m.name)}</Avatar><span className="min-w-0"><span className="block truncate font-medium">{m.name} {m.isYou && <Badge size="sm" variant="soft" color="neutral">You</Badge>}</span><span className="block truncate text-sm text-secondary">{m.email}</span></span></span></td>
               <td>
                 {editable(m) ? (
                   <form action={roleAction} className="flex items-center gap-2"><input type="hidden" name="workspaceId" value={workspaceId} /><input type="hidden" name="membershipId" value={m.id} />

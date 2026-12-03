@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { and, count, desc, eq, gte, inArray, isNull, ne } from "drizzle-orm";
-import { Badge } from "@wizeworks/silicaui-react";
 import { buttonClasses } from "@wizeworks/silicaui-react/server";
 import { NetMark } from "@/components/library-screen";
 import { OverviewCard as Card, OverviewEmpty as Empty } from "@/components/overview-card";
@@ -10,13 +9,14 @@ import { db } from "@/db";
 import { contentItem, postVariant } from "@/db/schema/content";
 import { channel } from "@/db/schema/connections";
 import { hasCapability, requireWorkspace } from "@/lib/session";
-import { formatInZone } from "@/lib/time";
+import { formatInZone, tzLabel } from "@/lib/time";
 import { workspacePath } from "@/lib/nav";
 import { conversationSummary } from "@/lib/engagement/summary";
 import { overdueRequestsFor } from "@/lib/approvals/due";
 import { listRecommendations } from "@/lib/recommendations/store";
 import { RecommendationsPulse } from "@/components/recommendations/panel";
 import { Checklist, loadChecklist } from "./checklist";
+import { CampaignsBody, ChannelState, TopPostsBody } from "./cards";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -48,7 +48,7 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h1 className="app-title">{allDone ? `Good to see you, ${firstName}.` : `Welcome to RocketEase, ${firstName}`}</h1>
-          <p className="mt-1 text-base text-secondary">{allDone ? `${workspace.name} · ${tz}` : "Let's get you set up to plan, publish, and grow your brand."}</p>
+          <p className="mt-1 text-base text-secondary">{allDone ? `${workspace.name} · ${tzLabel(tz)}` : "Let's get you set up to plan, publish, and grow your brand."}</p>
         </div>
         {canCreate && (
           <div className="flex flex-wrap items-center gap-2">
@@ -77,7 +77,7 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
           {channels.length === 0 ? (
             <Empty title="You haven't connected any accounts yet" body="Connect your social accounts to start publishing and managing your content in one place." cta="Connect accounts" href={workspacePath(workspaceId, "accounts")} />
           ) : (
-            <ul className="flex flex-col gap-2">{channels.map((c) => (<li key={c.id} className="flex items-center gap-2 text-sm"><NetMark network={c.network} size={16} /><span className="min-w-0 flex-1 truncate font-medium">{c.name}</span><Badge size="sm" variant="soft" color={c.status === "healthy" ? "success" : c.status === "action_required" ? "error" : "warning"}>{c.status.replace("_", " ")}</Badge></li>))}</ul>
+            <ul className="flex flex-col gap-2">{channels.map((c) => (<li key={c.id} className="flex items-center gap-2 text-sm"><NetMark network={c.network} size={16} /><span className="min-w-0 flex-1 truncate font-medium">{c.name}</span><ChannelState status={c.status} /></li>))}</ul>
           )}
         </Card>
         <Card title="Content calendar" href={workspacePath(workspaceId, "calendar")} linkLabel="View calendar">
@@ -101,19 +101,15 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
           <RecommendationsPulse workspaceId={workspaceId} recs={recs} hasChannels={channels.length > 0} hasPublished={recentPublished.length > 0} />
         </Card>
         <Card title="Top posts" href={workspacePath(workspaceId, "analytics")} linkLabel="Analytics">
-          {recentPublished.length === 0 ? (
-            <Empty title="No posts yet" body="Your top-performing posts will be shown here once you start publishing." cta="Create your first post" href={workspacePath(workspaceId, "create")} />
-          ) : (
-            <ul className="flex flex-col gap-2">{recentPublished.map(({ item }) => (<li key={item.id}><Link href={workspacePath(workspaceId, `posts/${item.id}`)} className="flex items-center justify-between text-sm hover:underline"><span className="min-w-0 truncate">{item.title}</span><span className="text-xs text-secondary">published</span></Link></li>))}<li className="text-xs text-secondary">Engagement ranking arrives with analytics.</li></ul>
-          )}
+          <TopPostsBody workspaceId={workspaceId} tz={tz} recent={recentPublished.map(({ item }) => ({ id: item.id, title: item.title }))} />
         </Card>
         <Card title="Campaigns" href={workspacePath(workspaceId, "campaigns")} linkLabel="Campaigns">
-          <Empty title="No campaigns yet" body="Create campaigns to track performance and achieve your goals." cta="Create your first campaign" href={workspacePath(workspaceId, "campaigns")} />
+          <CampaignsBody workspaceId={workspaceId} tz={tz} />
         </Card>
       </div>
 
       <section className="mt-5 flex flex-col gap-3 rounded-box border border-base-300 bg-base-200 p-5 md:flex-row md:items-center md:justify-between" aria-label="Help">
-        <div><h2 className="text-base font-semibold">Need help getting started?</h2><p className="text-sm text-secondary">Explore guides, watch tutorials, or chat with our support team.</p></div>
+        <div><h2 className="text-base font-semibold">Need help getting started?</h2><p className="text-sm text-secondary">Read the guides, or email our support team.</p></div>
         <div className="flex flex-wrap gap-2"><a href="https://rocketease.com/help" className={buttonClasses({ variant: "outline", color: "neutral", size: "sm" })}>View help center</a><a href="mailto:support@rocketease.com" className={buttonClasses({ variant: "outline", color: "neutral", size: "sm" })}>Contact support</a></div>
       </section>
     </div>

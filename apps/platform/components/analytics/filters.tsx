@@ -10,6 +10,7 @@ import { useActionFeedback } from "@/lib/use-action-feedback";
 import type { AnalyticsData } from "@/lib/analytics/screen";
 import { HelpPanel } from "@/components/shared/hint";
 import { SourceHealth } from "./source-health";
+import { tzLabel } from "@/lib/time";
 
 export function AnalyticsFilterBar({ data }: { data: AnalyticsData }) {
   const router = useRouter();
@@ -42,7 +43,7 @@ export function AnalyticsFilterBar({ data }: { data: AnalyticsData }) {
         {data.canExport && <Link href={exportHref} className="btn btn-outline">Export CSV</Link>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
-        <span>{data.periodLabel}{data.compareLabel ? ` · compared with ${data.compareLabel}` : ""} · {data.timezone}</span>
+        <span>{data.periodLabel}{data.compareLabel ? ` · compared with ${data.compareLabel}` : ""} · {tzLabel(data.timezone)}</span>
         <span className="flex items-center gap-2">
           {data.refreshedLabel ? `Data refreshed ${data.refreshedLabel}` : "No insights ingested yet"}
           <SourceHealth workspaceId={data.workspaceId} stale={data.stale} />

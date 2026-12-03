@@ -5,6 +5,7 @@ import { Avatar, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, Dr
 import { workspacePath } from "@/lib/nav";
 import type { WorkspaceSummary } from "@/lib/session";
 import { ChevronsIcon } from "./icons";
+import { initials } from "@/lib/initials";
 
 export function WorkspaceSwitcher({ workspace, workspaces }: { workspace: WorkspaceSummary; workspaces: WorkspaceSummary[] }) {
   const router = useRouter();
@@ -12,7 +13,7 @@ export function WorkspaceSwitcher({ workspace, workspaces }: { workspace: Worksp
     <DropdownMenu>
       <DropdownMenuTrigger>
         <button type="button" className="flex w-full items-center gap-2.5 rounded-field border border-base-300 px-2.5 py-2 text-left hover:bg-base-200" aria-label={`Workspace: ${workspace.name}. Switch workspace`}>
-          <Avatar size="xs" shape="rounded" color="neutral" alt="">{workspace.name.slice(0, 2).toUpperCase()}</Avatar>
+          <Avatar size="xs" shape="rounded" color="neutral" alt="">{initials(workspace.name)}</Avatar>
           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold leading-tight">{workspace.name}</span>{workspace.organizationName !== workspace.name && <span className="block truncate text-xs leading-tight opacity-60">{workspace.organizationName}</span>}</span>
           <ChevronsIcon />
         </button>

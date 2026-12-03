@@ -16,6 +16,7 @@ import type { Approval, ComposerAsset, ComposerChannel, ComposerItem, ComposerMu
 import { PickUp } from "./pick-up";
 import { useComposer, type Utm } from "./use-composer";
 import { TrashIcon } from "@rocketease/ui/icons";
+import { tzLabel } from "@/lib/time";
 
 export type { ComposerAsset, ComposerChannel, ComposerItem } from "./types";
 
@@ -37,7 +38,7 @@ const localLabel = (v: string) => new Intl.DateTimeFormat("en-US", { timeZone: "
 function Heading({ item, timezone }: { item: ComposerItem; timezone: string }) {
   const title = item.saved ? "Edit post" : "Create post";
   const note = item.status === "scheduled" && item.scheduledAtLocal
-    ? `Scheduled for ${localLabel(item.scheduledAtLocal)} (${timezone.replace(/_/g, " ")}). Change anything, then press Update schedule.`
+    ? `Scheduled for ${localLabel(item.scheduledAtLocal)} (${tzLabel(timezone)}). Change anything, then press Update schedule.`
     : "Build, customize, and publish content across your social channels.";
   return <div><h1 className="app-title">{title}</h1><p className="mt-1 text-base text-secondary">{note}</p></div>;
 }

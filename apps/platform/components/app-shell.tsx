@@ -30,6 +30,7 @@ export function WorkspaceShell({ workspace, workspaces, user, badges = {}, unrea
 
   return (
     <AppShell className="min-h-dvh">
+      <a href="#content" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50">Skip to content</a>
       {/* Sticky at viewport height: the page scrolls, the sidebar and its footer stay in view. */}
       <AppShellSidebar className="hidden md:sticky md:top-0 md:block md:h-dvh md:self-start">
         <div data-theme="rke-dark" className="flex h-full w-64 flex-col bg-base-100 text-base-content">
@@ -51,7 +52,7 @@ export function WorkspaceShell({ workspace, workspaces, user, badges = {}, unrea
       </AppShellSidebar>
       <AppShellMain className="flex min-w-0 flex-col bg-base-100">
         <MobileHeader switcher={switcher} setOpen={setMoreOpen} />
-        <div className="flex-1 pb-20 md:pb-0">{children}</div>
+        <div id="content" tabIndex={-1} className="flex-1 pb-20 outline-none md:pb-0">{children}</div>
         <MobileDock workspaceId={workspace.id} isActive={isActive} setOpen={setMoreOpen} />
         <MoreDrawer workspaceId={workspace.id} open={moreOpen} setOpen={setMoreOpen} />
       </AppShellMain>

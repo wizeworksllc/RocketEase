@@ -18,7 +18,7 @@ function Sparkline({ points }: { points: number[] }) {
 export function InboxStatsRow({ stats }: { stats: InboxStats }) {
   const cards = [
     { label: "Average first response", value: minutesLabel(stats.avgFirstResponseMinutes), note: "Last 7 days" },
-    { label: "Unresolved conversations", value: String(stats.unresolved), note: stats.overdue ? `${stats.overdue} past response target` : "None past response target", warn: stats.overdue > 0 },
+    { label: "Unresolved conversations", value: String(stats.unresolved), note: stats.overdue ? `${stats.overdue} past response target` : "None past response target", warn: stats.overdue > 0, spark: true },
     { label: "Assigned to you", value: String(stats.assignedToMe), note: "Open or snoozed" },
     { label: "Resolved this week", value: String(stats.resolvedThisWeek), note: "Last 7 days" },
   ];
@@ -31,7 +31,9 @@ export function InboxStatsRow({ stats }: { stats: InboxStats }) {
             <div className="mt-1 text-2xl font-bold tracking-tight">{c.value}</div>
             <div className={`mt-1 text-xs ${c.warn ? "text-error" : "text-secondary"}`}>{c.note}</div>
           </div>
-          <Sparkline points={stats.inboundByDay} />
+          {"spark" in c && (
+            <div className="flex shrink-0 flex-col items-end gap-1"><Sparkline points={stats.inboundByDay} /><span className="text-xs text-secondary">New messages, 7 days</span></div>
+          )}
         </div>
       ))}
     </div>

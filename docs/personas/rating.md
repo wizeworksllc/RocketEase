@@ -8,7 +8,7 @@ Every screen in RocketEase, scored on **Design** and **Ease** as the personas op
 them. How and when to score is RULE #6 in [RULEBOOK.md](RULEBOOK.md); this file is
 where the numbers live.
 
-**Scored so far: 0 of 72 screens.** Update that line as rows fill in —
+**Scored so far: 15 of 72 screens.** Update that line as rows fill in —
 it is the denominator, and a rating file that does not show what it has not looked
 at is the same lie as an empty issue list.
 
@@ -74,12 +74,12 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | / | `/` | — | — | | |
 | /agency | `/agency` | — | — | | |
 | /capabilities | `/capabilities` | — | — | | |
-| /login | `/login` | — | — | | |
+| /login | `/login` | 8 | 8 | Links padded to 24px; social buttons same caveat | P01 |
 | /login/2fa | `/login/2fa` | — | — | | |
-| /onboarding | `/onboarding` | — | — | | |
-| /onboarding/goals | `/onboarding/goals` | — | — | | |
-| /onboarding/workspace | `/onboarding/workspace` | — | — | | |
-| /signup | `/signup` | — | — | | |
+| /onboarding | `/onboarding` | 7 | 7 | Connect step drops into the full app shell for account select | P01 |
+| /onboarding/goals | `/onboarding/goals` | 8 | 7 → 8 | Copy no longer promises tailoring; #005 | P01 |
+| /onboarding/workspace | `/onboarding/workspace` | 7 → 8 | 6 → 8 | Agency choice hidden until asked; #005 | P01 |
+| /signup | `/signup` | 8 | 8 | Google button errors on an unlisted local origin (environment); #005 | P01 |
 
 ### Workspace — 35 screens
 
@@ -88,18 +88,18 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | accounts | `/app/[workspaceId]/accounts` | — | — | | |
 | accounts/connect/[provider] | `/app/[workspaceId]/accounts/connect/[provider]` | — | — | | |
 | accounts/select/[connectionId] | `/app/[workspaceId]/accounts/select/[connectionId]` | — | — | | |
-| analytics | `/app/[workspaceId]/analytics` | — | — | | |
+| analytics | `/app/[workspaceId]/analytics` | 3 → 8 | 5 → 8 | With one post, Top posts is mostly empty; no earlier period to compare; #004 | P01 |
 | analytics/listening | `/app/[workspaceId]/analytics/listening` | — | — | | |
 | analytics/recommendations | `/app/[workspaceId]/analytics/recommendations` | — | — | | |
 | approvals | `/app/[workspaceId]/approvals` | — | — | | |
 | brand | `/app/[workspaceId]/brand` | — | — | | |
 | brand/end-card | `/app/[workspaceId]/brand/end-card` | — | — | | |
 | brand/links | `/app/[workspaceId]/brand/links` | — | — | | |
-| calendar | `/app/[workspaceId]/calendar` | — | — | | |
+| calendar | `/app/[workspaceId]/calendar` | 6 → 8 | 6 → 8 | Week shows 6 AM–9 PM by default; earlier posts widen it; #003 | P01 |
 | campaigns | `/app/[workspaceId]/campaigns` | — | — | | |
 | campaigns/[campaignId] | `/app/[workspaceId]/campaigns/[campaignId]` | — | — | | |
 | content | `/app/[workspaceId]/content` | — | — | | |
-| create | `/app/[workspaceId]/create` | — | — | | |
+| create | `/app/[workspaceId]/create` | 7 → 8 | 5 → 8 | "Add to queue (soon)" is a disabled option on screen; #001 | P01 |
 | create/generate | `/app/[workspaceId]/create/generate` | — | — | | |
 | create/make | `/app/[workspaceId]/create/make` | — | — | | |
 | create/make/faces | `/app/[workspaceId]/create/make/faces` | — | — | | |
@@ -111,12 +111,12 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | create/ugc/[ugcId] | `/app/[workspaceId]/create/ugc/[ugcId]` | — | — | | |
 | create/ugc/presenters | `/app/[workspaceId]/create/ugc/presenters` | — | — | | |
 | grid | `/app/[workspaceId]/grid` | — | — | | |
-| home | `/app/[workspaceId]/home` | — | — | | |
-| inbox | `/app/[workspaceId]/inbox` | — | — | | |
-| inbox/[conversationId] | `/app/[workspaceId]/inbox/[conversationId]` | — | — | | |
+| home | `/app/[workspaceId]/home` | 6 → 8 | 6 → 8 | Finished steps still take a full row until all six are done; #008 | P01 |
+| inbox | `/app/[workspaceId]/inbox` | 6 → 8 | 6 → 8 | Seven queue tabs wrap to two rows at 1440; #007 | P01 |
+| inbox/[conversationId] | `/app/[workspaceId]/inbox/[conversationId]` | 7 → 8 | 6 → 8 | Snooze is text-only next to a bordered Resolve; #007 | P01 |
 | notifications | `/app/[workspaceId]/notifications` | — | — | | |
-| posts | `/app/[workspaceId]/posts` | — | — | | |
-| posts/[postId] | `/app/[workspaceId]/posts/[postId]` | — | — | | |
+| posts | `/app/[workspaceId]/posts` | 8 | 8 | Title/text dedupe done; thumbnails only when media exists | P01 |
+| posts/[postId] | `/app/[workspaceId]/posts/[postId]` | 6 → 8 | 6 → 8 | Receipt copy is dense for a first-time owner; #002 | P01 |
 | reports | `/app/[workspaceId]/reports` | — | — | | |
 | reports/[reportId] | `/app/[workspaceId]/reports/[reportId]` | — | — | | |
 | team | `/app/[workspaceId]/team` | — | — | | |
@@ -145,8 +145,8 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 
 | Screen | Key | Design | Ease | Gap to 10 | Persona |
 | --- | --- | --- | --- | --- | --- |
-| Brand › Identity | `/app/[workspaceId]/brand/identity` | — | — | | |
-| Brand › Voice | `/app/[workspaceId]/brand/voice` | — | — | | |
+| Brand › Identity | `/app/[workspaceId]/brand/identity` | 8 | 8 | Fields at page size; banned-word lint proved | P01 |
+| Brand › Voice | `/app/[workspaceId]/brand/voice` | 8 | 8 | Intro repeats the page description | P01 |
 | Brand › Visual identity | `/app/[workspaceId]/brand/visual` | — | — | | |
 | Brand › Messaging | `/app/[workspaceId]/brand/messaging` | — | — | | |
 | Brand › Audiences | `/app/[workspaceId]/brand/audiences` | — | — | | |

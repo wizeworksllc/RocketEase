@@ -10,6 +10,7 @@ import { AutomationQueue } from "./approvals/automation-queue";
 import { OverdueBadge } from "./approvals/due";
 import { STATE, type ApprovalRow, type ApprovalsData, type Nav } from "./approvals/types";
 import { NetMark } from "./net-mark";
+import { initials } from "@/lib/initials";
 
 export type { ApprovalRow, ApprovalsData, Reviewer } from "./approvals/types";
 
@@ -74,7 +75,7 @@ function QueueRow({ r, active, checked, onCheck, onOpen }: { r: ApprovalRow; act
       </button>
       <span className="flex shrink-0 flex-col items-end gap-1.5">
         {r.overdue ? <OverdueBadge /> : <Badge size="sm" variant="soft" color={st.color}>{st.label}</Badge>}
-        {r.assignee ? <span className="flex items-center gap-1 text-xs text-secondary"><Avatar size="xs" color="neutral" alt="" src={r.assignee.image ?? undefined}>{r.assignee.name.slice(0, 2).toUpperCase()}</Avatar>{r.assignee.name.split(" ")[0]}</span> : <span className="text-xs text-secondary">Unassigned</span>}
+        {r.assignee ? <span className="flex items-center gap-1 text-xs text-secondary"><Avatar size="xs" color="neutral" alt="" src={r.assignee.image ?? undefined}>{initials(r.assignee.name)}</Avatar>{r.assignee.name.split(" ")[0]}</span> : <span className="text-xs text-secondary">Unassigned</span>}
       </span>
     </li>
   );
