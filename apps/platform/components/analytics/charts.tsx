@@ -60,6 +60,14 @@ export function niceMax(v: number) {
   return ([1, 2, 2.5, 5, 10].find((m) => m * p >= v) ?? 10) * p;
 }
 
+/** Tick values that never repeat a label: a small top steps in whole numbers (0, 1, 2), not 0.2s. */
+export function axisTicks(max: number, steps = 5) {
+  const step = max / steps;
+  if (Number.isInteger(step)) return Array.from({ length: steps + 1 }, (_, i) => step * i);
+  const whole = [1, 2, 5, 10].find((c) => Math.floor(max / c) <= steps) ?? Math.ceil(step);
+  return Array.from({ length: Math.floor(max / whole) + 1 }, (_, i) => whole * i);
+}
+
 /** Axis text in real pixels, matching text-xs elsewhere. */
 export const AXIS_FONT = 11;
 /** How many x labels fit: one per ~72px. */
@@ -88,7 +96,7 @@ function LineSvg({ points, metric, W, H }: { points: SeriesPoint[]; metric: Disp
   const segments = segmentsOf(days, markers);
   return (
     <svg width={W} height={H} className="absolute inset-0" role="img" aria-label={markers.length ? "Trend by network, split at a metric definition change" : "Trend by network"}>
-      {[0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => (<g key={t}><line x1={padL} x2={W - 4} y1={y(max * t)} y2={y(max * t)} className="stroke-base-300" strokeWidth="1" /><text x={padL - 6} y={y(max * t) + 4} textAnchor="end" className="fill-secondary" fontSize={AXIS_FONT}>{short(max * t)}</text></g>))}
+      {axisTicks(max).map((v) => (<g key={v}><line x1={padL} x2={W - 4} y1={y(v)} y2={y(v)} className="stroke-base-300" strokeWidth="1" /><text x={padL - 6} y={y(v) + 4} textAnchor="end" className="fill-secondary" fontSize={AXIS_FONT}>{short(v)}</text></g>))}
       {days.map((d, i) => (i % step === 0 ? <text key={d} x={x(i)} y={H - 6} textAnchor="middle" className="fill-secondary" fontSize={AXIS_FONT}>{dayLabel(d)}</text> : null))}
       <BreakMarkers markers={markers} xOf={x} height={H} />
       {networks.map((n) => {

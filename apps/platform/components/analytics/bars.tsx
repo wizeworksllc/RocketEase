@@ -1,7 +1,7 @@
 "use client";
 
 import type { SeriesPoint } from "@/lib/analytics/queries";
-import { AXIS_FONT, color, dayLabel, groupByNetwork, labelStep, niceMax, short } from "./charts";
+import { AXIS_FONT, axisTicks, color, dayLabel, groupByNetwork, labelStep, niceMax, short } from "./charts";
 import { useSize } from "./use-size";
 
 /** Stacked bars per day (followers by network), grown to the card's free height. */
@@ -27,7 +27,7 @@ function BarsSvg({ points, W, H }: { points: SeriesPoint[]; W: number; H: number
   const step = labelStep(days.length, W - padL);
   return (
     <svg width={W} height={H} className="absolute inset-0" role="img" aria-label="Followers by network per day">
-      {[0, 0.5, 1].map((t) => (<g key={t}><line x1={padL} x2={W - 4} y1={8 + (1 - t) * plot} y2={8 + (1 - t) * plot} className="stroke-base-300" strokeWidth="1" /><text x={padL - 6} y={8 + (1 - t) * plot + 4} textAnchor="end" className="fill-secondary" fontSize={AXIS_FONT}>{short(max * t)}</text></g>))}
+      {axisTicks(max, 2).map((v) => (<g key={v}><line x1={padL} x2={W - 4} y1={8 + (1 - v / max) * plot} y2={8 + (1 - v / max) * plot} className="stroke-base-300" strokeWidth="1" /><text x={padL - 6} y={8 + (1 - v / max) * plot + 4} textAnchor="end" className="fill-secondary" fontSize={AXIS_FONT}>{short(v)}</text></g>))}
       {days.map((d, i) => {
         let acc = 0;
         return (
