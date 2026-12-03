@@ -4,6 +4,7 @@
  * re-exports this file so "../types" stays the one import for adapters.
  */
 import type { DisclosureInput } from "./disclosure";
+import type { NetworkSound } from "./music";
 import type { InboxItem, InboxPage, ModerationRequest, ModerationResult, ReplyLookup, ReplyRequest, ReplyResult } from "./inbox-types";
 import type { InsightsPage, InsightsRequest } from "./insights-types";
 import type { AdAccountDescriptor, PaidInsightsPage, PaidInsightsRequest, PaidObjects, PromotionRequest, PromotionResult } from "./ads-types";
@@ -72,6 +73,8 @@ export interface ProviderAdapter {
   /** Reconciliation after an ambiguous failure: did the remote object get created? */
   findPublication(cred: Credential, channel: ChannelDescriptor, idempotencyKey: string): Promise<PublishResult | null>;
   publicationStatus(cred: Credential, channel: ChannelDescriptor, remoteId: string): Promise<PublicationStatus>;
+  /** The network's own sound library, searched as this account (NETWORK_MUSIC says which networks have one). No term = trending. */
+  searchSounds?(cred: Credential, channel: ChannelDescriptor, query: { term?: string }): Promise<NetworkSound[]>;
 
   /** Inbox: pull new items since a cursor/time. Optional — channels without it are webhook-only. */
   fetchInbox?(cred: Credential, channel: ChannelDescriptor, opts: { since?: string; cursor?: string }): Promise<InboxPage>;

@@ -21,15 +21,29 @@ export type LibraryMusic = {
   videoVolume: number;
 };
 
-export type MusicChoice = LibraryMusic;
+/** A sound from a network's own library, which that network adds at publish (Instagram Reels). */
+export type NetworkSoundMusic = {
+  kind: "network_sound";
+  network: string;
+  soundId: string;
+  /** Shown in Create only; the network owns the sound and may rename it. */
+  title: string;
+  artist: string | null;
+  durationMs: number | null;
+  musicVolume: number;
+  videoVolume: number;
+};
+
+/** Photos stay photos, and the network picks a song itself (TikTok's auto_add_music). */
+export type NetworkAutoMusic = { kind: "network_auto" };
+
+export type MusicChoice = LibraryMusic | NetworkSoundMusic | NetworkAutoMusic;
 
 const pct = (v: unknown, fallback: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : fallback);
+const str = (v: unknown, max = 300) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
-export function readMusicChoice(settings: Record<string, unknown> | null | undefined): MusicChoice | null {
-  const m = settings?.music;
-  if (!m || typeof m !== "object") return null;
-  const r = m as Record<string, unknown>;
-  if (r.kind !== "library" || typeof r.trackId !== "string" || !r.trackId || typeof r.catalog !== "string") return null;
+function readLibrary(r: Record<string, unknown>): LibraryMusic | null {
+  if (typeof r.trackId !== "string" || !r.trackId || typeof r.catalog !== "string") return null;
   return {
     kind: "library",
     catalog: r.catalog,
@@ -38,6 +52,30 @@ export function readMusicChoice(settings: Record<string, unknown> | null | undef
     musicVolume: pct(r.musicVolume, DEFAULT_MUSIC_VOLUME),
     videoVolume: pct(r.videoVolume, DEFAULT_VIDEO_VOLUME),
   };
+}
+
+function readSound(r: Record<string, unknown>): NetworkSoundMusic | null {
+  const network = str(r.network, 40);
+  const soundId = str(r.soundId, 200);
+  if (!network || !soundId) return null;
+  const durationMs = typeof r.durationMs === "number" && r.durationMs > 0 ? Math.round(r.durationMs) : null;
+  return { kind: "network_sound", network, soundId, title: str(r.title) ?? "Untitled sound", artist: str(r.artist), durationMs, musicVolume: pct(r.musicVolume, DEFAULT_MUSIC_VOLUME), videoVolume: pct(r.videoVolume, DEFAULT_VIDEO_VOLUME) };
+}
+
+export function readMusicChoice(settings: Record<string, unknown> | null | undefined): MusicChoice | null {
+  const m = settings?.music;
+  if (!m || typeof m !== "object") return null;
+  const r = m as Record<string, unknown>;
+  if (r.kind === "library") return readLibrary(r);
+  if (r.kind === "network_sound") return readSound(r);
+  if (r.kind === "network_auto") return { kind: "network_auto" };
+  return null;
+}
+
+/** Only music WE mix into the file; the network kinds never reach the mixer. */
+export function readLibraryMusic(settings: Record<string, unknown> | null | undefined): LibraryMusic | null {
+  const c = readMusicChoice(settings);
+  return c?.kind === "library" ? c : null;
 }
 
 /** Settings with the music set (or removed with null), every other key kept. */

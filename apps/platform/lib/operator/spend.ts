@@ -14,6 +14,8 @@ import { perJobCeiling, perOrgMonthCeiling } from "@/lib/media/ceiling";
 import { musicCatalog } from "@/lib/music";
 import { kindGroup, summarizeSpend, type SpendRow } from "./spend-rules";
 
+const usd = (n: number) => Math.round(n * 1_000_000) / 1_000_000;
+
 const inMonth = (r: { start: Date; end: Date }) => and(gte(mediaJob.createdAt, r.start), lt(mediaJob.createdAt, r.end), isNotNull(mediaJob.vendorCostUsd));
 
 /** Cost per organization and adapter in one month. */
@@ -55,10 +57,28 @@ async function epidemicUsage() {
   };
 }
 
+/**
+ * Songs bought this month (each download is a song we pay for once and reuse,
+ * lib/music/scope.ts) against the mixes made. Cost is null when a download has
+ * no recorded price — unknown, never 0.
+ */
+async function songsUsage(range: { start: Date; end: Date }) {
+  const [bought] = await db
+    .select({ n: count(), priced: count(musicVendorCall.costUsd), cost: sum(musicVendorCall.costUsd) })
+    .from(musicVendorCall)
+    .where(and(eq(musicVendorCall.kind, "download"), gte(musicVendorCall.createdAt, range.start), lt(musicVendorCall.createdAt, range.end)));
+  const [mixes] = await db
+    .select({ n: count() })
+    .from(musicMix)
+    .where(and(eq(musicMix.state, "ready"), gte(musicMix.updatedAt, range.start), lt(musicMix.updatedAt, range.end)));
+  const n = bought?.n ?? 0;
+  return { bought: n, mixes: mixes?.n ?? 0, costUsd: n > (bought?.priced ?? 0) ? null : usd(Number(bought?.cost ?? 0)) };
+}
+
 export async function spendReport(month: string, range: { start: Date; end: Date }) {
   const ceiling = perOrgMonthCeiling();
   const summary = summarizeSpend(await spendRows(range), ceiling);
-  return { month, ceilingUsd: ceiling, perJobCeilingUsd: perJobCeiling(), ...summary, epidemic: await epidemicUsage() };
+  return { month, ceilingUsd: ceiling, perJobCeilingUsd: perJobCeiling(), ...summary, epidemic: await epidemicUsage(), songs: await songsUsage(range) };
 }
 
 /** Mixes finished this month, and the credits charged for them; an unpriced mix writes no usage row. */
@@ -74,8 +94,6 @@ async function musicLine(organizationId: string, range: { start: Date; end: Date
   const n = mixes?.n ?? 0;
   return { mixes: n, credits: n > 0 && !charged?.rows ? null : Number(charged?.credits ?? 0) };
 }
-
-const usd = (n: number) => Math.round(n * 1_000_000) / 1_000_000;
 
 /** One organization's month by kind, plus the music mixes it was charged credits for. */
 export async function organizationSpend(organizationId: string, month: string, range: { start: Date; end: Date }) {

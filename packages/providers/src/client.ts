@@ -9,6 +9,7 @@ export * from "./ads-types";
 export { validateAgainstCapabilities } from "./validate";
 export { PROVIDER_COST_NOTES, estimatePublishCost, isFreeToPublish, type CapWindow, type CostVariant, type CostWindow, type PublishCost } from "./cost";
 export * from "./disclosure";
+export { autoMusicOn, NETWORK_MUSIC, networkVolume, soundsOn, type NetworkMusic, type NetworkMusicSupport, type NetworkSound } from "./music";
 export { CAPABILITY_PATHS, capabilitySupported, extraNotes, reasonFor, type CapabilityPath, type CatalogEntry } from "./capability-paths";
 export { ACTION_TYPES, BUTTON_LABEL, TOPIC_LABEL, TOPIC_TYPES, type ActionType, type GbpPostSettings, type TopicType } from "./google-business/post-fields";
 export { canDraft, draftIssue, DRAFT_SUPPORT, type DraftSupport } from "./drafts";
