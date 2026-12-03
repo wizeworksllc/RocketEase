@@ -36,7 +36,9 @@ function photoSource(req: PublishRequest) {
 
 /** Photos: no duet/stitch fields exist, and the caption is the description. */
 export function photoBody(req: PublishRequest, privacy: string, s: TikTokPostSettings) {
-  const postInfo = { ...photoText(req), privacy_level: privacy, disable_comment: !s.allowComment, ...commercialFields(s), ...aigc(req) };
+  // auto_add_music: TikTok picks a song; DIRECT_POST only, so the draft body never sends it.
+  const music = req.networkMusic?.kind === "auto" ? { auto_add_music: true } : {};
+  const postInfo = { ...photoText(req), privacy_level: privacy, disable_comment: !s.allowComment, ...commercialFields(s), ...aigc(req), ...music };
   return { post_info: postInfo, source_info: photoSource(req), post_mode: "DIRECT_POST", media_type: "PHOTO" };
 }
 

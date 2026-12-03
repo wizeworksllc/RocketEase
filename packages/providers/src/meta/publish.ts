@@ -1,5 +1,6 @@
 import type { ChannelDescriptor, Credential, ProviderConfig, PublishRequest, PublishResult, PublicationStatus } from "../types";
 import { ProviderError } from "../types";
+import { audioParams } from "./audio";
 import { graph, now } from "./graph";
 
 const token = (cred: Credential, ch: ChannelDescriptor) => ch.channelToken ?? cred.accessToken;
@@ -58,7 +59,9 @@ async function createContainer(cfg: ProviderConfig, t: string, igId: string, req
     const mediaType = req.format === "story" ? "STORIES" : "REELS";
     // thumb_offset: the frame (ms) Instagram uses as the Reel's cover. Stories have no cover.
     const cover = mediaType === "REELS" && req.cover ? { thumb_offset: String(Math.max(0, Math.round(req.cover.offsetMs))) } : {};
-    const id = (await graph<{ id: string }>(`/${igId}/media`, cfg, t, { method: "POST", params: { media_type: mediaType, video_url: video.url, caption: req.format === "story" ? undefined : req.text, ...cover, ...ai } })).id;
+    // An Instagram sound rides on Reels only (meta/audio.ts); Stories ignore it.
+    const audio = mediaType === "REELS" ? audioParams(req) : {};
+    const id = (await graph<{ id: string }>(`/${igId}/media`, cfg, t, { method: "POST", params: { media_type: mediaType, video_url: video.url, caption: req.format === "story" ? undefined : req.text, ...cover, ...audio, ...ai } })).id;
     await waitForContainer(cfg, t, id);
     return id;
   }

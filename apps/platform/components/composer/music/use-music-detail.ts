@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { musicDetail, type MusicDetail } from "@/lib/actions/music";
-import type { MusicChoice } from "@/lib/music/choice";
+import type { LibraryMusic } from "@/lib/music/choice";
 
 type Detail = Exclude<MusicDetail, { error: string }>;
 
 /** The chosen track's title and shape, re-read from the catalogue (titles are never trusted from a draft). */
-export function useMusicDetail(workspaceId: string, choice: MusicChoice | null, videoSeconds: number | null) {
+export function useMusicDetail(workspaceId: string, choice: LibraryMusic | null, videoSeconds: number | null) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const trackId = choice?.trackId ?? null;

@@ -186,13 +186,20 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   `cover: "none"` with a reason. Frames are pulled on request (`asset.frames`, media worker), never
   on upload.
 - **Music on posts** (M15, `docs/plans/m15-music.md`): licensed music only, never an upload. The
-  choice is `post_variant.settings.music` (one per post, read through `lib/music/choice.ts`), and the
-  music is MIXED INTO the video (`lib/music/mix*.ts`, media worker) so every network gets the same
-  file — no network API is trusted to add it. One `music_mix` per video+choice fingerprint, so a
-  reschedule reuses it; publish WAITS for the mix (`publish/music-wait.ts`) without spending an
-  attempt. The free Epidemic tier charges credits per preview/download, so previews are cached a day
-  and each track is downloaded once (`lib/music/cache.ts`); work locally with `MUSIC_CATALOG=mock`.
-  Customers pay credits once per mix (`music-track` rate); no rate = nothing charged, and it says so.
+  choice is `post_variant.settings.music` (one per post, read through `lib/music/choice.ts`): our
+  library (`library`), a network's own sound (`network_sound`, Instagram Reels via `audio_configuration`)
+  or "the network picks" (`network_auto`, TikTok photo posts' `auto_add_music`). **`lib/music/plan.ts` is
+  the ONE answer to "what does this music do on this network"** — Create's per-network list, validation
+  and the publish worker all read it. Library music is MIXED INTO the file (`lib/music/mix*.ts`, media
+  worker); a photo post becomes a short beat-timed video first (`slideshow.ts`, 9:16, photos fitted,
+  never cropped) where the channel takes video. Network sounds are searched AS the account
+  (`adapter.searchSounds`, `NETWORK_MUSIC` cites each source) and travel as `PublishRequest.networkMusic`.
+  One `music_mix` per source+choice fingerprint, so a reschedule reuses it; publish WAITS for the mix
+  (`publish/music-wait.ts`) without spending an attempt. **A song has a cost and is bought once**: each
+  download is stored and reused by every customer (`lib/music/scope.ts`; `MUSIC_SHARED_DOWNLOADS=false`
+  if Epidemic ever says no) and its price is recorded (`MUSIC_DOWNLOAD_COST_USD`, unknown = null).
+  Previews are cached a day; work locally with `MUSIC_CATALOG=mock`. Customers pay credits once per
+  mix (`music-track` rate); no rate = nothing charged, and it says so. Network music costs no credits.
 - **Storage**: `lib/storage/` — one API, two drivers chosen by `STORAGE_DRIVER`: `s3.ts` (MinIO locally at :5090, console :5091) and `azure.ts` (Azure Blob in production; Azure has **no** S3-compatible API, so it is a real driver, not a re-pointed endpoint). Browser uploads go straight to storage via presigned PUT; `asset.process` makes renditions and runs the scan hook. Unscanned/expired-rights assets can't publish.
 - **Conversion tracking** (`lib/tracking`, `docs/tracking.md`): GA4 / Shopify / signed webhook sources write `conversion_fact` via `tracking.sync`. Site-reported and ad-reported conversions never double-count — a paid `utm_medium` belongs to the ad platform, everything else to the tracking source; ROAS is paid-medium revenue ÷ spend. `lib/tracking/availability.ts` owns every "why is this unavailable" string; never show a missing conversion metric as 0.
 - **Inbox**: `packages/providers` inbox contract (`fetchInbox`/`reply`/`findReply`/`inboxItemsFromWebhook`, `inbox-types.ts`). Ingestion is `lib/engagement/ingest.ts` (idempotent on channel+remoteId) fed by `inbox.sync` polling (worker tick every 2 min) and `POST /api/webhooks/[provider]` → `webhook_receipt` → `webhook.process`. Outbound replies are `message` rows in `queued` state delivered by `inbox.reply`; an ambiguous provider result is reconciled with `findReply` before any resend (ENG-003). The mock store lives in the worker process, so local "simulate incoming" goes through the webhook receipt path, never a direct in-process call.

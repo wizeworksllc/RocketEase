@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_MUSIC_VOLUME, DEFAULT_VIDEO_VOLUME, formatClock, maxStartMs, readMusicChoice, volumeDb, withMusic } from "./choice";
-import { mixFingerprint } from "./fingerprint";
+import { DEFAULT_MUSIC_VOLUME, DEFAULT_VIDEO_VOLUME, formatClock, maxStartMs, readLibraryMusic, readMusicChoice, volumeDb, withMusic } from "./choice";
+import { mixFingerprint, sourceKey } from "./fingerprint";
 
 const base = { kind: "library", catalog: "epidemic", trackId: "t1", startMs: 1200, musicVolume: 40, videoVolume: 70 };
 
@@ -9,7 +9,7 @@ describe("readMusicChoice", () => {
     expect(readMusicChoice({ music: base })).toEqual(base);
   });
 
-  it("is null for anything that isn't a library choice", () => {
+  it("is null for anything it can't read", () => {
     expect(readMusicChoice({})).toBeNull();
     expect(readMusicChoice(null)).toBeNull();
     expect(readMusicChoice({ music: "x" })).toBeNull();
@@ -20,7 +20,19 @@ describe("readMusicChoice", () => {
   it("clamps volumes and fills defaults rather than trusting the draft", () => {
     const c = readMusicChoice({ music: { ...base, musicVolume: 400, videoVolume: undefined, startMs: -5 } });
     expect(c).toMatchObject({ musicVolume: 100, videoVolume: DEFAULT_VIDEO_VOLUME, startMs: 0 });
-    expect(readMusicChoice({ music: { ...base, musicVolume: "loud" } })?.musicVolume).toBe(DEFAULT_MUSIC_VOLUME);
+    expect(readLibraryMusic({ music: { ...base, musicVolume: "loud" } })?.musicVolume).toBe(DEFAULT_MUSIC_VOLUME);
+  });
+});
+
+describe("network music", () => {
+  it("reads a network sound and keeps only what Create shows", () => {
+    const c = readMusicChoice({ music: { kind: "network_sound", network: "instagram", soundId: "123", title: "  Song ", musicVolume: 60 } });
+    expect(c).toEqual({ kind: "network_sound", network: "instagram", soundId: "123", title: "Song", artist: null, durationMs: null, musicVolume: 60, videoVolume: DEFAULT_VIDEO_VOLUME });
+    expect(readMusicChoice({ music: { kind: "network_sound", network: "instagram" } })).toBeNull();
+  });
+  it("reads the network-picks choice, and the mixer never sees either", () => {
+    expect(readMusicChoice({ music: { kind: "network_auto" } })).toEqual({ kind: "network_auto" });
+    expect(readLibraryMusic({ music: { kind: "network_auto" } })).toBeNull();
   });
 });
 
@@ -51,7 +63,10 @@ describe("maxStartMs", () => {
 
 describe("mixFingerprint", () => {
   it("changes with anything that changes the file, and nothing else", () => {
-    const c = readMusicChoice({ music: base })!;
+    const c = readLibraryMusic({ music: base })!;
+    expect(mixFingerprint({ videoAssetId: "v1" }, c)).toBe(mixFingerprint("v1", c));
+    expect(mixFingerprint({ photoAssetIds: ["a", "b"] }, c)).not.toBe(mixFingerprint({ photoAssetIds: ["b", "a"] }, c));
+    expect(sourceKey({ photoAssetIds: ["a", "b"] })).toBe("photos:a,b");
     expect(mixFingerprint("v1", c)).toBe(mixFingerprint("v1", { ...c }));
     expect(mixFingerprint("v1", c)).not.toBe(mixFingerprint("v2", c));
     expect(mixFingerprint("v1", c)).not.toBe(mixFingerprint("v1", { ...c, startMs: 1300 }));

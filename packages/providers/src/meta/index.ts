@@ -14,6 +14,7 @@ import { fetchInbox, findReply, hideItem, reply } from "./inbox";
 import { fetchInsights } from "./insights";
 import { answerMetaHandshake, metaInboxItemsFromWebhook, parseMetaWebhook, verifyMetaWebhook } from "./webhooks";
 import { parseMetaSignedRequest } from "./signed-request";
+import { searchInstagramSounds } from "./audio";
 import { fetchPaidInsights, fetchPaidObjects, findPromotion, listAdAccounts, promote, setPaidObjectStatus } from "./ads";
 
 const SCOPES = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "pages_manage_metadata", "pages_read_user_content", "pages_manage_engagement", "pages_messaging", "instagram_basic", "instagram_content_publish", "instagram_manage_comments", "instagram_manage_insights", "instagram_manage_messages", "business_management", "read_insights", "ads_read", "ads_management"];
@@ -102,6 +103,7 @@ export function createMetaProvider(cfg: ProviderConfig): ProviderAdapter {
     },
 
     findPublication: (cred, channel, key) => findPublication(cfg, cred, channel, key),
+    searchSounds: async (cred, channel, q) => (channel.kind === "instagram_business" ? searchInstagramSounds(cfg, cred, channel, q.term) : []),
     publicationStatus: (cred, channel, remoteId) => publicationStatus(cfg, cred, channel, remoteId),
 
     fetchInbox: (cred, channel, opts) => fetchInbox(cfg, cred, channel, opts),

@@ -30,5 +30,7 @@ export function usePreview(workspaceId: string) {
   };
 
   const toggle = (trackId: string, key = trackId, fromSec = 0, forSec?: number) => (player.playing === key ? player.stop() : void play(trackId, key, fromSec, forSec));
-  return { playing: player.playing, loading: player.loading, stop: player.stop, toggle, error };
+  /** A URL the network handed us already (Instagram sounds): free to play, nothing to ask for. */
+  const toggleUrl = (key: string, url: string) => (player.playing === key ? player.stop() : void player.play(key, url, 0));
+  return { playing: player.playing, loading: player.loading, stop: player.stop, toggle, toggleUrl, error };
 }
