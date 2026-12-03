@@ -24,7 +24,7 @@ export function PicturePicker({ workspaceId, n, library, value, disabled, onChan
   const busy = uploads.some((u) => u.status === "uploading" || u.status === "processing");
   return (
     <div className="flex flex-col gap-1.5">
-      <div role="radiogroup" aria-label={`Picture for line ${n}`} className="flex gap-2 overflow-x-auto pb-1">
+      <div role="radiogroup" aria-label={`Picture for line ${n}`} className="relative flex gap-2 overflow-x-auto pb-1">
         <label className={`flex h-20 w-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-field border border-dashed border-base-300 text-xs ${disabled ? "opacity-50" : "hover:border-base-content/40"}`}>
           <span aria-hidden="true" className="text-lg">+</span>{busy ? "…" : "Upload"}
           <input type="file" accept="image/*,video/*" className="sr-only" disabled={disabled} onChange={(e) => e.target.files && void uploadFiles(e.target.files)} />

@@ -10,6 +10,7 @@ import { useActionFeedback } from "@/lib/use-action-feedback";
 import { ConfirmDialog } from "../../confirm-dialog";
 import { RuleBuilder, blankDraft, draftFrom, type Draft } from "./builder";
 import { DryRunPanel, RunHistory } from "./runs";
+import { EmptyNote } from "@/components/shared/empty-note";
 
 type Props = { workspaceId: string; data: AutomationsData; canEdit: boolean };
 
@@ -96,6 +97,7 @@ type TableProps = {
 
 function RuleTable({ rules, runs, ...rest }: TableProps) {
   const [openRuns, setOpenRuns] = useState<string | null>(null);
+  if (rules.length === 0) return <EmptyNote>No automations yet. A first one might be: when an Instagram comment contains “refund”, set priority to urgent and notify managers.</EmptyNote>;
   return (
     <table className="w-full text-sm">
       <thead className="text-xs text-secondary">
@@ -119,13 +121,6 @@ function RuleTable({ rules, runs, ...rest }: TableProps) {
             {...rest}
           />
         ))}
-        {rules.length === 0 && (
-          <tr>
-            <td colSpan={6} className="py-8 text-center text-sm text-secondary">
-              No automations yet. A first one might be: when an Instagram comment contains “refund”, set priority to urgent and notify managers.
-            </td>
-          </tr>
-        )}
       </tbody>
     </table>
   );

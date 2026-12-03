@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClasses } from "@wizeworks/silicaui-react/server";
 import { ApprovalPolicies } from "@/components/approval-policies";
 import { SecurityPanel } from "@/components/security-panel";
 import { ApiKeys } from "@/components/settings/api-keys";
@@ -65,12 +66,18 @@ export function SectionBody({ section, label, ctx, data }: Props) {
     case "audit":
       return <AuditLog data={data.audit} timezone={workspace.timezone} />;
     default:
-      return (
-        <p className="mt-3 max-w-140 text-sm leading-relaxed text-secondary">
-          {label} settings arrive with the feature they govern. Changes here will show explicit save and impact feedback, and every change is recorded in the audit log.
-        </p>
-      );
+      return <ElsewhereNote workspaceId={workspace.id} label={label} />;
   }
+}
+
+/** Only "accounts" lands here: its settings live on the Connected accounts page itself. */
+function ElsewhereNote({ workspaceId, label }: { workspaceId: string; label: string }) {
+  return (
+    <div className="mt-3 flex max-w-140 flex-col items-start gap-3">
+      <p className="text-sm leading-relaxed text-secondary">Connect, reconnect and remove {label.toLowerCase()} on their own page.</p>
+      <Link href={workspacePath(workspaceId, "accounts")} className={buttonClasses({ size: "sm", variant: "outline", color: "neutral" })}>Open {label}</Link>
+    </div>
+  );
 }
 
 /** One chip per distinct network among the connected channels. */

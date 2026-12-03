@@ -5,6 +5,7 @@ import { Badge, Button } from "@wizeworks/silicaui-react";
 import { disconnectTrackingSource, rotateWebhookSecret, syncTrackingSourceNow } from "@/lib/actions/settings/tracking-sources";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { ConnectSource, SecretPanel, type NewSecret } from "./tracking-connect";
+import { EmptyNote } from "@/components/shared/empty-note";
 
 export type TrackingSourceRow = {
   id: string;
@@ -55,7 +56,7 @@ export function TrackingSources({ workspaceId, sources, canEdit, enabled }: Trac
           ))}
         </ul>
       )}
-      {live.length === 0 && <p className="mt-3 rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm text-secondary">No conversion source connected. Conversions, revenue, and ROAS are shown as unavailable with the reason, never as zero.</p>}
+      {live.length === 0 && <EmptyNote className="mt-3">No conversion source connected. Conversions, revenue, and ROAS are shown as unavailable with the reason, never as zero.</EmptyNote>}
 
       {secret && <SecretPanel secret={secret} onDismiss={() => setSecret(null)} />}
       {canEdit ? <ConnectSource workspaceId={workspaceId} enabled={enabled} onSecret={setSecret} /> : <p className="mt-3 text-xs text-secondary">Only owners and admins can connect conversion sources.</p>}

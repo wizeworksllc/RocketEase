@@ -9,6 +9,7 @@ import { useActionFeedback } from "@/lib/use-action-feedback";
 import { workspacePath } from "@/lib/nav";
 import { ConfirmDialog } from "../../confirm-dialog";
 import { blankDraft, draftFrom, RuleForm, type Draft } from "./form";
+import { EmptyNote } from "@/components/shared/empty-note";
 
 type Props = { workspaceId: string; timezone: string; data: RecyclingData; canEdit: boolean; canChangeSettings: boolean };
 
@@ -78,7 +79,7 @@ type ListProps = { workspaceId: string; rules: RecycleRuleRow[]; runs: RecycleRu
 
 function RuleList({ workspaceId, rules, runs, canEdit, pending, onEdit, onEnable, onDelete, onRun }: ListProps) {
   const [open, setOpen] = useState<string | null>(null);
-  if (rules.length === 0) return <p className="text-sm text-secondary">No recycling rules yet. A first one might be: every 45 days at 09:00, reuse anything tagged &ldquo;evergreen&rdquo;, at most 3 times each.</p>;
+  if (rules.length === 0) return <EmptyNote>No recycling rules yet. A first one might be: every 45 days at 09:00, reuse anything tagged &ldquo;evergreen&rdquo;, at most 3 times each.</EmptyNote>;
   return (
     <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300">
       {rules.map((r) => (

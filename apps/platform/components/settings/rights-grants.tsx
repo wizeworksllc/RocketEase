@@ -6,6 +6,7 @@ import { revokeGrant } from "@/lib/actions/settings/rights";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { ConfirmDialog } from "../confirm-dialog";
 import { GrantForm, type GrantDraft } from "./rights-grant-form";
+import { EmptyNote } from "@/components/shared/empty-note";
 
 export type GrantRow = {
   id: string; kind: GrantDraft["kind"]; kindLabel: string; scope: GrantDraft["scope"]; scopeLabel: string;
@@ -34,10 +35,10 @@ export function RightsGrants({ workspaceId, grants, channels, canEdit }: RightsG
         {canEdit && !draft && <Button size="sm" color="primary" onClick={() => setDraft(blank())}>Record authorisation</Button>}
       </div>
       <p className="mt-1 max-w-160 text-sm leading-relaxed text-secondary">
-        Every licence has a clock. Organic clearance rarely includes paid use, and Spark codes expire on their own schedule — so each authorisation carries its own scope and dates. Publishing and promoting are blocked when a clock ends before the post goes out or the flight finishes. Media-level rights stay on the asset itself, in Content.
+        Every licence has a clock. Organic clearance rarely includes paid use, and Spark codes expire on their own schedule — so each authorisation carries its own scope and dates. Publishing and promoting are blocked when a clock ends before the post goes out or the flight finishes. Media-level rights stay on the file itself, in Media.
       </p>
       {draft && <GrantForm workspaceId={workspaceId} draft={draft} channels={channels} onChange={setDraft} onDone={() => setDraft(null)} />}
-      {live.length === 0 && !draft && <p className="mt-3 rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm text-secondary">No authorisations recorded. Add one when a creator licences content, a Spark code arrives, or a partnership ad is approved.</p>}
+      {live.length === 0 && !draft && <EmptyNote className="mt-3">No authorisations recorded. Add one when a creator licences content, a Spark code arrives, or a partnership ad is approved.</EmptyNote>}
       {live.length > 0 && (
         <ul className="mt-3 divide-y divide-base-300 rounded-box border border-base-300">
           {live.map((g) => (

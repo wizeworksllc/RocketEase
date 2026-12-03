@@ -57,7 +57,7 @@ function Slot({ workspaceId, role, current, canEdit }: { workspaceId: string; ro
 /** One slot per logo variant, so "which file do I use for a square avatar" has an answer. */
 export function LogosPanel({ workspaceId, logos, canEdit }: Props) {
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="brand-logos-h">
+    <section className="mt-4 flex flex-col gap-3" aria-labelledby="brand-logos-h">
       <div>
         <h3 id="brand-logos-h" className="text-base font-semibold">Logos</h3>
         <p className="mt-1 text-sm leading-relaxed text-secondary">PNG, JPG, WebP or SVG, under 512 KB each. Generated images never draw a logo — it is placed afterwards from the real file.</p>

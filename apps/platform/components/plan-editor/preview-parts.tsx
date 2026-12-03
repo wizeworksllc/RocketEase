@@ -54,10 +54,10 @@ export function AcceptSection({ state, data }: { state: PlanEditorState; data: E
   const statuses = data.statuses.filter((s) => s.placement === state.placement);
   return (
     <section className="rounded-box border border-base-300 bg-base-100 p-4">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div>
+      <div className="mb-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h2 className="text-sm font-semibold">{heading(acceptance?.state)}</h2>
-          <p className="text-xs text-secondary">Accepting flattens this placement into files and re-runs preflight. Nothing publishes from an unaccepted plan.</p>
+          <p className="text-xs text-secondary">Accepting makes the final files for this size and checks them again. Nothing is published until you accept.</p>
         </div>
         <div className="flex shrink-0 gap-2">
           <Button size="sm" color="primary" onClick={() => void state.accept(state.placement)} disabled={state.busy}>

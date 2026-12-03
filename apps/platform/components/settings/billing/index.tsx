@@ -31,7 +31,7 @@ export function BillingSettings({ workspaceId, timezone, data }: Props) {
       {data.licence && <LicenceCard data={data} licence={data.licence} />}
       {data.install && <InstallCard install={data.install} />}
       {!data.configured && !data.licence && (
-        <Alert color="info">
+        <Alert color="info" variant="soft">
           <AlertContent>
             <p className="font-semibold">Billing isn&apos;t configured.</p>
             <p className="mt-1 text-sm">

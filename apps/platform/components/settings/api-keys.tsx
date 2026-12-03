@@ -8,6 +8,7 @@ import { scopeLabel } from "@/lib/api/scopes";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { ConfirmDialog } from "../confirm-dialog";
 import { CreateKey } from "./api/create-key";
+import { EmptyNote } from "@/components/shared/empty-note";
 
 /** Settings → API keys. Keys act inside this workspace only, as the person who made them. */
 export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiKeysData }) {
@@ -38,6 +39,7 @@ export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiK
           </Alert>
         )}
 
+        {data.keys.length === 0 ? <EmptyNote className="mt-4">No API keys yet.</EmptyNote> : (
         <table className="mt-4 w-full text-sm">
           <thead className="text-xs text-secondary">
             <tr><th className="pb-2 text-left font-medium">Name</th><th className="pb-2 text-left font-medium">Key</th><th className="pb-2 text-left font-medium">Scopes</th><th className="pb-2 text-left font-medium">Created</th><th className="pb-2 text-left font-medium">Last used</th><th /></tr>
@@ -63,9 +65,9 @@ export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiK
                 </td>
               </tr>
             ))}
-            {data.keys.length === 0 && <tr><td colSpan={6} className="py-6 text-center text-xs text-secondary">No API keys yet.</td></tr>}
           </tbody>
         </table>
+        )}
 
         {data.canManage ? <CreateKey workspaceId={workspaceId} offered={data.offered} onMinted={setMinted} /> : <p className="mt-3 text-xs text-secondary">Only owners and admins can create or revoke API keys.</p>}
       </section>

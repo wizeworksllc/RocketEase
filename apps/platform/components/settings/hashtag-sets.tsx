@@ -6,6 +6,7 @@ import { deleteHashtagSet, saveHashtagSet, type HashtagSetRow } from "@/lib/acti
 import { normalizeTags, renderTags } from "@/lib/hashtags";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { ConfirmDialog } from "../confirm-dialog";
+import { EmptyNote } from "@/components/shared/empty-note";
 
 type Props = { workspaceId: string; sets: HashtagSetRow[]; networks: { key: string; label: string }[]; canEdit: boolean };
 type Draft = { id?: string; name: string; tags: string; channelKinds: string[] };
@@ -71,7 +72,7 @@ function SetForm({ draft, networks, pending, onChange, onSave, onCancel }: { dra
 }
 
 function SetTable({ sets, canEdit, pending, onEdit, onDelete }: { sets: HashtagSetRow[]; canEdit: boolean; pending: boolean; onEdit: (s: HashtagSetRow) => void; onDelete: (s: HashtagSetRow) => void }) {
-  if (sets.length === 0) return <p className="text-sm text-secondary">No hashtag sets yet. A first one might be the five tags you put on every post.</p>;
+  if (sets.length === 0) return <EmptyNote>No hashtag sets yet. A first one might be the five tags you put on every post.</EmptyNote>;
   return (
     <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300">
       {sets.map((s) => (

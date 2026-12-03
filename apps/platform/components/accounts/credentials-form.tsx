@@ -49,7 +49,7 @@ export function CredentialsConnectForm({ workspaceId, provider, network, display
       </div>
       {form.help && (
         <p className="mt-4 text-sm">
-          <a href={form.help.href} target="_blank" rel="noreferrer" className="underline underline-offset-2">{form.help.label}</a>
+          <a href={form.help.href} target="_blank" rel="noreferrer" className="inline-block py-1 underline underline-offset-2">{form.help.label}</a>
           <span className="text-secondary"> (opens {displayName})</span>
         </p>
       )}
