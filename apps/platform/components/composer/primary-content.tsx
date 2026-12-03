@@ -105,8 +105,8 @@ function SharedFields({ s, workspaceId, onPickMedia }: { s: ComposerState; works
         <Textarea id="post-text" value={s.text} onChange={(e) => s.setText(e.target.value)} rows={8} placeholder="What do you want to say?" className="w-full resize-y border-0 bg-transparent px-4 py-3 text-base leading-relaxed focus:outline-none" />
         <div className="flex items-center justify-between border-t border-base-300 px-3 py-2 text-xs text-secondary">
           <div className="flex items-center gap-2">
-            <Hint text="Add media"><button type="button" className="rounded p-1 hover:bg-base-200" onClick={onPickMedia} aria-label="Add media"><ImageIcon size={16} /></button></Hint>
-            <Hint text="Insert hashtag"><button type="button" className="rounded p-1 hover:bg-base-200" onClick={() => s.setText((t) => (t.endsWith(" ") || t === "" ? t + "#" : t + " #"))} aria-label="Insert hashtag">#</button></Hint>
+            <Hint text="Add media"><button type="button" className="grid size-8 place-items-center rounded hover:bg-base-200" onClick={onPickMedia} aria-label="Add media"><ImageIcon size={16} /></button></Hint>
+            <Hint text="Insert hashtag"><button type="button" className="grid size-8 place-items-center rounded text-sm hover:bg-base-200" onClick={() => s.setText((t) => (t.endsWith(" ") || t === "" ? t + "#" : t + " #"))} aria-label="Insert hashtag">#</button></Hint>
             <HashtagSets
               workspaceId={workspaceId}
               channels={s.selectedChannels.map((c) => ({ id: c.id, name: c.name, hashtagsMax: c.hashtagsMax }))}

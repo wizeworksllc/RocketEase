@@ -28,7 +28,7 @@ export function ConnectStep({ workspaceId, providers, channels, nextHref }: { wo
       </ul>
       <div className="mt-6 flex flex-col items-center gap-2">
         <Link href={nextHref} className={`${buttonClasses({ color: "primary", size: "lg" })} w-full`}>{channels.length ? `Continue with ${channels.length} account${channels.length > 1 ? "s" : ""}` : "Continue"}</Link>
-        {channels.length === 0 && <Link href={nextHref} className="text-sm text-secondary hover:underline">Skip for now</Link>}
+        {channels.length === 0 && <Link href={nextHref} className={buttonClasses({ variant: "ghost", color: "neutral" })}>Skip for now</Link>}
       </div>
     </div>
   );

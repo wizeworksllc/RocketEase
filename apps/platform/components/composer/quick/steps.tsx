@@ -38,7 +38,7 @@ export function ChannelStep({ s, channels, workspaceId }: { s: ComposerState; ch
           );
         })}
       </ul>
-      <Link href={workspacePath(workspaceId, "accounts")} className="text-xs font-medium text-secondary hover:underline">+ Connect another account</Link>
+      <Link href={workspacePath(workspaceId, "accounts")} className="inline-block self-start py-2 text-sm font-medium text-secondary hover:underline">+ Connect another account</Link>
     </Section>
   );
 }

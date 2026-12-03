@@ -86,7 +86,7 @@ function UtmSection({ s }: { s: ComposerState }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="p-4">
-      <button type="button" className="flex w-full items-center justify-between text-sm font-semibold" onClick={() => setOpen((v) => !v)} aria-expanded={open}>UTM tracking <span className="font-normal text-secondary">(optional)</span> <span className="text-secondary">{open ? "▴" : "▾"}</span></button>
+      <button type="button" className="-my-2 flex w-full items-center justify-between py-2 text-sm font-semibold" onClick={() => setOpen((v) => !v)} aria-expanded={open}>UTM tracking <span className="font-normal text-secondary">(optional)</span> <span className="text-secondary">{open ? "▴" : "▾"}</span></button>
       {open && (
         <div className="mt-3 flex flex-col gap-2">
           {(["source", "medium", "campaign"] as const).map((k) => (<Input key={k} size="sm" placeholder={`utm_${k}`} value={s.utm[k]} onChange={(e) => s.setUtm({ ...s.utm, [k]: e.target.value })} aria-label={`utm_${k}`} />))}

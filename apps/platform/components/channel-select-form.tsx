@@ -75,9 +75,10 @@ export function ChannelSelectForm({ workspaceId, connectionId, channels, error, 
                       </Badge>
                     ))
                   ) : (
-                    <Badge size="sm" variant="soft" color="warning">
-                      Read-only{c.reason ? ` · ${c.reason}` : ""}
-                    </Badge>
+                    <>
+                      <Badge size="sm" variant="soft" color="warning">Read-only</Badge>
+                      {c.reason && <span className="w-full text-sm text-secondary">{c.reason}</span>}
+                    </>
                   )}
                   {c.inbox && <Badge size="sm" variant="outline" color="neutral">inbox</Badge>}
                 </span>

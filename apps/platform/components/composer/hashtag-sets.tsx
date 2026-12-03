@@ -7,6 +7,7 @@ import { listHashtagSets, noteHashtagSetUsed, type HashtagSetRow } from "@/lib/a
 import { hashtagLimits, insertTags, limitWarning, renderTags, type HashtagChannel } from "@/lib/hashtags";
 import { workspacePath } from "@/lib/nav";
 import { WarningIcon } from "@rocketease/ui/icons";
+import { SaveTagsAsSet } from "./hashtag-save";
 
 type Target = "text" | "firstComment";
 
@@ -27,10 +28,10 @@ export function HashtagSets({ workspaceId, channels, text, firstComment, firstCo
   const [target, setTarget] = useState<Target>("text");
   const [error, setError] = useState<string | null>(null);
 
+  const load = () => listHashtagSets(workspaceId).then(setSets).catch(() => setError("Could not load hashtag sets."));
   const change = (o: boolean) => {
     setOpen(o);
-    if (!o || sets) return;
-    listHashtagSets(workspaceId).then(setSets).catch(() => setError("Could not load hashtag sets."));
+    if (o && !sets) void load();
   };
 
   const current = target === "text" ? text : firstComment;
@@ -44,16 +45,16 @@ export function HashtagSets({ workspaceId, channels, text, firstComment, firstCo
   return (
     <Popover open={open} onOpenChange={change}>
       <PopoverTrigger>
-        <Button size="xs" variant="ghost" color="neutral" aria-label="Insert hashtag set"># Sets</Button>
+        <Button size="sm" variant="ghost" color="neutral" aria-label="Insert hashtag set"># Sets</Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-100 p-3">
+      <PopoverContent align="start" className="w-88 p-3 sm:w-100">
         <PopoverTitle className="text-sm font-semibold">Insert a hashtag set</PopoverTitle>
         {firstCommentAvailable && <TargetPicker target={target} setTarget={setTarget} />}
         {error && <p className="mt-2 text-sm text-error">{error}</p>}
         {!error && sets === null && <p className="mt-2 text-sm text-secondary">Loading…</p>}
         {sets?.length === 0 && (
           <p className="mt-2 text-sm text-secondary">
-            No sets yet. Create one in <Link href={workspacePath(workspaceId, "settings/hashtags")} className="font-medium underline underline-offset-2">Settings → Hashtag sets</Link>.
+            No sets yet. Save the hashtags below, or manage sets in <Link href={workspacePath(workspaceId, "settings/hashtags")} className="font-medium underline underline-offset-2">Settings › Hashtag sets</Link>.
           </p>
         )}
         {sets && sets.length > 0 && (
@@ -61,6 +62,7 @@ export function HashtagSets({ workspaceId, channels, text, firstComment, firstCo
             {sets.map((s) => (<SetRow key={s.id} set={s} channels={channels} current={current} onUse={() => apply(s)} />))}
           </ul>
         )}
+        {sets && <SaveTagsAsSet workspaceId={workspaceId} text={current} saved={sets.map((x) => x.tags)} onSaved={() => void load()} />}
       </PopoverContent>
     </Popover>
   );
@@ -86,7 +88,7 @@ function SetRow({ set, channels, current, onUse }: { set: HashtagSetRow; channel
         <span className="block truncate text-xs text-secondary">{renderTags(set.tags)}</span>
         {warning && <span className="mt-1 block text-xs text-warning"><WarningIcon size={12} className="mr-1 inline" />{warning}</span>}
       </span>
-      <Button size="xs" variant="outline" color="neutral" onClick={onUse}>Insert</Button>
+      <Button size="sm" variant="outline" color="neutral" onClick={onUse}>Insert</Button>
     </li>
   );
 }

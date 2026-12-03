@@ -25,7 +25,7 @@ export function RecommendationsScreen({ data }: { data: RecommendationsScreenDat
   return (
     <div className="mx-auto flex w-full max-w-360 flex-col gap-4 px-4 py-5 lg:px-8">
       <nav className="text-sm text-secondary" aria-label="Breadcrumb">
-        <Link href={workspacePath(workspaceId, "analytics")} className="hover:underline">Analytics</Link> <span className="mx-1">›</span> <span className="text-base-content">Recommendations</span>
+        <Link href={workspacePath(workspaceId, "analytics")} className="inline-block py-1 hover:underline">Analytics</Link> <span className="mx-1">›</span> <span className="text-base-content">Recommendations</span>
       </nav>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>

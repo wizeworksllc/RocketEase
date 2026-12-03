@@ -35,8 +35,11 @@ const LABEL = { now: "Publish now", draft: "Save as draft", review: "Request app
 /** "YYYY-MM-DDTHH:mm" already in the workspace zone → "Sat, Dec 5, 6:00 AM". */
 const localLabel = (v: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(`${v}:00Z`));
 
+/** A draft is still being created; only a scheduled or sent post is being edited. */
+const composerTitle = (item: ComposerItem) => (item.saved && item.status !== "draft" ? "Edit post" : "Create post");
+
 function Heading({ item, timezone }: { item: ComposerItem; timezone: string }) {
-  const title = item.saved ? "Edit post" : "Create post";
+  const title = composerTitle(item);
   const note = item.status === "scheduled" && item.scheduledAtLocal
     ? `Scheduled for ${localLabel(item.scheduledAtLocal)} (${tzLabel(timezone)}). Change anything, then press Update schedule.`
     : "Build, customize, and publish content across your social channels.";
@@ -52,7 +55,7 @@ export function Composer(props: ComposerProps) {
 
   return (
     <div className="mx-auto w-full max-w-360 px-6 py-5 lg:px-8">
-      <nav className="text-sm text-secondary" aria-label="Breadcrumb"><Link href={workspacePath(workspaceId, "posts")} className="hover:underline">Posts</Link> <span className="mx-1">›</span> <span className="text-base-content">{item.saved ? "Edit post" : "Create post"}</span></nav>
+      <nav className="text-sm text-secondary" aria-label="Breadcrumb"><Link href={workspacePath(workspaceId, "posts")} className="inline-block py-1 hover:underline">Posts</Link> <span className="mx-1">›</span> <span className="text-base-content">{composerTitle(item)}</span></nav>
       <div className="mt-2 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <Heading item={item} timezone={timezone} />
         <div className="flex flex-wrap items-center gap-2">

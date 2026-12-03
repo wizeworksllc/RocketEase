@@ -16,8 +16,8 @@ export function ListeningScreen({ data }: { data: ListeningScreenData }) {
   return (
     <div className="mx-auto flex w-full max-w-360 flex-col gap-4 px-4 py-5 lg:px-8">
       <nav className="text-sm text-secondary" aria-label="Breadcrumb">
-        <Link href={workspacePath(data.workspaceId, "analytics")} className="hover:underline">Analytics</Link> <span className="mx-1">›</span>
-        {data.view === "ads" ? (<><Link href={base} className="hover:underline">Listening</Link> <span className="mx-1">›</span> <span className="text-base-content">Ad library</span></>) : <span className="text-base-content">Listening</span>}
+        <Link href={workspacePath(data.workspaceId, "analytics")} className="inline-block py-1 hover:underline">Analytics</Link> <span className="mx-1">›</span>
+        {data.view === "ads" ? (<><Link href={base} className="inline-block py-1 hover:underline">Listening</Link> <span className="mx-1">›</span> <span className="text-base-content">Ad library</span></>) : <span className="text-base-content">Listening</span>}
       </nav>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>

@@ -23,16 +23,16 @@ export function InboxStatsRow({ stats }: { stats: InboxStats }) {
     { label: "Resolved this week", value: String(stats.resolvedThisWeek), note: "Last 7 days" },
   ];
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       {cards.map((c) => (
-        <div key={c.label} className="flex items-center justify-between gap-3 rounded-box border border-base-300 p-4">
+        <div key={c.label} className="flex min-w-0 items-center justify-between gap-3 rounded-box border border-base-300 p-3 sm:p-4">
           <div className="min-w-0">
             <div className="text-sm text-secondary">{c.label}</div>
             <div className="mt-1 text-2xl font-bold tracking-tight">{c.value}</div>
             <div className={`mt-1 text-xs ${c.warn ? "text-error" : "text-secondary"}`}>{c.note}</div>
           </div>
           {"spark" in c && (
-            <div className="flex shrink-0 flex-col items-end gap-1"><Sparkline points={stats.inboundByDay} /><span className="text-xs text-secondary">New messages, 7 days</span></div>
+            <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex"><Sparkline points={stats.inboundByDay} /><span className="text-xs text-secondary">New messages, 7 days</span></div>
           )}
         </div>
       ))}

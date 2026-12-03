@@ -9,6 +9,7 @@ import { workspacePath } from "@/lib/nav";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { NetMark } from "../net-mark";
 import { StepIntro } from "./frame";
+import { buttonClasses } from "@wizeworks/silicaui-react/server";
 
 type Channel = { id: string; name: string; network: string };
 
@@ -46,7 +47,7 @@ export function FirstPostStep({ workspaceId, channels, doneHref }: { workspaceId
       </div>
       <div className="mt-6 flex flex-col items-center gap-2">
         <Button color="primary" size="lg" block loading={pending} disabled={!text.trim()} onClick={start}>Continue in Create</Button>
-        <Link href={doneHref} className="text-sm text-secondary hover:underline">Skip for now</Link>
+        <Link href={doneHref} className={buttonClasses({ variant: "ghost", color: "neutral" })}>Skip for now</Link>
       </div>
     </div>
   );

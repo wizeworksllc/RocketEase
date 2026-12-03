@@ -7,6 +7,7 @@ import { workspacePath } from "@/lib/nav";
 import { ExpandButton, PlayBadge, useMediaLightbox } from "../shared/media-lightbox";
 import { lightboxMedia, type ComposerAsset } from "./types";
 import { filesFromPaste, useMediaUpload } from "./use-media-upload";
+import { buttonClasses } from "@wizeworks/silicaui-react/server";
 
 type Props = { assets: ComposerAsset[]; selected: string[]; onChange: (ids: string[]) => void; onClose: () => void; workspaceId: string };
 
@@ -78,8 +79,8 @@ export function MediaPicker({ assets, selected, onChange, onClose, workspaceId }
             <Button variant="outline" color="neutral" size="sm" onClick={() => fileInput.current?.click()}>
               Upload
             </Button>
-            <Link href={workspacePath(workspaceId, "content")} target="_blank" rel="noopener" className="text-sm font-medium hover:underline">
-              Media ↗
+            <Link href={workspacePath(workspaceId, "content")} target="_blank" rel="noopener" className={buttonClasses({ variant: "ghost", color: "neutral", size: "sm" })}>
+              Open Media ↗
             </Link>
           </div>
         </div>

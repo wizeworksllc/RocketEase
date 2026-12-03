@@ -6,6 +6,7 @@ import { Avatar, Badge, Button, Checkbox } from "@wizeworks/silicaui-react";
 import { bulkDecide } from "@/lib/actions/approvals";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { ApprovalDetail } from "./approvals/detail";
+import { ApprovalsEmpty } from "./approvals/empty";
 import { AutomationQueue } from "./approvals/automation-queue";
 import { OverdueBadge } from "./approvals/due";
 import { STATE, type ApprovalRow, type ApprovalsData, type Nav } from "./approvals/types";
@@ -23,12 +24,14 @@ export function ApprovalsScreen({ data }: { data: ApprovalsData }) {
   // Overdue = still waiting for a decision and past its due time (lib/approvals/rules.ts).
   const tabs = [["all", "All", data.counts.all], ["pending", "Needs review", data.counts.pending], ["overdue", "Overdue", data.counts.overdue], ["changes", "Changes requested", data.counts.changes], ["approved", "Approved", data.counts.approved], ["scheduled", "Scheduled", data.counts.scheduled]] as const;
 
+  const never = data.counts.all === 0 && !data.filters.assignee && !data.filters.channel && data.automations.length === 0;
   return (
     <div className="mx-auto w-full max-w-360 px-6 py-5 lg:px-8">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div><h1 className="app-title">Approvals</h1><p className="mt-1 text-base text-secondary">Review, approve, and manage content across your team and clients.</p></div>
-        <select className="select select-sm w-auto" value={data.filters.sort} onChange={(e) => nav({ sort: e.target.value })} aria-label="Sort"><option value="due">Sort: Due date (soonest)</option><option value="newest">Sort: Newest</option></select>
+        {!never && <select className="select w-auto" value={data.filters.sort} onChange={(e) => nav({ sort: e.target.value })} aria-label="Sort"><option value="due">Sort: Due date (soonest)</option><option value="newest">Sort: Newest</option></select>}
       </div>
+      {never ? <ApprovalsEmpty workspaceId={data.workspaceId} /> : <>
       <div className="mt-5 flex flex-wrap items-end gap-3 rounded-box border border-base-300 p-3">
         <label className="flex flex-col text-xs text-secondary">Assignee<select className="select select-sm mt-1 w-45" value={data.filters.assignee} onChange={(e) => nav({ assignee: e.target.value || null })}><option value="">All reviewers</option>{data.reviewers.map((r) => (<option key={r.userId} value={r.userId}>{r.name}</option>))}</select></label>
         <label className="flex flex-col text-xs text-secondary">Channel<select className="select select-sm mt-1 w-45" value={data.filters.channel} onChange={(e) => nav({ channel: e.target.value || null })}><option value="">All channels</option>{data.channels.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}</select></label>
@@ -56,6 +59,7 @@ export function ApprovalsScreen({ data }: { data: ApprovalsData }) {
           {data.detail ? <ApprovalDetail d={data.detail} data={data} /> : <div className="p-8 text-center text-sm text-secondary">Select a request to review it.</div>}
         </section>
       </div>
+      </>}
     </div>
   );
 }

@@ -42,7 +42,7 @@ export function InboxScreen({ data }: { data: InboxScreenData }) {
       </div>
       <div className={d ? "hidden lg:block" : ""}><InboxStatsRow stats={data.stats} /></div>
       <InboxDevTools workspaceId={data.workspaceId} channels={data.devChannels} threadRemoteId={threadRemote} preferredChannelId={d?.channel.id} />
-      <div className="grid min-h-150 gap-4 lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)_18rem]">
+      <div className="grid min-h-150 grid-cols-1 gap-4 lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)_18rem]">
         <div className={`min-h-0 ${d ? "hidden lg:block" : ""}`}><InboxQueue data={data} nav={nav} /></div>
         {d ? (
           <>

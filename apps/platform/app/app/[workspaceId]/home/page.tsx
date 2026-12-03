@@ -72,19 +72,19 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
 
       {!allDone && <Checklist steps={checklist.steps} />}
 
-      <div className="mt-5 grid gap-4 md:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card title="Connected accounts" href={workspacePath(workspaceId, "accounts")} linkLabel="Manage">
           {channels.length === 0 ? (
             <Empty title="You haven't connected any accounts yet" body="Connect your social accounts to start publishing and managing your content in one place." cta="Connect accounts" href={workspacePath(workspaceId, "accounts")} />
           ) : (
-            <ul className="flex flex-col gap-2">{channels.map((c) => (<li key={c.id} className="flex items-center gap-2 text-sm"><NetMark network={c.network} size={16} /><span className="min-w-0 flex-1 truncate font-medium">{c.name}</span><ChannelState status={c.status} /></li>))}</ul>
+            <ul className="flex flex-col gap-0.5">{channels.map((c) => (<li key={c.id} className="flex items-center gap-2 text-sm"><NetMark network={c.network} size={16} /><span className="min-w-0 flex-1 truncate font-medium">{c.name}</span><ChannelState status={c.status} /></li>))}</ul>
           )}
         </Card>
         <Card title="Content calendar" href={workspacePath(workspaceId, "calendar")} linkLabel="View calendar">
           {upcoming.length === 0 ? (
             <Empty title="Your calendar is empty" body="Plan and schedule your content across all your connected platforms." cta={hasPosts ? "Create post" : "Create your first post"} href={workspacePath(workspaceId, "create")} />
           ) : (
-            <ul className="flex flex-col gap-2">{upcoming.map(({ v, item, ch }) => (<li key={v.id}><Link href={workspacePath(workspaceId, `posts/${item.id}`)} className="flex items-center gap-2 text-sm hover:underline"><NetMark network={ch.network} size={14} /><span className="min-w-0 flex-1 truncate">{item.title}</span><span className="text-xs text-secondary">{v.scheduledAt ? formatInZone(v.scheduledAt, tz, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></Link></li>))}</ul>
+            <ul className="flex flex-col gap-0.5">{upcoming.map(({ v, item, ch }) => (<li key={v.id}><Link href={workspacePath(workspaceId, `posts/${item.id}`)} className="flex items-center gap-2 py-1.5 text-sm hover:underline"><NetMark network={ch.network} size={14} /><span className="min-w-0 flex-1 truncate">{item.title}</span><span className="text-xs text-secondary">{v.scheduledAt ? formatInZone(v.scheduledAt, tz, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></Link></li>))}</ul>
           )}
         </Card>
         <Card title="Inbox" href={workspacePath(workspaceId, "inbox")} linkLabel="Open">
@@ -93,7 +93,7 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
           ) : (
             <>
               <p className="mb-2 text-xs text-secondary">{convs.unresolved} unresolved · {convs.unread} unread · {convs.assignedToMe} assigned to you</p>
-              <ul className="flex flex-col gap-2">{convs.recent.map((c) => (<li key={c.id}><Link href={workspacePath(workspaceId, `inbox/${c.id}`)} className="flex items-center gap-2 text-sm hover:underline"><NetMark network={c.network} size={14} /><span className={`shrink-0 ${c.unread ? "font-semibold" : ""}`}>{c.name}</span><span className="min-w-0 flex-1 truncate text-secondary">{c.preview}</span><span className="text-xs text-secondary">{c.lastAt}</span></Link></li>))}</ul>
+              <ul className="flex flex-col gap-0.5">{convs.recent.map((c) => (<li key={c.id}><Link href={workspacePath(workspaceId, `inbox/${c.id}`)} className="flex items-center gap-2 py-1.5 text-sm hover:underline"><NetMark network={c.network} size={14} /><span className={`shrink-0 ${c.unread ? "font-semibold" : ""}`}>{c.name}</span><span className="min-w-0 flex-1 truncate text-secondary">{c.preview}</span><span className="text-xs text-secondary">{c.lastAt}</span></Link></li>))}</ul>
             </>
           )}
         </Card>

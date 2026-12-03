@@ -27,7 +27,7 @@ export function HeaderCard({ data }: { data: EditorData }) {
           ) : (
             <span className="flex h-18 w-18 items-center justify-center rounded-full bg-base-content text-2xl font-bold text-base-100" aria-hidden="true">{name.trim().charAt(0).toUpperCase() || "•"}</span>
           )}
-          <select className="select select-xs w-full" value={page.avatar} disabled={d} aria-label="Avatar" onChange={(e) => run(() => updateBioPage({ workspaceId: data.workspaceId, avatar: e.target.value as AvatarSource }))}>
+          <select className="select select-sm w-full" value={page.avatar} disabled={d} aria-label="Avatar" onChange={(e) => run(() => updateBioPage({ workspaceId: data.workspaceId, avatar: e.target.value as AvatarSource }))}>
             <option value="logo">{data.avatarUrl ? "Brand logo" : "Brand logo (none uploaded)"}</option>
             <option value="none">Initial</option>
           </select>

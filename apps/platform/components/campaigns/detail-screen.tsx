@@ -58,7 +58,7 @@ export function CampaignDetailScreen({ data }: { data: CampaignDetailData }) {
   const tabHref = (tab: CampaignTab) => `${base}?tab=${tab}&${filtersToQuery(data.filters)}`;
   return (
     <div className="mx-auto flex w-full max-w-360 flex-col gap-4 px-4 py-5 lg:px-8">
-      <nav className="text-xs text-secondary" aria-label="Breadcrumb"><Link href={workspacePath(data.workspaceId, "campaigns")} className="hover:underline">Campaigns</Link> <span aria-hidden="true">›</span> <span className="text-base-content">{c.name}</span></nav>
+      <nav className="text-xs text-secondary" aria-label="Breadcrumb"><Link href={workspacePath(data.workspaceId, "campaigns")} className="inline-block py-1 hover:underline">Campaigns</Link> <span aria-hidden="true">›</span> <span className="text-base-content">{c.name}</span></nav>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

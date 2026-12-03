@@ -18,7 +18,7 @@ export function RecommendationsPulse({ workspaceId, recs, hasChannels, hasPublis
             ? "Connect a channel so insights can be ingested. Recommendations are computed from your own published posts, never from benchmarks."
             : !hasPublished
               ? "Publish a few posts. Once their insights arrive, the nightly pass looks at the last 90 days and explains anything it finds."
-              : "Your posts don't yet meet the minimum sample sizes each rule requires. Nothing is shown until the numbers can be defended."}
+              : "Tips show up here once you have published enough posts to compare. We never guess from too few."}
         </p>
         <Link href={workspacePath(workspaceId, hasChannels ? "create" : "accounts")} className={`${buttonClasses({ color: "primary", size: "sm" })} mt-3`}>{hasChannels ? "Create a post" : "Connect accounts"}</Link>
       </div>

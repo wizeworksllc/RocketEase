@@ -38,7 +38,7 @@ function DestinationRow({ item, v, ch, tz }: { item: ContentItem; v: PostVariant
           <span className="text-xs text-secondary">{v.format}{v.scheduledAt ? ` · ${formatInZone(v.scheduledAt, tz)}` : ""}</span>
         </div>
         <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-sm text-secondary">{r.text || <em>No text</em>}</p>
-        {v.remoteUrl && (<a href={v.remoteUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm font-medium text-info hover:underline">View on {ch.network === "mock" ? "Demo network" : ch.network} ↗</a>)}
+        {v.remoteUrl && (<a href={v.remoteUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block py-1 text-sm font-medium text-info hover:underline">View on {ch.network === "mock" ? "Demo network" : ch.network} ↗</a>)}
         {asDraft && DRAFT_SUPPORT[ch.network]?.draft && <p className="mt-1 text-xs text-secondary">Finish and post it from {(DRAFT_SUPPORT[ch.network] as { where: string }).where}.</p>}
         {blocking.length > 0 && v.status === "draft" && <p className="mt-1 text-xs text-error">{blocking[0].message}</p>}
       </div>
