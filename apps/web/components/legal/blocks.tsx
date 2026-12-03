@@ -47,7 +47,41 @@ function ListBlock({ list, ordered }: { list: string[]; ordered?: boolean }) {
 
 function TableBlock({ head, rows }: { head: string[]; rows: string[][] }) {
   return (
-    <div className="mt-6 overflow-x-auto rounded-box border border-base-300">
+    <>
+      <WideTable head={head} rows={rows} />
+      <StackedRows head={head} rows={rows} />
+    </>
+  );
+}
+
+/** Phones: four columns do not fit 390px, so each row is a short card with labelled lines. */
+function StackedRows({ head, rows }: { head: string[]; rows: string[][] }) {
+  return (
+    <ul className="mt-6 divide-y divide-base-300 rounded-box border border-base-300 text-sm md:hidden">
+      {rows.map((row, i) => (
+        <li key={i} className="px-4 py-4">
+          <p className="font-semibold text-base-content">
+            <Inline text={row[0]} />
+          </p>
+          <dl className="mt-2 space-y-2">
+            {row.slice(1).map((cell, j) => (
+              <div key={j}>
+                <dt className="text-xs font-medium text-base-content">{head[j + 1]}</dt>
+                <dd className="leading-relaxed text-secondary">
+                  <Inline text={cell} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function WideTable({ head, rows }: { head: string[]; rows: string[][] }) {
+  return (
+    <div className="relative mt-6 hidden overflow-x-auto rounded-box border border-base-300 md:block">
       <Table className="w-full text-sm">
         <thead>
           <tr>
