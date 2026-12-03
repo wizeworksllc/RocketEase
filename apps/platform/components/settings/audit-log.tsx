@@ -4,18 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AuditLogData } from "@/lib/audit/queries";
 import { workspacePath } from "@/lib/nav";
+import { actionLabel as label, humanize } from "@/lib/audit/note";
 
 type Props = { data: AuditLogData; timezone: string };
 
 const stamp = (d: Date, tz: string) =>
   d.toLocaleString("en-US", { timeZone: tz, year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-/** "membership.role_change" reads as "Membership · role change". */
-const label = (action: string) => {
-  const [group, ...rest] = action.split(".");
-  const verb = rest.join(".").replace(/_/g, " ");
-  return { group: group ?? action, verb: verb || null };
-};
 
 export function AuditLog({ data, timezone }: Props) {
   const router = useRouter();
@@ -40,7 +35,7 @@ export function AuditLog({ data, timezone }: Props) {
             <option value="">All actions</option>
             {data.actions.map((a) => (
               <option key={a} value={a}>
-                {a}
+                {label(a).group}{label(a).verb ? ` · ${label(a).verb}` : ""}
               </option>
             ))}
           </select>
@@ -105,8 +100,8 @@ export function AuditLog({ data, timezone }: Props) {
                     </td>
                     <td className="px-3 py-2">{r.actorName}</td>
                     <td className="px-3 py-2 text-xs text-secondary">
-                      {r.targetType ?? "—"}
-                      {r.targetId && <span className="block font-mono text-secondary">{r.targetId.slice(0, 8)}</span>}
+                      {r.targetType ? humanize(r.targetType) : "—"}
+                      {r.targetId && <span className="block font-mono text-secondary" title={r.targetId}>{r.targetId.slice(0, 8)}</span>}
                     </td>
                     <td className="px-3 py-2 text-xs text-secondary">{r.note ?? "—"}</td>
                   </tr>

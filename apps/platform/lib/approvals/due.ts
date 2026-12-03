@@ -12,7 +12,7 @@ import { contentItem } from "@/db/schema/content";
 import { workspacePath } from "@/lib/nav";
 import { notify } from "@/lib/notifications";
 import { formatInZone } from "@/lib/time";
-import { concernsMe, reminderRecipients, type Principal } from "./rules";
+import { concernsMe, isOverdue, reminderRecipients, type Principal } from "./rules";
 
 export type OverdueRow = { id: string; itemId: string; title: string; dueAt: Date; requestedByUserId: string | null; assigneeUserId: string | null };
 
@@ -25,6 +25,18 @@ export async function overdueRequestsFor(workspaceId: string, me: Principal, now
     .where(and(eq(approvalRequest.workspaceId, workspaceId), eq(approvalRequest.state, "pending"), lt(approvalRequest.dueAt, now), isNull(contentItem.deletedAt)))
     .orderBy(approvalRequest.dueAt);
   return rows.filter(({ r }) => concernsMe(me, r)).map(({ r, title }) => ({ id: r.id, itemId: r.contentItemId, title, dueAt: r.dueAt!, requestedByUserId: r.requestedByUserId, assigneeUserId: r.assigneeUserId }));
+}
+
+/** Pending requests that concern this person, split into on-time and overdue counts. */
+export async function openRequestCounts(workspaceId: string, me: Principal, now = new Date()): Promise<{ waiting: number; overdue: number }> {
+  const rows = await db
+    .select({ r: approvalRequest })
+    .from(approvalRequest)
+    .innerJoin(contentItem, eq(contentItem.id, approvalRequest.contentItemId))
+    .where(and(eq(approvalRequest.workspaceId, workspaceId), eq(approvalRequest.state, "pending"), isNull(contentItem.deletedAt)));
+  const mine = rows.filter(({ r }) => concernsMe(me, r));
+  const overdue = mine.filter(({ r }) => isOverdue(r, now)).length;
+  return { waiting: mine.length - overdue, overdue };
 }
 
 /**

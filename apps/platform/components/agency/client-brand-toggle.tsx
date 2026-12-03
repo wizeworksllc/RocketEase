@@ -7,7 +7,7 @@ import { useActionFeedback } from "@/lib/use-action-feedback";
 export function ClientBrandToggle({ organizationId, workspaceId, checked, disabled }: { organizationId: string; workspaceId: string; checked: boolean; disabled: boolean }) {
   const { run, pending } = useActionFeedback();
   return (
-    <label className="flex items-center gap-2 text-xs">
+    <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs">
       <input
         type="checkbox"
         className="checkbox checkbox-sm"
@@ -15,7 +15,7 @@ export function ClientBrandToggle({ organizationId, workspaceId, checked, disabl
         disabled={disabled || pending}
         onChange={(e) => run(() => setClientBrand(organizationId, workspaceId, e.target.checked))}
       />
-      <span className={checked ? "font-medium" : "text-secondary"}>{checked ? "Client brand" : "Agency brand"}</span>
+      <span className={checked ? "font-medium" : "text-secondary"}>Their own brand</span>
     </label>
   );
 }

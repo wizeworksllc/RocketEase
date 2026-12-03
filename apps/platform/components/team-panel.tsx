@@ -7,6 +7,7 @@ import { inviteMember, removeMember, revokeInvitation, updateMemberRole, type Ac
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { initials } from "@/lib/initials";
 import { roleLabel } from "@/lib/role-label";
+import { ConfirmDialog } from "./confirm-dialog";
 
 export type MemberRow = { id: string; userId: string; name: string; email: string; image?: string | null; role: WorkspaceRole; grants: string[]; isYou: boolean };
 export type InvitationRow = { id: string; email: string; role: WorkspaceRole; expiresAt: string; invitedBy: string | null };
@@ -69,7 +70,7 @@ function MembersTable({ workspaceId, members, roles, canManage, myRole }: { work
                 ) : (<span>{roleLabel(m.role)}</span>)}
               </td>
               <td className="text-sm text-secondary">{m.grants.length ? m.grants.join(", ") : "—"}</td>
-              {canManage && <td className="text-right">{editable(m) && <Button size="sm" variant="ghost" color="error" disabled={pending} onClick={() => run(() => removeMember(workspaceId, m.id))}>Remove</Button>}</td>}
+              {canManage && <td className="text-right">{editable(m) && <ConfirmDialog trigger={<Button size="sm" variant="ghost" color="error" disabled={pending}>Remove</Button>} title={`Remove ${m.name}?`} description="They lose access to this workspace right away. Posts they wrote stay. Reviews assigned to them go back to the approvers." confirmLabel="Remove" onConfirm={() => run(() => removeMember(workspaceId, m.id))} />}</td>}
             </tr>
           ))}
         </tbody>

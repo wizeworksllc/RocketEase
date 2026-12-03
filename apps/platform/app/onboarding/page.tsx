@@ -20,6 +20,13 @@ import { installOrganization } from "@/lib/self-hosted/install";
 import { listUserWorkspaces, requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Get started" };
+
+/** Someone who joined by invite and was later removed lands here; say so before offering a new company. */
+const RemovedNote = () => (
+  <p className="mb-5 rounded-box border border-base-300 p-4 text-sm">
+    You are no longer a member of the workspace you were invited to. If that is a mistake, ask its owner to invite you again. You can also set up your own below.
+  </p>
+);
 const STEPS: OnboardingStep[] = ["workspace", "connect", "invite", "goals", "first-post", "done"];
 const href = (step: OnboardingStep, ws: string) => `/onboarding?step=${step}&workspace=${ws}`;
 
@@ -34,7 +41,8 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if (step === "workspace") {
     if (mine.length > 0) redirect(href("connect", mine[0].id));
     const claimed = isSelfHosted() ? await installOrganization() : null;
-    return <OnboardingFrame step="workspace" exitHref={null}>{claimed ? <ClaimedStep organizationName={claimed.name} /> : <WorkspaceStep />}</OnboardingFrame>;
+    const wasInvited = !claimed && (await db.select({ id: workspaceInvitation.id }).from(workspaceInvitation).where(and(eq(workspaceInvitation.email, session.user.email.toLowerCase()), eq(workspaceInvitation.status, "accepted"))).limit(1)).length > 0;
+    return <OnboardingFrame step="workspace" exitHref={null}>{claimed ? <ClaimedStep organizationName={claimed.name} /> : <>{wasInvited && <RemovedNote />}<WorkspaceStep /></>}</OnboardingFrame>;
   }
   if (!target) redirect(mine.length ? href("connect", mine[0].id) : "/onboarding");
   if (!["owner", "admin"].includes(target.role)) redirect(workspacePath(target.id, "home"));

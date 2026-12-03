@@ -17,7 +17,7 @@ import { emit } from "@/lib/jobs/outbox";
 import { notify } from "@/lib/notifications";
 import { requireCapability, requireWorkspace } from "@/lib/session";
 import { workspacePath } from "@/lib/nav";
-import { formatInZone, zonedToUtc } from "@/lib/time";
+import { formatInZone, isWhen, zonedToUtc } from "@/lib/time";
 import { scheduleItem } from "./content";
 
 export type ActionState = { error?: string; ok?: string };
@@ -44,12 +44,12 @@ export async function approvalRequirement(workspaceId: string, itemId: string): 
 }
 
 /** `dueAt` is "YYYY-MM-DDTHH:mm" in the workspace timezone, like `scheduleOnApprove`; empty means the policy window. */
-const requestSchema = z.object({ workspaceId: z.string(), itemId: z.string(), assigneeUserId: z.string().optional().nullable(), note: z.string().max(1000).optional(), scheduleOnApprove: z.string().optional(), dueAt: z.string().optional() });
+const requestSchema = z.object({ workspaceId: z.string(), itemId: z.string(), assigneeUserId: z.string().optional().nullable(), note: z.string().max(1000).optional(), scheduleOnApprove: z.string().optional().refine((v) => !v || isWhen(v), "Pick both a day and a time, or leave both empty."), dueAt: z.string().optional() });
 
 /** Freeze a version and open a request. Supersedes any pending request for the item. */
 export async function requestApproval(input: z.infer<typeof requestSchema>): Promise<ActionState & { requestId?: string }> {
   const parsed = requestSchema.safeParse(input);
-  if (!parsed.success) return fail("Invalid request");
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid request");
   const { workspaceId, itemId, assigneeUserId, note, scheduleOnApprove, dueAt } = parsed.data;
   return guard(async () => {
     const ctx = await requireCapability(workspaceId, "content.edit");
@@ -123,7 +123,7 @@ export async function decideRequest(input: z.infer<typeof decideSchema>): Promis
     await notify({ workspaceId, organizationId: item.organizationId, userId: req.requestedByUserId, kind: "approval.decided", title: `${DECISION_WORD[kind] ?? kind}: ${item.title}`, body: text ?? `${ctx.session.user.name} approved this post.`, href: workspacePath(workspaceId, `posts/${item.id}`), email: true });
 
     let extra = "";
-    if (kind === "approved" && req.scheduleOnApprove) {
+    if (kind === "approved" && isWhen(req.scheduleOnApprove)) {
       const r = await scheduleItem({ workspaceId, itemId: item.id, when: req.scheduleOnApprove });
       extra = r.error ? ` Scheduling failed: ${r.error}` : req.scheduleOnApprove === "now" ? " Publishing now." : " Scheduled as requested.";
     }

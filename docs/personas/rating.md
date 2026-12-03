@@ -8,7 +8,7 @@ Every screen in RocketEase, scored on **Design** and **Ease** as the personas op
 them. How and when to score is RULE #6 in [RULEBOOK.md](RULEBOOK.md); this file is
 where the numbers live.
 
-**Scored so far: 21 of 72 screens.** Update that line as rows fill in —
+**Scored so far: 28 of 72 screens.** Update that line as rows fill in —
 it is the denominator, and a rating file that does not show what it has not looked
 at is the same lie as an empty issue list.
 
@@ -72,7 +72,7 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | Screen | Key | Design | Ease | Gap to 10 | Persona |
 | --- | --- | --- | --- | --- | --- |
 | / | `/` | — | — | | |
-| /agency | `/agency` | — | — | | |
+| /agency | `/agency` | 5 → 9 | 6 → 9 | Economics table scrolls sideways on a phone (by design, 11 money columns); #022 | P03 |
 | /capabilities | `/capabilities` | — | — | | |
 | /login | `/login` | 8 | 8 | Links padded to 24px; social buttons same caveat | P01 |
 | /login/2fa | `/login/2fa` | — | — | | |
@@ -91,7 +91,7 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | analytics | `/app/[workspaceId]/analytics` | 3 → 8 | 5 → 8 | With one post, Top posts is mostly empty; no earlier period to compare; #004 | P01 |
 | analytics/listening | `/app/[workspaceId]/analytics/listening` | — | — | | |
 | analytics/recommendations | `/app/[workspaceId]/analytics/recommendations` | — | — | | |
-| approvals | `/app/[workspaceId]/approvals` | 6 → 8 | 5 → 8 | Filters reappear with the first request; #013 | P02 |
+| approvals | `/app/[workspaceId]/approvals` | 7 → 9 | 8 → 9 | Comments from the rejected version still show on the new one, unlabelled; #016 #017 #023 | P03 |
 | brand | `/app/[workspaceId]/brand` | — | — | | |
 | brand/end-card | `/app/[workspaceId]/brand/end-card` | — | — | | |
 | brand/links | `/app/[workspaceId]/brand/links` | 7 → 8 | 4 → 8 | Header card stays light on a phone with no logo; #011 | P02 |
@@ -111,22 +111,22 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | create/ugc/[ugcId] | `/app/[workspaceId]/create/ugc/[ugcId]` | — | — | | |
 | create/ugc/presenters | `/app/[workspaceId]/create/ugc/presenters` | — | — | | |
 | grid | `/app/[workspaceId]/grid` | 8 | 8 | Only checked with one live post | P02 |
-| home | `/app/[workspaceId]/home` | 4 → 8 | 4 → 8 | Phone checked by P02; desktop by P01; #008 #010 | P02 |
+| home | `/app/[workspaceId]/home` | 8 → 9 | 8 → 9 | Waiting on you shows 5 rows max with no 'view all'; #018 #021 | P03 |
 | inbox | `/app/[workspaceId]/inbox` | 5 → 8 | 6 → 8 | Local Demo tools are small (local only); #007 #010 | P02 |
 | inbox/[conversationId] | `/app/[workspaceId]/inbox/[conversationId]` | 7 → 8 | 6 → 8 | Snooze is text-only next to a bordered Resolve; #007 | P01 |
 | notifications | `/app/[workspaceId]/notifications` | — | — | | |
 | posts | `/app/[workspaceId]/posts` | 8 | 8 | Title/text dedupe done; thumbnails only when media exists | P01 |
 | posts/[postId] | `/app/[workspaceId]/posts/[postId]` | 6 → 8 | 6 → 8 | Receipt copy is dense for a first-time owner; #002 | P01 |
-| reports | `/app/[workspaceId]/reports` | — | — | | |
+| reports | `/app/[workspaceId]/reports` | 6 → 9 | 6 → 9 | Branded document is HTML, not PDF, until a renderer is configured; #020 | P03 |
 | reports/[reportId] | `/app/[workspaceId]/reports/[reportId]` | — | — | | |
-| team | `/app/[workspaceId]/team` | — | — | | |
+| team | `/app/[workspaceId]/team` | 8 → 9 | 7 → 9 | Role help line sits under the form, away from the role picker; #014 #023 | P03 |
 
 ### Settings — 15 screens
 
 | Screen | Key | Design | Ease | Gap to 10 | Persona |
 | --- | --- | --- | --- | --- | --- |
 | Settings › General | `/app/[workspaceId]/settings/general` | — | — | | |
-| Settings › Team and roles | `/app/[workspaceId]/settings/team` | — | — | | |
+| Settings › Team and roles | `/app/[workspaceId]/settings/team` | 8 | 8 | Only a link to Team plus policies; two places to look for roles | P03 |
 | Settings › Notifications | `/app/[workspaceId]/settings/notifications` | — | — | | |
 | Settings › Inbox | `/app/[workspaceId]/settings/inbox` | — | — | | |
 | Settings › Automations | `/app/[workspaceId]/settings/automations` | — | — | | |
@@ -139,7 +139,7 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | Settings › Billing | `/app/[workspaceId]/settings/billing` | — | — | | |
 | Settings › Security | `/app/[workspaceId]/settings/security` | — | — | | |
 | Settings › Single sign-on | `/app/[workspaceId]/settings/sso` | — | — | | |
-| Settings › Audit log | `/app/[workspaceId]/settings/audit` | — | — | | |
+| Settings › Audit log | `/app/[workspaceId]/settings/audit` | 6 → 9 | 7 → 9 | Target ids still shown as 8-character codes; #024 | P03 |
 
 ### Brand — 8 screens
 
@@ -159,9 +159,9 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | Screen | Key | Design | Ease | Gap to 10 | Persona |
 | --- | --- | --- | --- | --- | --- |
 | /data-deletion/[code] | `/data-deletion/[code]` | — | — | | |
-| /invite/[token] | `/invite/[token]` | — | — | | |
+| /invite/[token] | `/invite/[token]` | 8 | 7 → 9 | Nothing says what the role can do before accepting; #014 | P03 |
 | /l/[slug] | `/l/[slug]` | — | — | | |
-| /r/[token] | `/r/[token]` | — | — | | |
+| /r/[token] | `/r/[token]` | 5 → 9 | 6 → 9 | Fixed-height frame: the report scrolls inside one screen; #020 | P03 |
 | /r/confirm/[token] | `/r/confirm/[token]` | — | — | | |
 
 ---

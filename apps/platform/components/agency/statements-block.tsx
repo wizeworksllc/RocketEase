@@ -35,7 +35,7 @@ export async function StatementsBlock({ organizationId, clients, inputs, rates, 
         <StripeConnection organizationId={organizationId} configured={configured} account={account?.stripeAccountId ? { id: account.stripeAccountId, livemode: account.livemode } : null} />
       </div>
       <div className="mt-3 overflow-x-auto">
-        <Table className="w-full text-sm">
+        <Table className="w-full min-w-180 text-sm">
           <thead><tr><th>Client</th><th>Statement</th><th className="text-right">Total</th><th>Status</th><th className="text-right">Actions</th></tr></thead>
           <tbody>
             {clients.map((c) => {

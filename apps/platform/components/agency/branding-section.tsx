@@ -40,10 +40,10 @@ export async function BrandingSection({ organizationId, userId, clients }: { org
         <div className="mt-6 border-t border-base-300 pt-4">
           <h3 className="text-xs font-semibold text-secondary">Per-client brand</h3>
           <p className="mt-1 max-w-160 text-xs text-secondary">A client can have their own logo and name on their reports instead of yours. The client&rsquo;s brand comes from that workspace&rsquo;s Brand settings.</p>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {clients.map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-3 rounded-field border border-base-300 px-3 py-2">
-                <span className="truncate text-sm">{c.name}</span>
+              <li key={c.id} className="flex min-w-0 items-center justify-between gap-3 rounded-field border border-base-300 px-3 py-2">
+                <span className="min-w-0 truncate text-sm" title={c.name}>{c.name}</span>
                 <ClientBrandToggle organizationId={organizationId} workspaceId={c.id} checked={branding.clientBrand[c.id] === true} disabled={!canEdit} />
               </li>
             ))}

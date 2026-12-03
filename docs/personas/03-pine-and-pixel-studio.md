@@ -4,7 +4,7 @@
 **Author:** Claude (persona round 1)
 **Last Updated:** 2026-12-02
 
-**Status:** not started
+**Status:** done (2026-12-02)
 **Run:** —
 **Customer type:** agency, several client workspaces, a team with approvals
 
@@ -91,9 +91,19 @@ Several workspaces in one organization, a second user with a narrower role, and 
 
 | | Result |
 | --- | --- |
-| Acts completed | |
-| Issues filed | |
-| Issues fixed and confirmed | |
-| **Not checked** | |
+| Acts completed | 8 of 8 |
+| Issues filed | 11 — [014](issues/014-invite-words-and-first-landing.md) to [024](issues/024-audit-log-raw-payloads.md) |
+| Issues fixed and confirmed | 11 of 11 (the notice-to-a-removed-member part of #023 by code and tests, not a second screen run) |
+| **Not checked** | A real network publish (mock channel only); due today 23:59 vs the Overdue tab on screen (one rule, `isOverdue`, unit-tested); PDF reports (no renderer configured here); a client approver role (Priya approved as owner) |
 
 ## Run log
+
+- **Act 1** — three workspaces, one with a 52-character name: switcher and agency list truncate cleanly.
+- **Act 2** — invited Jordan twice: one pending row, the second email says the first link stopped working. Raw role codes, bare text email, empty sign-up email, owner checklist for a creator → #014.
+- **Act 3** — Jordan's policy greys out Publish and Schedule; request saved with a 5 PM due time. An empty post could be sent → #015.
+- **Act 4** — Priya approved by keyboard; scheduled 7 PM. Two tabs approving wrote two decisions → #016. Layout and words on Approvals → #017.
+- **Act 5** — rejected with a comment; Jordan had no way to find it from Home, and Create did not quote it → #018. Resubmitted; new request pending.
+- **Act 6** — Analytics → Save as report → monthly, branded; Run now; share link opened signed out on desktop and 390px → #020. Home/Analytics consistency → #021.
+- **Act 7** — /agency: totals equal the three workspaces (0 posts, 0 conversations handled, $0.00 AI); waiting approval hidden, phone broken → #022.
+- **Act 8** — removed Jordan with a pending request; one-click remove, ghost notices, broken "T" schedule → #023. Audit log jargon → #024.
+- **Standing checks** — signed-out approval link → sign in → back on `approvals?request=…` (query had been dropped; open redirect closed) → #019. Jordan opening Müller and Priya opening Herrera both land on their own Home, no leak. Past due time refused with a toast.

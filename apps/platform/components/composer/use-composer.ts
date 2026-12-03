@@ -139,7 +139,7 @@ function useSubmit({ workspaceId, item }: Args, persist: () => Promise<string | 
     if (saveError) return { error: saveError };
     if (m === "draft") return { ok: "Draft saved." };
     return m === "review"
-      ? requestApproval({ workspaceId, itemId: item.id, assigneeUserId: d.reviewer || null, note: d.reviewNote || undefined, scheduleOnApprove: `${d.date}T${d.time}`, dueAt: d.reviewDue || undefined })
+      ? requestApproval({ workspaceId, itemId: item.id, assigneeUserId: d.reviewer || null, note: d.reviewNote || undefined, scheduleOnApprove: d.date && d.time ? `${d.date}T${d.time}` : undefined, dueAt: d.reviewDue || undefined })
       : scheduleItem({ workspaceId, itemId: item.id, when: m === "now" ? "now" : `${d.date}T${d.time}` });
   };
   const submit = (m: Method) => run(() => send(m), (r) => { if (!r.error) router.push(r.redirect || detail); });

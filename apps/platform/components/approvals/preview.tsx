@@ -5,7 +5,7 @@ import { ExpandButton, PlayBadge, useMediaLightbox } from "../shared/media-light
 import { FIELD_LABEL, TIMELINE_DOT, anchorKey, type Anchor, type ApprovalDetailData, type CommentRow } from "./types";
 import { Hint } from "@/components/shared/hint";
 import { ChatIcon } from "@rocketease/ui/icons";
-import { wallTimeLabel } from "@/lib/time";
+import { isWhen, wallTimeLabel } from "@/lib/time";
 
 const VERSION_STATE: Record<string, string> = { pending: "under review", approved: "approved", changes_requested: "changes requested", rejected: "rejected", superseded: "replaced", canceled: "withdrawn" };
 const scheduleLabel = (v: string) => (v === "now" ? "Publish immediately" : wallTimeLabel(v));
@@ -84,7 +84,7 @@ export function Preview({ d, ...rest }: { d: ApprovalDetailData } & AnchorProps)
             <p className="whitespace-pre-wrap text-xs">{d.snapshot.firstComment}</p>
           </Field>
         )}
-        {(d.snapshot?.schedule || d.scheduleOnApprove) && (
+        {(isWhen(d.snapshot?.schedule) || isWhen(d.scheduleOnApprove)) && (
           <Field field="schedule" label={FIELD_LABEL.schedule} {...rest}>
             <p className="text-xs">{scheduleLabel(d.snapshot?.schedule ?? d.scheduleOnApprove ?? "")}</p>
           </Field>
@@ -95,7 +95,7 @@ export function Preview({ d, ...rest }: { d: ApprovalDetailData } & AnchorProps)
 }
 
 export function Details({ d }: { d: ApprovalDetailData }) {
-  const onApprove = d.scheduleOnApprove ? (d.scheduleOnApprove === "now" ? "Publish immediately" : `Schedule for ${wallTimeLabel(d.scheduleOnApprove)}`) : "Nothing automatic";
+  const onApprove = isWhen(d.scheduleOnApprove) ? (d.scheduleOnApprove === "now" ? "Publish immediately" : `Schedule for ${wallTimeLabel(d.scheduleOnApprove)}`) : "Nothing automatic";
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm"><dt className="text-secondary">Requested by</dt><dd>{d.requester}</dd><dt className="text-secondary">Requested</dt><dd>{d.createdAt}</dd><dt className="text-secondary">Due</dt><dd>{d.dueLabel ?? "—"}</dd><dt className="text-secondary">On approval</dt><dd>{onApprove}</dd><dt className="text-secondary">Note</dt><dd>{d.note ?? "—"}</dd></dl>
   );

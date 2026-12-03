@@ -11,7 +11,7 @@ const HEADS = ["Client", "Billing", "Posts", "Conversations", "Revenue", "Platfo
 export function MarginTable({ organizationId, rows, totals, rates, canEdit }: Props) {
   return (
     <div className="mt-3 overflow-x-auto">
-      <Table className="w-full text-sm">
+      <Table className="w-full min-w-240 text-sm">
         <thead>
           <tr>
             {HEADS.map((h, i) => (<th key={h} className={i >= 2 ? "text-right" : ""}>{h}</th>))}
@@ -32,15 +32,15 @@ export function MarginTable({ organizationId, rows, totals, rates, canEdit }: Pr
 function ClientRow({ row: r, organizationId, rate, canEdit }: { row: MarginRow; organizationId: string; rate: ClientRate | null; canEdit: boolean }) {
   return (
     <tr>
-      <td className="font-medium">{r.workspaceName}</td>
-      <td className={r.billingModel === "none" ? "text-secondary" : ""}>{r.billingLabel}</td>
+      <td className="max-w-56 font-medium">{r.workspaceName}</td>
+      <td className={`whitespace-nowrap ${r.billingModel === "none" ? "text-secondary" : ""}`}>{r.billingLabel}</td>
       <td className="text-right tabular-nums">{r.postsPublished}</td>
       <td className="text-right tabular-nums">{r.conversationsHandled}</td>
       <td className="text-right"><MoneyCell value={r.revenue} currency={r.currency} label="Revenue" /></td>
       <td className="text-right"><MoneyCell value={r.platformShare} currency={r.currency} label="Platform share" /></td>
       <td className="text-right">
         <MoneyCell value={r.aiCost} currency={r.currency} label="AI cost" />
-        <span className="ml-1 text-xs text-secondary"><CountCell value={r.aiCreditsUsed} reason={r.aiCreditsReason} label="AI credits" /> cr</span>
+        <span className="block whitespace-nowrap text-xs text-secondary"><CountCell value={r.aiCreditsUsed} reason={r.aiCreditsReason} label="AI credits" /> credits</span>
       </td>
       <td className="text-right"><MoneyCell value={r.adSpend} currency={r.currency} label="Ad spend" /></td>
       <td className="text-right"><MoneyCell value={r.margin} currency={r.currency} label="Margin" strong /></td>

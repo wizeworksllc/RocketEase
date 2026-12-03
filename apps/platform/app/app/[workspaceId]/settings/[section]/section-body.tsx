@@ -17,6 +17,7 @@ import { hasCapability, type WorkspaceContext } from "@/lib/session";
 import { workspacePath } from "@/lib/nav";
 import type { SectionData } from "./load";
 import { roleLabel } from "@/lib/role-label";
+import { tzLabel } from "@/lib/time";
 
 type Props = { section: string; label: string; ctx: WorkspaceContext; data: SectionData };
 
@@ -87,8 +88,8 @@ function General({ ctx, goals, canEdit }: { ctx: WorkspaceContext; goals: string
       <dd className="font-medium">{workspace.name}</dd>
       <dt className="text-secondary">Slug</dt>
       <dd className="font-mono text-sm">{workspace.slug}</dd>
-      <dt className="text-secondary">Timezone</dt>
-      <dd>{workspace.timezone}</dd>
+      <dt className="text-secondary">Time zone</dt>
+      <dd>{tzLabel(workspace.timezone)}</dd>
       <dt className="text-secondary">Organization</dt>
       <dd>{workspace.organizationName}</dd>
       <dt className="text-secondary">Your role</dt>

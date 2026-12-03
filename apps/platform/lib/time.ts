@@ -44,6 +44,9 @@ export function dayKey(at: Date, tz: string) {
 export const tzLabel = (tz: string) => tz.replace(/_/g, " ");
 
 /** A wall-clock "2026-12-02T19:00" as people read it: "Dec 2, 2026, 7:00 PM". No zone math; it is already local. */
+/** A "when" a post can carry: "now", or a full "YYYY-MM-DDTHH:mm" wall time. */
+export const isWhen = (v: string | null | undefined): v is string => !!v && (v === "now" || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v));
+
 export function wallTimeLabel(local: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(local);
   if (!m) return local;
