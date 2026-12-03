@@ -67,7 +67,7 @@ export function AuditLog({ data, timezone }: Props) {
           </Link>
         )}
         <span className="ml-auto flex items-center gap-3">
-          <span className="text-xs text-secondary/70">{data.total.toLocaleString()} event{data.total === 1 ? "" : "s"}</span>
+          <span className="text-xs text-secondary">{data.total.toLocaleString()} event{data.total === 1 ? "" : "s"}</span>
           {data.canExport && (
             <Link href={`${workspacePath(data.workspaceId, "audit/export")}?${new URLSearchParams(Object.entries(data.filters).filter(([, v]) => v)).toString()}`} className="btn btn-sm btn-primary">
               Export CSV
@@ -77,7 +77,7 @@ export function AuditLog({ data, timezone }: Props) {
       </div>
 
       {data.rows.length === 0 ? (
-        <p className="rounded-box border border-base-300 px-4 py-10 text-center text-sm text-secondary/70">
+        <p className="rounded-box border border-base-300 px-4 py-10 text-center text-sm text-secondary">
           {data.total === 0 && !data.filters.action && !data.filters.actor ? "Nothing has been recorded in this workspace yet." : "No events match these filters."}
         </p>
       ) : (
@@ -106,7 +106,7 @@ export function AuditLog({ data, timezone }: Props) {
                     <td className="px-3 py-2">{r.actorName}</td>
                     <td className="px-3 py-2 text-xs text-secondary">
                       {r.targetType ?? "—"}
-                      {r.targetId && <span className="block font-mono text-secondary/60">{r.targetId.slice(0, 8)}</span>}
+                      {r.targetId && <span className="block font-mono text-secondary">{r.targetId.slice(0, 8)}</span>}
                     </td>
                     <td className="px-3 py-2 text-xs text-secondary">{r.note ?? "—"}</td>
                   </tr>

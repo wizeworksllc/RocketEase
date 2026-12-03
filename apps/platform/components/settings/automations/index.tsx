@@ -121,7 +121,7 @@ function RuleTable({ rules, runs, ...rest }: TableProps) {
         ))}
         {rules.length === 0 && (
           <tr>
-            <td colSpan={6} className="py-8 text-center text-sm text-secondary/70">
+            <td colSpan={6} className="py-8 text-center text-sm text-secondary">
               No automations yet. A first one might be: when an Instagram comment contains “refund”, set priority to urgent and notify managers.
             </td>
           </tr>
@@ -139,11 +139,11 @@ function RuleRowView({ r, runs, canEdit, pending, open, onToggleRuns, onEdit, on
       <tr>
         <td className="py-2 pr-3">
           <span className="font-medium">{r.name}</span>
-          {r.requiresApproval && <Badge size="xs" variant="soft" color="warning" className="ml-2">Approval</Badge>}
-          <span className="block max-w-80 truncate text-xs text-secondary/70">{r.actionSummary}</span>
+          {r.requiresApproval && <Badge size="sm" variant="soft" color="warning" className="ml-2">Approval</Badge>}
+          <span className="block max-w-80 truncate text-xs text-secondary">{r.actionSummary}</span>
         </td>
         <td className="py-2 pr-3 text-secondary">{TRIGGER_LABEL[r.trigger]}</td>
-        <td className="py-2 pr-3 whitespace-nowrap text-xs text-secondary/70">{r.lastRun ?? "Never"}</td>
+        <td className="py-2 pr-3 whitespace-nowrap text-xs text-secondary">{r.lastRun ?? "Never"}</td>
         <td className="py-2 pr-3">
           <button type="button" className="text-sm hover:underline" onClick={onToggleRuns} aria-expanded={open}>{r.runCount}</button>
         </td>

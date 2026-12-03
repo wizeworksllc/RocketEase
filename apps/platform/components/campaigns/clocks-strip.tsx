@@ -22,9 +22,9 @@ export function ClocksStrip({ clocks }: { clocks: ClockRow[] }) {
             <li key={c.id} className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="truncate text-sm font-medium">{c.what}</span>
-                <Badge size="xs" variant="soft" color={s.color}><span aria-hidden="true">{s.glyph}</span> {c.state === "revoked" ? "Revoked" : c.remaining}</Badge>
+                <Badge size="sm" variant="soft" color={s.color}><span aria-hidden="true">{s.glyph}</span> {c.state === "revoked" ? "Revoked" : c.remaining}</Badge>
               </div>
-              <div className="text-xs text-secondary/70">{c.subject} · {c.scopeLabel} · until {c.expiresLabel}</div>
+              <div className="text-xs text-secondary">{c.subject} · {c.scopeLabel} · until {c.expiresLabel}</div>
             </li>
           );
         })}

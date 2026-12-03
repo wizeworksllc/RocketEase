@@ -55,15 +55,15 @@ export async function AiUsageMeter({ workspaceId }: { workspaceId: string }) {
         <span className="font-semibold">
           {formatCredits(used)} of {formatCredits(allowance)} credits used
         </span>
-        <span className="text-secondary/70">Cap {formatCredits(cap)}</span>
+        <span className="text-secondary">Cap {formatCredits(cap)}</span>
       </div>
       <Progress className="mt-1" size="xs" color={s.color} value={Math.min(used, cap)} max={cap} aria-label="AI credits used this month" />
       <p className="mt-2 flex items-center gap-1.5 text-xs">
         <StateIcon state={s.color} />
         <span className="font-semibold">{s.label}</span>
-        <span className="text-secondary/70">{s.detail}</span>
+        <span className="text-secondary">{s.detail}</span>
       </p>
-      <p className="mt-1 text-xs text-secondary/70">
+      <p className="mt-1 text-xs text-secondary">
         Resets on {formatInZone(summary.resetsAt, summary.timezone, { dateStyle: "long" })} ({summary.timezone}).
       </p>
       <Breakdown summary={summary} />
@@ -72,11 +72,11 @@ export async function AiUsageMeter({ workspaceId }: { workspaceId: string }) {
 }
 
 function Breakdown({ summary }: { summary: AiUsageSummary }) {
-  if (!summary.byKind.length) return <p className="mt-4 text-xs text-secondary/70">Nothing generated this month yet.</p>;
+  if (!summary.byKind.length) return <p className="mt-4 text-xs text-secondary">Nothing generated this month yet.</p>;
   return (
     <table className="mt-4 w-full text-xs">
       <caption className="sr-only">AI credits used this month by feature</caption>
-      <thead className="text-secondary/70">
+      <thead className="text-secondary">
         <tr className="border-b border-base-300">
           <th scope="col" className="py-1.5 text-left font-medium">Feature</th>
           <th scope="col" className="py-1.5 text-right font-medium">Requests</th>

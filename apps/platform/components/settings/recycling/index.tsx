@@ -78,7 +78,7 @@ type ListProps = { workspaceId: string; rules: RecycleRuleRow[]; runs: RecycleRu
 
 function RuleList({ workspaceId, rules, runs, canEdit, pending, onEdit, onEnable, onDelete, onRun }: ListProps) {
   const [open, setOpen] = useState<string | null>(null);
-  if (rules.length === 0) return <p className="text-sm text-secondary/70">No recycling rules yet. A first one might be: every 45 days at 09:00, reuse anything tagged &ldquo;evergreen&rdquo;, at most 3 times each.</p>;
+  if (rules.length === 0) return <p className="text-sm text-secondary">No recycling rules yet. A first one might be: every 45 days at 09:00, reuse anything tagged &ldquo;evergreen&rdquo;, at most 3 times each.</p>;
   return (
     <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300">
       {rules.map((r) => (
@@ -87,9 +87,9 @@ function RuleList({ workspaceId, rules, runs, canEdit, pending, onEdit, onEnable
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">
                 {r.name}
-                {r.pauseUntilDay && <Badge size="xs" variant="soft" color="warning" className="ml-2">Paused to {r.pauseUntilDay}</Badge>}
+                {r.pauseUntilDay && <Badge size="sm" variant="soft" color="warning" className="ml-2">Paused to {r.pauseUntilDay}</Badge>}
               </span>
-              <span className="block text-xs text-secondary/70">
+              <span className="block text-xs text-secondary">
                 Every {r.everyDays} day{r.everyDays === 1 ? "" : "s"} at {r.atTime} · max {r.maxRepeatsPerItem} reuse{r.maxRepeatsPerItem === 1 ? "" : "s"} per post · {r.channelIds.length ? `${r.channelIds.length} channel${r.channelIds.length === 1 ? "" : "s"}` : "original channels"} · last run {r.lastRun ?? "never"}
               </span>
             </span>
@@ -119,15 +119,15 @@ function RuleList({ workspaceId, rules, runs, canEdit, pending, onEdit, onEnable
 const OUTCOME_LABEL = { created: "Draft created", scheduled: "Scheduled", skipped: "Nothing reused", failed: "Failed" } as const;
 
 function RunHistory({ workspaceId, runs }: { workspaceId: string; runs: RecycleRunRow[] }) {
-  if (runs.length === 0) return <p className="mt-3 text-xs text-secondary/70">No runs recorded yet.</p>;
+  if (runs.length === 0) return <p className="mt-3 text-xs text-secondary">No runs recorded yet.</p>;
   return (
     <ul className="mt-3 flex flex-col gap-1.5 border-t border-base-300 pt-3">
       {runs.map((run) => (
         <li key={run.id} className="flex items-baseline gap-2 text-xs">
-          <span className="w-28 shrink-0 text-secondary/70">{run.at}</span>
+          <span className="w-28 shrink-0 text-secondary">{run.at}</span>
           <span className="font-medium">{OUTCOME_LABEL[run.outcome]}</span>
           {run.newItemId && <Link href={workspacePath(workspaceId, `posts/${run.newItemId}`)} className="truncate underline underline-offset-2">{run.newItemTitle ?? "View post"}</Link>}
-          {run.reason && <span className="truncate text-secondary/70">{run.reason}</span>}
+          {run.reason && <span className="truncate text-secondary">{run.reason}</span>}
         </li>
       ))}
     </ul>

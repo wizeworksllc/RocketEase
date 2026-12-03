@@ -15,7 +15,7 @@ export function ListeningScreen({ data }: { data: ListeningScreenData }) {
   const seg = (on: boolean) => `rounded-field px-3 py-1.5 text-sm ${on ? "bg-base-content font-semibold text-base-100" : "text-secondary hover:text-base-content"}`;
   return (
     <div className="mx-auto flex w-full max-w-360 flex-col gap-4 px-4 py-5 lg:px-8">
-      <nav className="text-sm text-secondary/70" aria-label="Breadcrumb">
+      <nav className="text-sm text-secondary" aria-label="Breadcrumb">
         <Link href={workspacePath(data.workspaceId, "analytics")} className="hover:underline">Analytics</Link> <span className="mx-1">›</span>
         {data.view === "ads" ? (<><Link href={base} className="hover:underline">Listening</Link> <span className="mx-1">›</span> <span className="text-base-content">Ad library</span></>) : <span className="text-base-content">Listening</span>}
       </nav>

@@ -62,7 +62,7 @@ export function ConversationThread({ data, d }: { data: InboxScreenData; d: Conv
         <Link href={workspacePath(data.workspaceId, "inbox")} className="text-sm lg:hidden" aria-label="Back to inbox">←</Link>
         <Avatar size="md" color="neutral" alt="" src={d.contact.avatarUrl ?? undefined}>{d.contact.name.slice(0, 2).toUpperCase()}</Avatar>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2"><span className="truncate text-base font-bold">{d.contact.name}</span><Badge size="xs" variant="soft" color={st.color}>{st.label}</Badge>{d.overdue && <Badge size="xs" variant="soft" color="error">Past response target</Badge>}</div>
+          <div className="flex flex-wrap items-center gap-2"><span className="truncate text-base font-bold">{d.contact.name}</span><Badge size="sm" variant="soft" color={st.color}>{st.label}</Badge>{d.overdue && <Badge size="sm" variant="soft" color="error">Past response target</Badge>}</div>
           <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-secondary"><NetMark network={d.channel.network} size={12} /><span className="truncate">{d.channel.name}{d.contact.handle ? ` • ${d.contact.handle}` : ""} • {d.kindLabel}</span>{d.postUrl && <a href={d.postUrl} target="_blank" rel="noreferrer" className="hover:underline">• View post ↗</a>}</div>
         </div>
         <PrevNext data={data} id={d.id} />

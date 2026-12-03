@@ -34,16 +34,16 @@ export function ScimPanel({ workspaceId, scim, canManage }: Props) {
       </p>
 
       <dl className="mt-3 grid max-w-160 grid-cols-[140px_1fr] items-center gap-y-2 text-sm">
-        <dt className="text-secondary/70">Base URL</dt>
+        <dt className="text-secondary">Base URL</dt>
         <dd className="flex min-w-0 items-center gap-2">
           <span className="truncate font-mono text-xs">{scim.baseUrl}</span>
           <Button size="xs" variant="outline" color="neutral" onClick={() => copy(scim.baseUrl, "Base URL")}>Copy</Button>
         </dd>
-        <dt className="text-secondary/70">Token</dt>
-        <dd>{scim.token ? <span className="font-mono text-xs">{scim.token.prefix}… · created {scim.token.createdAt}</span> : <span className="text-secondary/70">Not issued</span>}</dd>
-        <dt className="text-secondary/70">Last used</dt>
-        <dd>{scim.token?.lastUsedAt ?? <span className="text-secondary/70">Never</span>}</dd>
-        <dt className="text-secondary/70">Provisioned users</dt>
+        <dt className="text-secondary">Token</dt>
+        <dd>{scim.token ? <span className="font-mono text-xs">{scim.token.prefix}… · created {scim.token.createdAt}</span> : <span className="text-secondary">Not issued</span>}</dd>
+        <dt className="text-secondary">Last used</dt>
+        <dd>{scim.token?.lastUsedAt ?? <span className="text-secondary">Never</span>}</dd>
+        <dt className="text-secondary">Provisioned users</dt>
         <dd>{scim.provisionedUsers}</dd>
       </dl>
 
@@ -69,7 +69,7 @@ export function ScimPanel({ workspaceId, scim, canManage }: Props) {
           )}
         </div>
       )}
-      {!canManage && <p className="mt-2 text-xs text-secondary/70">Only organization owners and admins can manage provisioning.</p>}
+      {!canManage && <p className="mt-2 text-xs text-secondary">Only organization owners and admins can manage provisioning.</p>}
     </section>
   );
 }

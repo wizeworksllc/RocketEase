@@ -17,7 +17,7 @@ function ExternalPicker({ v, set, external }: { v: ReportInput; set: SetField; e
   return (
     <fieldset className="flex flex-col gap-2 rounded-field border border-base-300 p-3">
       <legend className="px-1 text-xs font-medium text-secondary">External recipients</legend>
-      {verified.length === 0 && pending.length === 0 && <p className="text-xs text-secondary/70">No external addresses yet. Invite one below; nothing is sent until they confirm.</p>}
+      {verified.length === 0 && pending.length === 0 && <p className="text-xs text-secondary">No external addresses yet. Invite one below; nothing is sent until they confirm.</p>}
       {verified.map((r) => (
         <label key={r.id} className="flex items-center gap-2 text-sm">
           <input type="checkbox" className="checkbox checkbox-sm" checked={v.externalRecipients.includes(r.email)} onChange={(e) => toggle(r.email, e.target.checked)} />
@@ -25,7 +25,7 @@ function ExternalPicker({ v, set, external }: { v: ReportInput; set: SetField; e
         </label>
       ))}
       {pending.map((r) => (
-        <p key={r.id} className="text-xs text-secondary/70">
+        <p key={r.id} className="text-xs text-secondary">
           {r.email} — {r.status === "unsubscribed" ? "unsubscribed" : "waiting for confirmation"}; skipped at every run until confirmed.
         </p>
       ))}
@@ -77,7 +77,7 @@ export function ReportDelivery({ v, set, recipients, setRecipients, external }: 
           <input type="checkbox" className="checkbox checkbox-sm mt-0.5" checked={v.clientFacing} onChange={(e) => { set("clientFacing", e.target.checked); if (!e.target.checked) set("externalRecipients", []); }} />
           <span>
             Client-facing
-            <span className="block text-xs text-secondary/70">Sends the branded document through a revocable link instead of a raw file, and allows confirmed external addresses.</span>
+            <span className="block text-xs text-secondary">Sends the branded document through a revocable link instead of a raw file, and allows confirmed external addresses.</span>
           </span>
         </label>
       )}

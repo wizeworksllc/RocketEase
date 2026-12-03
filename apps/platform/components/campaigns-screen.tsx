@@ -20,12 +20,12 @@ function Row({ r, workspaceId, canManage }: { r: CampaignListRow; workspaceId: s
     <tr>
       <td className="py-2"><Link href={workspacePath(workspaceId, `campaigns/${r.id}`)} className="font-medium hover:underline">{r.name}</Link>{r.alerts.length > 0 && <div className="mt-0.5 flex flex-wrap gap-1">{r.alerts.map((a) => (<span key={a} className="rounded-field bg-warning/10 px-1.5 text-xs text-warning">! {a}</span>))}</div>}</td>
       <td className="py-2 text-sm">{OBJECTIVE_LABEL[r.objective]}</td>
-      <td className="py-2"><Badge size="xs" variant="soft" color={STATUS_COLOR[r.status]}>{STATUS_LABEL[r.status]}</Badge></td>
+      <td className="py-2"><Badge size="sm" variant="soft" color={STATUS_COLOR[r.status]}>{STATUS_LABEL[r.status]}</Badge></td>
       <td className="py-2 text-xs text-secondary">{r.start && r.end ? `${r.start} – ${r.end}` : r.start ? `From ${r.start}` : r.end ? `Until ${r.end}` : "—"}</td>
       <td className="py-2 text-xs text-secondary">{r.owner ?? "—"}</td>
-      <td className="py-2"><span className="flex items-center gap-1">{r.networks.map((n) => (<NetMark key={n} network={n} size={14} />))}{r.networks.length === 0 && <span className="text-xs text-secondary/70">{r.contentCount ? `${r.contentCount} item${r.contentCount > 1 ? "s" : ""}` : "—"}</span>}</span></td>
+      <td className="py-2"><span className="flex items-center gap-1">{r.networks.map((n) => (<NetMark key={n} network={n} size={14} />))}{r.networks.length === 0 && <span className="text-xs text-secondary">{r.contentCount ? `${r.contentCount} item${r.contentCount > 1 ? "s" : ""}` : "—"}</span>}</span></td>
       <td className="py-2 text-right text-sm font-semibold">{r.spend === null ? <MissingValue reason="No linked ad campaign" label="Spend" /> : formatMoney(r.spend, r.currency, { compact: true })}</td>
-      <td className="py-2 text-right text-sm">{r.conversions !== null ? `${formatMetric(METRICS.conversions, r.conversions)} conv.` : r.engagement !== null ? `${formatMetric(METRICS.engagement, r.engagement)} eng.` : <span className="text-secondary/50">—</span>}</td>
+      <td className="py-2 text-right text-sm">{r.conversions !== null ? `${formatMetric(METRICS.conversions, r.conversions)} conv.` : r.engagement !== null ? `${formatMetric(METRICS.engagement, r.engagement)} eng.` : <span className="text-secondary">—</span>}</td>
       <td className="py-2 text-right">{canManage && <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => archiveCampaign(workspaceId, r.id, r.archived))}>{r.archived ? "Restore" : "Archive"}</Button>}</td>
     </tr>
   );
@@ -64,7 +64,7 @@ export function CampaignsScreen({ data }: { data: CampaignsListData }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-secondary/70">Spend and conversions are imported from linked ad campaigns in the ad account's currency. Outcomes show conversions when paid results exist, otherwise organic engagement.</p>
+        <p className="mt-3 text-xs text-secondary">Spend and conversions are imported from linked ad campaigns in the ad account's currency. Outcomes show conversions when paid results exist, otherwise organic engagement.</p>
       </section>
     </div>
   );

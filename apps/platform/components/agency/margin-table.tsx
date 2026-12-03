@@ -33,14 +33,14 @@ function ClientRow({ row: r, organizationId, rate, canEdit }: { row: MarginRow; 
   return (
     <tr>
       <td className="font-medium">{r.workspaceName}</td>
-      <td className={r.billingModel === "none" ? "text-secondary/70" : ""}>{r.billingLabel}</td>
+      <td className={r.billingModel === "none" ? "text-secondary" : ""}>{r.billingLabel}</td>
       <td className="text-right tabular-nums">{r.postsPublished}</td>
       <td className="text-right tabular-nums">{r.conversationsHandled}</td>
       <td className="text-right"><MoneyCell value={r.revenue} currency={r.currency} label="Revenue" /></td>
       <td className="text-right"><MoneyCell value={r.platformShare} currency={r.currency} label="Platform share" /></td>
       <td className="text-right">
         <MoneyCell value={r.aiCost} currency={r.currency} label="AI cost" />
-        <span className="ml-1 text-xs text-secondary/70"><CountCell value={r.aiCreditsUsed} reason={r.aiCreditsReason} label="AI credits" /> cr</span>
+        <span className="ml-1 text-xs text-secondary"><CountCell value={r.aiCreditsUsed} reason={r.aiCreditsReason} label="AI credits" /> cr</span>
       </td>
       <td className="text-right"><MoneyCell value={r.adSpend} currency={r.currency} label="Ad spend" /></td>
       <td className="text-right"><MoneyCell value={r.margin} currency={r.currency} label="Margin" strong /></td>
@@ -48,7 +48,7 @@ function ClientRow({ row: r, organizationId, rate, canEdit }: { row: MarginRow; 
       <td className="text-right">
         {canEdit
           ? <RateDialog organizationId={organizationId} workspaceId={r.workspaceId} clientName={r.workspaceName} initial={rate} />
-          : <span className="text-xs text-secondary/70">View only</span>}
+          : <span className="text-xs text-secondary">View only</span>}
       </td>
     </tr>
   );
@@ -60,7 +60,7 @@ function TotalsRow({ totals: t }: { totals: MarginTotals }) {
   return (
     <tr className="border-t border-base-300 font-medium">
       <td>{t.clients} client{t.clients === 1 ? "" : "s"}</td>
-      <td className="text-secondary/70">{t.currency ?? "Mixed currencies"}</td>
+      <td className="text-secondary">{t.currency ?? "Mixed currencies"}</td>
       <td className="text-right tabular-nums">{t.postsPublished}</td>
       <td className="text-right tabular-nums">{t.conversationsHandled}</td>
       <td className="text-right"><MoneyCell value={t.revenue} currency={cur} label="Total revenue" /></td>

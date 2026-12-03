@@ -85,7 +85,7 @@ export function AcceptSection({ state, data }: { state: PlanEditorState; data: E
         </p>
       ))}
 
-      <p className="mt-2 text-xs text-secondary/70">The browser preview approximates type metrics and the audio mix; the accepted render is authoritative.</p>
+      <p className="mt-2 text-xs text-secondary">The browser preview approximates type metrics and the audio mix; the accepted render is authoritative.</p>
     </section>
   );
 }

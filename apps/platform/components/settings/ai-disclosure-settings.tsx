@@ -28,7 +28,7 @@ export function AiDisclosureSettings({ workspaceId, initial, canEdit }: Props) {
         <Switch id="require-ai-disclosure" checked={on} disabled={!canEdit || pending} onCheckedChange={toggle} />
         <div className="flex flex-col gap-0.5">
           <Label htmlFor="require-ai-disclosure">Require disclosure before publishing</Label>
-          <span className="text-xs text-secondary/70">Blocks synthetic-media posts on destinations that can&rsquo;t carry a label, instead of warning.</span>
+          <span className="text-xs text-secondary">Blocks synthetic-media posts on destinations that can&rsquo;t carry a label, instead of warning.</span>
         </div>
       </div>
     </section>

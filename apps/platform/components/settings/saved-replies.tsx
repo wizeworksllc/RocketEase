@@ -27,11 +27,11 @@ export function SavedReplies({ workspaceId, replies, canHandle }: { workspaceId:
               <td className="py-2 pr-3 font-medium">{r.title}</td>
               <td className="max-w-80 truncate py-2 pr-3 text-secondary">{r.body}</td>
               <td className="py-2 pr-3 font-mono text-xs">{r.shortcut ?? "—"}</td>
-              <td className="py-2 pr-3 text-xs text-secondary/70">{r.updatedAt}</td>
+              <td className="py-2 pr-3 text-xs text-secondary">{r.updatedAt}</td>
               <td className="py-2 text-right">{canHandle && (<span className="flex justify-end gap-1"><Button size="xs" variant="outline" color="neutral" onClick={() => setDraft({ id: r.id, title: r.title, body: r.body, shortcut: r.shortcut ?? "" })}>Edit</Button><ConfirmDialog trigger={<Button size="xs" variant="ghost" color="error" disabled={pending}>Delete</Button>} title={`Delete "${r.title}"?`} description="It disappears from the inbox reply picker for everyone." confirmLabel="Delete" onConfirm={() => run(() => deleteSavedReply(workspaceId, r.id))} /></span>)}</td>
             </tr>
           ))}
-          {replies.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-xs text-secondary/70">No saved replies yet.</td></tr>}
+          {replies.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-xs text-secondary">No saved replies yet.</td></tr>}
         </tbody>
       </table>
     </section>
@@ -42,8 +42,8 @@ function ReplyForm({ draft, pending, onChange, onSave, onCancel }: { draft: Draf
   return (
     <form onSubmit={onSave} className="mt-3 flex flex-col gap-3 rounded-box border border-base-300 p-4">
       <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
-        <div className="flex flex-col gap-1.5"><Label htmlFor="sr-title">Title</Label><Input id="sr-title" size="sm" value={draft.title} onChange={(e) => onChange({ ...draft, title: e.target.value })} maxLength={80} required /></div>
-        <div className="flex flex-col gap-1.5"><Label htmlFor="sr-shortcut">Shortcut <span className="font-normal text-secondary/70">(optional)</span></Label><Input id="sr-shortcut" size="sm" value={draft.shortcut} onChange={(e) => onChange({ ...draft, shortcut: e.target.value })} maxLength={30} placeholder="/thanks" /></div>
+        <div className="flex flex-col gap-1.5"><Label htmlFor="sr-title">Title</Label><Input id="sr-title" value={draft.title} onChange={(e) => onChange({ ...draft, title: e.target.value })} maxLength={80} required /></div>
+        <div className="flex flex-col gap-1.5"><Label htmlFor="sr-shortcut">Shortcut <span className="font-normal text-secondary">(optional)</span></Label><Input id="sr-shortcut" value={draft.shortcut} onChange={(e) => onChange({ ...draft, shortcut: e.target.value })} maxLength={30} placeholder="/thanks" /></div>
       </div>
       <div className="flex flex-col gap-1.5"><Label htmlFor="sr-body">Reply text</Label><Textarea id="sr-body" rows={4} value={draft.body} onChange={(e) => onChange({ ...draft, body: e.target.value })} maxLength={2000} required className="w-full text-sm" /></div>
       <div className="flex justify-end gap-2"><Button type="button" size="sm" variant="ghost" color="neutral" onClick={onCancel}>Cancel</Button><Button type="submit" size="sm" color="primary" loading={pending} disabled={!draft.title.trim() || !draft.body.trim()}>{draft.id ? "Save changes" : "Add reply"}</Button></div>

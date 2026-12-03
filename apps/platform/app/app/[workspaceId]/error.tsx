@@ -35,7 +35,7 @@ export default function WorkspaceError({ error, reset }: { error: Error & { dige
           </Button>
         )}
       </div>
-      {error.digest && <p className="text-xs text-secondary/70">Reference {error.digest}</p>}
+      {error.digest && <p className="text-xs text-secondary">Reference {error.digest}</p>}
     </div>
   );
 }

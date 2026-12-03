@@ -44,11 +44,11 @@ export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiK
           </thead>
           <tbody className="divide-y divide-base-300">
             {data.keys.map((k) => (
-              <tr key={k.id} className={k.revoked ? "text-secondary/70" : undefined}>
+              <tr key={k.id} className={k.revoked ? "text-secondary" : undefined}>
                 <td className="py-2 pr-3 font-medium">{k.name}{k.revoked && <span className="ml-2 text-xs font-normal">Revoked</span>}</td>
                 <td className="py-2 pr-3 font-mono text-xs">{k.prefix}…</td>
                 <td className="py-2 pr-3 text-xs">{k.scopes.map(scopeLabel).join(", ") || "—"}</td>
-                <td className="py-2 pr-3 text-xs">{k.createdAt}<span className="block text-secondary/70">by {k.createdBy}</span></td>
+                <td className="py-2 pr-3 text-xs">{k.createdAt}<span className="block text-secondary">by {k.createdBy}</span></td>
                 <td className="py-2 pr-3 text-xs">{k.lastUsedAt ?? "Never"}</td>
                 <td className="py-2 text-right">
                   {data.canManage && !k.revoked && (
@@ -63,11 +63,11 @@ export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiK
                 </td>
               </tr>
             ))}
-            {data.keys.length === 0 && <tr><td colSpan={6} className="py-6 text-center text-xs text-secondary/70">No API keys yet.</td></tr>}
+            {data.keys.length === 0 && <tr><td colSpan={6} className="py-6 text-center text-xs text-secondary">No API keys yet.</td></tr>}
           </tbody>
         </table>
 
-        {data.canManage ? <CreateKey workspaceId={workspaceId} offered={data.offered} onMinted={setMinted} /> : <p className="mt-3 text-xs text-secondary/70">Only owners and admins can create or revoke API keys.</p>}
+        {data.canManage ? <CreateKey workspaceId={workspaceId} offered={data.offered} onMinted={setMinted} /> : <p className="mt-3 text-xs text-secondary">Only owners and admins can create or revoke API keys.</p>}
       </section>
     </div>
   );

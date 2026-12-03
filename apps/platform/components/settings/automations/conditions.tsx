@@ -43,7 +43,7 @@ export function ConditionRows({ trigger, group, onChange }: Props) {
         </select>
         holds.
       </label>
-      {group.conditions.length === 0 && <p className="text-sm text-secondary/70">No conditions — the rule runs on every one of these events.</p>}
+      {group.conditions.length === 0 && <p className="text-sm text-secondary">No conditions — the rule runs on every one of these events.</p>}
       {group.conditions.map((c, i) => {
         const ops = opsFor(trigger, c.field);
         return (

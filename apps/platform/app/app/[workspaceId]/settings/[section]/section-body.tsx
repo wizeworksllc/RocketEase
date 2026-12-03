@@ -82,19 +82,19 @@ function General({ ctx, goals, canEdit }: { ctx: WorkspaceContext; goals: string
   const goalLabels = GOALS.filter((g) => goals.includes(g.key)).map((g) => g.label);
   return (
     <dl className="mt-4 grid max-w-140 grid-cols-[140px_1fr] gap-y-3 text-sm">
-      <dt className="text-secondary/70">Workspace</dt>
+      <dt className="text-secondary">Workspace</dt>
       <dd className="font-medium">{workspace.name}</dd>
-      <dt className="text-secondary/70">Slug</dt>
+      <dt className="text-secondary">Slug</dt>
       <dd className="font-mono text-sm">{workspace.slug}</dd>
-      <dt className="text-secondary/70">Timezone</dt>
+      <dt className="text-secondary">Timezone</dt>
       <dd>{workspace.timezone}</dd>
-      <dt className="text-secondary/70">Organization</dt>
+      <dt className="text-secondary">Organization</dt>
       <dd>{workspace.organizationName}</dd>
-      <dt className="text-secondary/70">Your role</dt>
+      <dt className="text-secondary">Your role</dt>
       <dd className="capitalize">{workspace.role.replace("_", " ")}</dd>
-      <dt className="text-secondary/70">Goals</dt>
+      <dt className="text-secondary">Goals</dt>
       <dd>
-        {goalLabels.length ? goalLabels.join(", ") : <span className="text-secondary/70">Not set</span>}
+        {goalLabels.length ? goalLabels.join(", ") : <span className="text-secondary">Not set</span>}
         {canEdit && <Link href={`/onboarding/goals?workspace=${workspace.id}`} className="ml-2 text-xs font-medium underline underline-offset-2">Change</Link>}
       </dd>
     </dl>

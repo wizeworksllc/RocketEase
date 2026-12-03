@@ -22,7 +22,7 @@ export const GUIDANCE: Record<GuidanceKey, Guidance> = {
     terms: [
       { term: "Organization", def: "The company or agency that will own and be billed for this workspace." },
       { term: "Workspace name", def: "The brand or client this workspace is for. It labels the calendar, inbox, and reports, and appears on every publish confirmation." },
-      { term: "Scheduling timezone", def: "Scheduled times, calendar slots, and reporting windows are shown in this zone. Timestamps are stored in UTC." },
+      { term: "Scheduling timezone", def: "Scheduled times, calendar slots, and reporting windows are shown in this zone." },
       { term: "Members", def: "Nobody but you can see this workspace until you invite them to it from Team." },
     ],
   },
@@ -31,9 +31,9 @@ export const GUIDANCE: Record<GuidanceKey, Guidance> = {
     copy: "Your organization owns billing and everything under it. Inside it, a workspace is one isolated brand or client — its channels, content, conversations, and reports never mix with another workspace's.",
     terms: [
       { term: "Organization name", def: "Your company or agency. It owns billing and every workspace you create." },
-      { term: "Workspace name", def: "The brand or client this workspace is for. It labels the calendar, inbox, and reports, and appears on every publish confirmation." },
-      { term: "Workspace type", def: "Brand for social you run for yourself. Agency client for social you run on someone else's behalf." },
-      { term: "Time zone", def: "Scheduled times, calendar slots, and reporting windows are shown in this zone. Timestamps are stored in UTC." },
+      { term: "Workspace name", def: "The brand or client this workspace is for. Running one business? Leave it the same as the organization." },
+      { term: "Agency", def: "Tick it if you run social for clients. Each client then gets its own workspace." },
+      { term: "Time zone", def: "Scheduled times, calendar slots, and reporting windows are shown in this zone." },
     ],
   },
   connect: {
@@ -68,11 +68,11 @@ export const GUIDANCE: Record<GuidanceKey, Guidance> = {
     ],
   },
   "first-post": {
-    title: "Content items and post variants",
-    copy: "You write the idea once as a content item. Each channel you pick gets its own post variant — the version that actually publishes, with its own limits and formatting.",
+    title: "Write once, post everywhere",
+    copy: "You write the post once. Each channel you pick gets its own copy of it, so you can change one without changing the others.",
     terms: [
       { term: "Shared text", def: "The starting copy every selected channel inherits. Per-channel edits come next, in Create." },
-      { term: "Channels", def: "Tap a channel to include or exclude it. You can change the selection in Create." },
+      { term: "Channels", def: "Tap a channel to leave it out or put it back. You can change this in Create." },
       { term: "Nothing publishes yet", def: "Continue saves a draft and opens Create, where you add media, tweak each channel, and choose a time." },
     ],
   },

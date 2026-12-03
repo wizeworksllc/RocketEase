@@ -58,7 +58,7 @@ export function LoginForm() {
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
           <Label htmlFor="password">Password</Label>
-          <Link href="/reset-password" className="text-xs font-medium text-secondary underline-offset-2 hover:underline">Forgot password?</Link>
+          <Link href="/reset-password" className="inline-block py-1 text-sm font-medium text-secondary underline-offset-2 hover:underline">Forgot password?</Link>
         </div>
         <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       </div>

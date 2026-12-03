@@ -51,7 +51,7 @@ export function ChannelsCard({ workspaceId, kit }: { workspaceId: string; kit: B
               <li key={c.network} className="flex items-center gap-2 text-sm">
                 <NetMark network={c.network} size={16} />
                 <span className="min-w-0 flex-1 truncate font-medium">{c.handle || NETWORK_LABEL[c.network] || c.network}</span>
-                <span className="text-xs text-secondary/70">{c.bio ? "bio" : c.linkInBio ? "link" : ""}</span>
+                <span className="text-xs text-secondary">{c.bio ? "bio" : c.linkInBio ? "link" : ""}</span>
               </li>
             ))}
           </ul>

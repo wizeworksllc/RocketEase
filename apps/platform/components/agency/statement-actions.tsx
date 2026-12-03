@@ -51,14 +51,14 @@ export function StatementActions(p: Props) {
     );
   }
   // The Statement column already carries the reason; repeating it here would say it twice on one row.
-  if (!p.draft) return <span className="text-xs text-secondary/70" aria-label={p.blocked ?? "Nothing to bill"}>—</span>;
+  if (!p.draft) return <span className="text-xs text-secondary" aria-label={p.blocked ?? "Nothing to bill"}>—</span>;
   return <PreviewDialog organizationId={p.organizationId} workspaceId={p.workspaceId} clientName={p.clientName} periodKey={p.periodKey} periodLabel={p.periodLabel} draft={p.draft} sendBlocked={p.sendBlocked} />;
 }
 
 /** The agency's Stripe link: connect, or show the account and let an admin disconnect. */
 export function StripeConnection({ organizationId, configured, account }: { organizationId: string; configured: boolean; account: { id: string; livemode: boolean } | null }) {
   const { run, pending } = useActionFeedback();
-  if (!configured) return <p className="text-xs text-secondary/70">Stripe Connect is not set up on this server, so statements cannot be sent from here.</p>;
+  if (!configured) return <p className="text-xs text-secondary">Stripe Connect is not set up on this server, so statements cannot be sent from here.</p>;
   if (!account) return <a href={`/api/agency/stripe/start?org=${organizationId}`} className="btn btn-outline btn-sm">Connect your Stripe account</a>;
   return (
     <p className="flex items-center gap-2 text-xs text-secondary">

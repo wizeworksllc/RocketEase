@@ -31,7 +31,7 @@ export function WorkspaceCredits({ rows, periodLabel }: { rows: WorkspaceCreditR
                 <td className="font-medium">{r.name}</td>
                 <td className="text-secondary">{formatCredits(r.included)}</td>
                 <td>{formatCredits(r.used)}</td>
-                <td>{r.overage > 0 ? formatCredits(r.overage) : <span className="text-secondary/70">—</span>}</td>
+                <td>{r.overage > 0 ? formatCredits(r.overage) : <span className="text-secondary">—</span>}</td>
               </tr>
             ))}
           </tbody>

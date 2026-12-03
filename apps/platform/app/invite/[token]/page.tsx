@@ -46,7 +46,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
                 You&apos;ve been invited to the <strong>{ws.name}</strong> workspace in <strong>{org.name}</strong> as{" "}
                 <strong className="capitalize">{inv.role.replace("_", " ")}</strong>.
               </p>
-              <p className="mt-2 text-sm text-secondary/70">Sent to {inv.email}.</p>
+              <p className="mt-2 text-sm text-secondary">Sent to {inv.email}.</p>
               {session ? (
                 <div className="mt-6">
                   {session.user.email.toLowerCase() === inv.email ? (

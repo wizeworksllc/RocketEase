@@ -50,7 +50,7 @@ export function InboxScreen({ data }: { data: InboxScreenData }) {
             <ContextPanel data={data} d={d} />
           </>
         ) : (
-          <div className="hidden items-center justify-center rounded-box border border-dashed border-base-300 p-8 text-center text-sm text-secondary/70 lg:flex xl:col-span-2">Select a conversation to read and reply.</div>
+          <div className="hidden items-center justify-center rounded-box border border-dashed border-base-300 p-8 text-center text-sm text-secondary lg:flex xl:col-span-2">Select a conversation to read and reply.</div>
         )}
       </div>
     </div>

@@ -19,7 +19,7 @@ export function Chips({ items }: { items: string[] }) {
 export function Meta({ parts }: { parts: (string | null | false)[] }) {
   const kept = parts.filter(Boolean) as string[];
   if (!kept.length) return null;
-  return <p className="mt-3 text-xs text-secondary/70">{kept.join(" · ")}</p>;
+  return <p className="mt-3 text-xs text-secondary">{kept.join(" · ")}</p>;
 }
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

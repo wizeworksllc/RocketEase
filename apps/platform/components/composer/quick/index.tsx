@@ -36,11 +36,11 @@ export function QuickCompose(props: ComposerProps) {
         {STEPS.map((label, i) => (
           <li key={label} className="flex flex-1 flex-col gap-1">
             <button type="button" onClick={() => i < step && setStep(i)} disabled={i > step} className={`h-1 w-full rounded-full ${i <= step ? "bg-base-content" : "bg-base-300"}`} aria-label={`${label}${i === step ? " (current)" : ""}`} aria-current={i === step ? "step" : undefined} />
-            <span className={`text-xs ${i === step ? "font-semibold" : "text-secondary/70"}`}>{label}</span>
+            <span className={`text-xs ${i === step ? "font-semibold" : "text-secondary"}`}>{label}</span>
           </li>
         ))}
       </ol>
-      <span className="text-xs text-secondary/70" aria-live="polite">{s.save.saving ? "Saving…" : s.save.error ?? (s.save.savedAt ? "Draft saved" : "")}</span>
+      <span className="text-xs text-secondary" aria-live="polite">{s.save.saving ? "Saving…" : s.save.error ?? (s.save.savedAt ? "Draft saved" : "")}</span>
       {s.submitError && (<Alert color="error" role="alert"><AlertContent>{s.submitError}</AlertContent></Alert>)}
 
       {step === 0 && <ChannelStep s={s} channels={channels} workspaceId={workspaceId} />}

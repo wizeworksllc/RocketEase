@@ -34,4 +34,4 @@ export function Panel({ title, action, children, className = "" }: { title: stri
   );
 }
 
-export const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-4 text-center text-xs text-secondary/70">{children}</p>;
+export const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-4 text-center text-xs text-secondary">{children}</p>;

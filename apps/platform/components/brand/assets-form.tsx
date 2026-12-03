@@ -15,10 +15,10 @@ function Card({ a, picked, onToggle, canEdit }: { a: AssetView; picked: boolean;
       <button type="button" disabled={!canEdit} onClick={onToggle} aria-pressed={picked} className={`flex w-full flex-col gap-1 rounded-box border p-2 text-left ${picked ? "border-neutral bg-base-200" : "border-base-300"}`}>
         <span className="flex h-24 items-center justify-center overflow-hidden rounded-field bg-base-200">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {a.url ? <img src={a.url} alt="" className="h-full w-full object-cover" /> : <span className="text-xs text-secondary/70">No preview</span>}
+          {a.url ? <img src={a.url} alt="" className="h-full w-full object-cover" /> : <span className="text-xs text-secondary">No preview</span>}
         </span>
         <span className="truncate text-xs font-medium">{a.title}</span>
-        <span className="text-xs text-secondary/70">{a.expired ? "Rights expired" : (a.rights ?? "Rights: both")}</span>
+        <span className="text-xs text-secondary">{a.expired ? "Rights expired" : (a.rights ?? "Rights: both")}</span>
       </button>
     </li>
   );
@@ -45,7 +45,7 @@ export function AssetsForm({ workspaceId, initial, library, libraryHref, canEdit
           <Link href={libraryHref} className="text-sm font-medium underline underline-offset-2">Open library</Link>
         </div>
         {library.length === 0 ? (
-          <p className="text-sm text-secondary/70">Nothing in the library yet. Upload there first, then mark the brand ones here.</p>
+          <p className="text-sm text-secondary">Nothing in the library yet. Upload there first, then mark the brand ones here.</p>
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             {library.map((a) => (

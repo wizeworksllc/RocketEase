@@ -23,7 +23,7 @@ export function LogosCard({ workspaceId, logos }: Base & { logos: LogoView[] }) 
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={l.url} alt={`${LOGO_LABEL[l.role]} logo`} className="max-h-12 max-w-full" />
                 </span>
-                <span className="truncate text-xs text-secondary/70">{LOGO_LABEL[l.role]}</span>
+                <span className="truncate text-xs text-secondary">{LOGO_LABEL[l.role]}</span>
               </li>
             ))}
           </ul>
@@ -46,7 +46,7 @@ export function PaletteCard({ workspaceId, visual }: Base & { visual: Visual }) 
             <li key={s.hex} className="flex flex-col gap-1">
               <span className="h-12 w-12 rounded-field border border-base-300" style={{ backgroundColor: s.hex }} aria-hidden />
               <span className="text-xs font-medium">{s.name || s.role}</span>
-              <span className="font-mono text-xs text-secondary/70">{s.hex}</span>
+              <span className="font-mono text-xs text-secondary">{s.hex}</span>
             </li>
           ))}
         </ul>
@@ -66,13 +66,13 @@ export function TypographyCard({ workspaceId, visual }: Base & { visual: Visual 
         <div className="flex flex-col gap-3">
           {t.headingFamily && (
             <div>
-              <p className="text-xs text-secondary/70">Headings · {t.headingFamily}</p>
+              <p className="text-xs text-secondary">Headings · {t.headingFamily}</p>
               <p className="mt-1 text-xl font-bold tracking-tight">The quick brown fox</p>
             </div>
           )}
           {t.bodyFamily && (
             <div>
-              <p className="text-xs text-secondary/70">Body · {t.bodyFamily}</p>
+              <p className="text-xs text-secondary">Body · {t.bodyFamily}</p>
               <p className="mt-1 text-sm">The quick brown fox jumps over the lazy dog.</p>
             </div>
           )}
@@ -96,9 +96,9 @@ export function AssetsCard({ workspaceId, assets, links }: Base & { assets: Asse
               <li key={a.id} className="flex flex-col gap-1">
                 <span className="flex h-16 items-center justify-center overflow-hidden rounded-field bg-base-200">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {a.url ? <img src={a.url} alt="" className="h-full w-full object-cover" /> : <span className="text-xs text-secondary/70">No preview</span>}
+                  {a.url ? <img src={a.url} alt="" className="h-full w-full object-cover" /> : <span className="text-xs text-secondary">No preview</span>}
                 </span>
-                <span className="truncate text-xs text-secondary/70">{a.expired ? "Rights expired" : (a.size ?? a.title)}</span>
+                <span className="truncate text-xs text-secondary">{a.expired ? "Rights expired" : (a.size ?? a.title)}</span>
               </li>
             ))}
           </ul>

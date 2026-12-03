@@ -48,11 +48,11 @@ function Row({ c, workspaceId, canManage, editing, onEdit }: RowProps) {
       <div className="min-w-0">
         <p className="flex items-center gap-2 font-medium">
           {c.providerId}
-          <Badge size="xs" variant="soft" color="neutral">{c.protocol === "saml" ? "SAML 2.0" : "OpenID Connect"}</Badge>
-          {c.enforced && <Badge size="xs" variant="soft" color="neutral">Required</Badge>}
+          <Badge size="sm" variant="soft" color="neutral">{c.protocol === "saml" ? "SAML 2.0" : "OpenID Connect"}</Badge>
+          {c.enforced && <Badge size="sm" variant="soft" color="neutral">Required</Badge>}
         </p>
         <p className="mt-1 truncate text-sm text-secondary">{c.domains.join(", ")}</p>
-        <p className="truncate text-xs text-secondary/70">{c.issuer}</p>
+        <p className="truncate text-xs text-secondary">{c.issuer}</p>
       </div>
       <div className="flex items-center gap-3">
         <label className="flex items-center gap-2 text-sm">

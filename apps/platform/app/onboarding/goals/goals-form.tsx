@@ -21,7 +21,7 @@ export function GoalsForm({ workspaceId, workspaceName, initial, nextHref }: { w
   };
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
-      <StepIntro icon={<TargetIcon />} title="What are your top goals?" copy={`We'll customize ${workspaceName}'s experience based on what matters most.`} />
+      <StepIntro icon={<TargetIcon />} title="What are your top goals?" copy={`What is ${workspaceName} working toward? Pick as many as apply. Every feature stays on either way.`} />
       <ul className="flex flex-col gap-2">
         {GOALS.map((g) => (
           <li key={g.key}>

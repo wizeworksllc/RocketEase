@@ -43,7 +43,7 @@ export function LibraryScreen({ data }: { data: LibraryData }) {
       {data.canEdit && <input ref={fileRef} type="file" multiple accept="image/*,video/*,application/pdf" className="hidden" onChange={(e) => e.target.files && uploadFiles(e.target.files)} />}
       {uploads.length > 0 && (
         <ul className="mt-4 flex flex-col gap-2 rounded-box border border-base-300 p-4" aria-live="polite">
-          {uploads.map((u, i) => (<li key={i} className="text-sm"><div className="flex items-center justify-between"><span className="truncate">{u.name}</span><span className="text-secondary/70">{u.status === "error" ? u.error : u.status === "done" ? "Done" : u.status === "processing" ? "Processing…" : `${Math.round(u.progress * 100)}%`}</span></div>{u.status !== "error" && <Progress value={u.progress * 100} max={100} color="neutral" size="xs" className="mt-1" />}</li>))}
+          {uploads.map((u, i) => (<li key={i} className="text-sm"><div className="flex items-center justify-between"><span className="truncate">{u.name}</span><span className="text-secondary">{u.status === "error" ? u.error : u.status === "done" ? "Done" : u.status === "processing" ? "Processing…" : `${Math.round(u.progress * 100)}%`}</span></div>{u.status !== "error" && <Progress value={u.progress * 100} max={100} color="neutral" size="xs" className="mt-1" />}</li>))}
         </ul>
       )}
       <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_380px]">
@@ -55,7 +55,7 @@ export function LibraryScreen({ data }: { data: LibraryData }) {
           <BottomRow data={data} nav={nav} />
         </div>
         <aside className="xl:sticky xl:top-6 xl:self-start">
-          {data.selected ? <DetailPanel a={data.selected} workspaceId={data.workspaceId} canEdit={data.canEdit} timezone={data.timezone} collections={data.collections} onClose={() => nav({ asset: null })} /> : <div className="rounded-box border border-dashed border-base-300 p-6 text-center text-sm text-secondary/70">Select an asset to see details, usage, tags, and variants.</div>}
+          {data.selected ? <DetailPanel a={data.selected} workspaceId={data.workspaceId} canEdit={data.canEdit} timezone={data.timezone} collections={data.collections} onClose={() => nav({ asset: null })} /> : <div className="rounded-box border border-dashed border-base-300 p-6 text-center text-sm text-secondary">Select an asset to see details, usage, tags, and variants.</div>}
         </aside>
       </div>
     </div>
@@ -69,7 +69,7 @@ function Header({ data, nav, onUpload }: { data: LibraryData; nav: Nav; onUpload
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput placeholder="Search assets..." defaultValue={data.query.q} onChange={(e) => nav({ q: e.target.value || null })} className="w-60" aria-label="Search assets" />
         <Button variant="outline" color="neutral" iconStart={LibIcon.filter} onClick={() => nav({ smart: data.query.smart ? null : "review" })}>Filters</Button>
-        <label className="flex h-10 items-center gap-2 rounded-field border border-base-300 px-3 text-sm"><span className="text-secondary/70">Sort:</span><select value={data.query.sort} onChange={(e) => nav({ sort: e.target.value })} className="bg-transparent font-medium outline-none" aria-label="Sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="name">Name</option><option value="size">Size</option></select></label>
+        <label className="flex h-10 items-center gap-2 rounded-field border border-base-300 px-3 text-sm"><span className="text-secondary">Sort:</span><select value={data.query.sort} onChange={(e) => nav({ sort: e.target.value })} className="bg-transparent font-medium outline-none" aria-label="Sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="name">Name</option><option value="size">Size</option></select></label>
         {data.canEdit && data.canva.configured && <ImportCanvaDialog workspaceId={data.workspaceId} canva={data.canva} trigger={<Button variant="outline" color="neutral">Import from Canva</Button>} />}
         {data.canEdit && <ImportCsvDialog workspaceId={data.workspaceId} canPublish={data.canPublish} trigger={<Button variant="outline" color="neutral">Import CSV</Button>} />}
         {data.canEdit && <Button color="primary" iconStart={LibIcon.upload} onClick={onUpload}>Upload</Button>}
@@ -112,12 +112,12 @@ function BottomRow({ data, nav }: { data: LibraryData; nav: Nav }) {
       <section className="rounded-box border border-base-300 p-4" aria-labelledby="recent-h">
         <div className="flex items-center justify-between"><h2 id="recent-h" className="text-sm font-semibold">Recent uploads</h2><button type="button" className="text-xs font-medium hover:underline" onClick={() => nav({ sort: "newest", tab: null, folder: null, smart: null })}>View all</button></div>
         <ul className="mt-3 flex flex-col gap-2.5">
-          {data.recent.map((r) => (<li key={r.id}><button type="button" onClick={() => nav({ asset: r.id })} className="flex w-full items-center gap-3 text-left"><span className="h-8 w-8 shrink-0 overflow-hidden rounded-md bg-base-200">{r.thumbUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{r.fileName}</span><span className="block text-xs text-secondary/70">{fmtDate(r.createdAt, data.timezone)}</span></span><span className="text-xs text-secondary/70">{fmtBytes(r.bytes)}</span></button></li>))}
-          {data.recent.length === 0 && <li className="text-sm text-secondary/70">Nothing uploaded yet.</li>}
+          {data.recent.map((r) => (<li key={r.id}><button type="button" onClick={() => nav({ asset: r.id })} className="flex w-full items-center gap-3 text-left"><span className="h-8 w-8 shrink-0 overflow-hidden rounded-md bg-base-200">{r.thumbUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{r.fileName}</span><span className="block text-xs text-secondary">{fmtDate(r.createdAt, data.timezone)}</span></span><span className="text-xs text-secondary">{fmtBytes(r.bytes)}</span></button></li>))}
+          {data.recent.length === 0 && <li className="text-sm text-secondary">Nothing uploaded yet.</li>}
         </ul>
       </section>
       <section className="rounded-box border border-base-300 p-4" aria-labelledby="tpl-h">
-        <div className="flex items-center justify-between"><h2 id="tpl-h" className="text-sm font-semibold">Saved templates</h2><span className="text-xs text-secondary/70">View all</span></div>
+        <div className="flex items-center justify-between"><h2 id="tpl-h" className="text-sm font-semibold">Saved templates</h2><span className="text-xs text-secondary">View all</span></div>
         <p className="mt-3 text-sm leading-relaxed text-secondary">Save a post as a template from the post page to reuse its structure. Templates carry structure and defaults, never live results.</p>
       </section>
       <BrandKitPanel workspaceId={data.workspaceId} brand={data.brand} />

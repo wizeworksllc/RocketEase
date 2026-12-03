@@ -27,12 +27,12 @@ export function DisclosureSection({ s, channels }: Props) {
   return (
     <section className="border-t border-base-300 px-5 py-4" aria-labelledby="ai-disclosure-h">
       <h3 id="ai-disclosure-h" className="text-sm font-semibold">Contains AI-generated media?</h3>
-      <p className="mt-1 text-xs text-secondary/70">Realistic AI-generated images, video or audio must be labelled on most networks.</p>
+      <p className="mt-1 text-xs text-secondary">Realistic AI-generated images, video or audio must be labelled on most networks.</p>
       <div className="mt-3 flex flex-col gap-2.5">
         {SYNTHETIC_CHOICES.map((c) => (
           <label key={c.flag} className="flex items-start gap-2.5 text-sm">
             <Radio name="synthetic" className="mt-0.5" checked={s.syntheticFlag === c.flag} onChange={() => s.setSyntheticFlag(c.flag)} />
-            <span className="min-w-0"><span className="block">{c.label}</span><span className="block text-xs text-secondary/70">{c.desc}</span></span>
+            <span className="min-w-0"><span className="block">{c.label}</span><span className="block text-xs text-secondary">{c.desc}</span></span>
           </label>
         ))}
       </div>
@@ -48,7 +48,7 @@ export function DisclosureSection({ s, channels }: Props) {
 }
 
 function DestinationPreview({ channels, flag }: { channels: ComposerChannel[]; flag: SyntheticFlag }) {
-  if (channels.length === 0) return <p className="mt-3 text-xs text-secondary/70">Pick destinations to see how each one will be labelled.</p>;
+  if (channels.length === 0) return <p className="mt-3 text-xs text-secondary">Pick destinations to see how each one will be labelled.</p>;
   return (
     <ul className="mt-3 flex flex-col gap-1.5" aria-label="Disclosure per destination">
       {channels.map((c) => {

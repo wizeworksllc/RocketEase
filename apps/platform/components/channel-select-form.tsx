@@ -62,23 +62,23 @@ export function ChannelSelectForm({ workspaceId, connectionId, channels, error, 
                 <span className="flex flex-wrap items-center gap-2">
                   <NetMark network={c.network} />
                   <span className="font-semibold">{c.name}</span>
-                  {c.handle && <span className="text-sm text-secondary/70">{c.handle}</span>}
-                  {c.already && <Badge size="xs" variant="soft" color="neutral">Already connected</Badge>}
+                  {c.handle && <span className="text-sm text-secondary">{c.handle}</span>}
+                  {c.already && <Badge size="sm" variant="soft" color="neutral">Already connected</Badge>}
                 </span>
                 <span className="mt-1 block text-sm text-secondary">{KIND_LABEL[c.kind] ?? c.kind}</span>
                 <span className="mt-2 flex flex-wrap gap-1.5">
                   {c.publishable ? (
                     c.formats.map((f) => (
-                      <Badge key={f} size="xs" variant="outline" color="neutral">
+                      <Badge key={f} size="sm" variant="outline" color="neutral">
                         {f}
                       </Badge>
                     ))
                   ) : (
-                    <Badge size="xs" variant="soft" color="warning">
+                    <Badge size="sm" variant="soft" color="warning">
                       Read-only{c.reason ? ` · ${c.reason}` : ""}
                     </Badge>
                   )}
-                  {c.inbox && <Badge size="xs" variant="outline" color="neutral">inbox</Badge>}
+                  {c.inbox && <Badge size="sm" variant="outline" color="neutral">inbox</Badge>}
                 </span>
               </span>
             </label>

@@ -23,7 +23,7 @@ export function WorkspaceShell({ workspace, workspaces, user, badges = {}, unrea
   const switcher = <WorkspaceSwitcher workspace={workspace} workspaces={workspaces} />;
 
   const navItem = (item: NavItem) => (
-    <SidebarItem key={item.key} as={Link} href={workspacePath(workspace.id, item.segment)} icon={NAV_ICONS[item.key]} active={isActive(item.segment)} trailing={badges[item.key] ? <Badge size="xs" color="primary" aria-label={`${badges[item.key]} needing attention`}>{badges[item.key]}</Badge> : undefined}>
+    <SidebarItem key={item.key} as={Link} href={workspacePath(workspace.id, item.segment)} icon={NAV_ICONS[item.key]} active={isActive(item.segment)} trailing={badges[item.key] ? <Badge size="sm" color="primary" aria-label={`${badges[item.key]} needing attention`}>{badges[item.key]}</Badge> : undefined}>
       {item.label}
     </SidebarItem>
   );
@@ -43,7 +43,7 @@ export function WorkspaceShell({ workspace, workspaces, user, badges = {}, unrea
               <SidebarGroup><SidebarGroupLabel>Manage</SidebarGroupLabel>{MANAGE_NAV.map(navItem)}</SidebarGroup>
             </SidebarContent>
             <SidebarFooter className="px-2 pb-3">
-              <SidebarItem as={Link} href={workspacePath(workspace.id, "notifications")} icon={<BellIcon />} active={pathname.endsWith("/notifications")} trailing={unread ? <Badge size="xs" color="primary" aria-label={`${unread} unread notifications`}>{unread}</Badge> : undefined}>Notifications</SidebarItem>
+              <SidebarItem as={Link} href={workspacePath(workspace.id, "notifications")} icon={<BellIcon />} active={pathname.endsWith("/notifications")} trailing={unread ? <Badge size="sm" color="primary" aria-label={`${unread} unread notifications`}>{unread}</Badge> : undefined}>Notifications</SidebarItem>
               <AccountMenu user={user} role={workspace.role} workspaceId={workspace.id} />
             </SidebarFooter>
           </Sidebar>

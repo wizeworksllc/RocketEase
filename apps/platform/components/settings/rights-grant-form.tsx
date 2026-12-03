@@ -39,7 +39,7 @@ export function GrantForm({ workspaceId, draft, channels, onChange, onDone }: Pr
     <form onSubmit={submit} className="mt-3 flex flex-col gap-3 rounded-box border border-base-300 p-4">
       <div className="grid gap-3 sm:grid-cols-[1fr_180px_180px]">
         <Field id="g-label" label="Name">
-          <Input id="g-label" size="sm" value={draft.label} onChange={(e) => set("label", e.target.value)} maxLength={140} placeholder="Mara · spring set" required />
+          <Input id="g-label" value={draft.label} onChange={(e) => set("label", e.target.value)} maxLength={140} placeholder="Mara · spring set" required />
         </Field>
         <Field id="g-kind" label="Type">
           <select id="g-kind" className="select select-sm" value={draft.kind} onChange={(e) => set("kind", e.target.value as GrantDraft["kind"])}>
@@ -60,15 +60,15 @@ export function GrantForm({ workspaceId, draft, channels, onChange, onDone }: Pr
           </select>
         </Field>
         <Field id="g-handle" label="Creator handle (optional)">
-          <Input id="g-handle" size="sm" value={draft.creatorHandle} onChange={(e) => set("creatorHandle", e.target.value)} maxLength={80} placeholder="@mara" />
+          <Input id="g-handle" value={draft.creatorHandle} onChange={(e) => set("creatorHandle", e.target.value)} maxLength={80} placeholder="@mara" />
         </Field>
         <Field id="g-ref" label="Reference (optional)">
-          <Input id="g-ref" size="sm" value={draft.reference} onChange={(e) => set("reference", e.target.value)} maxLength={300} placeholder="Spark code or contract URL" />
+          <Input id="g-ref" value={draft.reference} onChange={(e) => set("reference", e.target.value)} maxLength={300} placeholder="Spark code or contract URL" />
         </Field>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field id="g-start" label="Starts"><Input id="g-start" size="sm" type="date" value={draft.startsAt} onChange={(e) => set("startsAt", e.target.value)} /></Field>
-        <Field id="g-end" label="Expires"><Input id="g-end" size="sm" type="date" value={draft.expiresAt} onChange={(e) => set("expiresAt", e.target.value)} /></Field>
+        <Field id="g-start" label="Starts"><Input id="g-start" type="date" value={draft.startsAt} onChange={(e) => set("startsAt", e.target.value)} /></Field>
+        <Field id="g-end" label="Expires"><Input id="g-end" type="date" value={draft.expiresAt} onChange={(e) => set("expiresAt", e.target.value)} /></Field>
       </div>
       <Field id="g-note" label="Note (optional)">
         <Textarea id="g-note" rows={2} value={draft.note} onChange={(e) => set("note", e.target.value)} maxLength={1000} className="w-full text-sm" placeholder="What exactly is allowed, and where" />

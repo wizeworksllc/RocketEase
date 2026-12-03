@@ -62,7 +62,7 @@ export function Feed({ data }: { data: ListeningScreenData }) {
       </div>
       <ul className="flex flex-col">
         {data.feed.rows.map((h) => (<Row key={h.id} h={h} workspaceId={data.workspaceId} canEdit={data.canEdit} />))}
-        {data.feed.rows.length === 0 && <li className="py-8 text-center text-sm text-secondary/70">{data.activeQueryId ? "Nothing matched yet. The first check reaches 7 days back and runs within a minute of saving." : "Create a query to start."}</li>}
+        {data.feed.rows.length === 0 && <li className="py-8 text-center text-sm text-secondary">{data.activeQueryId ? "Nothing matched yet. The first check reaches 7 days back and runs within a minute of saving." : "Create a query to start."}</li>}
       </ul>
       <Pager data={data} />
     </section>

@@ -11,10 +11,10 @@ const ICON: Record<PostGroup, React.ReactNode> = {
 };
 
 /** Status is an icon AND a label, never colour alone. */
-export function PostStatusChip({ status, group }: { status: string; group: PostGroup }) {
-  const st = statusOf(status);
+export function PostStatusChip({ status, group, sentToDrafts, size }: { status: string; group: PostGroup; sentToDrafts?: boolean; size?: "sm" }) {
+  const st = sentToDrafts ? { label: "Sent to drafts", color: "info" as const } : statusOf(status);
   return (
-    <Badge variant="soft" color={st.color} className="gap-1.5 whitespace-nowrap">
+    <Badge size={size} variant="soft" color={st.color} className="gap-1.5 whitespace-nowrap">
       <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{ICON[group]}</svg>
       {st.label}
     </Badge>

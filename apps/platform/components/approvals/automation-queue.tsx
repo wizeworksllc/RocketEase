@@ -30,12 +30,12 @@ function GateRow({ r, pending, decide }: { r: AutomationApprovalRow; pending: bo
   return (
     <li className="flex flex-col gap-2 px-4 py-3">
       <div className="flex flex-wrap items-start gap-2">
-        <Badge size="xs" variant="soft" color="neutral">Automation</Badge>
+        <Badge size="sm" variant="soft" color="neutral">Automation</Badge>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold">{r.ruleName}</span>
           <span className="block text-sm text-secondary">{r.summary}</span>
-          {r.explanation && <span className="block text-xs text-secondary/70">{r.explanation}</span>}
-          <span className={`block text-xs ${r.overdue ? "font-medium text-error" : "text-secondary/70"}`}>
+          {r.explanation && <span className="block text-xs text-secondary">{r.explanation}</span>}
+          <span className={`block text-xs ${r.overdue ? "font-medium text-error" : "text-secondary"}`}>
             Requested {r.requestedAt}
             {r.dueLabel ? ` · due ${r.dueLabel}${r.overdue ? " · overdue" : ""}` : ""}
           </span>
@@ -46,7 +46,7 @@ function GateRow({ r, pending, decide }: { r: AutomationApprovalRow; pending: bo
             <Button size="xs" variant="outline" color="neutral" disabled={pending} onClick={() => setRejecting(!rejecting)}>Reject</Button>
           </span>
         ) : (
-          <span className="shrink-0 text-xs text-secondary/70">Your role can&apos;t decide this.</span>
+          <span className="shrink-0 text-xs text-secondary">Your role can&apos;t decide this.</span>
         )}
       </div>
       {rejecting && <RejectForm pending={pending} onSubmit={(reason) => decide(r.id, "rejected", reason)} onCancel={() => setRejecting(false)} />}

@@ -35,7 +35,7 @@ export function BrandingForm({ organizationId, initial, canEdit }: { organizatio
           <span className="text-xs font-medium text-secondary">Report footer</span>
           <textarea className="textarea textarea-sm" rows={2} value={v.footerText} disabled={!canEdit} onChange={(e) => set("footerText", e.target.value)} placeholder="Prepared by Your Agency · hello@youragency.com" />
         </label>
-        <p className="text-xs text-secondary/70">Reports stay monochrome; only the logo and these words identify you. Client-facing emails are sent with this reply-to address.</p>
+        <p className="text-xs text-secondary">Reports stay monochrome; only the logo and these words identify you. Client-facing emails are sent with this reply-to address.</p>
         {canEdit && (
           <Button type="submit" size="sm" color="primary" loading={pending} className="self-start">
             Save branding

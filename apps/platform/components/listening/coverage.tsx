@@ -11,7 +11,7 @@ export function CoverageGrid({ title, rows }: { title: string; rows: Row[] }) {
         {rows.map((r) => (
           <div key={r.key} className="flex flex-col gap-0.5">
             <dt className="font-semibold"><span aria-hidden="true">{r.covered ? "✓" : "○"}</span> {r.label} <span className="sr-only">{r.covered ? "covered" : "not covered"}</span></dt>
-            <dd className="text-secondary">{r.how}{r.state ? <span className="block text-secondary/70">{r.state}</span> : null}{r.doc ? <a href={r.doc} target="_blank" rel="noreferrer" className="ml-1 underline">source ↗</a> : null}</dd>
+            <dd className="text-secondary">{r.how}{r.state ? <span className="block text-secondary">{r.state}</span> : null}{r.doc ? <a href={r.doc} target="_blank" rel="noreferrer" className="ml-1 underline">source ↗</a> : null}</dd>
           </div>
         ))}
       </dl>

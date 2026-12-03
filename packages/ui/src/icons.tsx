@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import type { ReactNode, SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
@@ -119,6 +119,23 @@ export function ImageIcon({ size = 14, ...rest }: IconProps) {
     </svg>
   );
 }
+
+/** Small line icons that replace emoji in the UI: one stroke, currentColor, 24-unit grid. */
+const lineIcon = (body: ReactNode, defaultSize = 16) =>
+  function LineIcon({ size = defaultSize, ...rest }: IconProps) {
+    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" {...line} {...rest}>{body}</svg>;
+  };
+export const TrashIcon = lineIcon(<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />);
+export const PhoneIcon = lineIcon(<><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></>);
+export const MonitorIcon = lineIcon(<><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></>);
+export const ChatIcon = lineIcon(<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />);
+export const ClockIcon = lineIcon(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>);
+export const MailIcon = lineIcon(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>);
+export const FlagIcon = lineIcon(<path d="M5 21V4h11l-2 4 2 4H5" />);
+export const PencilIcon = lineIcon(<path d="M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4" />);
+export const PeopleIcon = lineIcon(<><circle cx="9" cy="8" r="3" /><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6" /></>);
+export const WarningIcon = lineIcon(<path d="M12 3 2 20h20L12 3ZM12 10v4M12 17h.01" />);
+export const HashIcon = lineIcon(<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16" />);
 
 /* Platform marks (the only place color appears) live in platform-icon.tsx; re-exported so `@rocketease/ui/icons` stays the one import. */
 export { PlatformIcon, PLATFORM_NAMES, type Platform } from "./platform-icon";

@@ -19,7 +19,7 @@ export function NoChannels({ workspaceId, saved }: { workspaceId: string; saved?
         title={saved ? "Your draft is saved. Connect a channel to post it." : "Connect a channel to start publishing"}
         description={saved
           ? "Your media and text are in a draft in Content. Connect an account, then open the draft again to pick channels and a time."
-          : "The composer needs at least one connected social channel so it can validate and preview your post for that network."}
+          : "Create needs at least one connected social channel so it can validate and preview your post for that network."}
         primary={{ label: "Connect a channel", href: workspacePath(workspaceId, "accounts") }}
         secondary={saved ? { label: "See it in Content", href: workspacePath(workspaceId, "content") } : { label: "Back to calendar", href: workspacePath(workspaceId, "calendar") }}
       />

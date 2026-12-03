@@ -39,7 +39,7 @@ export async function BrandingSection({ organizationId, userId, clients }: { org
       {clients.length > 0 && (
         <div className="mt-6 border-t border-base-300 pt-4">
           <h3 className="text-xs font-semibold text-secondary">Per-client brand</h3>
-          <p className="mt-1 max-w-160 text-xs text-secondary/70">A client can have their own logo and name on their reports instead of yours. The client&rsquo;s brand comes from that workspace&rsquo;s Brand settings.</p>
+          <p className="mt-1 max-w-160 text-xs text-secondary">A client can have their own logo and name on their reports instead of yours. The client&rsquo;s brand comes from that workspace&rsquo;s Brand settings.</p>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {clients.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-3 rounded-field border border-base-300 px-3 py-2">

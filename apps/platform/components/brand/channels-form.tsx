@@ -20,7 +20,7 @@ export function ChannelsForm({ workspaceId, initial, networks, canEdit }: Props)
       <SectionIntro>
         The profile copy that lives on each network. Kept here so a bio rewrite does not mean logging into four apps to find the current one.
       </SectionIntro>
-      {!networks.length && <p className="text-sm text-secondary/70">Connect an account first — these fields follow the channels this workspace actually has.</p>}
+      {!networks.length && <p className="text-sm text-secondary">Connect an account first — these fields follow the channels this workspace actually has.</p>}
       {v.channels.map((c) => (
         <section key={c.network} className="flex flex-col gap-3 rounded-box border border-base-300 p-4" aria-labelledby={`bc-${c.network}`}>
           <h3 id={`bc-${c.network}`} className="text-base font-semibold">{networks.find((n) => n.network === c.network)?.label ?? c.network}</h3>

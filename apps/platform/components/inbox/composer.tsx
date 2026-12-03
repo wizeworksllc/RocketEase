@@ -8,6 +8,7 @@ import { addInternalNote, saveSavedReply, sendReply } from "@/lib/actions/inbox"
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { AiDraftButton } from "../ai/ai-draft-button";
 import { TextPopover } from "./text-popover";
+import { ClockIcon } from "@rocketease/ui/icons";
 
 type Mode = "reply" | "note";
 
@@ -31,8 +32,8 @@ function SavedReplies({ d, workspaceId, onPick, onSave, text }: { d: Conversatio
 
 /** The DM window as the person sees it: open (with its end), waiting on a cap, or closed. Status is a glyph plus a label. */
 function WindowLine({ s }: { s: SendableView }) {
-  if (s.ok) return s.closesAt ? <p className="mb-1.5 text-xs text-secondary"><span aria-hidden="true">⏱</span> Reply window open until {s.closesAt} · {s.rule}</p> : null;
-  if (s.retryAt) return <p className="mb-1.5 text-xs text-secondary"><span aria-hidden="true">⏱</span> Will wait · {s.why} Sends after {s.retryAt}.</p>;
+  if (s.ok) return s.closesAt ? <p className="mb-1.5 text-xs text-secondary"><ClockIcon size={14} className="inline align-text-bottom" /> Reply window open until {s.closesAt} · {s.rule}</p> : null;
+  if (s.retryAt) return <p className="mb-1.5 text-xs text-secondary"><ClockIcon size={14} className="inline align-text-bottom" /> Will wait · {s.why} Sends after {s.retryAt}.</p>;
   return <p className="mb-1.5 text-xs font-medium text-error"><span aria-hidden="true">⊘</span> Reply window closed · {s.why}</p>;
 }
 
@@ -60,7 +61,7 @@ export function ReplyComposer({ d, workspaceId, canHandle }: { d: ConversationDe
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           {mode === "reply" ? <SavedReplies d={d} workspaceId={workspaceId} text={text} onPick={(b) => setText((t) => (t ? `${t}\n${b}` : b))} onSave={saveAsReply} /> : <span className="text-xs text-secondary">Notes never reach the customer.</span>}
           <div className="flex items-center gap-2">
-            <span className={`text-xs ${over ? "font-medium text-error" : "text-secondary/70"}`}>{text.length} / {d.textMax.toLocaleString()}</span>
+            <span className={`text-xs ${over ? "font-medium text-error" : "text-secondary"}`}>{text.length} / {d.textMax.toLocaleString()}</span>
             {mode === "reply" ? (
               <>
                 <Button size="sm" color="primary" loading={pending} disabled={over || closed || !text.trim()} onClick={() => send(false)}>Send</Button>

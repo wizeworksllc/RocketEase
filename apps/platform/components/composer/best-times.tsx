@@ -36,8 +36,8 @@ export function BestTimes({ s, timezone }: { s: ComposerState; timezone: string 
   return (
     <div className="mt-3 rounded-lg border border-base-300 p-3">
       <p className="text-sm font-semibold">Best times</p>
-      <p className="text-xs text-secondary/70">From this workspace&rsquo;s own published posts</p>
-      {slots === null && <p className="mt-2 text-xs text-secondary/70">Loading…</p>}
+      <p className="text-xs text-secondary">From this workspace&rsquo;s own published posts</p>
+      {slots === null && <p className="mt-2 text-xs text-secondary">Loading…</p>}
       {slots?.length === 0 && (
         <p className="mt-2 rounded-field bg-base-200 px-3 py-2 text-xs text-secondary">Not enough data yet. A channel needs at least 15 published posts with reach, and 3 in the same weekday and hour, before a slot is scored.</p>
       )}
@@ -47,14 +47,14 @@ export function BestTimes({ s, timezone }: { s: ComposerState; timezone: string 
             <li key={`${slot.channelId}-${slot.weekday}-${slot.hour}`} className="flex items-center gap-2">
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-medium">{slotLabel(slot)}</span>
-                <span className="block text-xs text-secondary/70">{(slot.score * 100).toFixed(1)}% engagement rate · {slot.sampleSize} post{slot.sampleSize === 1 ? "" : "s"}</span>
+                <span className="block text-xs text-secondary">{(slot.score * 100).toFixed(1)}% engagement rate · {slot.sampleSize} post{slot.sampleSize === 1 ? "" : "s"}</span>
               </span>
               <Button size="xs" variant="outline" color="neutral" onClick={() => use(slot)}>Use this time</Button>
             </li>
           ))}
         </ul>
       )}
-      {slots && slots.length > 0 && <p className="mt-2 text-xs text-secondary/70">Engagement ÷ reach, averaged per post, in {timezone.replace("_", " ")}.</p>}
+      {slots && slots.length > 0 && <p className="mt-2 text-xs text-secondary">Engagement ÷ reach, averaged per post, in {timezone.replace("_", " ")}.</p>}
     </div>
   );
 }

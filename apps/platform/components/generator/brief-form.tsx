@@ -37,7 +37,7 @@ export function BriefForm({ api, channels, savedBriefs }: Props) {
           <Field id="tone" label="Tone for this run" hint="Overrides brand voice" value={brief.tone ?? ""} onChange={(tone) => set({ tone })} placeholder="Brand voice unless set" />
           <Field id="language" label="Language" hint="Optional" value={brief.language ?? ""} onChange={(language) => set({ language })} placeholder="English unless set" />
         </div>
-        <p className="text-xs text-secondary/70">Nothing outside this brief is invented — no prices, statistics, or claims you haven&apos;t written here.</p>
+        <p className="text-xs text-secondary">Nothing outside this brief is invented — no prices, statistics, or claims you haven&apos;t written here.</p>
 
         <Channels channels={channels} selected={brief.channels} onToggle={(id) => set({ channels: brief.channels.includes(id) ? brief.channels.filter((c) => c !== id) : [...brief.channels, id] })} />
 
@@ -129,7 +129,7 @@ function Counts({ value, onChange }: { value: number; onChange: (n: number) => v
 function Field({ id, label, hint, value, onChange, placeholder }: { id: string; label: string; hint: string; value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label} <span className="font-normal text-secondary/70">({hint})</span></Label>
+      <Label htmlFor={id}>{label} <span className="font-normal text-secondary">({hint})</span></Label>
       <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
     </div>
   );

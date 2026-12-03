@@ -23,30 +23,30 @@ export function PlanCard({ workspaceId, data }: { workspaceId: string; data: Bil
 function PlanFacts({ data }: { data: BillingData }) {
   return (
     <dl className="mt-4 grid max-w-140 grid-cols-[160px_1fr] gap-y-3 text-sm">
-      <dt className="text-secondary/70">Status</dt>
+      <dt className="text-secondary">Status</dt>
       <dd className="font-medium">{data.statusLabel}</dd>
       {data.planLabel && (
         <>
-          <dt className="text-secondary/70">Plan</dt>
+          <dt className="text-secondary">Plan</dt>
           <dd>{data.planLabel}{data.planPrice ? ` · ${data.planPrice}` : ""}</dd>
         </>
       )}
-      <dt className="text-secondary/70">Workspaces</dt>
+      <dt className="text-secondary">Workspaces</dt>
       <dd>
         {data.workspaceQuantity} billed
         {data.activeWorkspaces !== data.workspaceQuantity && <span className="text-secondary"> · {data.activeWorkspaces} active</span>}
       </dd>
-      <dt className="text-secondary/70">Seats</dt>
+      <dt className="text-secondary">Seats</dt>
       <dd>{SEATS_LINE}</dd>
       {data.trialEndsOn && (
         <>
-          <dt className="text-secondary/70">Trial ends</dt>
+          <dt className="text-secondary">Trial ends</dt>
           <dd>{data.trialEndsOn}</dd>
         </>
       )}
       {data.renewsOn && (
         <>
-          <dt className="text-secondary/70">{data.cancelsOn ? "Access until" : "Renews"}</dt>
+          <dt className="text-secondary">{data.cancelsOn ? "Access until" : "Renews"}</dt>
           <dd>{data.cancelsOn ?? data.renewsOn}</dd>
         </>
       )}

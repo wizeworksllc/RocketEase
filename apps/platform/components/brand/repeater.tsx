@@ -25,7 +25,7 @@ export function Repeater<T>({ label, hint, rows, blank, max, canEdit, addLabel, 
         <h3 className="text-base font-semibold">{label}</h3>
         {hint && <p className="mt-1 text-sm leading-relaxed text-secondary">{hint}</p>}
       </div>
-      {rows.length === 0 && <p className="text-sm text-secondary/70">Nothing here yet.</p>}
+      {rows.length === 0 && <p className="text-sm text-secondary">Nothing here yet.</p>}
       <ul className="flex flex-col gap-3">
         {rows.map((row, i) => (
           <li key={i} className="rounded-box border border-base-300 p-3">

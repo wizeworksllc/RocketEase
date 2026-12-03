@@ -6,6 +6,7 @@ import type { ConversationRow } from "@/lib/engagement/queries";
 import { workspacePath } from "@/lib/nav";
 import { NetMark } from "../net-mark";
 import { TABS, type InboxScreenData, type Nav } from "./types";
+import { FlagIcon } from "@rocketease/ui/icons";
 
 function rowHref(data: InboxScreenData, id: string) {
   const q = new URLSearchParams();
@@ -33,10 +34,10 @@ function Row({ r, href, active }: { r: ConversationRow; href: string; active: bo
           <span className={`block truncate text-sm ${r.unread ? "text-base-content" : "text-secondary"}`}>{r.preview || "(no text)"}</span>
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1">
-          <span className={`text-xs ${r.overdue ? "font-medium text-error" : "text-secondary/70"}`}>{r.lastAt}</span>
+          <span className={`text-xs ${r.overdue ? "font-medium text-error" : "text-secondary"}`}>{r.lastAt}</span>
           {r.unread > 0 && <span className="rounded-full bg-base-content px-1.5 text-xs font-semibold text-base-100">{r.unread}</span>}
           {r.priority === "urgent" && <span className="text-xs font-semibold text-error">Urgent</span>}
-          {r.moderated && <span className="text-xs text-secondary"><span aria-hidden="true">⚑</span> Flagged</span>}
+          {r.moderated && <span className="text-xs text-secondary"><FlagIcon size={12} className="inline" /> Flagged</span>}
         </span>
       </Link>
     </li>
@@ -75,7 +76,7 @@ export function InboxQueue({ data, nav }: { data: InboxScreenData; nav: Nav }) {
         </select>
       </div>
       <ul className="min-h-0 flex-1 divide-y divide-base-300 overflow-y-auto">
-        {data.rows.length === 0 && <li className="p-8 text-center text-sm text-secondary/70">{f.status === "open" ? "No open conversations. Nice work." : "Nothing here."}</li>}
+        {data.rows.length === 0 && <li className="p-8 text-center text-sm text-secondary">{f.status === "open" ? "No open conversations. Nice work." : "Nothing here."}</li>}
         {data.rows.map((r) => (<Row key={r.id} r={r} href={rowHref(data, r.id)} active={data.detail?.id === r.id} />))}
       </ul>
     </section>

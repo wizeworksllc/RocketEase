@@ -21,11 +21,11 @@ export function ActionList({ trigger, actions, options, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-2">
-      {actions.length === 0 && <p className="text-sm text-secondary/70">No actions yet. A rule needs at least one.</p>}
+      {actions.length === 0 && <p className="text-sm text-secondary">No actions yet. A rule needs at least one.</p>}
       <ol className="flex flex-col gap-2">
         {actions.map((a, i) => (
           <li key={`${i}-${a.kind}`} className="flex flex-wrap items-center gap-2 rounded-field border border-base-300 p-2">
-            <span className="text-xs text-secondary/70">{i + 1}.</span>
+            <span className="text-xs text-secondary">{i + 1}.</span>
             <select
               aria-label={`Action ${i + 1}`}
               className="select select-sm w-60"

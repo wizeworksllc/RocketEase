@@ -28,10 +28,10 @@ export function SourceHealth({ workspaceId, stale }: Props) {
             return (
               <li key={`${s.network}-${s.name}`} className="text-xs">
                 <p className="font-medium text-base-content">
-                  {s.name} <span className="font-normal text-secondary/70">· {s.network}</span>
+                  {s.name} <span className="font-normal text-secondary">· {s.network}</span>
                 </p>
                 <p className="mt-0.5 text-secondary">{headline}</p>
-                {action && <p className="mt-0.5 text-secondary/70">{action}</p>}
+                {action && <p className="mt-0.5 text-secondary">{action}</p>}
               </li>
             );
           })}

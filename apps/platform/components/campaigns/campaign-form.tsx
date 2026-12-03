@@ -56,7 +56,7 @@ export function CampaignForm({ workspaceId, initial, members, defaultOwnerId, on
         <Field label="utm_campaign"><input className="input input-xs" value={v.tracking.utmCampaign ?? ""} onChange={(e) => track("utmCampaign", e.target.value)} placeholder="summer-2026" /></Field>
         <Field label="Link template"><input className="input input-xs" value={v.tracking.linkTemplate ?? ""} onChange={(e) => track("linkTemplate", e.target.value)} placeholder="https://example.com/?utm_campaign={campaign}" /></Field>
       </fieldset>
-      <p className="text-xs text-secondary/70">Spend and results are imported from connected ad accounts; the planned budget only caps promotions started from here.</p>
+      <p className="text-xs text-secondary">Spend and results are imported from connected ad accounts; the planned budget only caps promotions started from here.</p>
       <div className="flex gap-2"><Button type="submit" color="primary" size="sm" loading={pending}>{initial.id ? "Save changes" : "Create campaign"}</Button>{onDone && <Button type="button" variant="ghost" color="neutral" size="sm" onClick={onDone}>Cancel</Button>}</div>
     </form>
   );

@@ -29,7 +29,7 @@ export function InboxStatsRow({ stats }: { stats: InboxStats }) {
           <div className="min-w-0">
             <div className="text-sm text-secondary">{c.label}</div>
             <div className="mt-1 text-2xl font-bold tracking-tight">{c.value}</div>
-            <div className={`mt-1 text-xs ${c.warn ? "text-error" : "text-secondary/70"}`}>{c.note}</div>
+            <div className={`mt-1 text-xs ${c.warn ? "text-error" : "text-secondary"}`}>{c.note}</div>
           </div>
           <Sparkline points={stats.inboundByDay} />
         </div>

@@ -5,6 +5,7 @@ import type { MetricContract } from "@/lib/analytics/metrics";
 import { DEFINITIONS_VERSION, formatMetric } from "@/lib/analytics/metrics";
 import type { ScoreCard } from "@/lib/analytics/screen";
 import { breakLabel, PROVIDER_LABEL } from "@/lib/analytics/breaks";
+import { WhyLine } from "./why-line";
 
 /** Network names, not API names. The mock provider is a development tool, never a source a customer sees. */
 function sourceNames(m: MetricContract): string {
@@ -25,24 +26,24 @@ export function MetricInfo({ m, freshness }: { m: MetricContract; freshness: str
   );
 }
 
-export function Scorecards({ cards, compareLabel, freshness }: { cards: ScoreCard[]; compareLabel: string | null; freshness: string | null }) {
+export function Scorecards({ cards, compareLabel, freshness, workspaceId }: { cards: ScoreCard[]; compareLabel: string | null; freshness: string | null; workspaceId: string }) {
   return (
-    <div className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-4 ${cards.length > 7 ? "xl:grid-cols-8" : "xl:grid-cols-7"}`}>
+    <div className={`grid grid-cols-2 gap-3 lg:grid-cols-4 ${cards.length > 7 ? "xl:grid-cols-8" : "xl:grid-cols-7"}`}>
       {cards.map((c) => (
         <div key={c.contract.key} className="rounded-box border border-base-300 p-4">
           <div className="flex items-center text-sm text-secondary">{c.contract.name}<MetricInfo m={c.contract} freshness={freshness} /></div>
           {c.unavailable ? (
             <>
-              <div className="mt-1 text-2xl font-bold tracking-tight text-secondary/50">—</div>
-              <p className="mt-1 text-xs text-secondary/70">Unavailable · {c.unavailable}</p>
+              <div className="mt-1 text-2xl font-bold tracking-tight text-secondary">—</div>
+              <div className="mt-1"><WhyLine reason={c.unavailable} workspaceId={workspaceId} title={c.contract.name} /></div>
             </>
           ) : (
             <>
               <div className="mt-1 text-2xl font-bold tracking-tight">{formatMetric(c.contract, c.value)}</div>
               {c.delta && compareLabel ? (
-                <p className="mt-1 text-xs"><span className={c.delta.pct === null ? "text-secondary" : c.delta.abs >= 0 ? "text-success" : "text-error"}>{c.delta.label}</span><span className="text-secondary/70"> vs {compareLabel}</span></p>
+                <p className="mt-1 text-xs"><span className={c.delta.pct === null ? "text-secondary" : c.delta.abs >= 0 ? "text-success" : "text-error"}>{c.delta.label}</span><span className="text-secondary"> vs {compareLabel}</span></p>
               ) : (
-                <p className="mt-1 text-xs text-secondary/70">{compareLabel ? `No data for ${compareLabel}` : "No comparison"}</p>
+                <p className="mt-1 text-xs text-secondary">{compareLabel ? `No data for ${compareLabel}` : "No comparison"}</p>
               )}
             </>
           )}

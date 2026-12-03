@@ -32,7 +32,7 @@ export function AssetGrid({ data, nav, checked, setChecked, onDropFiles }: Props
             </select>
           )}
         </div>
-        <div className="flex items-center rounded-field border border-base-300 p-0.5"><span className="rounded-md bg-base-200 p-1.5" aria-label="Grid view">{LibIcon.grid}</span><span className="p-1.5 text-secondary/70" aria-label="List view (coming soon)">{LibIcon.list}</span></div>
+        <div className="flex items-center rounded-field border border-base-300 p-0.5"><span className="rounded-md bg-base-200 p-1.5" aria-label="Grid view">{LibIcon.grid}</span><span className="p-1.5 text-secondary" aria-label="List view (coming soon)">{LibIcon.list}</span></div>
       </div>
       {data.assets.length === 0 ? (
         <div className="mt-4 rounded-box border border-dashed border-base-300 py-16 text-center">
@@ -56,15 +56,15 @@ function AssetTile({ a, selected, checked, onOpen, onView, onCheck }: TileProps)
   return (
     <li className={`relative overflow-hidden rounded-lg border ${selected ? "border-base-content" : "border-base-300"}`}>
       <button type="button" onClick={onOpen} className="relative block aspect-4/3 w-full bg-base-200 text-left" aria-label={`Open ${a.title ?? a.fileName}`}>
-        {a.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.thumbUrl} alt={a.altText ?? ""} className="h-full w-full object-cover" loading="lazy" /> : <div className="flex h-full items-center justify-center text-xs font-semibold uppercase text-secondary/70">{a.uploadStatus === "ready" ? a.kind : a.uploadStatus === "failed" ? "failed" : "processing…"}</div>}
+        {a.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.thumbUrl} alt={a.altText ?? ""} className="h-full w-full object-cover" loading="lazy" /> : <div className="flex h-full items-center justify-center text-xs font-semibold uppercase text-secondary">{a.uploadStatus === "ready" ? a.kind : a.uploadStatus === "failed" ? "failed" : "processing…"}</div>}
         <span className="absolute bottom-2 left-2 rounded bg-black/70 p-1 text-white">{a.kind === "video" ? LibIcon.play : LibIcon.img}</span>
         {a.kind === "video" && a.durationSeconds != null && <span className="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">{fmtDur(a.durationSeconds)}</span>}
-        {a.scanStatus !== "clean" && <Badge size="xs" variant="soft" color={a.scanStatus === "infected" ? "error" : "warning"} className="absolute right-2 top-2">{a.scanStatus === "pending" ? "scanning" : a.scanStatus}</Badge>}
+        {a.scanStatus !== "clean" && <Badge size="sm" variant="soft" color={a.scanStatus === "infected" ? "error" : "warning"} className="absolute right-2 top-2">{a.scanStatus === "pending" ? "scanning" : a.scanStatus}</Badge>}
       </button>
       {onView && <ExpandButton onClick={onView} label={`View ${a.title ?? a.fileName} larger`} className="absolute left-2 top-2" />}
       <div className="flex items-start gap-2 p-2.5">
         <Checkbox checked={checked} onChange={(e) => onCheck(e.target.checked)} aria-label={`Select ${a.fileName}`} className="mt-0.5" />
-        <div className="min-w-0"><div className="truncate text-sm font-medium">{a.fileName}</div><div className="text-xs text-secondary/70">{fmtBytes(a.bytes)}</div></div>
+        <div className="min-w-0"><div className="truncate text-sm font-medium">{a.fileName}</div><div className="text-xs text-secondary">{fmtBytes(a.bytes)}</div></div>
       </div>
     </li>
   );

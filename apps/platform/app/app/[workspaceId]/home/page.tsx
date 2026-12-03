@@ -47,7 +47,7 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
     <div className="mx-auto w-full max-w-360 px-6 py-5 lg:px-8">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h1 className="app-title">{allDone ? `Good to see you, ${firstName}.` : `Welcome to RocketEase, ${firstName}! 👋`}</h1>
+          <h1 className="app-title">{allDone ? `Good to see you, ${firstName}.` : `Welcome to RocketEase, ${firstName}`}</h1>
           <p className="mt-1 text-base text-secondary">{allDone ? `${workspace.name} · ${tz}` : "Let's get you set up to plan, publish, and grow your brand."}</p>
         </div>
         {canCreate && (
@@ -75,25 +75,25 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
       <div className="mt-5 grid gap-4 md:grid-cols-3">
         <Card title="Connected accounts" href={workspacePath(workspaceId, "accounts")} linkLabel="Manage">
           {channels.length === 0 ? (
-            <Empty title="You haven't connected any accounts yet" body="Connect your social accounts to start publishing and managing your content in one place." cta="Connect accounts" href={workspacePath(workspaceId, "accounts")} learn="Learn more about connecting accounts" />
+            <Empty title="You haven't connected any accounts yet" body="Connect your social accounts to start publishing and managing your content in one place." cta="Connect accounts" href={workspacePath(workspaceId, "accounts")} />
           ) : (
-            <ul className="flex flex-col gap-2">{channels.map((c) => (<li key={c.id} className="flex items-center gap-2 text-sm"><NetMark network={c.network} size={16} /><span className="min-w-0 flex-1 truncate font-medium">{c.name}</span><Badge size="xs" variant="soft" color={c.status === "healthy" ? "success" : c.status === "action_required" ? "error" : "warning"}>{c.status.replace("_", " ")}</Badge></li>))}</ul>
+            <ul className="flex flex-col gap-2">{channels.map((c) => (<li key={c.id} className="flex items-center gap-2 text-sm"><NetMark network={c.network} size={16} /><span className="min-w-0 flex-1 truncate font-medium">{c.name}</span><Badge size="sm" variant="soft" color={c.status === "healthy" ? "success" : c.status === "action_required" ? "error" : "warning"}>{c.status.replace("_", " ")}</Badge></li>))}</ul>
           )}
         </Card>
         <Card title="Content calendar" href={workspacePath(workspaceId, "calendar")} linkLabel="View calendar">
           {upcoming.length === 0 ? (
-            <Empty title="Your calendar is empty" body="Plan and schedule your content across all your connected platforms." cta={hasPosts ? "Create post" : "Create your first post"} href={workspacePath(workspaceId, "create")} learn="Learn how scheduling works" />
+            <Empty title="Your calendar is empty" body="Plan and schedule your content across all your connected platforms." cta={hasPosts ? "Create post" : "Create your first post"} href={workspacePath(workspaceId, "create")} />
           ) : (
-            <ul className="flex flex-col gap-2">{upcoming.map(({ v, item, ch }) => (<li key={v.id}><Link href={workspacePath(workspaceId, `posts/${item.id}`)} className="flex items-center gap-2 text-sm hover:underline"><NetMark network={ch.network} size={14} /><span className="min-w-0 flex-1 truncate">{item.title}</span><span className="text-xs text-secondary/70">{v.scheduledAt ? formatInZone(v.scheduledAt, tz, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></Link></li>))}</ul>
+            <ul className="flex flex-col gap-2">{upcoming.map(({ v, item, ch }) => (<li key={v.id}><Link href={workspacePath(workspaceId, `posts/${item.id}`)} className="flex items-center gap-2 text-sm hover:underline"><NetMark network={ch.network} size={14} /><span className="min-w-0 flex-1 truncate">{item.title}</span><span className="text-xs text-secondary">{v.scheduledAt ? formatInZone(v.scheduledAt, tz, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></Link></li>))}</ul>
           )}
         </Card>
         <Card title="Inbox" href={workspacePath(workspaceId, "inbox")} linkLabel="Open">
           {convs.recent.length === 0 ? (
-            <Empty title="No open conversations" body={channels.length ? "Messages, comments, and mentions from your connected channels land here." : "Your messages, comments, and mentions will appear here once you connect your accounts."} cta={channels.length ? "Open inbox" : "Connect accounts"} href={workspacePath(workspaceId, channels.length ? "inbox" : "accounts")} learn="Learn about the inbox" />
+            <Empty title="No open conversations" body={channels.length ? "Messages, comments, and mentions from your connected channels land here." : "Your messages, comments, and mentions will appear here once you connect your accounts."} cta={channels.length ? "Open inbox" : "Connect accounts"} href={workspacePath(workspaceId, channels.length ? "inbox" : "accounts")} />
           ) : (
             <>
               <p className="mb-2 text-xs text-secondary">{convs.unresolved} unresolved · {convs.unread} unread · {convs.assignedToMe} assigned to you</p>
-              <ul className="flex flex-col gap-2">{convs.recent.map((c) => (<li key={c.id}><Link href={workspacePath(workspaceId, `inbox/${c.id}`)} className="flex items-center gap-2 text-sm hover:underline"><NetMark network={c.network} size={14} /><span className={`shrink-0 ${c.unread ? "font-semibold" : ""}`}>{c.name}</span><span className="min-w-0 flex-1 truncate text-secondary">{c.preview}</span><span className="text-xs text-secondary/70">{c.lastAt}</span></Link></li>))}</ul>
+              <ul className="flex flex-col gap-2">{convs.recent.map((c) => (<li key={c.id}><Link href={workspacePath(workspaceId, `inbox/${c.id}`)} className="flex items-center gap-2 text-sm hover:underline"><NetMark network={c.network} size={14} /><span className={`shrink-0 ${c.unread ? "font-semibold" : ""}`}>{c.name}</span><span className="min-w-0 flex-1 truncate text-secondary">{c.preview}</span><span className="text-xs text-secondary">{c.lastAt}</span></Link></li>))}</ul>
             </>
           )}
         </Card>
@@ -104,11 +104,11 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
           {recentPublished.length === 0 ? (
             <Empty title="No posts yet" body="Your top-performing posts will be shown here once you start publishing." cta="Create your first post" href={workspacePath(workspaceId, "create")} />
           ) : (
-            <ul className="flex flex-col gap-2">{recentPublished.map(({ item }) => (<li key={item.id}><Link href={workspacePath(workspaceId, `posts/${item.id}`)} className="flex items-center justify-between text-sm hover:underline"><span className="min-w-0 truncate">{item.title}</span><span className="text-xs text-secondary/70">published</span></Link></li>))}<li className="text-xs text-secondary/70">Engagement ranking arrives with analytics.</li></ul>
+            <ul className="flex flex-col gap-2">{recentPublished.map(({ item }) => (<li key={item.id}><Link href={workspacePath(workspaceId, `posts/${item.id}`)} className="flex items-center justify-between text-sm hover:underline"><span className="min-w-0 truncate">{item.title}</span><span className="text-xs text-secondary">published</span></Link></li>))}<li className="text-xs text-secondary">Engagement ranking arrives with analytics.</li></ul>
           )}
         </Card>
         <Card title="Campaigns" href={workspacePath(workspaceId, "campaigns")} linkLabel="Campaigns">
-          <Empty title="No campaigns yet" body="Create campaigns to track performance and achieve your goals." cta="Create your first campaign" href={workspacePath(workspaceId, "campaigns")} learn="Learn about campaigns" />
+          <Empty title="No campaigns yet" body="Create campaigns to track performance and achieve your goals." cta="Create your first campaign" href={workspacePath(workspaceId, "campaigns")} />
         </Card>
       </div>
 

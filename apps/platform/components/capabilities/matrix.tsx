@@ -23,7 +23,7 @@ export function CapabilityMatrix({ entries }: { entries: CatalogEntry[] }) {
             <th scope="col" className={HEAD}>Links</th>
             {COLUMNS.map((c) => (
               <th key={c.path} scope="col" className={HEAD}>
-                <span className="block text-secondary/60">{c.group}</span>
+                <span className="block text-secondary">{c.group}</span>
                 {c.label}
               </th>
             ))}

@@ -9,7 +9,7 @@ const PATHS: Record<StepIcon, string> = {
   dash: "M4 8h8",
 };
 
-const TONE: Record<StepTone, string> = { done: "text-base-content", pending: "text-secondary/70", problem: "text-error" };
+const TONE: Record<StepTone, string> = { done: "text-base-content", pending: "text-secondary", problem: "text-error" };
 
 /** Status is always icon + label; the icon never carries the meaning alone. */
 export function StepGlyph({ icon, tone, size = 16 }: { icon: StepIcon; tone: StepTone; size?: number }) {

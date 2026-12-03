@@ -24,7 +24,7 @@ export function ReportView({ token, share }: { token: string; share: Ok }) {
         </a>
       </header>
       <iframe src={`/r/${token}/view`} title={share.runName} className="mt-6 h-200 w-full rounded-box border border-base-300 bg-base-100" />
-      {share.brand.footerText && <p className="mt-4 text-xs text-secondary/70">{share.brand.footerText}</p>}
+      {share.brand.footerText && <p className="mt-4 text-xs text-secondary">{share.brand.footerText}</p>}
     </>
   );
 }

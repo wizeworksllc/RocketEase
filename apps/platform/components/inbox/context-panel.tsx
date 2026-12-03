@@ -8,6 +8,7 @@ import { useActionFeedback } from "@/lib/use-action-feedback";
 import { NetMark } from "../net-mark";
 import { TextPopover } from "./text-popover";
 import type { InboxScreenData } from "./types";
+import { FlagIcon, MailIcon } from "@rocketease/ui/icons";
 
 const TAG_COLORS = ["bg-info/10 text-info", "bg-success/10 text-success", "bg-warning/10 text-warning", "bg-base-200 text-base-content"];
 
@@ -27,10 +28,10 @@ function ContactFields({ d, workspaceId, canHandle }: { d: ConversationDetailDat
   }
   return (
     <dl className="mt-3 flex flex-col gap-1.5 text-sm">
-      <div className="flex gap-2"><dt className="w-4 text-secondary/70" aria-label="Location">⌖</dt><dd>{d.contact.location ?? <span className="text-secondary/70">No location</span>}</dd></div>
-      <div className="flex gap-2"><dt className="w-4 text-secondary/70" aria-label="Email">✉</dt><dd className="truncate">{d.contact.email ?? <span className="text-secondary/70">No email</span>}</dd></div>
-      <div className="flex gap-2"><dt className="w-4 text-secondary/70" aria-label="Customer since">▣</dt><dd>Customer since {d.contact.since}</dd></div>
-      <div className="flex gap-2"><dt className="w-4 text-secondary/70" aria-label="Moderation">⚑</dt><dd>{d.contact.moderations === 0 ? "Nothing hidden or flagged" : `${d.contact.moderations} message${d.contact.moderations === 1 ? "" : "s"} hidden or flagged now`}</dd></div>
+      <div className="flex gap-2"><dt className="w-4 text-secondary" aria-label="Location">⌖</dt><dd>{d.contact.location ?? <span className="text-secondary">No location</span>}</dd></div>
+      <div className="flex gap-2"><dt className="w-4 text-secondary" aria-label="Email"><MailIcon size={14} className="mt-0.5" /></dt><dd className="truncate">{d.contact.email ?? <span className="text-secondary">No email</span>}</dd></div>
+      <div className="flex gap-2"><dt className="w-4 text-secondary" aria-label="Customer since">▣</dt><dd>Customer since {d.contact.since}</dd></div>
+      <div className="flex gap-2"><dt className="w-4 text-secondary" aria-label="Moderation"><FlagIcon size={14} className="mt-0.5" /></dt><dd>{d.contact.moderations === 0 ? "Nothing hidden or flagged" : `${d.contact.moderations} message${d.contact.moderations === 1 ? "" : "s"} hidden or flagged now`}</dd></div>
       {canHandle && <button type="button" className="self-start text-xs text-info hover:underline" onClick={() => setEditing(true)}>Edit details</button>}
     </dl>
   );
@@ -47,7 +48,7 @@ function Tags({ d, workspaceId, canHandle }: { d: ConversationDetailData; worksp
           <span key={t} className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${TAG_COLORS[i % TAG_COLORS.length]}`}>{t}{canHandle && <button type="button" aria-label={`Remove ${t}`} className="opacity-60 hover:opacity-100" onClick={() => run(() => setContactTags(workspaceId, d.contact.id, d.contact.tags.filter((x) => x !== t)))}>×</button>}</span>
         ))}
         {canHandle && <TextPopover trigger={<button type="button" className="flex h-6 w-6 items-center justify-center rounded-full border border-base-300 text-sm hover:bg-base-200" aria-label="Add tag">+</button>} title="Add a tag" placeholder="e.g. Lead, VIP" maxLength={30} submitLabel="Add" pending={pending} onSubmit={add} />}
-        {d.contact.tags.length === 0 && !canHandle && <span className="text-xs text-secondary/70">No tags</span>}
+        {d.contact.tags.length === 0 && !canHandle && <span className="text-xs text-secondary">No tags</span>}
       </div>
     </div>
   );
@@ -61,7 +62,7 @@ function Notes({ d, workspaceId, canHandle }: { d: ConversationDetailData; works
       <div className="flex items-center justify-between"><h4 className="text-sm font-semibold">Notes</h4>{canHandle && <TextPopover trigger={<button type="button" className="text-xs text-secondary hover:underline">Add note</button>} title="Internal note" placeholder="Only your team sees this" multiline submitLabel="Add note" pending={pending} onSubmit={add} />}</div>
       <ul className="mt-2 flex flex-col gap-2">
         {d.notes.slice(0, 4).map((n) => (<li key={n.id} className="rounded-field bg-warning/10 p-3 text-sm"><div className="text-xs text-secondary">{n.by} • {n.at}</div><p className="mt-1 whitespace-pre-wrap">{n.body}</p></li>))}
-        {d.notes.length === 0 && <li className="text-xs text-secondary/70">No notes yet.</li>}
+        {d.notes.length === 0 && <li className="text-xs text-secondary">No notes yet.</li>}
       </ul>
     </div>
   );
@@ -91,7 +92,7 @@ export function ContextPanel({ data, d }: { data: InboxScreenData; d: Conversati
       </div>
       <div className="mt-4 border-t border-base-300 pt-4">
         <h4 className="text-sm font-semibold">Recent activity</h4>
-        <ul className="mt-2 flex flex-col gap-1.5">{d.activity.map((a) => (<li key={a.id} className="flex items-center gap-2 text-xs"><NetMark network={a.network} size={12} /><span className="flex-1">{a.label}</span><span className="text-secondary/70">{a.at}</span></li>))}{d.activity.length === 0 && <li className="text-xs text-secondary/70">No activity yet.</li>}</ul>
+        <ul className="mt-2 flex flex-col gap-1.5">{d.activity.map((a) => (<li key={a.id} className="flex items-center gap-2 text-xs"><NetMark network={a.network} size={12} /><span className="flex-1">{a.label}</span><span className="text-secondary">{a.at}</span></li>))}{d.activity.length === 0 && <li className="text-xs text-secondary">No activity yet.</li>}</ul>
       </div>
       <Notes d={d} workspaceId={data.workspaceId} canHandle={data.canHandle} />
     </aside>

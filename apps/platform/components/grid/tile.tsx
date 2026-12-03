@@ -53,7 +53,7 @@ export function PostTile({ post, layout, selected, canDrop, onSelect, draggable,
 }
 
 function Placeholder() {
-  return <span className="flex h-full w-full items-center justify-center text-secondary/50">{GridIcon.image}</span>;
+  return <span className="flex h-full w-full items-center justify-center text-secondary">{GridIcon.image}</span>;
 }
 
 function Pill({ icon, label }: { icon: keyof typeof GridIcon; label: string }) {

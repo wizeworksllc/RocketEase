@@ -41,9 +41,9 @@ export function QueriesRail({ data }: { data: ListeningScreenData }) {
       <h2 className="text-sm font-semibold">Queries</h2>
       <ul className="flex flex-col gap-2">
         {data.queries.map((q) => (<QueryCard key={q.id} q={q} data={data} active={q.id === data.activeQueryId} />))}
-        {data.queries.length === 0 && <li className="text-sm text-secondary/70">No queries yet. Add the words people use for your brand, your products or a competitor.</li>}
+        {data.queries.length === 0 && <li className="text-sm text-secondary">No queries yet. Add the words people use for your brand, your products or a competitor.</li>}
       </ul>
-      <p className="mt-2 text-xs leading-relaxed text-secondary/70">Each query is checked every 30 minutes on every network it lists; the first check reaches 7 days back. A hit is one public post that matched at check time; a later edit or deletion at the network is not seen.</p>
+      <p className="mt-2 text-xs leading-relaxed text-secondary">Each query is checked every 30 minutes on every network it lists; the first check reaches 7 days back. A hit is one public post that matched at check time; a later edit or deletion at the network is not seen.</p>
     </section>
   );
 }

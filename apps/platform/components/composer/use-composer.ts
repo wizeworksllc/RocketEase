@@ -17,11 +17,11 @@ export type { Utm } from "./utm";
 type Args = { workspaceId: string; timezone: string; item: ComposerItem; channels: ComposerChannel[]; assets: ComposerAsset[]; approval: Approval; tracking: Utm };
 
 function defaultWhen(tz: string) {
-  const d = new Date(Date.now() + 60 * 60_000);
+  const step = 15 * 60_000;
+  const d = new Date(Math.ceil((Date.now() + 60 * 60_000) / step) * step);
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(d);
   const g = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
-  const minute = String(((Math.ceil(Number(g("minute")) / 15) * 15) % 60)).padStart(2, "0");
-  return { date: `${g("year")}-${g("month")}-${g("day")}`, time: `${g("hour")}:${minute}` };
+  return { date: `${g("year")}-${g("month")}-${g("day")}`, time: `${g("hour")}:${g("minute")}` };
 }
 
 // These networks' settings have their own composer section, so they don't imply "Customize".
@@ -62,7 +62,8 @@ type Content = ReturnType<typeof useContent>;
 
 /** When and how it goes out. */
 function useDelivery({ item, timezone, approval }: Args) {
-  const dw = defaultWhen(timezone);
+  // A reopened draft never guesses a day: the one picked before was not kept, so a guess could post on the wrong day.
+  const dw = item.saved ? { date: "", time: "" } : defaultWhen(timezone);
   const [method, setMethod] = useState<Method>(approval.required && approval.state !== "approved" ? "review" : "schedule");
   const [date, setDate] = useState(item.scheduledAtLocal?.slice(0, 10) ?? dw.date);
   const [time, setTime] = useState(item.scheduledAtLocal?.slice(11, 16) ?? dw.time);

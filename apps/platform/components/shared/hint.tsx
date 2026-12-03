@@ -28,7 +28,7 @@ export function MissingValue({ reason, label }: { reason?: string | null; label?
 }
 
 const TRIGGER =
-  "ml-1 inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border border-base-300 text-xs text-secondary " +
+  "relative ml-1 inline-flex h-4.5 w-4.5 shrink-0 items-center after:absolute after:-inset-1 after:rounded-full justify-center rounded-full border border-base-300 text-xs text-secondary " +
   "hover:border-base-content hover:text-base-content data-[popup-open]:border-base-content data-[popup-open]:bg-base-200 data-[popup-open]:text-base-content";
 
 /**

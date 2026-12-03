@@ -45,14 +45,14 @@ export function Checklist({ steps }: { steps: ChecklistStep[] }) {
   const done = steps.filter((s) => s.done).length;
   return (
     <section className="mt-5 rounded-box border border-base-300 p-5" aria-labelledby="steps-h">
-      <div className="flex items-center justify-between"><h2 id="steps-h" className="text-base font-semibold">Get started in 5 simple steps</h2><span className="text-xs text-secondary/70">{done} of {steps.length} done</span></div>
+      <div className="flex items-center justify-between"><h2 id="steps-h" className="text-base font-semibold">Get started in 5 simple steps</h2><span className="text-xs text-secondary">{done} of {steps.length} done</span></div>
       <p className="text-sm text-secondary">Follow these steps to get the most out of RocketEase.</p>
       <ol className="mt-5 grid gap-6 md:grid-cols-5">
         {steps.map((s, i) => (
           <li key={s.n} className="relative flex flex-col items-center text-center">
             <span className={`absolute left-0 top-0 flex h-6 w-6 items-center justify-center rounded-full border text-xs font-semibold ${s.done ? "border-base-content bg-base-content text-base-100" : "border-base-300"}`}>{s.done ? <CheckIcon size={12} /> : s.n}</span>
             <div className={`mt-2 flex h-16 w-24 items-center justify-center rounded-lg border border-base-300 ${s.done ? "bg-base-200" : ""}`}>
-              {i === 1 ? <span className="flex gap-1"><NetMark network="instagram" /><NetMark network="facebook" /><NetMark network="linkedin" /></span> : <span className="text-2xl text-secondary/50">{ICONS[i]}</span>}
+              {i === 1 ? <span className="flex gap-1"><NetMark network="instagram" /><NetMark network="facebook" /><NetMark network="linkedin" /></span> : <span className="text-2xl text-secondary">{ICONS[i]}</span>}
             </div>
             <h3 className="mt-3 text-sm font-semibold">{s.title}</h3>
             <p className="mt-1 text-xs text-secondary">{s.desc}</p>

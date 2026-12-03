@@ -19,7 +19,7 @@ function DesignRow({ d, on, toggle }: { d: CanvaDesignRow; on: boolean; toggle: 
         <span className="h-10 w-16 shrink-0 overflow-hidden rounded-md bg-base-200">{d.thumbUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={d.thumbUrl} alt="" className="h-full w-full object-cover" />}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{d.title}</span>
-          <span className="block text-xs text-secondary/70">{d.pages} page{d.pages === 1 ? "" : "s"}{d.updatedAt ? ` · edited ${when(d.updatedAt)}` : ""}</span>
+          <span className="block text-xs text-secondary">{d.pages} page{d.pages === 1 ? "" : "s"}{d.updatedAt ? ` · edited ${when(d.updatedAt)}` : ""}</span>
         </span>
       </label>
     </li>
@@ -74,7 +74,7 @@ export function ImportCanvaDialog({ workspaceId, canva, trigger }: Props) {
         {canva.configured && !canva.source && (
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <a href={`/api/import/canva/start?workspaceId=${workspaceId}`} className="btn btn-primary btn-sm">Connect your Canva account</a>
-            <span className="text-xs text-secondary/70">Read-only: RocketEase sees your designs and exports the ones you pick. It never edits or deletes anything in Canva.</span>
+            <span className="text-xs text-secondary">Read-only: RocketEase sees your designs and exports the ones you pick. It never edits or deletes anything in Canva.</span>
           </div>
         )}
         {canva.source && (
@@ -82,12 +82,12 @@ export function ImportCanvaDialog({ workspaceId, canva, trigger }: Props) {
             <form className="mt-4 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); search(); }}>
               <SearchInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your designs" aria-label="Search designs" className="flex-1" />
               <Button type="submit" size="sm" variant="outline" color="neutral" loading={loading}>Search</Button>
-              <span className="text-xs text-secondary/70">{canva.source.name}&apos;s Canva · <button type="button" className="underline" onClick={() => run(() => disconnectCanva(workspaceId), () => setOpen(false))}>Disconnect</button></span>
+              <span className="text-xs text-secondary">{canva.source.name}&apos;s Canva · <button type="button" className="underline" onClick={() => run(() => disconnectCanva(workspaceId), () => setOpen(false))}>Disconnect</button></span>
             </form>
             {error && <p className="mt-3 text-sm text-error">{error}</p>}
             <ul className="mt-3 max-h-96 divide-y divide-base-300 overflow-y-auto rounded-box border border-base-300" aria-label="Designs">
               {items.map((d) => (<DesignRow key={d.id} d={d} on={Boolean(picked[d.id])} toggle={() => setPicked((p) => { const n = { ...p }; if (n[d.id]) delete n[d.id]; else n[d.id] = d; return n; })} />))}
-              {!loading && items.length === 0 && !error && <li className="px-3 py-6 text-center text-sm text-secondary/70">No designs found.</li>}
+              {!loading && items.length === 0 && !error && <li className="px-3 py-6 text-center text-sm text-secondary">No designs found.</li>}
             </ul>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">

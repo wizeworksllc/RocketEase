@@ -33,7 +33,7 @@ function Variant({ v, onPick }: { v: DraftVariant; onPick: () => void }) {
         <Button size="xs" variant="outline" color="neutral" onClick={onPick}>Use this</Button>
       </div>
       <p className="mt-1 whitespace-pre-wrap text-sm">{v.text}</p>
-      {v.note && <Badge size="xs" variant="soft" color="warning" className="mt-1">{v.note}</Badge>}
+      {v.note && <Badge size="sm" variant="soft" color="warning" className="mt-1">{v.note}</Badge>}
     </li>
   );
 }
@@ -85,7 +85,7 @@ export function AiDraftButton({ load, onUse, onUsed, label = "Draft with AI", ti
               {state.variants.map((v) => (<Variant key={v.id} v={v} onPick={() => pick(v.text)} />))}
             </ul>
             <div className="mt-2 flex items-center justify-between gap-2 border-t border-base-300 pt-2">
-              <span className="text-xs text-secondary/70">Drafts only. You edit and send.</span>
+              <span className="text-xs text-secondary">Drafts only. You edit and send.</span>
               <Button size="xs" variant="ghost" color="neutral" onClick={fetchDrafts}>Redraft</Button>
             </div>
           </>

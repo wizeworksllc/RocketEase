@@ -24,7 +24,7 @@ export function ApprovalDetail({ d, data }: { d: ApprovalDetailData; data: Appro
     <div className="p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2"><h2 className="truncate text-lg font-bold">{d.title}</h2><Badge size="xs" variant="soft" color={st.color}>{st.label}</Badge>{d.overdue && <OverdueBadge />}{d.stale && <Badge size="xs" variant="soft" color="warning">Newer version exists</Badge>}</div>
+          <div className="flex flex-wrap items-center gap-2"><h2 className="truncate text-lg font-bold">{d.title}</h2><Badge size="sm" variant="soft" color={st.color}>{st.label}</Badge>{d.overdue && <OverdueBadge />}{d.stale && <Badge size="sm" variant="soft" color="warning">Newer version exists</Badge>}</div>
           <p className="mt-0.5 flex items-center gap-2 text-xs text-secondary">{d.channels.map((c) => (<span key={c.id} className="flex items-center gap-1"><NetMark network={c.network} size={12} />{c.name}</span>))}</p>
         </div>
         <Link href={workspacePath(data.workspaceId, `posts/${d.itemId}`)} className="text-sm font-medium hover:underline">Open post ↗</Link>
@@ -82,7 +82,7 @@ function Assignee({ d, data }: { d: ApprovalDetailData; data: ApprovalsData }) {
   return (
     <div className="rounded-xl border border-base-300 p-3">
       <h3 className="text-sm font-semibold">Assignee</h3>
-      {d.assignee ? <div className="mt-2 flex items-center gap-2"><Avatar size="sm" color="neutral" alt="" src={d.assignee.image ?? undefined}>{d.assignee.name.slice(0, 2).toUpperCase()}</Avatar><span className="min-w-0"><span className="block truncate text-sm font-medium">{d.assignee.name}</span><span className="block text-xs capitalize text-secondary/70">{d.assignee.role.replace("_", " ")}</span></span></div> : <p className="mt-2 text-xs text-secondary/70">Any approver</p>}
+      {d.assignee ? <div className="mt-2 flex items-center gap-2"><Avatar size="sm" color="neutral" alt="" src={d.assignee.image ?? undefined}>{d.assignee.name.slice(0, 2).toUpperCase()}</Avatar><span className="min-w-0"><span className="block truncate text-sm font-medium">{d.assignee.name}</span><span className="block text-xs capitalize text-secondary">{d.assignee.role.replace("_", " ")}</span></span></div> : <p className="mt-2 text-xs text-secondary">Any approver</p>}
       {!data.isClientApprover && d.state === "pending" && (<select className="select select-sm mt-2 w-full" value={d.assignee?.userId ?? ""} onChange={(e) => run(() => assignRequest(data.workspaceId, d.id, e.target.value || null))} aria-label="Reassign"><option value="">Reassign…</option>{data.reviewers.map((r) => (<option key={r.userId} value={r.userId}>{r.name} · {r.role.replace("_", " ")}</option>))}</select>)}
     </div>
   );

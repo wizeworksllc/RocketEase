@@ -34,9 +34,9 @@ function CheckGroup({ label, hint, options, value, onChange, empty }: { label: s
       <Label className="text-sm font-semibold">{label}</Label>
       <div className="mt-2 flex flex-wrap gap-3">
         {options.map((o) => (<label key={o.id} className="flex items-center gap-1.5 text-sm capitalize"><Checkbox checked={value.includes(o.id)} onChange={(e) => onChange(toggle(value, o.id, e.target.checked))} />{o.label}</label>))}
-        {options.length === 0 && empty && <span className="text-xs text-secondary/70">{empty}</span>}
+        {options.length === 0 && empty && <span className="text-xs text-secondary">{empty}</span>}
       </div>
-      {hint && <p className="mt-1 text-xs text-secondary/70">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-secondary">{hint}</p>}
     </div>
   );
 }

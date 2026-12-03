@@ -25,9 +25,9 @@ export function Sessions({ sessions }: { sessions: SessionRow[] }) {
         <tbody>
           {sessions.map((s) => (
             <tr key={s.token}>
-              <td>{describe(s.userAgent)} {s.current && <Badge size="xs" variant="soft" color="neutral">This device</Badge>}</td>
-              <td className="text-sm text-secondary/70">{s.ipAddress || "—"}</td>
-              <td className="text-sm text-secondary/70">{new Date(s.updatedAt).toLocaleString()}</td>
+              <td>{describe(s.userAgent)} {s.current && <Badge size="sm" variant="soft" color="neutral">This device</Badge>}</td>
+              <td className="text-sm text-secondary">{s.ipAddress || "—"}</td>
+              <td className="text-sm text-secondary">{new Date(s.updatedAt).toLocaleString()}</td>
               <td className="text-right">{!s.current && <Button size="sm" variant="ghost" color="neutral" disabled={pending} onClick={() => revoke(s.token)}>Sign out</Button>}</td>
             </tr>
           ))}

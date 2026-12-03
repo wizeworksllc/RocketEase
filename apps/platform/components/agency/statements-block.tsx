@@ -49,9 +49,9 @@ export async function StatementsBlock({ organizationId, clients, inputs, rates, 
               return (
                 <tr key={c.id}>
                   <td className="font-medium">{c.name}</td>
-                  <td className="text-secondary">{live ? `${summary(live.lines)}${live.stripeInvoiceNumber ? ` · ${live.stripeInvoiceNumber}` : ""}` : built.ok ? summary(built.draft.lines) : <span className="text-secondary/70">{built.blocked}</span>}</td>
+                  <td className="text-secondary">{live ? `${summary(live.lines)}${live.stripeInvoiceNumber ? ` · ${live.stripeInvoiceNumber}` : ""}` : built.ok ? summary(built.draft.lines) : <span className="text-secondary">{built.blocked}</span>}</td>
                   <td className="text-right tabular-nums">{live ? formatMoney(live.totalCents, live.currency) : built.ok ? formatMoney(built.draft.totalCents, built.draft.currency) : "—"}</td>
-                  <td><span aria-hidden="true">{GLYPH[live?.status ?? "draft"]}</span> {STATEMENT_STATUS_LABEL[live?.status ?? "draft"]}{live?.status === "sent" && email ? <span className="text-xs text-secondary/70"> · to {email}</span> : null}</td>
+                  <td><span aria-hidden="true">{GLYPH[live?.status ?? "draft"]}</span> {STATEMENT_STATUS_LABEL[live?.status ?? "draft"]}{live?.status === "sent" && email ? <span className="text-xs text-secondary"> · to {email}</span> : null}</td>
                   <td className="text-right"><StatementActions organizationId={organizationId} workspaceId={c.id} clientName={c.name} periodKey={period.key} periodLabel={period.label} draft={built.ok ? built.draft : null} blocked={built.ok ? null : built.blocked} sendBlocked={sendBlocked} statement={cell} /></td>
                 </tr>
               );

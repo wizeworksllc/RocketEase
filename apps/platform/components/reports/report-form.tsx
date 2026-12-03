@@ -39,7 +39,7 @@ export function ReportForm({ workspaceId, initial, channels, external = [], onDo
         <label className="flex flex-col gap-1 text-sm"><span className="text-xs font-medium text-secondary">Scope</span><select className="select select-sm" value={v.scope} onChange={(e) => set("scope", e.target.value as ReportInput["scope"])}><option value="all">Organic + paid</option><option value="organic">Organic</option><option value="paid">Paid</option></select></label>
       </div>
       <ReportDelivery v={v} set={set} recipients={recipients} setRecipients={setRecipients} external={external} />
-      <p className="text-xs text-secondary/70">Every artifact records the period, filters, metric definitions (version), and source freshness. Member recipients are re-checked against workspace membership at every run; external addresses must have confirmed the opt-in.</p>
+      <p className="text-xs text-secondary">Every artifact records the period, filters, metric definitions (version), and source freshness. Member recipients are re-checked against workspace membership at every run; external addresses must have confirmed the opt-in.</p>
       <div className="flex gap-2"><Button type="submit" color="primary" size="sm" loading={pending}>{v.id ? "Save changes" : "Save report"}</Button>{onDone && <Button type="button" variant="ghost" color="neutral" size="sm" onClick={onDone}>Cancel</Button>}</div>
     </form>
   );

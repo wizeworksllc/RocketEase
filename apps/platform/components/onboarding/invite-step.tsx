@@ -39,7 +39,7 @@ export function InviteStep({ workspaceId, invitees, nextHref }: { workspaceId: s
             <span className="text-xs capitalize text-secondary">{i.role.replace("_", " ")}</span>
           </li>
         ))}
-        {invitees.length === 0 && <li className="py-3 text-center text-xs text-secondary/70">No invitations yet. You can also do this later from Team.</li>}
+        {invitees.length === 0 && <li className="py-3 text-center text-xs text-secondary">No invitations yet. You can also do this later from Team.</li>}
       </ul>
       <div className="mt-6 flex flex-col items-center gap-2">
         <Link href={nextHref} className={`${buttonClasses({ color: "primary", size: "lg" })} w-full`}>Continue</Link>

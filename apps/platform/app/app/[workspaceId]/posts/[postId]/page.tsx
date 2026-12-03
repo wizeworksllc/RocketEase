@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { Badge } from "@wizeworks/silicaui-react";
+import { PostStatusChip } from "@/components/posts/status-chip";
+import { groupOf } from "@/lib/posts/groups";
 import { buttonClasses } from "@wizeworks/silicaui-react/server";
 import { AppPage, PageHeader } from "@/components/page-frame";
 import { PostActions } from "@/components/post-actions";
@@ -13,7 +14,6 @@ import { Performance } from "@/components/post-detail/performance";
 import { PublishReceipts } from "@/components/post-detail/publish-receipt";
 import { Reuse } from "@/components/post-detail/reuse";
 import { Activity, Versions } from "@/components/post-detail/side-panels";
-import { statusOf } from "@/components/post-detail/status";
 import { sentAsDraft } from "@/lib/publishing/receipt-types";
 import { db } from "@/db";
 import { auditEvent } from "@/db/schema/app";
@@ -54,7 +54,6 @@ export default async function PostPage({ params }: { params: Promise<{ workspace
   const receipts = await loadReceipts(item, variants, jobs);
   // Every destination went to a network's drafts: nothing is live yet, so the post must not read "Published".
   const allDrafts = variants.length > 0 && variants.every((r) => sentAsDraft(r.v));
-  const st = allDrafts ? { label: "Sent to drafts", color: "info" as const } : statusOf(item.status);
   const canPublish = hasCapability(ctx.workspace, "content.publish") || ctx.workspace.role === "creator";
   const editable = !["publishing", "published", "partially_published"].includes(item.status);
   // Beta-gated, and ABSENT (not locked) outside the beta — media-generation.md §9a.
@@ -62,14 +61,14 @@ export default async function PostPage({ params }: { params: Promise<{ workspace
 
   return (
     <AppPage>
-      <nav className="text-sm text-secondary/70" aria-label="Breadcrumb"><Link href={workspacePath(workspaceId, "posts")} className="hover:underline">Posts</Link> <span className="mx-1">›</span> <span className="text-base-content">{item.title}</span></nav>
+      <nav className="text-sm text-secondary" aria-label="Breadcrumb"><Link href={workspacePath(workspaceId, "posts")} className="hover:underline">Posts</Link> <span className="mx-1">›</span> <span className="text-base-content">{item.title}</span></nav>
       <div className="mt-2">
         <PageHeader
           title={item.title}
           description={item.scheduledAt ? `${allDrafts ? "Sent to drafts" : item.status === "published" ? "Published" : "Scheduled for"} ${formatInZone(item.scheduledAt, tz)} · ${tz}` : "Not scheduled"}
           actions={
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="soft" color={st.color}>{st.label}</Badge>
+              <PostStatusChip status={item.status} group={groupOf(item.status)} sentToDrafts={allDrafts} />
               {editable && hasCapability(ctx.workspace, "content.edit") && (<Link href={workspacePath(workspaceId, `create?item=${item.id}`)} className={buttonClasses({ variant: "outline", color: "neutral" })}>Edit</Link>)}
               {adCreative && editable && hasCapability(ctx.workspace, "content.edit") && (<Link href={workspacePath(workspaceId, `create/plan/${item.id}`)} className={buttonClasses({ variant: "outline", color: "neutral" })}>Ad creative</Link>)}
               <PostActions
@@ -91,7 +90,7 @@ export default async function PostPage({ params }: { params: Promise<{ workspace
           <Performance perf={perf} tz={tz} />
           <section className="rounded-box border border-base-300 p-5" aria-labelledby="content-h">
             <h2 id="content-h" className="text-base font-semibold">Content</h2>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed">{item.sharedText || <em className="text-secondary/70">No shared text</em>}</p>
+            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed">{item.sharedText || <em className="text-secondary">No shared text</em>}</p>
             {item.link && <a href={item.link} className="mt-2 block truncate text-sm text-info" target="_blank" rel="noreferrer">{item.link}</a>}
             {content.thumbs.length > 0 && <PostMedia thumbs={content.thumbs} />}
           </section>

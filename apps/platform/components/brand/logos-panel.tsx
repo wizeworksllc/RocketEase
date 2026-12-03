@@ -41,7 +41,7 @@ function Slot({ workspaceId, role, current, canEdit }: { workspaceId: string; ro
       <span className="text-xs font-medium">{LOGO_LABEL[role]}</span>
       <div className={`flex h-20 items-center justify-center rounded-field p-2 ${showsOnDark(role) ? "bg-neutral" : "bg-base-200"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {current ? <img src={current.url} alt={`${LOGO_LABEL[role]} logo`} className="max-h-16 max-w-full" /> : <span className="text-xs text-secondary/70">Empty</span>}
+        {current ? <img src={current.url} alt={`${LOGO_LABEL[role]} logo`} className="max-h-16 max-w-full" /> : <span className="text-xs text-secondary">Empty</span>}
       </div>
       {canEdit && (
         <div className="flex gap-1">

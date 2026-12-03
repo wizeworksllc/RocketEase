@@ -19,7 +19,7 @@ function AdCard({ a }: { a: AdItem }) {
         <span className="flex min-w-0 flex-col"><span className="truncate text-sm font-semibold">{a.advertiser}</span><span className="text-xs text-secondary">{a.platforms.join(", ")}</span></span>
       </div>
       {a.title && <p className="text-sm font-medium">{a.title}</p>}
-      {a.text ? <p className="line-clamp-4 text-sm leading-relaxed">{a.text}</p> : <p className="text-sm text-secondary/70">No creative text reported by the source.</p>}
+      {a.text ? <p className="line-clamp-4 text-sm leading-relaxed">{a.text}</p> : <p className="text-sm text-secondary">No creative text reported by the source.</p>}
       <div className="flex flex-col gap-0.5 text-xs text-secondary">
         <span>{a.firstShown ? `First shown ${when(a.firstShown)}` : "First shown: not reported"}{a.lastShown ? ` · last shown ${when(a.lastShown)}` : a.firstShown ? " · still running" : ""}</span>
         {a.reachLabel && <span>{a.reach != null ? `${a.reach.toLocaleString()} — ` : ""}{a.reachLabel}</span>}
@@ -68,7 +68,7 @@ export function AdLibrary({ data }: { data: ListeningScreenData }) {
             <span>{items.length} ad{items.length === 1 ? "" : "s"} on this page from {data.adSources.find((s) => s.key === source)?.label}{as ? ` · read as ${as}` : ""}</span>
             <span>Dates and reach are the source’s own figures; RocketEase does not estimate them.</span>
           </div>
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{items.map((a) => (<AdCard key={`${a.source}-${a.id}`} a={a} />))}{items.length === 0 && <li className="text-sm text-secondary/70">Nothing matched.</li>}</ul>
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{items.map((a) => (<AdCard key={`${a.source}-${a.id}`} a={a} />))}{items.length === 0 && <li className="text-sm text-secondary">Nothing matched.</li>}</ul>
           <div className="flex items-center gap-2">
             <Button size="sm" variant="ghost" color="neutral" disabled={cursors.length <= 1 || loading} onClick={back}>Previous page</Button>
             <Button size="sm" variant="ghost" color="neutral" disabled={!next || loading} onClick={forward}>Next page</Button>

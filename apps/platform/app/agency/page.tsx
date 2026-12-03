@@ -55,10 +55,10 @@ export default async function AgencyPage({ searchParams }: { searchParams: Promi
 
         {[...byOrg.entries()].map(([orgId, list]) => (
           <section key={orgId} className="mt-10" aria-labelledby={`org-${orgId}`}>
-            <h2 id={`org-${orgId}`} className="text-sm font-semibold text-secondary/70">
+            <h2 id={`org-${orgId}`} className="text-sm font-semibold text-secondary">
               {list[0].organizationName}
             </h2>
-            <p className="mt-1 text-xs text-secondary/70">
+            <p className="mt-1 text-xs text-secondary">
               Organization security: {security.get(orgId)?.connections ? (security.get(orgId)!.ssoEnforced ? "SSO required" : "SSO available") : "No SSO"} ·{" "}
               {security.get(orgId)?.scimActive ? "SCIM provisioning active" : "SCIM off"}
             </p>
@@ -78,13 +78,13 @@ export default async function AgencyPage({ searchParams }: { searchParams: Promi
                 {list.map((w) => (
                   <tr key={w.id}>
                     <td className="font-medium">
-                      {w.name} {w.pinned && <Badge size="xs" variant="soft" color="neutral">Pinned</Badge>}
+                      {w.name} {w.pinned && <Badge size="sm" variant="soft" color="neutral">Pinned</Badge>}
                     </td>
                     <td className="capitalize">{w.role.replace("_", " ")}</td>
                     <td>{w.timezone}</td>
-                    <td className={attention.get(w.id)?.channels ? "" : "text-secondary/70"}>{attention.get(w.id)?.channels ? `${attention.get(w.id)!.channels} connected` : "No channels yet"}</td>
-                    <td>{attention.get(w.id)?.convs.unresolved ? <Link href={workspacePath(w.id, "inbox")} className="hover:underline">{attention.get(w.id)!.convs.unresolved} unresolved{attention.get(w.id)!.convs.assignedToMe ? ` · ${attention.get(w.id)!.convs.assignedToMe} yours` : ""}</Link> : <span className="text-secondary/70">—</span>}</td>
-                    <td>{attention.get(w.id)?.overdue ? <Link href={workspacePath(w.id, "approvals?tab=overdue")} className="hover:underline">{attention.get(w.id)!.overdue} overdue</Link> : <span className="text-secondary/70">—</span>}</td>
+                    <td className={attention.get(w.id)?.channels ? "" : "text-secondary"}>{attention.get(w.id)?.channels ? `${attention.get(w.id)!.channels} connected` : "No channels yet"}</td>
+                    <td>{attention.get(w.id)?.convs.unresolved ? <Link href={workspacePath(w.id, "inbox")} className="hover:underline">{attention.get(w.id)!.convs.unresolved} unresolved{attention.get(w.id)!.convs.assignedToMe ? ` · ${attention.get(w.id)!.convs.assignedToMe} yours` : ""}</Link> : <span className="text-secondary">—</span>}</td>
+                    <td>{attention.get(w.id)?.overdue ? <Link href={workspacePath(w.id, "approvals?tab=overdue")} className="hover:underline">{attention.get(w.id)!.overdue} overdue</Link> : <span className="text-secondary">—</span>}</td>
                     <td className="text-right">
                       <Link href={workspacePath(w.id)} className={buttonClasses({ color: "neutral", variant: "outline", size: "sm" })}>
                         Enter

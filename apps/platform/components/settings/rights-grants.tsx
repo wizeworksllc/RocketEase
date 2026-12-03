@@ -66,15 +66,15 @@ function GrantLine({ g, canEdit, pending, onEdit, onRevoke }: LineProps) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">{g.label}</span>
-          <span className="text-sm text-secondary/70">{g.kindLabel}</span>
-          <Badge size="xs" variant="soft" color={state.color}><span aria-hidden="true">{state.glyph}</span> {state.label}</Badge>
-          <Badge size="xs" variant="outline" color="neutral">{g.scopeLabel}</Badge>
+          <span className="text-sm text-secondary">{g.kindLabel}</span>
+          <Badge size="sm" variant="soft" color={state.color}><span aria-hidden="true">{state.glyph}</span> {state.label}</Badge>
+          <Badge size="sm" variant="outline" color="neutral">{g.scopeLabel}</Badge>
         </div>
         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-secondary">
           <span>{g.subject}</span>
-          <span className="text-secondary/70">· {g.startsLabel ? `${g.startsLabel} → ` : ""}{g.expiresLabel ?? "no end date"}</span>
+          <span className="text-secondary">· {g.startsLabel ? `${g.startsLabel} → ` : ""}{g.expiresLabel ?? "no end date"}</span>
         </div>
-        {g.reference && <p className="mt-1 break-all font-mono text-xs text-secondary/70">{g.reference}</p>}
+        {g.reference && <p className="mt-1 break-all font-mono text-xs text-secondary">{g.reference}</p>}
         {g.note && <p className="mt-1 text-sm text-secondary">{g.note}</p>}
       </div>
       {canEdit && (

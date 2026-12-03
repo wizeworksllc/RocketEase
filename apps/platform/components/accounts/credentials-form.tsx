@@ -41,7 +41,7 @@ export function CredentialsConnectForm({ workspaceId, provider, network, display
       <div className="mt-5 flex flex-col gap-4">
         {form.fields.map((f) => (
           <div key={f.name} className="flex flex-col gap-1.5">
-            <Label htmlFor={`cred-${f.name}`} className="text-xs font-medium text-secondary">{f.label}</Label>
+            <Label htmlFor={`cred-${f.name}`}>{f.label}</Label>
             <Input id={`cred-${f.name}`} name={f.name} type={f.type} placeholder={f.placeholder} autoComplete={f.autoComplete} defaultValue={f.type === "password" ? undefined : state.values?.[f.name]} required autoFocus={f === form.fields[0]} />
             {f.help && <p className="text-xs text-secondary">{f.help}</p>}
           </div>

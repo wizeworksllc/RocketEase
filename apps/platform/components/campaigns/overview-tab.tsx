@@ -31,7 +31,7 @@ function BudgetPanel({ data }: { data: CampaignDetailData }) {
             <dt className="text-secondary">Daily average</dt><dd className="text-right font-medium">{formatMoney(b.dailyAverage, cur)}</dd><dd />
           </dl>
         </>
-      ) : <p className="mt-3 text-xs text-secondary/70">No planned budget. Add one in Edit campaign to track pace and cap promotions.</p>}
+      ) : <p className="mt-3 text-xs text-secondary">No planned budget. Add one in Edit campaign to track pace and cap promotions.</p>}
       <Link href={`${workspacePath(data.workspaceId, `campaigns/${data.campaign.id}`)}?tab=ads`} className="btn btn-outline btn-sm mt-4 w-full">View spend breakdown</Link>
     </Panel>
   );
@@ -61,7 +61,7 @@ export function OverviewTab({ data, nav }: { data: CampaignDetailData; nav: TabN
   return (
     <>
       <PeriodBar filters={data.filters} periodLabel={data.periodLabel} compareLabel={p.compareLabel} nav={nav} />
-      <Scorecards cards={p.cards} compareLabel={p.compareLabel ? `${p.compareLabel.from} – ${p.compareLabel.to}` : null} freshness={data.attribution?.freshLabel ?? null} />
+      <Scorecards workspaceId={data.workspaceId} cards={p.cards} compareLabel={p.compareLabel ? `${p.compareLabel.from} – ${p.compareLabel.to}` : null} freshness={data.attribution?.freshLabel ?? null} />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Panel title="Reach over time (by network)">
           {p.trend.length ? (<><Legend networks={[...new Set(p.trend.map((x) => x.network))]} /><div className="mt-2"><LineChart points={p.trend} /></div></>) : <Empty>No daily facts for this campaign in the period. Attach published content or link an ad campaign.</Empty>}
@@ -72,12 +72,12 @@ export function OverviewTab({ data, nav }: { data: CampaignDetailData; nav: TabN
         <Panel title="Recent organic posts" action={<Link href={`${base}?tab=content`} className="text-xs font-medium hover:underline">View all</Link>}>
           {p.top.length === 0 && <Empty>No published posts with insights in this period.</Empty>}
           <ul className="divide-y divide-base-300">
-            {p.top.map((t, i) => (<li key={i} className="flex items-center gap-3 py-2 text-sm"><NetMark network={t.network} size={16} /><span className="min-w-0 flex-1"><Link href={workspacePath(data.workspaceId, `posts/${t.itemId}`)} className="block truncate font-medium hover:underline">{t.title}</Link><span className="block text-xs text-secondary/70">{t.publishedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {t.channelName}</span></span><span className="text-right text-xs"><span className="block text-secondary">Reach</span><span className="font-semibold">{formatMetric(METRICS.reach, t.reach)}</span></span><span className="text-right text-xs"><span className="block text-secondary">Eng.</span><span className="font-semibold">{formatMetric(METRICS.engagement, t.engagement)}</span></span></li>))}
+            {p.top.map((t, i) => (<li key={i} className="flex items-center gap-3 py-2 text-sm"><NetMark network={t.network} size={16} /><span className="min-w-0 flex-1"><Link href={workspacePath(data.workspaceId, `posts/${t.itemId}`)} className="block truncate font-medium hover:underline">{t.title}</Link><span className="block text-xs text-secondary">{t.publishedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {t.channelName}</span></span><span className="text-right text-xs"><span className="block text-secondary">Reach</span><span className="font-semibold">{formatMetric(METRICS.reach, t.reach)}</span></span><span className="text-right text-xs"><span className="block text-secondary">Eng.</span><span className="font-semibold">{formatMetric(METRICS.engagement, t.engagement)}</span></span></li>))}
           </ul>
         </Panel>
         <Panel title="Recent activity" action={<Link href={`${base}?tab=activity`} className="text-xs font-medium hover:underline">View all</Link>}>
           {!data.activity?.length && <Empty>No activity yet.</Empty>}
-          <ul className="divide-y divide-base-300 text-sm">{data.activity?.map((e) => (<li key={e.id} className="py-2"><div>{eventLine(e)}</div><div className="text-xs text-secondary/70">{e.at}</div></li>))}</ul>
+          <ul className="divide-y divide-base-300 text-sm">{data.activity?.map((e) => (<li key={e.id} className="py-2"><div>{eventLine(e)}</div><div className="text-xs text-secondary">{e.at}</div></li>))}</ul>
         </Panel>
         <div className="flex flex-col gap-4">
           <StatusPanel data={data} />

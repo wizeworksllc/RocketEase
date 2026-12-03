@@ -23,7 +23,7 @@ export function PerformanceTab({ data, nav }: { data: CampaignDetailData; nav: T
   return (
     <>
       <PeriodBar filters={data.filters} periodLabel={data.periodLabel} compareLabel={p.compareLabel} nav={nav} right={<Link href={analyticsHref} className="btn btn-outline btn-sm">Open in Analytics</Link>} />
-      <Scorecards cards={p.cards} compareLabel={p.compareLabel ? `${p.compareLabel.from} – ${p.compareLabel.to}` : null} freshness={data.attribution?.freshLabel ?? null} />
+      <Scorecards workspaceId={data.workspaceId} cards={p.cards} compareLabel={p.compareLabel ? `${p.compareLabel.from} – ${p.compareLabel.to}` : null} freshness={data.attribution?.freshLabel ?? null} />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <OrganicVsPaid data={data} />
         <Panel title="Reach over time (by network)">
@@ -34,7 +34,7 @@ export function PerformanceTab({ data, nav }: { data: CampaignDetailData; nav: T
         <table className="w-full text-sm">
           <thead className="text-xs text-secondary"><tr><th className="pb-1 text-left font-medium">Post</th><th className="pb-1 text-right font-medium">Reach</th><th className="pb-1 text-right font-medium">Engagement</th><th className="pb-1 text-right font-medium">Clicks</th></tr></thead>
           <tbody className="divide-y divide-base-300">
-            {p.top.map((t, i) => (<tr key={i}><td className="py-2"><Link href={workspacePath(data.workspaceId, `posts/${t.itemId}`)} className="flex items-center gap-2 hover:underline"><NetMark network={t.network} size={14} /><span className="min-w-0"><span className="block truncate font-medium">{t.title}</span><span className="block text-xs text-secondary/70">{t.publishedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {t.channelName}</span></span></Link></td><td className="py-2 text-right">{formatMetric(METRICS.reach, t.reach)}</td><td className="py-2 text-right font-semibold">{formatMetric(METRICS.engagement, t.engagement)}</td><td className="py-2 text-right">{formatMetric(METRICS.link_clicks, t.clicks)}</td></tr>))}
+            {p.top.map((t, i) => (<tr key={i}><td className="py-2"><Link href={workspacePath(data.workspaceId, `posts/${t.itemId}`)} className="flex items-center gap-2 hover:underline"><NetMark network={t.network} size={14} /><span className="min-w-0"><span className="block truncate font-medium">{t.title}</span><span className="block text-xs text-secondary">{t.publishedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {t.channelName}</span></span></Link></td><td className="py-2 text-right">{formatMetric(METRICS.reach, t.reach)}</td><td className="py-2 text-right font-semibold">{formatMetric(METRICS.engagement, t.engagement)}</td><td className="py-2 text-right">{formatMetric(METRICS.link_clicks, t.clicks)}</td></tr>))}
             {p.top.length === 0 && <tr><td colSpan={4}><Empty>No published posts with insights in this period.</Empty></td></tr>}
           </tbody>
         </table>
@@ -52,7 +52,7 @@ function OrganicVsPaid({ data }: { data: CampaignDetailData }) {
   const p = data.perf!;
   const hasPaid = p.paid.spend != null;
   const hasOrganic = Object.keys(p.organic).length > 0;
-  const cell = (t: typeof p.organic, k: (typeof ROWS)[number], has: boolean) => { const v = (k === "engagement" ? engagementOf(t) : t[k]) ?? (has ? 0 : null); return v === null ? <span className="text-secondary/50">—</span> : formatMetric(METRICS[k], v); };
+  const cell = (t: typeof p.organic, k: (typeof ROWS)[number], has: boolean) => { const v = (k === "engagement" ? engagementOf(t) : t[k]) ?? (has ? 0 : null); return v === null ? <span className="text-secondary">—</span> : formatMetric(METRICS[k], v); };
   const why = conversionsUnavailable(p.conversions, false);
   const c = p.conversionProvenance;
   return (
@@ -64,13 +64,13 @@ function OrganicVsPaid({ data }: { data: CampaignDetailData }) {
           <tr>
             <td className="py-2">Conversions</td>
             <td className="py-2 text-right font-semibold">{why ? <MissingValue reason={why} label="Conversions" /> : formatMetric(METRICS.conversions, p.organic.conversions ?? 0)}</td>
-            <td className="py-2 text-right font-semibold">{p.paid.conversions == null ? <span className="text-secondary/50">—</span> : formatMetric(METRICS.conversions, p.paid.conversions)}</td>
+            <td className="py-2 text-right font-semibold">{p.paid.conversions == null ? <span className="text-secondary">—</span> : formatMetric(METRICS.conversions, p.paid.conversions)}</td>
           </tr>
-          <tr><td className="py-2">Spend</td><td className="py-2 text-right text-secondary/70">n/a</td><td className="py-2 text-right font-semibold">{p.paid.spend == null ? <span className="text-secondary/50">—</span> : formatMetric(METRICS.spend, p.paid.spend)}</td></tr>
+          <tr><td className="py-2">Spend</td><td className="py-2 text-right text-secondary">n/a</td><td className="py-2 text-right font-semibold">{p.paid.spend == null ? <span className="text-secondary">—</span> : formatMetric(METRICS.spend, p.paid.spend)}</td></tr>
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-secondary/70">Organic = facts on the campaign's published posts. Paid = facts on ad campaigns linked to this campaign{data.attribution ? ` (${data.attribution.currency})` : ""}. {METRICS.reach.caveat}</p>
-      {c ? <SourceProvenance p={p} /> : <p className="mt-2 text-xs text-secondary/70">{why}</p>}
+      <p className="mt-2 text-xs text-secondary">Organic = facts on the campaign's published posts. Paid = facts on ad campaigns linked to this campaign{data.attribution ? ` (${data.attribution.currency})` : ""}. {METRICS.reach.caveat}</p>
+      {c ? <SourceProvenance p={p} /> : <p className="mt-2 text-xs text-secondary">{why}</p>}
     </Panel>
   );
 }
@@ -88,7 +88,7 @@ function SourceProvenance({ p }: { p: NonNullable<CampaignDetailData["perf"]> })
         <dt className="text-secondary">Currency</dt><dd>{c.currency} (no conversion applied)</dd>
         <dt className="text-secondary">Freshness</dt><dd>{p.conversionsFreshLabel ?? "never synced"}</dd>
       </dl>
-      <p className="mt-2 text-xs text-secondary/70">Matched on this campaign's utm_campaign. Paid clicks are counted once by the ad platform and never again here.</p>
+      <p className="mt-2 text-xs text-secondary">Matched on this campaign's utm_campaign. Paid clicks are counted once by the ad platform and never again here.</p>
     </div>
   );
 }

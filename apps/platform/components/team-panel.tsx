@@ -41,7 +41,7 @@ function InviteForm({ workspaceId, roles }: { workspaceId: string; roles: readon
         <div className="flex flex-col gap-1.5"><Label htmlFor="invite-role">Role</Label><NativeSelect id="invite-role" name="role" value={role} onChange={(e) => setRole(e.target.value as WorkspaceRole)} className="w-55">{roles.map((r) => (<option key={r} value={r}>{label(r)}</option>))}</NativeSelect></div>
         <Button type="submit" color="primary" loading={pending}>Send invitation</Button>
       </form>
-      <p className="mt-3 text-sm text-secondary/70">{ROLE_HELP[role]}</p>
+      <p className="mt-3 text-sm text-secondary">{ROLE_HELP[role]}</p>
     </section>
   );
 }
@@ -53,13 +53,13 @@ function MembersTable({ workspaceId, members, roles, canManage, myRole }: { work
   const editable = (m: MemberRow) => canManage && !m.isYou && (myRole === "owner" || m.role !== "owner");
   return (
     <section aria-labelledby="members-heading">
-      <h2 id="members-heading" className="text-base font-semibold">Members <span className="font-normal text-secondary/70">({members.length})</span></h2>
+      <h2 id="members-heading" className="text-base font-semibold">Members <span className="font-normal text-secondary">({members.length})</span></h2>
       <Table className="mt-3 w-full">
         <thead><tr><th>Member</th><th>Role</th><th>Grants</th>{canManage && <th className="text-right">Actions</th>}</tr></thead>
         <tbody>
           {members.map((m) => (
             <tr key={m.id}>
-              <td><span className="flex items-center gap-3"><Avatar size="sm" color="neutral" alt="" src={m.image ?? undefined}>{m.name.slice(0, 2).toUpperCase()}</Avatar><span className="min-w-0"><span className="block truncate font-medium">{m.name} {m.isYou && <Badge size="xs" variant="soft" color="neutral">You</Badge>}</span><span className="block truncate text-sm text-secondary/70">{m.email}</span></span></span></td>
+              <td><span className="flex items-center gap-3"><Avatar size="sm" color="neutral" alt="" src={m.image ?? undefined}>{m.name.slice(0, 2).toUpperCase()}</Avatar><span className="min-w-0"><span className="block truncate font-medium">{m.name} {m.isYou && <Badge size="sm" variant="soft" color="neutral">You</Badge>}</span><span className="block truncate text-sm text-secondary">{m.email}</span></span></span></td>
               <td>
                 {editable(m) ? (
                   <form action={roleAction} className="flex items-center gap-2"><input type="hidden" name="workspaceId" value={workspaceId} /><input type="hidden" name="membershipId" value={m.id} />
@@ -67,7 +67,7 @@ function MembersTable({ workspaceId, members, roles, canManage, myRole }: { work
                   </form>
                 ) : (<span className="capitalize">{label(m.role)}</span>)}
               </td>
-              <td className="text-sm text-secondary/70">{m.grants.length ? m.grants.join(", ") : "—"}</td>
+              <td className="text-sm text-secondary">{m.grants.length ? m.grants.join(", ") : "—"}</td>
               {canManage && <td className="text-right">{editable(m) && <Button size="sm" variant="ghost" color="error" disabled={pending} onClick={() => run(() => removeMember(workspaceId, m.id))}>Remove</Button>}</td>}
             </tr>
           ))}
@@ -87,7 +87,7 @@ function InvitationsTable({ workspaceId, invitations, canManage }: { workspaceId
         <tbody>
           {invitations.map((i) => (
             <tr key={i.id}>
-              <td className="font-medium">{i.email}</td><td className="capitalize">{label(i.role)}</td><td className="text-sm text-secondary/70">{new Date(i.expiresAt).toLocaleString()}</td>
+              <td className="font-medium">{i.email}</td><td className="capitalize">{label(i.role)}</td><td className="text-sm text-secondary">{new Date(i.expiresAt).toLocaleString()}</td>
               {canManage && <td className="text-right"><Button size="sm" variant="ghost" color="neutral" disabled={pending} onClick={() => run(() => revokeInvitation(workspaceId, i.id))}>Revoke</Button></td>}
             </tr>
           ))}

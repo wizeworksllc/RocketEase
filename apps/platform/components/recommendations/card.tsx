@@ -29,7 +29,7 @@ export function RecommendationCard({ workspaceId, rec, compact = false }: { work
     <article className="rounded-box border border-base-300 p-4" aria-label={rec.title}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className={`font-semibold ${compact ? "text-sm" : "text-base"}`}>{rec.title}</h3>
-        <Badge size="xs" variant="soft" color={c.color}>{c.label}</Badge>
+        <Badge size="sm" variant="soft" color={c.color}>{c.label}</Badge>
       </div>
       <p className={`mt-1 text-secondary ${compact ? "text-xs leading-normal" : "text-sm leading-relaxed"}`}>{rec.body}</p>
       <EvidenceDetails evidence={rec.evidence} />
@@ -41,7 +41,7 @@ export function RecommendationCard({ workspaceId, rec, compact = false }: { work
             <Button size="xs" variant="ghost" color="neutral" disabled={pending} onClick={() => run(() => dismissRecommendation(workspaceId, rec.id))}>Dismiss</Button>
           </>
         )}
-        {rec.status !== "open" && <span className="text-xs text-secondary/70">{rec.status === "applied" ? "Marked applied" : "Dismissed"}</span>}
+        {rec.status !== "open" && <span className="text-xs text-secondary">{rec.status === "applied" ? "Marked applied" : "Dismissed"}</span>}
       </div>
     </article>
   );

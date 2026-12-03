@@ -59,7 +59,7 @@ export function GridScreen({ data }: { data: GridData }) {
           </div>
         </div>
         <aside className="flex flex-col gap-4 xl:sticky xl:top-6 xl:self-start">
-          {data.selected ? <SelectedPanel data={data} onClose={() => nav({ tile: null })} /> : <div className="rounded-box border border-dashed border-base-300 p-6 text-center text-sm text-secondary/70">Select a tile to see the post, its cover frame, and how to move it.</div>}
+          {data.selected ? <SelectedPanel data={data} onClose={() => nav({ tile: null })} /> : <div className="rounded-box border border-dashed border-base-300 p-6 text-center text-sm text-secondary">Select a tile to see the post, its cover frame, and how to move it.</div>}
           <DraftsTray data={data} setDrag={setDrag} />
         </aside>
       </div>

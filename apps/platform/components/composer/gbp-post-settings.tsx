@@ -31,7 +31,7 @@ function EventFields({ id, value, onChange }: { id: string; value: GbpPostSettin
         {field("endDate", "End date", "date")}
         {field("endTime", "End time", "time")}
       </div>
-      <p className="text-xs text-secondary/70">{HINT.dates}</p>
+      <p className="text-xs text-secondary">{HINT.dates}</p>
     </>
   );
 }
@@ -79,10 +79,10 @@ export function GbpPostSettings({ channelId, value, onChange, hasLink }: Props) 
           <Input id={`${id}-url`} type="url" value={cta.url ?? ""} onChange={(ev) => onChange({ ...value, callToAction: { ...cta, url: ev.target.value } })} placeholder={hasLink ? "Uses the post link when empty" : "https://"} />
         </div>
       )}
-      <p className="text-xs text-secondary/70">{HINT.type} {HINT.button}</p>
+      <p className="text-xs text-secondary">{HINT.type} {HINT.button}</p>
       {topic !== "STANDARD" && <EventFields id={id} value={value} onChange={onChange} />}
       {topic === "OFFER" && <OfferFields id={id} value={value} onChange={onChange} />}
-      {topic === "STANDARD" && <p className="text-xs text-secondary/70">{HINT.lifetime}</p>}
+      {topic === "STANDARD" && <p className="text-xs text-secondary">{HINT.lifetime}</p>}
     </div>
   );
 }

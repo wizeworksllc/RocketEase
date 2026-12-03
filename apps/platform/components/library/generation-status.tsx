@@ -53,7 +53,7 @@ function Row({ row }: { row: GenerationRow }) {
         <StateIcon failed={failed} />
         {failed ? `This ${noun} failed` : row.state === "queued" ? `Waiting to start your ${noun}` : `Making your ${noun}`}
       </p>
-      {row.prompt && <p className="mt-1 line-clamp-2 text-xs text-secondary/70">{row.prompt}</p>}
+      {row.prompt && <p className="mt-1 line-clamp-2 text-xs text-secondary">{row.prompt}</p>}
       {/* The reason, verbatim. A failure with no reason is worse than an ugly one. */}
       {row.error && <p className="mt-1 text-xs text-error">{row.error}</p>}
       {failed && <Charge credits={row.credits} />}
@@ -63,7 +63,7 @@ function Row({ row }: { row: GenerationRow }) {
 
 /** What a failure cost, from the ledger. Never a reassurance we cannot back. */
 function Charge({ credits }: { credits: number | null }) {
-  return <p className="mt-1 text-xs text-secondary/70">{chargeNote(credits)}</p>;
+  return <p className="mt-1 text-xs text-secondary">{chargeNote(credits)}</p>;
 }
 
 /** Status is icon + label, never colour alone (design.md). */
@@ -75,5 +75,5 @@ function StateIcon({ failed }: { failed: boolean }) {
       </svg>
     );
   }
-  return <span className="text-secondary/70" aria-label="Working">{LibIcon.clock}</span>;
+  return <span className="text-secondary" aria-label="Working">{LibIcon.clock}</span>;
 }

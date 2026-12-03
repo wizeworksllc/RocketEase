@@ -20,7 +20,7 @@ function Summary({ post, d, data }: { post: EligiblePost; d: Draft; data: Campai
   const tracking = [t.utmSource && `utm_source=${t.utmSource}`, t.utmMedium && `utm_medium=${t.utmMedium}`, t.utmCampaign && `utm_campaign=${t.utmCampaign}`].filter(Boolean).join("&");
   return (
     <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-      <dt className="text-secondary">Source post</dt><dd className="min-w-0"><span className="flex items-center gap-1.5"><NetMark network={post.channel.network} size={14} /><span className="truncate">{post.title}</span></span><span className="block truncate text-xs text-secondary/70">{post.text}</span></dd>
+      <dt className="text-secondary">Source post</dt><dd className="min-w-0"><span className="flex items-center gap-1.5"><NetMark network={post.channel.network} size={14} /><span className="truncate">{post.title}</span></span><span className="block truncate text-xs text-secondary">{post.text}</span></dd>
       <dt className="text-secondary">Destination</dt><dd>{account?.name ?? "—"} · {post.channel.name}</dd>
       <dt className="text-secondary">Objective</dt><dd>{OBJECTIVE_LABEL[d.objective]}</dd>
       <dt className="text-secondary">Budget</dt><dd className="font-semibold">{formatMoney(Number(d.amount) || 0, account?.currency ?? "USD")} {d.budgetKind === "daily" ? "per day" : "lifetime"}</dd>
@@ -76,7 +76,7 @@ export function PromoteDialog({ post, data, onClose }: { post: EligiblePost; dat
         <label className="flex flex-col gap-1 text-sm"><span className="text-xs font-medium text-secondary">End{d.budgetKind === "lifetime" ? " (required)" : ""}</span><input type="datetime-local" className="input input-sm" value={d.endAt} onChange={(e) => set("endAt", e.target.value)} required={d.budgetKind === "lifetime"} /></label>
         <label className="flex flex-col gap-1 text-sm"><span className="text-xs font-medium text-secondary">Countries (ISO codes, blank = provider default)</span><input className="input input-sm" value={d.countries} onChange={(e) => set("countries", e.target.value)} placeholder="US, CA" /></label>
         <label className="flex flex-col gap-1 text-sm"><span className="text-xs font-medium text-secondary">After creation</span><select className="select select-sm" value={d.initialStatus} onChange={(e) => set("initialStatus", e.target.value as Draft["initialStatus"])}><option value="paused">Create paused (recommended)</option><option value="active">Go live immediately</option></select></label>
-        <div className="sm:col-span-2 flex items-center gap-2"><Button type="submit" size="sm" color="primary" disabled={!d.adAccountId}>Review &amp; confirm</Button><span className="text-xs text-secondary/70">Nothing is created or spent until you confirm the summary.</span></div>
+        <div className="sm:col-span-2 flex items-center gap-2"><Button type="submit" size="sm" color="primary" disabled={!d.adAccountId}>Review &amp; confirm</Button><span className="text-xs text-secondary">Nothing is created or spent until you confirm the summary.</span></div>
       </form>
       <AlertDialog open={review} onOpenChange={setReview}>
         <AlertDialogContent>

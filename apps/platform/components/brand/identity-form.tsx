@@ -26,7 +26,7 @@ export function IdentityForm({ workspaceId, initial, canEdit }: Props) {
         <Field id="bi-web" label="Website" type="url" value={v.website} disabled={d} maxLength={200} placeholder="https://ashandoak.co.uk" onChange={(website) => set({ website })} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <LinesField id="bi-loc" label="Locations served" value={v.locations} disabled={d} rows={3} placeholder="Leeds city centre&#10;Chapel Allerton" onChange={(locations) => set({ locations })} />
+        <LinesField id="bi-loc" label="Locations served" value={v.locations} disabled={d} rows={3} placeholder={"Leeds city centre\nChapel Allerton"} onChange={(locations) => set({ locations })} />
         <LinesField id="bi-lang" label="Languages" value={v.languages} disabled={d} rows={3} placeholder="English" onChange={(languages) => set({ languages })} />
       </div>
       <Repeater

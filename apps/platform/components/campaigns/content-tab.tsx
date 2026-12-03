@@ -34,12 +34,12 @@ function Row({ data, r }: { data: CampaignDetailData; r: ContentRow }) {
   const { run, pending } = useActionFeedback();
   return (
     <tr>
-      <td className="py-2"><Link href={workspacePath(data.workspaceId, `posts/${r.id}`)} className="font-medium hover:underline">{r.title}</Link>{r.addedBy && <div className="text-xs text-secondary/70">Added by {r.addedBy}</div>}</td>
-      <td className="py-2"><Badge size="xs" variant="soft" color={STATUS_COLOR[r.status] ?? "neutral"}>{r.status.replace("_", " ")}</Badge></td>
-      <td className="py-2"><span className="flex items-center gap-1">{r.networks.map((n) => (<NetMark key={n} network={n} size={14} />))}{r.networks.length === 0 && <span className="text-xs text-secondary/70">No channels</span>}</span></td>
+      <td className="py-2"><Link href={workspacePath(data.workspaceId, `posts/${r.id}`)} className="font-medium hover:underline">{r.title}</Link>{r.addedBy && <div className="text-xs text-secondary">Added by {r.addedBy}</div>}</td>
+      <td className="py-2"><Badge size="sm" variant="soft" color={STATUS_COLOR[r.status] ?? "neutral"}>{r.status.replace("_", " ")}</Badge></td>
+      <td className="py-2"><span className="flex items-center gap-1">{r.networks.map((n) => (<NetMark key={n} network={n} size={14} />))}{r.networks.length === 0 && <span className="text-xs text-secondary">No channels</span>}</span></td>
       <td className="py-2 text-xs text-secondary">{r.when ?? "—"}</td>
-      <td className="py-2 text-right text-sm">{r.reach === null ? <span className="text-secondary/50">—</span> : formatMetric(METRICS.reach, r.reach)}</td>
-      <td className="py-2 text-right text-sm font-semibold">{r.engagement === null ? <span className="text-secondary/50">—</span> : formatMetric(METRICS.engagement, r.engagement)}</td>
+      <td className="py-2 text-right text-sm">{r.reach === null ? <span className="text-secondary">—</span> : formatMetric(METRICS.reach, r.reach)}</td>
+      <td className="py-2 text-right text-sm font-semibold">{r.engagement === null ? <span className="text-secondary">—</span> : formatMetric(METRICS.engagement, r.engagement)}</td>
       <td className="py-2 text-right">{data.canDraft && <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => detachContent(data.workspaceId, data.campaign.id, r.id))}>Remove</Button>}</td>
     </tr>
   );

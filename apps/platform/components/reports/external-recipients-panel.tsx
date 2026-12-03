@@ -21,7 +21,7 @@ export function ExternalRecipientsPanel({ workspaceId, rows, canManage }: { work
   return (
     <section className="rounded-box border border-base-300 p-4" aria-label="External report recipients">
       <h2 className="text-sm font-semibold">External recipients</h2>
-      <p className="mt-1 max-w-160 text-xs text-secondary/70">People outside this workspace who can receive client-facing reports. Each one confirms by email first; until then they stay pending and are skipped.</p>
+      <p className="mt-1 max-w-160 text-xs text-secondary">People outside this workspace who can receive client-facing reports. Each one confirms by email first; until then they stay pending and are skipped.</p>
 
       {canManage && (
         <form
@@ -44,7 +44,7 @@ export function ExternalRecipientsPanel({ workspaceId, rows, canManage }: { work
           <li key={r.id} className="flex items-center justify-between gap-3 py-2 text-sm">
             <span className="min-w-0 truncate">{r.email}</span>
             <span className="flex shrink-0 items-center gap-2">
-              <Badge size="xs" variant="soft" color={TONE[r.status] ?? "neutral"}>{LABEL[r.status] ?? r.status}</Badge>
+              <Badge size="sm" variant="soft" color={TONE[r.status] ?? "neutral"}>{LABEL[r.status] ?? r.status}</Badge>
               {canManage && (
                 <ConfirmDialog
                   trigger={<Button size="xs" variant="ghost" color="error" disabled={pending}>Remove</Button>}
@@ -57,7 +57,7 @@ export function ExternalRecipientsPanel({ workspaceId, rows, canManage }: { work
             </span>
           </li>
         ))}
-        {rows.length === 0 && <li className="py-4 text-center text-xs text-secondary/70">No external recipients yet.</li>}
+        {rows.length === 0 && <li className="py-4 text-center text-xs text-secondary">No external recipients yet.</li>}
       </ul>
     </section>
   );

@@ -44,10 +44,10 @@ export function LinkRow({ workspaceId, link, canEdit, limits, drag, onMove }: Pr
       onDrop={drag.onDrop}
       className={`grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-3 rounded-box border p-3 md:grid-cols-[20px_minmax(0,1fr)_104px_36px_28px] ${link.enabled ? "bg-base-100" : "bg-base-200/60"} ${drag.over ? "border-base-content" : "border-base-300"} ${drag.dragging ? "opacity-50" : ""}`}
     >
-      <button type="button" className="cursor-grab text-secondary/70 disabled:cursor-default" aria-label={`Move ${link.title || "link"} (arrow keys)`} disabled={!canEdit} onKeyDown={onKey}><GripIcon /></button>
+      <button type="button" className="cursor-grab text-secondary disabled:cursor-default" aria-label={`Move ${link.title || "link"} (arrow keys)`} disabled={!canEdit} onKeyDown={onKey}><GripIcon /></button>
       <div className="flex min-w-0 flex-col gap-1.5">
-        <Input size="sm" value={title} maxLength={limits.title} placeholder="Title people tap" disabled={d} aria-label="Link title" onChange={(e) => setTitle(e.target.value)} onBlur={() => { if (title !== link.title) save({ title }); }} />
-        <Input size="sm" value={url} maxLength={limits.url} placeholder="example.com/page" disabled={d} aria-label="Link address" className="text-secondary" onChange={(e) => setUrl(e.target.value)} onBlur={() => { if (url !== displayUrl(link.url)) save({ url }); }} />
+        <Input value={title} maxLength={limits.title} placeholder="Title people tap" disabled={d} aria-label="Link title" onChange={(e) => setTitle(e.target.value)} onBlur={() => { if (title !== link.title) save({ title }); }} />
+        <Input value={url} maxLength={limits.url} placeholder="example.com/page" disabled={d} aria-label="Link address" className="text-secondary" onChange={(e) => setUrl(e.target.value)} onBlur={() => { if (url !== displayUrl(link.url)) save({ url }); }} />
       </div>
       <div className="col-start-2 flex flex-col text-right tabular-nums md:col-start-auto">
         <span className="text-base font-semibold leading-5">{link.clicks.week}</span>

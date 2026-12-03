@@ -58,7 +58,7 @@ function InboxConfig({ action, options, onChange }: Props) {
             <Checkbox checked={Boolean(action.autoSend)} onChange={(e) => onChange({ ...action, autoSend: e.target.checked })} />
             Send without review
           </label>
-          <span className="w-full text-xs text-secondary/70">A direct message goes out only inside the network&apos;s reply window (Meta: 24 h after the customer&apos;s last message), and a rule sends at most one automated DM per contact per 24 h.</span>
+          <span className="w-full text-xs text-secondary">A direct message goes out only inside the network&apos;s reply window (Meta: 24 h after the customer&apos;s last message), and a rule sends at most one automated DM per contact per 24 h.</span>
         </span>
       );
     case "inbox.hide":
@@ -66,7 +66,7 @@ function InboxConfig({ action, options, onChange }: Props) {
       return (
         <span className="flex flex-wrap items-center gap-2">
           <Input aria-label="Reason" size="sm" className="w-64" maxLength={120} value={action.reason ?? ""} placeholder="Shown next to the comment, e.g. Link spam" onChange={(e) => onChange({ ...action, reason: e.target.value })} />
-          {action.kind === "inbox.hide" && <span className="text-xs text-secondary/70">Where the network has no hide, the comment is flagged with the reason why.</span>}
+          {action.kind === "inbox.hide" && <span className="text-xs text-secondary">Where the network has no hide, the comment is flagged with the reason why.</span>}
         </span>
       );
     case "inbox.draft_reply":
@@ -120,9 +120,9 @@ function PostConfig({ action, options, onChange }: Props) {
         </span>
       );
     case "campaign.pause_promotion":
-      return <span className="text-xs text-secondary/70">Pauses only ad campaigns RocketEase created for this post.</span>;
+      return <span className="text-xs text-secondary">Pauses only ad campaigns RocketEase created for this post.</span>;
     case "campaign.pause_ads":
-      return <span className="text-xs text-secondary/70">Always asks for approval before spend stops.</span>;
+      return <span className="text-xs text-secondary">Always asks for approval before spend stops.</span>;
     default:
       return null;
   }

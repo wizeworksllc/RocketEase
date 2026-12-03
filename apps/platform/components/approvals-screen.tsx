@@ -29,8 +29,8 @@ export function ApprovalsScreen({ data }: { data: ApprovalsData }) {
         <select className="select select-sm w-auto" value={data.filters.sort} onChange={(e) => nav({ sort: e.target.value })} aria-label="Sort"><option value="due">Sort: Due date (soonest)</option><option value="newest">Sort: Newest</option></select>
       </div>
       <div className="mt-5 flex flex-wrap items-end gap-3 rounded-box border border-base-300 p-3">
-        <label className="flex flex-col text-xs text-secondary/70">Assignee<select className="select select-sm mt-1 w-45" value={data.filters.assignee} onChange={(e) => nav({ assignee: e.target.value || null })}><option value="">All reviewers</option>{data.reviewers.map((r) => (<option key={r.userId} value={r.userId}>{r.name}</option>))}</select></label>
-        <label className="flex flex-col text-xs text-secondary/70">Channel<select className="select select-sm mt-1 w-45" value={data.filters.channel} onChange={(e) => nav({ channel: e.target.value || null })}><option value="">All channels</option>{data.channels.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}</select></label>
+        <label className="flex flex-col text-xs text-secondary">Assignee<select className="select select-sm mt-1 w-45" value={data.filters.assignee} onChange={(e) => nav({ assignee: e.target.value || null })}><option value="">All reviewers</option>{data.reviewers.map((r) => (<option key={r.userId} value={r.userId}>{r.name}</option>))}</select></label>
+        <label className="flex flex-col text-xs text-secondary">Channel<select className="select select-sm mt-1 w-45" value={data.filters.channel} onChange={(e) => nav({ channel: e.target.value || null })}><option value="">All channels</option>{data.channels.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}</select></label>
         {(data.filters.assignee || data.filters.channel) && <button type="button" className="mb-2 text-sm text-info hover:underline" onClick={() => nav({ assignee: null, channel: null })}>Clear all</button>}
       </div>
       {data.automations.length > 0 && <div className="mt-4"><AutomationQueue workspaceId={data.workspaceId} rows={data.automations} /></div>}
@@ -47,12 +47,12 @@ export function ApprovalsScreen({ data }: { data: ApprovalsData }) {
             </div>
           )}
           <ul className="divide-y divide-base-300">
-            {data.rows.length === 0 && <li className="p-8 text-center text-sm text-secondary/70">{data.tab === "pending" ? "Nothing waiting for review." : data.tab === "overdue" ? "Nothing is overdue." : "No requests here."}</li>}
+            {data.rows.length === 0 && <li className="p-8 text-center text-sm text-secondary">{data.tab === "pending" ? "Nothing waiting for review." : data.tab === "overdue" ? "Nothing is overdue." : "No requests here."}</li>}
             {data.rows.map((r) => (<QueueRow key={r.id} r={r} active={data.detail?.id === r.id} checked={checked.has(r.id)} onCheck={(on) => { const n = new Set(checked); on ? n.add(r.id) : n.delete(r.id); setChecked(n); }} onOpen={() => nav({ request: r.id })} />))}
           </ul>
         </section>
         <section className="rounded-box border border-base-300" aria-label="Request detail">
-          {data.detail ? <ApprovalDetail d={data.detail} data={data} /> : <div className="p-8 text-center text-sm text-secondary/70">Select a request to review it.</div>}
+          {data.detail ? <ApprovalDetail d={data.detail} data={data} /> : <div className="p-8 text-center text-sm text-secondary">Select a request to review it.</div>}
         </section>
       </div>
     </div>
@@ -69,12 +69,12 @@ function QueueRow({ r, active, checked, onCheck, onOpen }: { r: ApprovalRow; act
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">{r.channels.slice(0, 3).map((c) => (<NetMark key={c.id} network={c.network} size={14} />))}<span className="truncate text-sm font-semibold">{r.title}</span></span>
           <span className="block truncate text-xs text-secondary">{r.channels.map((c) => c.name).join(" · ") || "No channels"}</span>
-          <span className={`block text-xs ${r.overdue ? "font-medium text-error" : "text-secondary/70"}`}>{r.dueLabel ? `Due ${r.dueLabel}` : r.createdAt}</span>
+          <span className={`block text-xs ${r.overdue ? "font-medium text-error" : "text-secondary"}`}>{r.dueLabel ? `Due ${r.dueLabel}` : r.createdAt}</span>
         </span>
       </button>
       <span className="flex shrink-0 flex-col items-end gap-1.5">
-        {r.overdue ? <OverdueBadge /> : <Badge size="xs" variant="soft" color={st.color}>{st.label}</Badge>}
-        {r.assignee ? <span className="flex items-center gap-1 text-xs text-secondary"><Avatar size="xs" color="neutral" alt="" src={r.assignee.image ?? undefined}>{r.assignee.name.slice(0, 2).toUpperCase()}</Avatar>{r.assignee.name.split(" ")[0]}</span> : <span className="text-xs text-secondary/70">Unassigned</span>}
+        {r.overdue ? <OverdueBadge /> : <Badge size="sm" variant="soft" color={st.color}>{st.label}</Badge>}
+        {r.assignee ? <span className="flex items-center gap-1 text-xs text-secondary"><Avatar size="xs" color="neutral" alt="" src={r.assignee.image ?? undefined}>{r.assignee.name.slice(0, 2).toUpperCase()}</Avatar>{r.assignee.name.split(" ")[0]}</span> : <span className="text-xs text-secondary">Unassigned</span>}
       </span>
     </li>
   );

@@ -12,14 +12,12 @@ export function OverviewCard({ title, href, linkLabel, children }: { title: stri
 }
 
 /** Designed empty state inside a card: what it is, why it is empty, one action. */
-export function OverviewEmpty({ title, body, cta, href, learn }: { title: string; body: string; cta: string; href: string; learn?: string }) {
+export function OverviewEmpty({ title, body, cta, href }: { title: string; body: string; cta: string; href: string }) {
   return (
     <div className="flex flex-col items-center py-4 text-center">
-      <div className="h-14 w-20 rounded-lg border border-dashed border-base-300" aria-hidden="true" />
-      <h3 className="mt-3 text-sm font-semibold">{title}</h3>
-      <p className="mt-1 max-w-65 text-xs leading-normal text-secondary">{body}</p>
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <p className="mt-1 max-w-65 text-sm leading-normal text-secondary">{body}</p>
       <Link href={href} className={`${buttonClasses({ color: "primary", size: "sm" })} mt-3`}>{cta}</Link>
-      {learn && <span className="mt-2 text-xs text-secondary/70">{learn} →</span>}
     </div>
   );
 }

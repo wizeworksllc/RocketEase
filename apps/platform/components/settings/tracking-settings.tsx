@@ -28,12 +28,12 @@ export function TrackingSettings({ workspaceId, initial, canEdit, sources, enabl
       <form onSubmit={save} className="flex flex-col gap-8">
         <section aria-labelledby="utm-h">
           <h3 id="utm-h" className="text-base font-semibold">UTM defaults</h3>
-          <p className="mt-1 text-sm leading-relaxed text-secondary">Pre-filled in the composer's UTM section for every new post with a link. Editors can still change them per post.</p>
+          <p className="mt-1 text-sm leading-relaxed text-secondary">Pre-filled in the UTM section of Create for every new post with a link. Editors can still change them per post.</p>
           <div className="mt-3 grid gap-4 sm:grid-cols-3">
-            {UTM.map((u) => (<div key={u.key} className="flex flex-col gap-1.5"><Label htmlFor={u.key}>{u.label}</Label><Input id={u.key} size="sm" {...field(u.key)} placeholder={u.label} /><span className="text-xs text-secondary/70">{u.hint}</span></div>))}
+            {UTM.map((u) => (<div key={u.key} className="flex flex-col gap-1.5"><Label htmlFor={u.key}>{u.label}</Label><Input id={u.key} {...field(u.key)} placeholder={u.label} /><span className="text-xs text-secondary">{u.hint}</span></div>))}
           </div>
         </section>
-        {canEdit ? <div><Button type="submit" color="primary" loading={pending} disabled={!dirty}>Save tracking defaults</Button></div> : <p className="text-xs text-secondary/70">Only owners and admins can change tracking settings.</p>}
+        {canEdit ? <div><Button type="submit" color="primary" loading={pending} disabled={!dirty}>Save tracking defaults</Button></div> : <p className="text-xs text-secondary">Only owners and admins can change tracking settings.</p>}
       </form>
     </div>
   );

@@ -19,6 +19,7 @@ import { MusicSection } from "./music/music-section";
 import type { ComposerState } from "./use-composer";
 import { lightboxMedia, NETWORK_LABEL } from "./types";
 import { Hint } from "@/components/shared/hint";
+import { ImageIcon } from "@rocketease/ui/icons";
 
 type Props = { s: ComposerState; channels: ComposerChannel[]; workspaceId: string; itemId: string; music: ComposerMusic | null; onPickMedia: () => void };
 
@@ -45,7 +46,7 @@ export function PrimaryContent({ s, channels, workspaceId, itemId, music, onPick
       <TikTokSection s={s} channels={channels} workspaceId={workspaceId} />
       <DisclosureSection s={s} channels={channels} />
       <div className="border-t border-base-300">
-        <button type="button" className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold" onClick={() => setAdvanced((v) => !v)} aria-expanded={advanced}>Advanced options <span className="text-secondary/70">{advanced ? "▴" : "▾"}</span></button>
+        <button type="button" className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold" onClick={() => setAdvanced((v) => !v)} aria-expanded={advanced}>Advanced options <span className="text-secondary">{advanced ? "▴" : "▾"}</span></button>
         {advanced && (
           <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5"><Label htmlFor="link">Link</Label><Input id="link" type="url" value={s.link} onChange={(e) => s.setLink(e.target.value)} placeholder="https://" /></div>
@@ -73,7 +74,7 @@ function ChannelRow({ s, channels, workspaceId, onCustomize }: { s: ComposerStat
             </Hint>
           );
         })}
-        <Link href={workspacePath(workspaceId, "accounts")} className="flex h-8 w-8 items-center justify-center rounded-full border border-base-300 text-secondary/70" aria-label="Connect another account">+</Link>
+        <Link href={workspacePath(workspaceId, "accounts")} className="flex h-8 w-8 items-center justify-center rounded-full border border-base-300 text-secondary" aria-label="Connect another account">+</Link>
       </div>
       <label className="flex items-center gap-2 text-sm text-secondary">Customize by platform <Switch checked={s.customize} onCheckedChange={(v: boolean) => onCustomize(v)} /></label>
     </div>
@@ -102,9 +103,9 @@ function SharedFields({ s, workspaceId, onPickMedia }: { s: ComposerState; works
       <Label htmlFor="post-text" className="mt-5 block text-sm font-semibold">Post text</Label>
       <div className="mt-2 rounded-lg border border-base-300 focus-within:border-base-content">
         <Textarea id="post-text" value={s.text} onChange={(e) => s.setText(e.target.value)} rows={8} placeholder="What do you want to say?" className="w-full resize-y border-0 bg-transparent px-4 py-3 text-base leading-relaxed focus:outline-none" />
-        <div className="flex items-center justify-between border-t border-base-300 px-3 py-2 text-xs text-secondary/70">
+        <div className="flex items-center justify-between border-t border-base-300 px-3 py-2 text-xs text-secondary">
           <div className="flex items-center gap-2">
-            <Hint text="Add media"><button type="button" className="rounded p-1 hover:bg-base-200" onClick={onPickMedia} aria-label="Add media">🖼</button></Hint>
+            <Hint text="Add media"><button type="button" className="rounded p-1 hover:bg-base-200" onClick={onPickMedia} aria-label="Add media"><ImageIcon size={16} /></button></Hint>
             <Hint text="Insert hashtag"><button type="button" className="rounded p-1 hover:bg-base-200" onClick={() => s.setText((t) => (t.endsWith(" ") || t === "" ? t + "#" : t + " #"))} aria-label="Insert hashtag">#</button></Hint>
             <HashtagSets
               workspaceId={workspaceId}
@@ -123,10 +124,10 @@ function SharedFields({ s, workspaceId, onPickMedia }: { s: ComposerState; works
       <MediaStrip s={s} onPickMedia={onPickMedia} />
       {s.selectedChannels.some((c) => c.firstComment) && (
         <>
-          <Label htmlFor="first-comment" className="mt-5 block text-sm font-semibold">Add first comment <span className="font-normal text-secondary/70">(optional)</span></Label>
+          <Label htmlFor="first-comment" className="mt-5 block text-sm font-semibold">Add first comment <span className="font-normal text-secondary">(optional)</span></Label>
           <div className="mt-2 flex items-center rounded-lg border border-base-300 focus-within:border-base-content">
             <Input id="first-comment" value={fc} onChange={(e) => s.setOverrides((o) => ({ ...o, __shared: { ...(o.__shared ?? EMPTY_OVERRIDE), firstComment: e.target.value } }))} placeholder="e.g. Link in bio, or a follow-up question" className="flex-1 border-0 bg-transparent focus:outline-none" />
-            <span className="pr-3 text-xs text-secondary/70">{fc.length} / 1,000</span>
+            <span className="pr-3 text-xs text-secondary">{fc.length} / 1,000</span>
           </div>
         </>
       )}
@@ -146,7 +147,7 @@ function MediaStrip({ s, onPickMedia }: { s: ComposerState; onPickMedia: () => v
       {s.chosenAssets.map((a, i) => (
         <div key={a.id} className="relative aspect-square overflow-hidden rounded-lg border border-base-300 bg-base-200">
           <button type="button" onClick={() => open(i)} className="block h-full w-full cursor-zoom-in" aria-label={`View ${a.fileName} larger`}>
-            {a.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.thumbUrl} alt={a.altText ?? ""} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs uppercase text-secondary/70">{a.kind}</div>}
+            {a.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.thumbUrl} alt={a.altText ?? ""} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs uppercase text-secondary">{a.kind}</div>}
             {a.kind === "video" && <PlayBadge />}
           </button>
           <button type="button" onClick={() => s.setAssetIds((ids) => ids.filter((x) => x !== a.id))} className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white" aria-label={`Remove ${a.fileName}`}>×</button>

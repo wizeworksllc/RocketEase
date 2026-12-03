@@ -36,7 +36,7 @@ export function HeaderCard({ data }: { data: EditorData }) {
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <Label htmlFor="bio-name">Name</Label>
-            <Input id="bio-name" size="sm" value={name} maxLength={data.limits.name} disabled={d} onChange={(e) => setName(e.target.value)} onBlur={() => { if (name.trim() && name !== page.name) save({ name }); }} />
+            <Input id="bio-name" value={name} maxLength={data.limits.name} disabled={d} onChange={(e) => setName(e.target.value)} onBlur={() => { if (name.trim() && name !== page.name) save({ name }); }} />
             <Hint>Starts from Brand › Identity › display name. Change it here without changing the kit.</Hint>
           </div>
           <div className="flex flex-col gap-1">
