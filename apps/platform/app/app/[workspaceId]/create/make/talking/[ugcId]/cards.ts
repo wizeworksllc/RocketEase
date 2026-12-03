@@ -57,7 +57,7 @@ export async function cutOf(contentItemId: string | null): Promise<TalkingData["
   const [item] = await db.select({ adPlan: contentItem.adPlan }).from(contentItem).where(eq(contentItem.id, contentItemId));
   const render = readPlan(item?.adPlan)?.renders.filter((r) => r.placement === "meta_reels_9x16").at(-1);
   if (!render) return null;
-  const [file] = await db.select({ key: asset.storageKey }).from(asset).where(and(eq(asset.id, render.assetId), isNull(asset.deletedAt)));
+  const [file] = await db.select({ key: asset.storageKey, seconds: asset.durationSeconds }).from(asset).where(and(eq(asset.id, render.assetId), isNull(asset.deletedAt)));
   if (!file) return null;
-  return { url: await url(file.key), assetId: render.assetId, renderedAt: render.renderedAt };
+  return { url: await url(file.key), assetId: render.assetId, renderedAt: render.renderedAt, seconds: file.seconds === null ? null : Number(file.seconds) };
 }

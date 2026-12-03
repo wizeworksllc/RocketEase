@@ -21,9 +21,11 @@ export function rangeLabel(start: Date | null, end: Date | null, tz: string, now
   if (!start && !end) return "No dates set";
   const short = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "short", day: "numeric" }).format(d);
   const base = start && end ? `${short(start)} – ${dateLabel(end, tz)}` : start ? `From ${dateLabel(start, tz)}` : `Until ${dateLabel(end!, tz)}`;
+  const days = (d: Date) => Math.ceil((d.getTime() - now.getTime()) / 86_400_000);
+  const plural = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
+  if (start && days(start) > 0) return `${base} (starts in ${plural(days(start))})`;
   if (!end) return base;
-  const left = Math.ceil((end.getTime() - now.getTime()) / 86_400_000);
-  return `${base} (${left > 0 ? `${left} day${left === 1 ? "" : "s"} left` : "ended"})`;
+  return `${base} (${days(end) > 0 ? `${plural(days(end))} left` : "ended"})`;
 }
 
 export const relative = (d: Date, tz: string) => new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }).format(d);

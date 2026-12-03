@@ -45,18 +45,18 @@ export function CampaignsScreen({ data }: { data: CampaignsListData }) {
         </div>
       </div>
       {creating && (
-        <section className="rounded-box border border-base-300 p-4" aria-label="New campaign">
-          <h2 className="text-sm font-semibold">New campaign</h2>
-          <div className="mt-3"><CampaignForm workspaceId={data.workspaceId} initial={{}} members={data.members} defaultOwnerId={data.userId} onDone={() => setCreating(false)} /></div>
+        <section className="rounded-box border border-base-300 p-5" aria-label="New campaign">
+          <h2 className="text-base font-semibold">New campaign</h2>
+          <div className="mt-4"><CampaignForm workspaceId={data.workspaceId} initial={{}} members={data.members} defaultOwnerId={data.userId} onDone={() => setCreating(false)} /></div>
         </section>
       )}
-      {data.rows.length === 0 ? (
+      {data.rows.length === 0 ? (creating ? null : (
         <section className="flex flex-col items-center rounded-box border border-base-300 px-6 py-12 text-center" aria-label="Campaign list">
           <h2 className="text-lg font-semibold">{data.archived ? "No archived campaigns" : "No campaigns yet"}</h2>
           {!data.archived && <p className="mt-1.5 max-w-115 text-sm text-secondary">A campaign groups posts and ads around one goal, so you can compare organic and paid results in one place.</p>}
-          {!data.archived && data.canDraft && !creating && <Button className="mt-4" color="primary" onClick={() => setCreating(true)}>Create the first campaign</Button>}
+          {!data.archived && data.canDraft && <Button className="mt-4" color="primary" onClick={() => setCreating(true)}>Create the first campaign</Button>}
         </section>
-      ) : (
+      )) : (
       <section className="rounded-box border border-base-300 p-4" aria-label="Campaign list">
         <div className="overflow-x-auto">
           <table className="w-full min-w-200 text-sm">

@@ -20,7 +20,7 @@ export function AssetGrid({ data, nav, checked, setChecked, onDropFiles }: Props
   const move = (folderId: string | null) => run(() => moveAssets(data.workspaceId, [...checked], folderId), () => setChecked(new Set()));
 
   return (
-    <div className="min-w-0 p-4" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (data.canEdit) onDropFiles(e.dataTransfer.files); }}>
+    <div className="@container min-w-0 p-4" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (data.canEdit) onDropFiles(e.dataTransfer.files); }}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3 text-sm">
           <Checkbox checked={checked.size > 0 && checked.size === data.assets.length} onChange={(e) => toggleAll(e.target.checked)} aria-label="Select all" />
@@ -32,7 +32,6 @@ export function AssetGrid({ data, nav, checked, setChecked, onDropFiles }: Props
             </select>
           )}
         </div>
-        <div className="flex items-center rounded-field border border-base-300 p-0.5"><span className="rounded-md bg-base-200 p-1.5" aria-label="Grid view">{LibIcon.grid}</span><span className="p-1.5 text-secondary" aria-label="List view (coming soon)">{LibIcon.list}</span></div>
       </div>
       {data.assets.length === 0 ? (
         <div className="mt-4 rounded-box border border-dashed border-base-300 py-16 text-center">
@@ -40,7 +39,7 @@ export function AssetGrid({ data, nav, checked, setChecked, onDropFiles }: Props
           <p className="mx-auto mt-1 max-w-95 text-sm text-secondary">{filtered ? "Try a different filter or collection." : "Drop images, videos, or PDFs here, or use Upload. Everything is scanned and sized for each network."}</p>
         </div>
       ) : (
-        <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="mt-4 grid grid-cols-2 gap-4 @sm:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5">
           {data.assets.map((a) => (<AssetTile key={a.id} a={a} selected={a.id === data.selected?.id} checked={checked.has(a.id)} onView={slideOf.has(a.id) ? () => open(slideOf.get(a.id)!) : null} onOpen={() => nav({ asset: a.id, page: String(data.page) })} onCheck={(on) => { const n = new Set(checked); on ? n.add(a.id) : n.delete(a.id); setChecked(n); }} />))}
         </ul>
       )}

@@ -19,6 +19,7 @@ import { ContentTab } from "./content-tab";
 import { OverviewTab } from "./overview-tab";
 import { PerformanceTab } from "./performance-tab";
 import { ActivityTab, AudienceTab, ConversationsTab } from "./side-tabs";
+import { ConfirmDialog } from "../confirm-dialog";
 
 export type TabNav = (patch: Record<string, string | null>) => void;
 
@@ -30,15 +31,15 @@ function HeaderActions({ data, onEdit }: { data: CampaignDetailData; onEdit: () 
   return (
     <div className="flex flex-wrap items-center gap-2">
       {c.archived ? (
-        <Button size="sm" variant="outline" color="neutral" loading={pending} onClick={() => run(() => archiveCampaign(data.workspaceId, c.id, true))}>Restore</Button>
+        <Button variant="outline" color="neutral" loading={pending} onClick={() => run(() => archiveCampaign(data.workspaceId, c.id, true))}>Restore</Button>
       ) : (
         <>
-          {next && <Button size="sm" variant="outline" color="neutral" loading={pending} onClick={() => run(() => setCampaignStatus(data.workspaceId, c.id, next.to))}>{next.label}</Button>}
-          {c.status === "active" && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => setCampaignStatus(data.workspaceId, c.id, "completed"))}>Mark completed</Button>}
-          <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => { if (window.confirm(`Archive "${c.name}"? Nothing is deleted.`)) run(() => archiveCampaign(data.workspaceId, c.id)); }}>Archive</Button>
+          {next && <Button variant="outline" color="neutral" loading={pending} onClick={() => run(() => setCampaignStatus(data.workspaceId, c.id, next.to))}>{next.label}</Button>}
+          {c.status === "active" && <Button variant="outline" color="neutral" loading={pending} onClick={() => run(() => setCampaignStatus(data.workspaceId, c.id, "completed"))}>Mark completed</Button>}
+          <ConfirmDialog trigger={<Button variant="outline" color="neutral" disabled={pending}>Archive</Button>} title={`Archive ${c.name}?`} description="It leaves the campaign list. Nothing is deleted, and you can restore it from Show archived." confirmLabel="Archive" color="primary" onConfirm={() => run(() => archiveCampaign(data.workspaceId, c.id))} />
         </>
       )}
-      <Button size="sm" color="primary" onClick={onEdit}>Edit campaign</Button>
+      <Button color="primary" onClick={onEdit}>Edit campaign</Button>
     </div>
   );
 }

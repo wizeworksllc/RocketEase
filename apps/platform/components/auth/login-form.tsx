@@ -8,6 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { lookupSso } from "@/lib/actions/security/sso";
 import { AuthError, AuthHeading, AuthSwitch } from "./shell";
 import { SocialButtons } from "./social-buttons";
+import { QueryToast } from "@/components/query-toast";
 import { safeNext } from "@/lib/safe-next";
 
 /**
@@ -49,6 +50,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      <QueryToast ok={params.get("reset") ? "Password changed. Log in with your new password." : null} />
       <AuthHeading mode="login" />
       <SocialButtons mode="login" />
       <AuthError error={error} />

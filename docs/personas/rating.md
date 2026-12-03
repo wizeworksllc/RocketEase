@@ -8,7 +8,7 @@ Every screen in RocketEase, scored on **Design** and **Ease** as the personas op
 them. How and when to score is RULE #6 in [RULEBOOK.md](RULEBOOK.md); this file is
 where the numbers live.
 
-**Scored so far: 28 of 72 screens.** Update that line as rows fill in —
+**Scored so far: 36 of 73 screens.** Update that line as rows fill in —
 it is the denominator, and a rating file that does not show what it has not looked
 at is the same lie as an empty issue list.
 
@@ -76,6 +76,7 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | /capabilities | `/capabilities` | — | — | | |
 | /login | `/login` | 8 | 8 | Links padded to 24px; social buttons same caveat | P01 |
 | /login/2fa | `/login/2fa` | — | — | | |
+| /reset-password | `/reset-password` | 9 | 9 | New page; uses the shared auth shell; #032 | P04 |
 | /onboarding | `/onboarding` | 7 | 7 | Connect step drops into the full app shell for account select | P01 |
 | /onboarding/goals | `/onboarding/goals` | 8 | 7 → 8 | Copy no longer promises tailoring; #005 | P01 |
 | /onboarding/workspace | `/onboarding/workspace` | 7 → 8 | 6 → 8 | Agency choice hidden until asked; #005 | P01 |
@@ -89,22 +90,22 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | accounts/connect/[provider] | `/app/[workspaceId]/accounts/connect/[provider]` | — | — | | |
 | accounts/select/[connectionId] | `/app/[workspaceId]/accounts/select/[connectionId]` | 6 → 8 | 7 → 8 | Format chips are lowercase jargon (text, carousel); #013 | P02 |
 | analytics | `/app/[workspaceId]/analytics` | 3 → 8 | 5 → 8 | With one post, Top posts is mostly empty; no earlier period to compare; #004 | P01 |
-| analytics/listening | `/app/[workspaceId]/analytics/listening` | — | — | | |
-| analytics/recommendations | `/app/[workspaceId]/analytics/recommendations` | — | — | | |
+| analytics/listening | `/app/[workspaceId]/analytics/listening` | 6 → 8 | 6 → 8 | A query with real results not checked: no searchable network connected; #030 | P04 |
+| analytics/recommendations | `/app/[workspaceId]/analytics/recommendations` | 6 → 9 | 6 → 8 | Empty for any workspace under 8 posts; the rule is stated but nothing to do today beyond Create; #030 | P04 |
 | approvals | `/app/[workspaceId]/approvals` | 7 → 9 | 8 → 9 | Comments from the rejected version still show on the new one, unlabelled; #016 #017 #023 | P03 |
 | brand | `/app/[workspaceId]/brand` | — | — | | |
 | brand/end-card | `/app/[workspaceId]/brand/end-card` | — | — | | |
 | brand/links | `/app/[workspaceId]/brand/links` | 7 → 8 | 4 → 8 | Header card stays light on a phone with no logo; #011 | P02 |
 | calendar | `/app/[workspaceId]/calendar` | 6 → 8 | 6 → 8 | Week shows 6 AM–9 PM by default; earlier posts widen it; #003 | P01 |
 | campaigns | `/app/[workspaceId]/campaigns` | 5 → 8 | 6 → 8 | The table scrolls sideways on a phone once rows exist; #010 | P02 |
-| campaigns/[campaignId] | `/app/[workspaceId]/campaigns/[campaignId]` | — | — | | |
-| content | `/app/[workspaceId]/content` | — | — | | |
+| campaigns/[campaignId] | `/app/[workspaceId]/campaigns/[campaignId]` | 5 → 9 | 5 → 9 | Performance is empty until posts go live; nothing says when the first number arrives; #029 | P04 |
+| content | `/app/[workspaceId]/content` | 5 → 9 | 5 → 9 | Grid only, no list view; Saved templates card is text until a template exists; #028 #034 | P04 |
 | create | `/app/[workspaceId]/create` | 7 → 8 | 5 → 8 | "Add to queue (soon)" is a disabled option on screen; #001 | P01 |
 | create/generate | `/app/[workspaceId]/create/generate` | — | — | | |
-| create/make | `/app/[workspaceId]/create/make` | — | — | | |
+| create/make | `/app/[workspaceId]/create/make` | 6 → 9 | 6 → 9 | Picture result is one size; no way to make two sizes in one go; #025 #026 | P04 |
 | create/make/faces | `/app/[workspaceId]/create/make/faces` | — | — | | |
 | create/make/talking | `/app/[workspaceId]/create/make/talking` | — | — | | |
-| create/make/talking/[ugcId] | `/app/[workspaceId]/create/make/talking/[ugcId]` | — | — | | |
+| create/make/talking/[ugcId] | `/app/[workspaceId]/create/make/talking/[ugcId]` | 6 → 9 | 6 → 8 | Mock estimate exceeds the charge (fixed 2 s clips); Write it not checked without a text model; #027 #031 | P04 |
 | create/plan/[contentItemId] | `/app/[workspaceId]/create/plan/[contentItemId]` | — | — | | |
 | create/quick | `/app/[workspaceId]/create/quick` | 7 → 8 | 6 → 8 | Wizard vs. the one-page mobile mockup; #012 | P02 |
 | create/ugc | `/app/[workspaceId]/create/ugc` | — | — | | |
@@ -137,7 +138,7 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | Settings › Connected accounts | `/app/[workspaceId]/settings/accounts` | — | — | | |
 | Settings › API keys | `/app/[workspaceId]/settings/api` | — | — | | |
 | Settings › Billing | `/app/[workspaceId]/settings/billing` | — | — | | |
-| Settings › Security | `/app/[workspaceId]/settings/security` | — | — | | |
+| Settings › Security | `/app/[workspaceId]/settings/security` | 8 → 9 | 8 → 9 | Backup codes are shown once with no copy or download button; #033 | P04 |
 | Settings › Single sign-on | `/app/[workspaceId]/settings/sso` | — | — | | |
 | Settings › Audit log | `/app/[workspaceId]/settings/audit` | 6 → 9 | 7 → 9 | Target ids still shown as 8-character codes; #024 | P03 |
 

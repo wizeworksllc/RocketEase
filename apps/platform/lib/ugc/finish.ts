@@ -10,6 +10,7 @@
  * Rights are the narrowest of every ingredient (rights-merge.ts): a cutaway
  * from an organic-only photo makes an organic-only cut.
  */
+import { SPEECH_JOINED } from "./stock-filter";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { buildRegistry } from "@rocketease/media";
 import { db } from "@/db";
@@ -139,7 +140,7 @@ async function speechTrack(ctx: Ctx, takes: Measured[], shots: CutShot[]): Promi
     durationSeconds: Math.round(shots.reduce((n, s) => n + s.ms, 0) / 1000),
     fileName: `ugc-speech-${ctx.video.id}.mp3`,
     altText: takes.map((t) => t.line.text).join(" "),
-    action: "lines joined for captions",
+    action: SPEECH_JOINED,
   });
 
   const caption = await captionsFor({ bytes: joined.bytes, mimeType: "audio/mpeg", source: FRAME, registry: buildRegistry(), workspaceId: ctx.video.workspaceId });

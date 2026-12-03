@@ -44,7 +44,7 @@ export function ListeningScreen({ data }: { data: ListeningScreenData }) {
             <QueriesRail data={data} />
             <Feed data={data} />
           </div>
-          <CoverageGrid title="Coverage — what each network lets us search" rows={data.coverage} />
+          <CoverageGrid title="Networks we can search" rows={data.coverage} />
         </>
       )}
     </div>

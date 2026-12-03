@@ -35,7 +35,7 @@ export function ExternalRecipientsPanel({ workspaceId, rows, canManage }: { work
             <span className="text-xs font-medium text-secondary">Email address</span>
             <input className="input input-sm w-70" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="client@theircompany.com" />
           </label>
-          <Button type="submit" size="sm" variant="outline" color="neutral" loading={pending}>Send opt-in</Button>
+          <Button type="submit" size="sm" variant="outline" color="neutral" loading={pending}>Send invite</Button>
         </form>
       )}
 

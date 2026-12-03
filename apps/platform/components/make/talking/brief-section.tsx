@@ -14,7 +14,7 @@ export function BriefSection({ state, fromKit }: { state: TalkingState; fromKit:
       <label htmlFor="mk-brief-text" className="text-sm text-secondary">
         {fromKit ? "Filled in from your brand kit. Change it for this video." : "Say what it is and who it is for, in a sentence or two."}
       </label>
-      <Textarea id="mk-brief-text" rows={2} maxLength={1200} value={brief.product} disabled={rendering} onChange={(e) => setBrief({ ...brief, product: e.target.value })} placeholder="WizeLens: see every request, query and error in one trace." />
+      <Textarea id="mk-brief-text" rows={2} maxLength={1200} value={brief.product} disabled={rendering} onChange={(e) => setBrief({ ...brief, product: e.target.value })} placeholder="What it is and who it is for. For example: our new lunch menu, for people who work nearby." />
       <div className="flex flex-wrap items-center gap-3">
         <Choice
           label="Length"

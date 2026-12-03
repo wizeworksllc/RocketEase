@@ -15,7 +15,7 @@ import { runMediaJobNow } from "@/lib/media/run-now";
 import { conceptImageSpec, type ImageOptions } from "./image-spec";
 
 export type ImageActor = { organizationId: string; workspaceId: string; userId: string };
-export type ConceptImageResult = { assetIds: string[] } | { pending: string } | { error: string };
+export type ConceptImageResult = { assetIds: string[] } | { pending: string; mediaJobId: string } | { error: string };
 
 export { MAX_IMAGES, type ImageAspect, type ImageOptions } from "./image-spec";
 
@@ -28,6 +28,6 @@ export async function generateConceptImages(
   const run = await runMediaJobNow({ ...actor, spec: conceptImageSpec(prompt, opts, altText) });
   if ("error" in run) return run;
   // Nothing failed — this model takes minutes, so the library is where it lands.
-  if ("pending" in run) return { pending: "The image is being generated. It'll appear in the library when it's done." };
+  if ("pending" in run) return { pending: "The image is being made. It also lands in your library.", mediaJobId: run.mediaJobId };
   return { assetIds: run.assetIds };
 }

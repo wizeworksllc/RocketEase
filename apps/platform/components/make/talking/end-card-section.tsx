@@ -47,9 +47,9 @@ export function EndCardSection({ data, state }: { data: TalkingData; state: Talk
             <p className="text-sm text-secondary">Your brand&apos;s end card. It shows for {data.brandEndCard.holdSeconds} s after the last line, and the last shot fades into it.</p>
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               Call to action for this video
-              <Input value={endCard.cta ?? ""} placeholder={data.brandEndCard.cta || "Try it free"} maxLength={END_CARD_LIMITS.cta} disabled={rendering} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndCard({ ...endCard, cta: e.target.value || null })} />
+              <Input value={endCard.cta ?? ""} placeholder={data.brandEndCard.cta || "None yet. For example: Visit us today"} maxLength={END_CARD_LIMITS.cta} disabled={rendering} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndCard({ ...endCard, cta: e.target.value || null })} />
             </label>
-            <span className="text-sm text-secondary">Empty: the brand&apos;s line. Changing it here changes this video only. <Link href={brandHref} className="text-base-content underline">Edit the brand&apos;s end card</Link></span>
+            <span className="text-sm text-secondary">{data.brandEndCard.cta ? "Empty: the brand’s line." : "Empty: no call to action on the card."} Changing it here changes this video only. <Link href={brandHref} className="text-base-content underline">Edit the brand&apos;s end card</Link></span>
             <span className="text-sm text-secondary">Captions stop before the card. Changing the card only redraws the end. No line is made again.</span>
           </div>
         </div>

@@ -11,6 +11,7 @@ import { daysUntil, remainingLabel } from "@/lib/rights/format";
 import { NetMark } from "../net-mark";
 import { ExpandButton, useMediaLightbox } from "../shared/media-lightbox";
 import { formatCredits } from "@/lib/ai/usage/credits";
+import { scanLabel } from "@/lib/assets/scan-note";
 import { fmtBytes, fmtDate, viewableMedia, type AssetCard, type CollectionRow } from "./types";
 
 type Props = { a: AssetCard; workspaceId: string; canEdit: boolean; timezone: string; collections: CollectionRow[]; onClose: () => void };
@@ -29,7 +30,7 @@ export function DetailPanel({ a, workspaceId, canEdit, timezone, collections, on
         <dt className="text-secondary">Dimensions</dt><dd className="text-right">{a.width && a.height ? `${a.width} × ${a.height}` : "—"}</dd>
         <dt className="text-secondary">Size</dt><dd className="text-right">{fmtBytes(a.bytes)}</dd>
         <dt className="text-secondary">Type</dt><dd className="text-right">{a.mimeType}</dd>
-        <dt className="text-secondary">Scan</dt><dd className="text-right capitalize">{a.scanStatus}{a.scanNote ? ` · ${a.scanNote}` : ""}</dd>
+        <dt className="text-secondary">Scan</dt><dd className="text-right">{scanLabel(a.scanStatus, a.scanNote)}</dd>
       </dl>
       {a.generation && <Generation g={a.generation} />}
       <h3 className="mt-4 text-sm font-semibold">Used in</h3>

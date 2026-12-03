@@ -46,7 +46,7 @@ export function LibraryScreen({ data }: { data: LibraryData }) {
           {uploads.map((u, i) => (<li key={i} className="text-sm"><div className="flex items-center justify-between"><span className="truncate">{u.name}</span><span className="text-secondary">{u.status === "error" ? u.error : u.status === "done" ? "Done" : u.status === "processing" ? "Processing…" : `${Math.round(u.progress * 100)}%`}</span></div>{u.status !== "error" && <Progress value={u.progress * 100} max={100} color="neutral" size="xs" className="mt-1" />}</li>))}
         </ul>
       )}
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_380px]">
+      <div className={`mt-6 grid gap-6 ${data.selected ? "xl:grid-cols-[1fr_380px]" : ""}`}>
         <div className="min-w-0">
           <div className="rounded-box border border-base-300">
             <Tabs data={data} nav={nav} />
@@ -54,9 +54,12 @@ export function LibraryScreen({ data }: { data: LibraryData }) {
           </div>
           <BottomRow data={data} nav={nav} />
         </div>
-        <aside className="xl:sticky xl:top-6 xl:self-start">
-          {data.selected ? <DetailPanel a={data.selected} workspaceId={data.workspaceId} canEdit={data.canEdit} timezone={data.timezone} collections={data.collections} onClose={() => nav({ asset: null })} /> : <div className="rounded-box border border-dashed border-base-300 p-6 text-center text-sm text-secondary">Select an asset to see details, usage, tags, and variants.</div>}
-        </aside>
+        {/* With nothing chosen the files take the whole width; an empty panel was a blank column. */}
+        {data.selected && (
+          <aside className="xl:sticky xl:top-6 xl:self-start">
+            <DetailPanel a={data.selected} workspaceId={data.workspaceId} canEdit={data.canEdit} timezone={data.timezone} collections={data.collections} onClose={() => nav({ asset: null })} />
+          </aside>
+        )}
       </div>
     </div>
   );
@@ -117,7 +120,7 @@ function BottomRow({ data, nav }: { data: LibraryData; nav: Nav }) {
         </ul>
       </section>
       <section className="rounded-box border border-base-300 p-4" aria-labelledby="tpl-h">
-        <div className="flex items-center justify-between"><h2 id="tpl-h" className="text-sm font-semibold">Saved templates</h2><span className="text-xs text-secondary">View all</span></div>
+        <div className="flex items-center justify-between"><h2 id="tpl-h" className="text-sm font-semibold">Saved templates</h2><button type="button" className="text-xs font-medium hover:underline" onClick={() => nav({ tab: "templates", folder: null, smart: null })}>View all</button></div>
         <p className="mt-3 text-sm leading-relaxed text-secondary">Save a post as a template from the post page to reuse its structure. Templates carry structure and defaults, never live results.</p>
       </section>
       <BrandKitPanel workspaceId={data.workspaceId} brand={data.brand} />

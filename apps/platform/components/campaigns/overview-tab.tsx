@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { METRICS, formatMetric } from "@/lib/analytics/metrics";
+import { periodLabel } from "@/lib/analytics/periods";
 import type { CampaignDetailData } from "@/lib/campaigns/detail";
 import { OBJECTIVE_LABEL, STATUS_LABEL, formatMoney } from "@/lib/campaigns/format";
 import { workspacePath } from "@/lib/nav";
@@ -48,7 +49,6 @@ function StatusPanel({ data }: { data: CampaignDetailData }) {
         <dt className="text-secondary">Objective</dt><dd>{OBJECTIVE_LABEL[c.objective]}</dd>
         <dt className="text-secondary">Owner</dt><dd>{c.owner?.name ?? "Unassigned"}</dd>
         <dt className="text-secondary">Content</dt><dd>{data.contentCount} item{data.contentCount === 1 ? "" : "s"}</dd>
-        <dt className="text-secondary">Campaign ID</dt><dd className="truncate font-mono text-xs">{c.id}</dd>
       </dl>
     </Panel>
   );
@@ -61,14 +61,14 @@ export function OverviewTab({ data, nav }: { data: CampaignDetailData; nav: TabN
   return (
     <>
       <PeriodBar filters={data.filters} periodLabel={data.periodLabel} compareLabel={p.compareLabel} nav={nav} />
-      <Scorecards workspaceId={data.workspaceId} cards={p.cards} compareLabel={p.compareLabel ? `${p.compareLabel.from} – ${p.compareLabel.to}` : null} freshness={data.attribution?.freshLabel ?? null} />
+      <Scorecards workspaceId={data.workspaceId} cards={p.cards} compareLabel={p.compareLabel ? periodLabel(p.compareLabel) : null} freshness={data.attribution?.freshLabel ?? null} />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Panel title="Reach over time (by network)">
-          {p.trend.length ? (<><Legend networks={[...new Set(p.trend.map((x) => x.network))]} /><div className="mt-2"><LineChart points={p.trend} /></div></>) : <Empty>No daily facts for this campaign in the period. Attach published content or link an ad campaign.</Empty>}
+          {p.trend.length ? (<><Legend networks={[...new Set(p.trend.map((x) => x.network))]} /><div className="mt-2"><LineChart points={p.trend} /></div></>) : <Empty>No reach in this period yet. Add published posts to the campaign, or link an ad campaign, to see it here.</Empty>}
         </Panel>
         <BudgetPanel data={data} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <Panel title="Recent organic posts" action={<Link href={`${base}?tab=content`} className="text-xs font-medium hover:underline">View all</Link>}>
           {p.top.length === 0 && <Empty>No published posts with insights in this period.</Empty>}
           <ul className="divide-y divide-base-300">

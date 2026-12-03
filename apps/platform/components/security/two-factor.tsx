@@ -37,6 +37,8 @@ export function TwoFactor({ enabled }: { enabled: boolean }) {
     if (res.error) return notify({ error: "That code didn't match. Check your authenticator app's time and try again." });
     notify({ ok: "Two-factor authentication is on." });
     setStep("codes");
+    // The badge reads the server's answer; without this it says "Off" beside the new backup codes.
+    router.refresh();
   }
   async function disable(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

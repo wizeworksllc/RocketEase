@@ -29,7 +29,7 @@ function CreditsBar({ data, onRaise }: { data: TalkingData; onRaise: () => void 
     <div className="flex flex-col gap-1.5">
       <div className="flex justify-between gap-3 text-sm">
         <span className="text-secondary">Credits this month</span>
-        <span><span className="font-semibold">{n(c.remaining)}</span> of {n(c.cap)} left · <button type="button" className="font-semibold underline" onClick={onRaise}>Raise</button></span>
+        <span><span className="font-semibold">{n(c.remaining)}</span> of {n(c.cap)} left · <button type="button" className="inline-block py-1 font-semibold underline" onClick={onRaise}>Raise</button></span>
       </div>
       <div role="img" aria-label={`${n(c.used)} used, this video about ${n(cost)}, limit ${n(c.cap)}`} className="flex h-2 overflow-hidden rounded-full bg-base-200">
         <span className="bg-base-content/40" style={{ width: `${usedPct}%` }} />
@@ -40,7 +40,8 @@ function CreditsBar({ data, onRaise }: { data: TalkingData; onRaise: () => void 
 }
 
 /** A take already made is reused, so a redraw says it is free instead of quoting the whole video. */
-function costLabel(e: TalkingData["estimate"]): React.ReactNode {
+function costLabel(e: TalkingData["estimate"], lines: number): React.ReactNode {
+  if (lines === 0) return "nothing to make yet";
   if (e.credits === null) return <MissingValue reason="This deployment has no credit rate for these models yet." />;
   if (e.toMake === 0) return "no cost · every line is made";
   return `about ${n(e.credits)} credits`;
@@ -75,10 +76,10 @@ export function MakeAside({ data, state }: { data: TalkingData; state: TalkingSt
   return (
     <aside aria-label="Make it" className="flex flex-col gap-3 self-start rounded-box border border-base-300 p-5 xl:sticky xl:top-6">
       <h2 className="text-base font-semibold">Ready to make</h2>
-      <Row k="Length">about {Math.round(data.estimate.seconds + card)} s</Row>
+      <Row k="Length">{state.lines.length ? `about ${Math.round(data.estimate.seconds + card)} s` : "no lines yet"}</Row>
       <Row k="Face on screen">{faceLines} {faceLines === 1 ? "line" : "lines"} · about {data.estimate.cameraSeconds} s</Row>
       <Row k="End card">{card ? `${data.brandEndCard.holdSeconds} s · no cost` : "Off"}</Row>
-      <Row k="Cost">{costLabel(data.estimate)}</Row>
+      <Row k="Cost">{costLabel(data.estimate, state.lines.length)}</Row>
       <CreditsBar data={data} onRaise={() => raise.setOpen(true)} />
       {list.map((p) => <ProblemCard key={p.title} p={p} onFix={onFix} pending={state.pending} />)}
       <Button color="primary" size="lg" className="w-full" onClick={state.make} loading={state.pending} disabled={blocks(list)}>Make video</Button>

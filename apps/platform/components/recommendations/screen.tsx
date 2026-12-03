@@ -30,17 +30,17 @@ export function RecommendationsScreen({ data }: { data: RecommendationsScreenDat
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h1 className="app-title">Recommendations</h1>
-          <p className="mt-1 text-base text-secondary">Computed from this workspace&rsquo;s own stored facts over the last 90 days. Every card shows the numbers behind it and the sample it rests on.</p>
+          <p className="mt-1 text-base text-secondary">Advice from your own posts over the last 90 days. Each card shows the numbers it is based on.</p>
         </div>
         {data.canRecompute && <Button variant="outline" color="neutral" loading={pending} onClick={() => run(() => recomputeRecommendations(workspaceId))}>Recompute</Button>}
       </div>
-      <p className="text-xs text-secondary">{data.computedLabel ? `Last computed ${data.computedLabel}. ` : "Not computed yet. "}Metric definitions {data.definitionsVersion}. The nightly pass runs at 04:10 UTC; cards expire after 14 days.</p>
+      <p className="text-sm text-secondary" title={`Metric definitions ${data.definitionsVersion}`}>{data.computedLabel ? `Last checked ${data.computedLabel}. ` : "Not checked yet. "}We check again every night. Advice you do not answer goes away after 14 days.</p>
 
       {data.open.length === 0 ? (
         <div className="rounded-box border border-dashed border-base-300 p-6 text-center text-sm text-secondary">
           {data.hasChannels
-            ? "Nothing to recommend right now. Each rule needs a minimum sample — at least 8 published posts on a channel, 3 per format, or 7 days of facts in each comparison window — before it will say anything."
-            : <>No channels connected yet. <Link href={workspacePath(workspaceId, "accounts")} className="font-medium hover:underline">Connect a channel</Link> so insights can be ingested.</>}
+            ? <>No advice yet. We only give advice when there is enough to go on: at least 8 published posts on a channel, 3 posts of each kind (photo, video, text), or a full week of numbers to compare. <Link href={workspacePath(workspaceId, "create")} className="font-medium text-base-content underline">Create a post</Link></>
+            : <>No channels connected yet. <Link href={workspacePath(workspaceId, "accounts")} className="font-medium hover:underline">Connect a channel</Link> so we can read its numbers.</>}
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">

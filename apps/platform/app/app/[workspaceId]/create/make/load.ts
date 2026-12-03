@@ -16,8 +16,10 @@ import { presignGet } from "@/lib/storage";
 import type { JobKind } from "@rocketease/media";
 import type { QuickData } from "@/components/make/quick/types";
 
+/** `quantity` is seconds for a clip and pictures for a still; a still has no duration, and asking for one rules out every model. */
 function cost(jobKind: JobKind, quantity: number): string | null {
-  const p = previewJob({ jobKind, prompt: "estimate", durationSeconds: quantity, count: 1, aspect: "9:16" });
+  const still = jobKind === "scene_still";
+  const p = previewJob({ jobKind, prompt: "estimate", durationSeconds: still ? undefined : quantity, count: still ? quantity : 1, aspect: "9:16" });
   if ("error" in p) return null;
   const credits = takeCredits(p.model.key, quantity);
   return credits === null ? null : `about ${formatCredits(credits)} credits`;

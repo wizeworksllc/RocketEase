@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { METRICS, formatMetric } from "@/lib/analytics/metrics";
-import { filtersToQuery } from "@/lib/analytics/periods";
+import { filtersToQuery, periodLabel } from "@/lib/analytics/periods";
 import { engagementOf } from "@/lib/analytics/derive";
 import { conversionsUnavailable } from "@/lib/tracking/availability";
 import type { CampaignDetailData } from "@/lib/campaigns/detail";
@@ -23,11 +23,11 @@ export function PerformanceTab({ data, nav }: { data: CampaignDetailData; nav: T
   return (
     <>
       <PeriodBar filters={data.filters} periodLabel={data.periodLabel} compareLabel={p.compareLabel} nav={nav} right={<Link href={analyticsHref} className="btn btn-outline btn-sm">Open in Analytics</Link>} />
-      <Scorecards workspaceId={data.workspaceId} cards={p.cards} compareLabel={p.compareLabel ? `${p.compareLabel.from} – ${p.compareLabel.to}` : null} freshness={data.attribution?.freshLabel ?? null} />
+      <Scorecards workspaceId={data.workspaceId} cards={p.cards} compareLabel={p.compareLabel ? periodLabel(p.compareLabel) : null} freshness={data.attribution?.freshLabel ?? null} />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <OrganicVsPaid data={data} />
         <Panel title="Reach over time (by network)">
-          {p.trend.length ? (<><Legend networks={[...new Set(p.trend.map((x) => x.network))]} /><div className="mt-2"><LineChart points={p.trend} /></div></>) : <Empty>No daily facts in this period.</Empty>}
+          {p.trend.length ? (<><Legend networks={[...new Set(p.trend.map((x) => x.network))]} /><div className="mt-2"><LineChart points={p.trend} /></div></>) : <Empty>No reach in this period yet.</Empty>}
         </Panel>
       </div>
       <Panel title="Top posts in this campaign">

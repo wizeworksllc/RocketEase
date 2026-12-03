@@ -26,9 +26,15 @@ export function MetricInfo({ m, freshness }: { m: MetricContract; freshness: str
   );
 }
 
+/** One row on wide screens with no empty columns, whatever the card count. */
+const COLS: Record<number, string> = {
+  1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4",
+  5: "lg:grid-cols-3 xl:grid-cols-5", 6: "lg:grid-cols-3 xl:grid-cols-6", 7: "lg:grid-cols-4 xl:grid-cols-7", 8: "lg:grid-cols-4 xl:grid-cols-8",
+};
+
 export function Scorecards({ cards, compareLabel, freshness, workspaceId }: { cards: ScoreCard[]; compareLabel: string | null; freshness: string | null; workspaceId: string }) {
   return (
-    <div className={`grid grid-cols-2 gap-3 lg:grid-cols-4 ${cards.length > 7 ? "xl:grid-cols-8" : "xl:grid-cols-7"}`}>
+    <div className={`grid grid-cols-2 gap-3 ${COLS[Math.min(cards.length, 8)] ?? COLS[8]}`}>
       {cards.map((c) => (
         <div key={c.contract.key} className="rounded-box border border-base-300 p-4 max-lg:odd:last:col-span-2">
           <div className="flex items-center text-sm text-secondary">{c.contract.name}<MetricInfo m={c.contract} freshness={freshness} /></div>
@@ -43,7 +49,7 @@ export function Scorecards({ cards, compareLabel, freshness, workspaceId }: { ca
               {c.delta && compareLabel ? (
                 <p className="mt-1 text-xs"><span className={c.delta.pct === null ? "text-secondary" : c.delta.abs >= 0 ? "text-success" : "text-error"}>{c.delta.label}</span><span className="text-secondary"> vs {compareLabel}</span></p>
               ) : (
-                <p className="mt-1 text-xs text-secondary">{compareLabel ? `No data for ${compareLabel}` : "No comparison"}</p>
+                <p className="mt-1 text-xs text-secondary">{compareLabel ? <>No data for <span className="whitespace-nowrap">{compareLabel}</span></> : "No comparison"}</p>
               )}
             </>
           )}

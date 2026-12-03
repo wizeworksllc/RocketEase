@@ -81,7 +81,7 @@ export function ChannelSelectForm({ workspaceId, connectionId, channels, error, 
                       {c.reason && <span className="w-full text-sm text-secondary">{c.reason}</span>}
                     </>
                   )}
-                  {c.inbox && <Badge size="sm" variant="outline" color="neutral">inbox</Badge>}
+                  {c.inbox && <Badge size="sm" variant="outline" color="neutral">Inbox</Badge>}
                 </span>
               </span>
             </label>

@@ -75,7 +75,7 @@ export function AdLibrary({ data }: { data: ListeningScreenData }) {
           </div>
         </>
       )}
-      <CoverageGrid title="Coverage — what each repository holds" rows={data.adSources} />
+      <CoverageGrid title="Ad libraries we can read" rows={data.adSources} />
     </div>
   );
 }

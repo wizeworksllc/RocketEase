@@ -4,8 +4,8 @@
 **Author:** Claude (persona round 1)
 **Last Updated:** 2026-12-02
 
-**Status:** not started
-**Run:** —
+**Status:** done (2026-12-02)
+**Run:** 1 — desktop 1440 and phone 390, mock media vendors, stand-in grant and usage rows
 **Customer type:** AI media maker + insights-heavy marketer — **the conditions persona**
 
 ## Account
@@ -92,9 +92,20 @@ AI media, credits at the cap, and insights under real scrutiny.
 
 | | Result |
 | --- | --- |
-| Acts completed | |
-| Issues filed | |
-| Issues fixed and confirmed | |
-| **Not checked** | |
+| Acts completed | 8 of 8 |
+| Issues filed | 10 — [025](issues/025-picture-estimate-never-priced.md) to [034](issues/034-media-page-layout.md) |
+| Issues fixed and confirmed | 10 of 10 |
+| **Not checked** | "Write it" (AI script: no text model here); a listening query with results (no searchable network connected); real-vendor clip lengths (mock clips are a fixed 2 s, so the estimate ran above the charge); a 40 MB logo upload; closing the window mid-make; an analytics range across a month end |
 
 ## Run log
+
+- **Stand-ins** — operator grant `media.generation` (state `enabled`) for the Lumen org; one `ai_usage` row `pt-standin-cap-1` (450 credits) so Act 7 could reach the cap. Both are test set-up, not product behaviour.
+- **Act 1** — brand kit with logo and palette; the brand page cards fill their rows.
+- **Act 2** — picture estimate said "not priced yet" → #025. "Use in a post" before the file was ready opened an empty post → #026. Post 7387ab24 now has the picture and alt text, scheduled Jan 2 9:00.
+- **Act 3** — Maya, three lines, captions, end card. Another brand's sample words, a 14 s label on a 6 s file, a CTA promise with no CTA → #027. File names and 15 part files in Media → #028.
+- **Act 4** — changed line 2: one voice job and one clip job, nothing else re-made.
+- **Act 5** — "January Intro Offer", Jan 1–31 2027, $300, two posts; ISO dates, ids and a browser confirm → #029.
+- **Act 6** — Analytics fine at both widths; Recommendations, Listening, Reports and the scorecard reworded and re-laid → #030.
+- **Act 7** — the warning showed before the click (needs 73, 49 left); raised by 100 in one window, audit `ai.limit_raised`, the video started. A second "included" number → #031.
+- **Act 8** — "Forgot password?" was a dead end → #032; reset through Mailpit now works and a reused link is refused. Two-factor on, sign-in with a code, off; badge lagged → #033.
+- **Standing checks** — double-click Make: one job. Reload while making: still "Making your picture". Another workspace's id, report download, talking video and picture job: own Home, 404, 404 and an empty maker. Media search "yoga" 7 files, "Tacoma" nothing. Keyboard-only picture: 24 Tabs to the brief (or Skip to content), focus now lands on "Use in a post". Media layout and scan wording → #034.
