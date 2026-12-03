@@ -9,7 +9,8 @@ import { ProviderError } from "@rocketease/providers";
 import { db } from "@/db";
 import { listeningCheck, listeningHit, listeningQuery, type ListeningQuery } from "@/db/schema/listening";
 import { CHECK_EVERY_MS, FIRST_CHECK_DAYS, type ListeningNetwork } from "./coverage";
-import { searchAs } from "./credentials";
+import { ownHandles, searchAs } from "./credentials";
+import { withoutOwn } from "./own";
 import { searchBluesky } from "./sources/bluesky";
 import { searchThreads } from "./sources/threads";
 import { searchYouTube } from "./sources/youtube";
@@ -50,7 +51,8 @@ async function checkNetwork(q: ListeningQuery, network: ListeningNetwork): Promi
   try {
     const since = await sinceFor(q, network);
     const byTerm = new Map<string, ListeningItem[]>();
-    for (const term of q.terms) byTerm.set(term, await searchNetwork(q, network, { term, since, limit: PER_TERM }));
+    const own = await ownHandles(q.workspaceId, network);
+    for (const term of q.terms) byTerm.set(term, withoutOwn(await searchNetwork(q, network, { term, since, limit: PER_TERM }), own));
     const hits = await writeHits(q, network, byTerm);
     await db.insert(listeningCheck).values({ workspaceId: q.workspaceId, queryId: q.id, network, status: "ok", hits, note: null });
     return { status: "ok", hits, note: null };

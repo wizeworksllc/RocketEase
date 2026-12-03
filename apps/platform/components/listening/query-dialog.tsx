@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Button, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, Input, Label, Textarea } from "@wizeworks/silicaui-react";
 import { saveListeningQuery } from "@/lib/actions/listening";
 import { LISTENING_COVERAGE, LISTENING_NETWORKS, type ListeningNetwork } from "@/lib/listening/coverage";
-import type { QueryRow } from "@/lib/listening/screen";
+import type { NetworkState, QueryRow } from "@/lib/listening/screen";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 
-type Props = { workspaceId: string; networkState: Record<ListeningNetwork, string>; initial?: QueryRow };
+type Props = { workspaceId: string; networkState: Record<ListeningNetwork, NetworkState>; initial?: QueryRow };
 
 /** Name, terms, networks. Each network line says how it is reached here, so an unreachable one is not a surprise later. */
 export function QueryDialog({ workspaceId, networkState, initial }: Props) {
@@ -15,7 +15,7 @@ export function QueryDialog({ workspaceId, networkState, initial }: Props) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(initial?.name ?? "");
   const [terms, setTerms] = useState(initial?.terms.join(", ") ?? "");
-  const [networks, setNetworks] = useState<ListeningNetwork[]>(initial?.networks ?? ["bluesky"]);
+  const [networks, setNetworks] = useState<ListeningNetwork[]>(initial?.networks ?? LISTENING_NETWORKS.filter((n) => networkState[n].ready));
   const toggle = (n: ListeningNetwork) => setNetworks((xs) => (xs.includes(n) ? xs.filter((x) => x !== n) : [...xs, n]));
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +35,7 @@ export function QueryDialog({ workspaceId, networkState, initial }: Props) {
             {LISTENING_NETWORKS.map((n) => (
               <label key={n} className="flex items-start gap-2 text-sm">
                 <Checkbox checked={networks.includes(n)} onChange={() => toggle(n)} />
-                <span className="flex flex-col"><span>{LISTENING_COVERAGE[n].label}</span><span className="text-xs text-secondary">{networkState[n]}</span></span>
+                <span className="flex flex-col"><span>{LISTENING_COVERAGE[n].label}</span><span className="text-xs text-secondary">{networkState[n].words}</span></span>
               </label>
             ))}
           </fieldset>

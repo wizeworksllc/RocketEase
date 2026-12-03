@@ -4,12 +4,14 @@ import { db } from "@/db";
 import { listeningCheck, listeningHit, listeningQuery } from "@/db/schema/listening";
 import { agoLabel } from "@/lib/accounts/format";
 import { formatInZone } from "@/lib/time";
-import { AD_SOURCES, EU_COUNTRIES, LISTENING_COVERAGE, LISTENING_NETWORKS, PAGE_SIZE, type AdSource, type Coverage, type ListeningNetwork } from "./coverage";
+import { AD_SOURCES, EU_COUNTRIES, LISTENING_COVERAGE, LISTENING_NETWORKS, PAGE_SIZE, THREADS_OWN_ONLY, THREADS_PUBLIC_SEARCH, type AdSource, type Coverage, type ListeningNetwork } from "./coverage";
 import { searchAs } from "./credentials";
 import { tiktokAdsConfigured } from "./ads/tiktok";
 
 export type QueryRow = { id: string; name: string; terms: string[]; networks: ListeningNetwork[]; enabled: boolean; hits7d: number; lastChecked: string | null; checks: { network: ListeningNetwork; status: string; note: string | null; at: string }[] };
 export type HitRow = { id: string; network: ListeningNetwork; networkLabel: string; author: { name: string; handle?: string; url?: string }; text: string; url: string | null; at: string; term: string };
+/** How a network is reached from this workspace; `ready` networks are ticked in a new query. */
+export type NetworkState = { ready: boolean; words: string };
 export type CoverageRow = Coverage & { key: string; state: string | null };
 export type ListeningScreenData = {
   workspaceId: string; canEdit: boolean; view: "listening" | "ads";
@@ -17,7 +19,7 @@ export type ListeningScreenData = {
   feed: { rows: HitRow[]; page: number; pageSize: number; total: number; counts: Record<ListeningNetwork, number> };
   coverage: CoverageRow[]; adSources: (Coverage & { key: AdSource; state: string | null })[]; countries: { code: string; name: string }[];
   /** Per-network words for the query dialog: how each network is reached in this workspace. */
-  networkState: Record<ListeningNetwork, string>;
+  networkState: Record<ListeningNetwork, NetworkState>;
 };
 
 const label = (n: ListeningNetwork) => LISTENING_COVERAGE[n].label;
@@ -58,10 +60,10 @@ async function feedFor(queryId: string | null, network: ListeningNetwork | null,
 }
 
 /** How each searchable network is reached from this workspace, in a sentence. */
-async function networkState(workspaceId: string): Promise<Record<ListeningNetwork, string>> {
+async function networkState(workspaceId: string): Promise<Record<ListeningNetwork, NetworkState>> {
   const [bluesky, threads, youtube] = await Promise.all([searchAs(workspaceId, "bluesky"), searchAs(workspaceId, "threads"), searchAs(workspaceId, "youtube")]);
-  const words = (r: Awaited<ReturnType<typeof searchAs>>) => (r.ok ? `Searched as ${r.as}.` : r.why);
-  return { bluesky: words(bluesky), threads: words(threads), youtube: words(youtube) };
+  const state = (r: Awaited<ReturnType<typeof searchAs>>, caveat = "") => (r.ok ? { ready: !caveat, words: `Searched as ${r.as}.${caveat}` } : { ready: false, words: r.why });
+  return { bluesky: state(bluesky), threads: state(threads, THREADS_PUBLIC_SEARCH ? "" : ` ${THREADS_OWN_ONLY}`), youtube: state(youtube) };
 }
 
 export async function listeningScreen(input: { workspaceId: string; timezone: string; canEdit: boolean; sp: { query?: string; network?: string; page?: string; view?: string } }): Promise<ListeningScreenData> {
@@ -71,7 +73,7 @@ export async function listeningScreen(input: { workspaceId: string; timezone: st
   const activeQueryId = queries.find((q) => q.id === sp.query)?.id ?? queries[0]?.id ?? null;
   const network = (LISTENING_NETWORKS as readonly string[]).includes(sp.network ?? "") ? (sp.network as ListeningNetwork) : null;
   const feed = await feedFor(activeQueryId, network, Number(sp.page ?? 1) || 1, tz);
-  const coverage: CoverageRow[] = Object.entries(LISTENING_COVERAGE).map(([key, c]) => ({ key, ...c, state: (LISTENING_NETWORKS as readonly string[]).includes(key) ? state[key as ListeningNetwork] : null }));
+  const coverage: CoverageRow[] = Object.entries(LISTENING_COVERAGE).map(([key, c]) => ({ key, ...c, state: (LISTENING_NETWORKS as readonly string[]).includes(key) ? state[key as ListeningNetwork].words : null }));
   const adSources = (Object.keys(AD_SOURCES) as AdSource[]).map((key) => ({ key, ...AD_SOURCES[key], state: key === "meta" ? (meta.ok ? `Read as ${meta.as}.` : meta.why) : tiktokAdsConfigured() ? "Enabled." : "Not enabled here: RocketEase's application is not approved yet." }));
   void formatInZone;
   return { workspaceId, canEdit: input.canEdit, view, queries, activeQueryId, network, feed, coverage, adSources, countries: EU_COUNTRIES, networkState: state };

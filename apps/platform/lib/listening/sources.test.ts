@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AD_SOURCES, LISTENING_COVERAGE, LISTENING_NETWORKS } from "./coverage";
+import { AD_SOURCES, LISTENING_COVERAGE, THREADS_PUBLIC_SEARCH, LISTENING_NETWORKS } from "./coverage";
 import { adSearchParams, archivedAdToItem, searchMetaAds } from "./ads/meta";
 import { bskyToItem, searchBluesky } from "./sources/bluesky";
 import { searchThreads, threadsToItem } from "./sources/threads";
@@ -24,7 +24,8 @@ describe("coverage", () => {
       if (c.covered) expect(c.doc, k).toMatch(/^https?:\/\//);
       expect(c.how, k).toMatch(/\w+\.$/);
     }
-    for (const n of LISTENING_NETWORKS) expect(LISTENING_COVERAGE[n].covered).toBe(true);
+    // Threads waits on Meta's approval of public search; the others are covered outright.
+    for (const n of LISTENING_NETWORKS) expect(LISTENING_COVERAGE[n].covered, n).toBe(n === "threads" ? THREADS_PUBLIC_SEARCH : true);
     for (const [k, c] of Object.entries(AD_SOURCES)) expect(c.doc, k).toMatch(/^https?:\/\//);
   });
 });
