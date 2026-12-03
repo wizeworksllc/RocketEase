@@ -15,6 +15,7 @@ import { channel } from "@/db/schema/connections";
 import { and, count, eq, ne } from "drizzle-orm";
 import { BrandingSection } from "@/components/agency/branding-section";
 import { EconomicsSection } from "@/components/agency/margin-section";
+import { roleLabel } from "@/lib/role-label";
 
 export const metadata: Metadata = { title: "Agency overview" };
 
@@ -80,7 +81,7 @@ export default async function AgencyPage({ searchParams }: { searchParams: Promi
                     <td className="font-medium">
                       {w.name} {w.pinned && <Badge size="sm" variant="soft" color="neutral">Pinned</Badge>}
                     </td>
-                    <td className="capitalize">{w.role.replace("_", " ")}</td>
+                    <td>{roleLabel(w.role)}</td>
                     <td>{w.timezone}</td>
                     <td className={attention.get(w.id)?.channels ? "" : "text-secondary"}>{attention.get(w.id)?.channels ? `${attention.get(w.id)!.channels} connected` : "No channels yet"}</td>
                     <td>{attention.get(w.id)?.convs.unresolved ? <Link href={workspacePath(w.id, "inbox")} className="hover:underline">{attention.get(w.id)!.convs.unresolved} unresolved{attention.get(w.id)!.convs.assignedToMe ? ` · ${attention.get(w.id)!.convs.assignedToMe} yours` : ""}</Link> : <span className="text-secondary">—</span>}</td>

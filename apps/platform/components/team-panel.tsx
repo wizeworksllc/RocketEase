@@ -6,6 +6,7 @@ import { WORKSPACE_ROLES, type WorkspaceRole } from "@/db/schema/app";
 import { inviteMember, removeMember, revokeInvitation, updateMemberRole, type ActionState } from "@/lib/actions/team";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { initials } from "@/lib/initials";
+import { roleLabel } from "@/lib/role-label";
 
 export type MemberRow = { id: string; userId: string; name: string; email: string; image?: string | null; role: WorkspaceRole; grants: string[]; isYou: boolean };
 export type InvitationRow = { id: string; email: string; role: WorkspaceRole; expiresAt: string; invitedBy: string | null };
@@ -15,7 +16,6 @@ const ROLE_HELP: Record<WorkspaceRole, string> = {
   owner: "Billing, settings, everything.", admin: "Settings, members, channels, publishing, approvals.", manager: "Publish, approve, campaigns, inbox. Settings if granted.",
   creator: "Draft content; publish per policy.", responder: "Handle conversations.", analyst: "Analytics and exports.", client_approver: "Approve only what they're assigned.", viewer: "Read-only analytics.",
 };
-const label = (r: string) => r.replace("_", " ");
 
 export function TeamPanel({ workspaceId, members, invitations, canManage, myRole }: Props) {
   const roles = myRole === "owner" ? WORKSPACE_ROLES : WORKSPACE_ROLES.filter((r) => r !== "owner");
@@ -39,7 +39,7 @@ function InviteForm({ workspaceId, roles }: { workspaceId: string; roles: readon
       <form action={action} className="mt-4 grid gap-4 md:grid-cols-[1fr_auto_auto] md:items-end">
         <input type="hidden" name="workspaceId" value={workspaceId} />
         <div className="flex flex-col gap-1.5"><Label htmlFor="invite-email">Email</Label><Input id="invite-email" name="email" type="email" placeholder="name@company.com" required /></div>
-        <div className="flex flex-col gap-1.5"><Label htmlFor="invite-role">Role</Label><NativeSelect id="invite-role" name="role" value={role} onChange={(e) => setRole(e.target.value as WorkspaceRole)} className="w-55">{roles.map((r) => (<option key={r} value={r}>{label(r)}</option>))}</NativeSelect></div>
+        <div className="flex flex-col gap-1.5"><Label htmlFor="invite-role">Role</Label><NativeSelect id="invite-role" name="role" value={role} onChange={(e) => setRole(e.target.value as WorkspaceRole)} className="w-55">{roles.map((r) => (<option key={r} value={r}>{roleLabel(r)}</option>))}</NativeSelect></div>
         <Button type="submit" color="primary" loading={pending}>Send invitation</Button>
       </form>
       <p className="mt-3 text-sm text-secondary">{ROLE_HELP[role]}</p>
@@ -64,9 +64,9 @@ function MembersTable({ workspaceId, members, roles, canManage, myRole }: { work
               <td>
                 {editable(m) ? (
                   <form action={roleAction} className="flex items-center gap-2"><input type="hidden" name="workspaceId" value={workspaceId} /><input type="hidden" name="membershipId" value={m.id} />
-                    <NativeSelect name="role" size="sm" defaultValue={m.role} onChange={(e) => e.currentTarget.form?.requestSubmit()} aria-label={`Role for ${m.name}`}>{roles.map((r) => (<option key={r} value={r}>{label(r)}</option>))}</NativeSelect>
+                    <NativeSelect name="role" size="sm" defaultValue={m.role} onChange={(e) => e.currentTarget.form?.requestSubmit()} aria-label={`Role for ${m.name}`}>{roles.map((r) => (<option key={r} value={r}>{roleLabel(r)}</option>))}</NativeSelect>
                   </form>
-                ) : (<span className="capitalize">{label(m.role)}</span>)}
+                ) : (<span>{roleLabel(m.role)}</span>)}
               </td>
               <td className="text-sm text-secondary">{m.grants.length ? m.grants.join(", ") : "—"}</td>
               {canManage && <td className="text-right">{editable(m) && <Button size="sm" variant="ghost" color="error" disabled={pending} onClick={() => run(() => removeMember(workspaceId, m.id))}>Remove</Button>}</td>}
@@ -88,7 +88,7 @@ function InvitationsTable({ workspaceId, invitations, canManage }: { workspaceId
         <tbody>
           {invitations.map((i) => (
             <tr key={i.id}>
-              <td className="font-medium">{i.email}</td><td className="capitalize">{label(i.role)}</td><td className="text-sm text-secondary">{new Date(i.expiresAt).toLocaleString()}</td>
+              <td className="font-medium">{i.email}</td><td>{roleLabel(i.role)}</td><td className="text-sm text-secondary">{new Date(i.expiresAt).toLocaleString()}</td>
               {canManage && <td className="text-right"><Button size="sm" variant="ghost" color="neutral" disabled={pending} onClick={() => run(() => revokeInvitation(workspaceId, i.id))}>Revoke</Button></td>}
             </tr>
           ))}

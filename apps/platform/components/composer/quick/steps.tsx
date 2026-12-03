@@ -9,6 +9,8 @@ import { LivePreview } from "../live-preview";
 import { TitleField } from "../title-field";
 import { lightboxMedia, NETWORK_LABEL, type Approval, type ComposerChannel, type Method, type Reviewer } from "../types";
 import type { ComposerState } from "../use-composer";
+import { roleLabel } from "@/lib/role-label";
+import { tzLabel } from "@/lib/time";
 
 function Section({ title, aside, children }: { title: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -87,7 +89,7 @@ export function ScheduleStep({ s, channels, approval, reviewers, timezone, canPu
   return (
     <>
       <LivePreview s={s} channels={channels} />
-      <Section title="Schedule" aside={timezone.replace("_", " ")}>
+      <Section title="Schedule" aside={tzLabel(timezone)}>
         <div className="grid grid-cols-2 gap-2">
           <Input type="date" size="sm" value={s.date} onChange={(e) => s.setDate(e.target.value)} aria-label="Date" />
           <Input type="time" size="sm" value={s.time} onChange={(e) => s.setTime(e.target.value)} aria-label="Time" />
@@ -104,7 +106,7 @@ export function ScheduleStep({ s, channels, approval, reviewers, timezone, canPu
         {needsReview && <p className="text-xs text-secondary">Policy &ldquo;{approval.policyName}&rdquo; requires review before scheduling.</p>}
         {s.method === "review" && (
           <div className="flex flex-col gap-2">
-            <select className="select select-sm w-full" value={s.reviewer} onChange={(e) => s.setReviewer(e.target.value)} aria-label="Reviewer"><option value="">Any approver</option>{reviewers.map((r) => (<option key={r.userId} value={r.userId}>{r.name} · {r.role.replace("_", " ")}</option>))}</select>
+            <select className="select select-sm w-full" value={s.reviewer} onChange={(e) => s.setReviewer(e.target.value)} aria-label="Reviewer"><option value="">Any approver</option>{reviewers.map((r) => (<option key={r.userId} value={r.userId}>{r.name} · {roleLabel(r.role)}</option>))}</select>
             <Input type="datetime-local" size="sm" value={s.reviewDue} onChange={(e) => s.setReviewDue(e.target.value)} aria-label="Review due" />
             <p className="text-xs text-secondary">Review due. Leave empty for the policy window: {approval.dueHours ?? 24} hours from now.</p>
           </div>

@@ -47,7 +47,7 @@ export function SharePopover({ workspaceId, runId, runName }: { workspaceId: str
       </PopoverTrigger>
       <PopoverContent align="end" className="w-96 p-3">
         <PopoverTitle className="text-sm font-semibold">Share &ldquo;{runName}&rdquo;</PopoverTitle>
-        <p className="mt-1 text-xs text-secondary">Anyone with the link can open the report. It shows no workspace name or id, and stops working on the expiry date.</p>
+        <p className="mt-1 text-xs text-secondary">Anyone with the link can open this one report, and nothing else in your account. The link stops working on the expiry date.</p>
         <ShareForm
           days={days}
           setDays={setDays}

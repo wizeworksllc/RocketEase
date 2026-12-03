@@ -30,7 +30,7 @@ export function Scorecards({ cards, compareLabel, freshness, workspaceId }: { ca
   return (
     <div className={`grid grid-cols-2 gap-3 lg:grid-cols-4 ${cards.length > 7 ? "xl:grid-cols-8" : "xl:grid-cols-7"}`}>
       {cards.map((c) => (
-        <div key={c.contract.key} className="rounded-box border border-base-300 p-4">
+        <div key={c.contract.key} className="rounded-box border border-base-300 p-4 max-lg:odd:last:col-span-2">
           <div className="flex items-center text-sm text-secondary">{c.contract.name}<MetricInfo m={c.contract} freshness={freshness} /></div>
           {c.unavailable ? (
             <>

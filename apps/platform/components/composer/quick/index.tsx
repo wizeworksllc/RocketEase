@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Alert, AlertContent, Button } from "@wizeworks/silicaui-react";
+import { Button } from "@wizeworks/silicaui-react";
 import { workspacePath } from "@/lib/nav";
 import type { ComposerProps } from "../index";
 import { MediaPicker } from "../media-picker";
@@ -44,7 +44,6 @@ export function QuickCompose(props: ComposerProps) {
         ))}
       </ol>
       <span className="text-xs text-secondary" aria-live="polite">{s.save.saving ? "Saving…" : s.save.error ?? (s.save.savedAt ? "Draft saved" : "")}</span>
-      {s.submitError && (<Alert color="error" role="alert"><AlertContent>{s.submitError}</AlertContent></Alert>)}
 
       {step === 0 && <ChannelStep s={s} channels={channels} workspaceId={workspaceId} />}
       {step === 1 && <TextStep s={s} workspaceId={workspaceId} itemId={item.id} />}

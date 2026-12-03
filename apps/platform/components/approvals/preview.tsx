@@ -5,6 +5,10 @@ import { ExpandButton, PlayBadge, useMediaLightbox } from "../shared/media-light
 import { FIELD_LABEL, TIMELINE_DOT, anchorKey, type Anchor, type ApprovalDetailData, type CommentRow } from "./types";
 import { Hint } from "@/components/shared/hint";
 import { ChatIcon } from "@rocketease/ui/icons";
+import { wallTimeLabel } from "@/lib/time";
+
+const VERSION_STATE: Record<string, string> = { pending: "under review", approved: "approved", changes_requested: "changes requested", rejected: "rejected", superseded: "replaced", canceled: "withdrawn" };
+const scheduleLabel = (v: string) => (v === "now" ? "Publish immediately" : wallTimeLabel(v));
 
 type AnchorProps = { comments: CommentRow[]; anchor: Anchor; onAnchor: (a: Anchor) => void };
 
@@ -82,7 +86,7 @@ export function Preview({ d, ...rest }: { d: ApprovalDetailData } & AnchorProps)
         )}
         {(d.snapshot?.schedule || d.scheduleOnApprove) && (
           <Field field="schedule" label={FIELD_LABEL.schedule} {...rest}>
-            <p className="text-xs">{(d.snapshot?.schedule ?? d.scheduleOnApprove ?? "").replace("T", " ")}</p>
+            <p className="text-xs">{scheduleLabel(d.snapshot?.schedule ?? d.scheduleOnApprove ?? "")}</p>
           </Field>
         )}
       </div>
@@ -91,7 +95,7 @@ export function Preview({ d, ...rest }: { d: ApprovalDetailData } & AnchorProps)
 }
 
 export function Details({ d }: { d: ApprovalDetailData }) {
-  const onApprove = d.scheduleOnApprove ? (d.scheduleOnApprove === "now" ? "Publish immediately" : `Schedule for ${d.scheduleOnApprove.replace("T", " ")}`) : "Nothing automatic";
+  const onApprove = d.scheduleOnApprove ? (d.scheduleOnApprove === "now" ? "Publish immediately" : `Schedule for ${wallTimeLabel(d.scheduleOnApprove)}`) : "Nothing automatic";
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm"><dt className="text-secondary">Requested by</dt><dd>{d.requester}</dd><dt className="text-secondary">Requested</dt><dd>{d.createdAt}</dd><dt className="text-secondary">Due</dt><dd>{d.dueLabel ?? "—"}</dd><dt className="text-secondary">On approval</dt><dd>{onApprove}</dd><dt className="text-secondary">Note</dt><dd>{d.note ?? "—"}</dd></dl>
   );
@@ -101,7 +105,7 @@ export function Versions({ d }: { d: ApprovalDetailData }) {
   return (
     <div className="mt-4 rounded-xl border border-base-300 p-3">
       <h3 className="text-sm font-semibold">Versions</h3>
-      <ul className="mt-2 flex flex-col gap-1.5">{d.versions.map((v) => (<li key={v.id} className={`rounded-field border px-2.5 py-1.5 text-xs ${v.current ? "border-base-content" : "border-base-300"}`}>Version {v.number} {v.current && <span className="text-info">(under review)</span>}<span className="block text-xs text-secondary">{v.at}{v.by ? ` by ${v.by}` : ""} · {v.reason.replace("_", " ")}</span></li>))}</ul>
+      <ul className="mt-2 flex flex-col gap-1.5">{d.versions.map((v) => (<li key={v.id} className={`rounded-field border px-2.5 py-1.5 text-xs ${v.current ? "border-base-content" : "border-base-300"}`}>Version {v.number} {v.current && <span className="text-secondary">({VERSION_STATE[d.state] ?? "under review"})</span>}<span className="block text-xs text-secondary">{v.at}{v.by ? ` by ${v.by}` : ""} · {v.reason.replace("_", " ")}</span></li>))}</ul>
     </div>
   );
 }
@@ -110,7 +114,7 @@ export function Timeline({ d }: { d: ApprovalDetailData }) {
   return (
     <div className="mt-4 rounded-xl border border-base-300 p-3">
       <h3 className="text-sm font-semibold">Approval timeline</h3>
-      <ol className="mt-3 flex flex-wrap gap-4">{d.timeline.map((t, i) => (<li key={i} className="flex min-w-27.5 flex-col items-start gap-1 text-xs"><span className={`h-4 w-4 rounded-full ${TIMELINE_DOT[t.kind] ?? "bg-base-content"}`} aria-hidden="true" /><span className="font-semibold capitalize">{t.label}</span><span className="text-secondary">{t.at}</span><span className="text-secondary">{t.by}</span></li>))}</ol>
+      <ol className="mt-3 flex flex-wrap gap-4">{d.timeline.map((t, i) => (<li key={i} className="flex min-w-27.5 flex-col items-start gap-1 text-xs"><span className={`h-4 w-4 rounded-full ${TIMELINE_DOT[t.kind] ?? "bg-base-content"}`} aria-hidden="true" /><span className="font-semibold">{t.label}</span><span className="text-secondary">{t.at}</span><span className="text-secondary">{t.by}</span></li>))}</ol>
     </div>
   );
 }

@@ -52,7 +52,7 @@ export function middleware(req: NextRequest) {
 
   if (!hasSession && !isPublic) {
     const url = new URL("/login", req.url);
-    if (pathname !== "/") url.searchParams.set("next", pathname);
+    if (pathname !== "/") url.searchParams.set("next", pathname + req.nextUrl.search);
     return secured(NextResponse.redirect(url), requestId, csp);
   }
   // Signed-in users hitting /login or /signup are redirected by those pages

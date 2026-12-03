@@ -7,11 +7,12 @@ import { BestTimes } from "./best-times";
 import { CostPreview } from "./cost-preview";
 import type { Approval, ComposerChannel, Method, Reviewer } from "./types";
 import type { ComposerState } from "./use-composer";
+import { roleLabel } from "@/lib/role-label";
 
 type Props = { s: ComposerState; channels: ComposerChannel[]; approval: Approval; reviewers: Reviewer[]; timezone: string };
 
-const METHODS: { key: Method | "queue"; label: string }[] = [
-  { key: "now", label: "Publish now" }, { key: "schedule", label: "Schedule" }, { key: "review", label: "Request approval" }, { key: "queue", label: "Add to queue (soon)" }, { key: "draft", label: "Save as draft" },
+const METHODS: { key: Method; label: string }[] = [
+  { key: "now", label: "Publish now" }, { key: "schedule", label: "Schedule" }, { key: "review", label: "Request approval" }, { key: "draft", label: "Save as draft" },
 ];
 
 export function DestinationPanel({ s, channels, approval, reviewers, timezone }: Props) {
@@ -29,8 +30,8 @@ export function DestinationPanel({ s, channels, approval, reviewers, timezone }:
         <h2 className="text-sm font-semibold">Publishing method</h2>
         <div className="mt-3 flex flex-col gap-2 text-sm">
           {METHODS.map((m) => {
-            const locked = m.key === "queue" || (needsReview && (m.key === "now" || m.key === "schedule"));
-            return (<label key={m.key} className={`flex items-center gap-2 ${locked ? "opacity-50" : ""}`}><Radio name="method" checked={s.method === m.key} disabled={locked} onChange={() => !locked && s.setMethod(m.key as Method)} />{m.label}</label>);
+            const locked = (needsReview && (m.key === "now" || m.key === "schedule"));
+            return (<label key={m.key} className={`flex items-center gap-2 ${locked ? "opacity-50" : ""}`}><Radio name="method" checked={s.method === m.key} disabled={locked} onChange={() => !locked && s.setMethod(m.key)} />{m.label}</label>);
           })}
           {needsReview && <p className="text-xs text-secondary">Policy &ldquo;{approval.policyName}&rdquo; requires review before scheduling.</p>}
           {approval.state === "approved" && <p className="text-xs text-success">Approved. Schedule when ready; editing will require a new review.</p>}
@@ -61,7 +62,7 @@ function ReviewDetails({ s, reviewers, approval }: { s: ComposerState; reviewers
   return (
     <div className="p-4">
       <h2 className="text-sm font-semibold">Review details</h2>
-      <select className="select select-sm mt-3 w-full" value={s.reviewer} onChange={(e) => s.setReviewer(e.target.value)} aria-label="Reviewer"><option value="">Any approver</option>{reviewers.map((r) => (<option key={r.userId} value={r.userId}>{r.name} · {r.role.replace("_", " ")}</option>))}</select>
+      <select className="select select-sm mt-3 w-full" value={s.reviewer} onChange={(e) => s.setReviewer(e.target.value)} aria-label="Reviewer"><option value="">Any approver</option>{reviewers.map((r) => (<option key={r.userId} value={r.userId}>{r.name} · {roleLabel(r.role)}</option>))}</select>
       <Textarea rows={2} value={s.reviewNote} onChange={(e) => s.setReviewNote(e.target.value)} placeholder="Note for the reviewer (optional)" className="mt-2 w-full text-sm" />
       <label className="mt-2 block text-xs text-secondary">Review due<Input type="datetime-local" size="sm" className="mt-1 w-full" value={s.reviewDue} onChange={(e) => s.setReviewDue(e.target.value)} aria-label="Review due" /></label>
       <p className="mt-1 text-xs text-secondary">Leave empty for the policy window: {approval.dueHours ?? 24} hours from now.</p>

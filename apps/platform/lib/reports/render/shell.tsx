@@ -32,8 +32,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#737373;font-weight:600;padding:0 8px 8px 0;border-bottom:1px solid #e5e5e5}
 td{padding:9px 8px 9px 0;border-bottom:1px solid #f5f5f5;vertical-align:top}
 td.num,th.num{text-align:right;padding-right:0;font-variant-numeric:tabular-nums}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.card{border:1px solid #e5e5e5;border-radius:10px;padding:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{border:1px solid #e5e5e5;border-radius:10px;padding:14px;min-width:0;overflow-wrap:anywhere}
 .card .k{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#737373}
 .card .v{font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
 .card .d{font-size:12px;color:#525252}
@@ -49,6 +49,7 @@ footer{margin-top:48px;border-top:1px solid #e5e5e5;padding-top:14px;font-size:1
 a{color:#0a0a0a}
 @page{margin:14mm}
 @media print{.page{padding:0}}
+@media (max-width:520px){.metagrid{grid-template-columns:1fr}}
 `;
 
 /** Loaded at runtime (Node resolves it): Next refuses a static react-dom/server import inside the app graph, and these documents are files, not pages. */

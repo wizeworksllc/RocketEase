@@ -8,6 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { lookupSso } from "@/lib/actions/security/sso";
 import { AuthError, AuthHeading, AuthSwitch } from "./shell";
 import { SocialButtons } from "./social-buttons";
+import { safeNext } from "@/lib/safe-next";
 
 /**
  * Sign-in card (auth mockup). The address still decides the route: a domain
@@ -16,8 +17,9 @@ import { SocialButtons } from "./social-buttons";
  */
 export function LoginForm() {
   const router = useRouter();
-  const next = useSearchParams().get("next") ?? "/";
-  const [email, setEmail] = useState("");
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  const [email, setEmail] = useState(params.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
   const [ssoProvider, setSsoProvider] = useState<string | null>(null);

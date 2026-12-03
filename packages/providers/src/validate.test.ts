@@ -20,6 +20,11 @@ describe("validateAgainstCapabilities", () => {
     expect(validateAgainstCapabilities(caps, { format: "text", text: "hello #one", media: [] })).toEqual([]);
   });
 
+  it("refuses an empty post, but not a picture with no caption", () => {
+    expect(codes(validateAgainstCapabilities(caps, { format: "text", text: "   ", media: [] }))).toContain("empty_post");
+    expect(codes(validateAgainstCapabilities(caps, { format: "image", text: "", media: [img({ altText: "a" })] }))).not.toContain("empty_post");
+  });
+
   it("rejects unsupported formats and overlong text", () => {
     const issues = validateAgainstCapabilities(caps, { format: "carousel", text: "x".repeat(101), media: [img({ altText: "a" })] });
     expect(codes(issues)).toEqual(expect.arrayContaining(["format_unsupported", "text_too_long"]));

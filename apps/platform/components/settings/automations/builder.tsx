@@ -8,6 +8,7 @@ import type { AutomationOptions, RuleRow } from "@/lib/automations/queries";
 import { blankAction } from "./action-config";
 import { ActionList } from "./action-list";
 import { ConditionRows } from "./conditions";
+import { roleLabel } from "@/lib/role-label";
 
 export type Draft = {
   id?: string;
@@ -132,7 +133,7 @@ function ApprovalGate({ draft, onChange }: Change) {
                   checked={draft.approverRoles.includes(r)}
                   onChange={(e) => onChange({ ...draft, approverRoles: e.target.checked ? [...draft.approverRoles, r] : draft.approverRoles.filter((x) => x !== r) })}
                 />
-                {r.replace("_", " ")}
+                {roleLabel(r)}
               </label>
             ))}
           </div>

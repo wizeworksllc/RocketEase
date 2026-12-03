@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ValidationIssue } from "@rocketease/providers";
 import { saveDraft, scheduleItem, type DraftInput } from "@/lib/actions/content";
 import { requestApproval } from "@/lib/actions/approvals";
 import { workspacePath } from "@/lib/nav";
+import { useActionFeedback, type ActionState } from "@/lib/use-action-feedback";
 import type { Approval, ComposerAsset, ComposerChannel, ComposerItem, Method, Override } from "./types";
 import { useTitle } from "./use-title";
 import { splitLink, withUtm, type Utm } from "./utm";
@@ -130,23 +131,19 @@ function useAutosave(input: DraftInput, item: ComposerItem) {
 }
 
 function useSubmit({ workspaceId, item }: Args, persist: () => Promise<string | null>, d: Delivery, router: ReturnType<typeof useRouter>) {
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  const submit = (m: Method) => {
-    setSubmitError(null);
-    start(async () => {
-      const saveError = await persist();
-      if (saveError) return setSubmitError(saveError);
-      const detail = workspacePath(workspaceId, `posts/${item.id}`);
-      if (m === "draft") return router.push(detail);
-      const r = m === "review"
-        ? await requestApproval({ workspaceId, itemId: item.id, assigneeUserId: d.reviewer || null, note: d.reviewNote || undefined, scheduleOnApprove: `${d.date}T${d.time}`, dueAt: d.reviewDue || undefined })
-        : await scheduleItem({ workspaceId, itemId: item.id, when: m === "now" ? "now" : `${d.date}T${d.time}` });
-      if (r.error) setSubmitError(r.error);
-      else router.push(("redirect" in r && r.redirect) || detail);
-    });
+  // The shared feedback path: a toast either way, the AI-limit window, and the stale-build card.
+  const { run, pending } = useActionFeedback();
+  const detail = workspacePath(workspaceId, `posts/${item.id}`);
+  const send = async (m: Method): Promise<ActionState & { redirect?: string }> => {
+    const saveError = await persist();
+    if (saveError) return { error: saveError };
+    if (m === "draft") return { ok: "Draft saved." };
+    return m === "review"
+      ? requestApproval({ workspaceId, itemId: item.id, assigneeUserId: d.reviewer || null, note: d.reviewNote || undefined, scheduleOnApprove: `${d.date}T${d.time}`, dueAt: d.reviewDue || undefined })
+      : scheduleItem({ workspaceId, itemId: item.id, when: m === "now" ? "now" : `${d.date}T${d.time}` });
   };
-  return { submitError, pending, submit };
+  const submit = (m: Method) => run(() => send(m), (r) => { if (!r.error) router.push(r.redirect || detail); });
+  return { pending, submit };
 }
 
 export function useComposer(args: Args) {

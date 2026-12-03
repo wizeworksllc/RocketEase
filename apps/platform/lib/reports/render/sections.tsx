@@ -3,6 +3,7 @@ import React from "react"; // see index.tsx: the worker uses the classic JSX run
 import type { ReportDocument } from "../document";
 import { Legend, MixChart, TrendChart } from "./charts";
 import { BrandRow } from "./shell";
+import { tzLabel } from "../../time";
 
 type Doc = ReportDocument;
 
@@ -31,7 +32,7 @@ export function Cover({ doc }: { doc: Doc }) {
         </div>
         <div>
           <dt>Generated</dt>
-          <dd>{meta.generatedAt} ({meta.timezone})</dd>
+          <dd>{meta.generatedAt} ({tzLabel(meta.timezone)})</dd>
         </div>
       </dl>
       {preparedBy && <p className="small muted" style={{ marginTop: 16 }}>Prepared by {preparedBy}.</p>}
@@ -63,7 +64,7 @@ export function Trend({ doc }: { doc: Doc }) {
   return (
     <section>
       <h2>{doc.trendMetric} over time</h2>
-      <p className="small muted">Daily totals per network in {doc.meta.timezone}. Networks are shown separately because their definitions differ.</p>
+      <p className="small muted">Daily totals per network in {tzLabel(doc.meta.timezone)}. Networks are shown separately because their definitions differ.</p>
       <TrendChart points={doc.trend} metric={doc.trendMetricKey} />
       <Legend networks={networks} />
     </section>

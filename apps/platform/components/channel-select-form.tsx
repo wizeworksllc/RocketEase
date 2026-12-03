@@ -7,6 +7,7 @@ import { NetMark } from "./net-mark";
 import { discardConnection, selectChannels, type ActionState } from "@/lib/actions/connections";
 import { workspacePath } from "@/lib/nav";
 import { initials } from "@/lib/initials";
+import { formatWord } from "@/lib/format-word";
 
 export type SelectableChannel = {
   key: string;
@@ -71,7 +72,7 @@ export function ChannelSelectForm({ workspaceId, connectionId, channels, error, 
                   {c.publishable ? (
                     c.formats.map((f) => (
                       <Badge key={f} size="sm" variant="outline" color="neutral">
-                        {f}
+                        {formatWord(f)}
                       </Badge>
                     ))
                   ) : (

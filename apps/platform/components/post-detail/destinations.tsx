@@ -7,6 +7,7 @@ import { formatInZone } from "@/lib/time";
 import { sentAsDraft } from "@/lib/publishing/receipt-types";
 import { PostStatusChip } from "@/components/posts/status-chip";
 import { groupOf } from "@/lib/posts/groups";
+import { formatWord } from "@/lib/format-word";
 
 type Row = { v: PostVariant; ch: Channel };
 
@@ -35,7 +36,7 @@ function DestinationRow({ item, v, ch, tz }: { item: ContentItem; v: PostVariant
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">{ch.name}</span>
           <PostStatusChip size="sm" status={v.status} group={groupOf(v.status)} sentToDrafts={asDraft} />
-          <span className="text-xs text-secondary">{v.format}{v.scheduledAt ? ` · ${formatInZone(v.scheduledAt, tz)}` : ""}</span>
+          <span className="text-xs text-secondary">{formatWord(v.format)}{v.scheduledAt ? ` · ${formatInZone(v.scheduledAt, tz)}` : ""}</span>
         </div>
         <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-sm text-secondary">{r.text || <em>No text</em>}</p>
         {v.remoteUrl && (<a href={v.remoteUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block py-1 text-sm font-medium text-info hover:underline">View on {ch.network === "mock" ? "Demo network" : ch.network} ↗</a>)}

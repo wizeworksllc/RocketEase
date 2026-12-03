@@ -12,6 +12,9 @@ export function validateAgainstCapabilities(caps: Capabilities, req: Omit<Publis
   if (!caps.formats.includes(req.format)) {
     issues.push({ severity: "error", code: "format_unsupported", message: `This channel can't publish ${req.format} posts.`, field: "media" });
   }
+  if (!req.text.trim() && req.media.length === 0 && !req.link) {
+    issues.push({ severity: "error", code: "empty_post", message: "This post is empty. Write some text or add a picture or video.", field: "text" });
+  }
   if (limits.textMaxChars !== undefined && req.text.length > limits.textMaxChars) {
     issues.push({
       severity: "error",

@@ -66,9 +66,8 @@ export function Composer(props: ComposerProps) {
           <Button color="primary" onClick={() => s.submit(s.method)} loading={s.pending} disabled={(s.method !== "review" && !canPublish) || s.selected.length === 0 || (s.method === "schedule" && (!s.date || !s.time))}>{s.method === "schedule" && item.status === "scheduled" ? "Update schedule →" : LABEL[s.method]}</Button>
         </div>
       </div>
-      {s.submitError && (<Alert color="error" role="alert" className="mt-4"><AlertContent>{s.submitError}</AlertContent></Alert>)}
       {!item.saved && !s.isSaved && <PickUp workspaceId={workspaceId} items={resume} timezone={timezone} />}
-      {item.approvalState === "changes_requested" && (<Alert color="warning" className="mt-4"><AlertContent>Changes were requested on this post. Address them, then request approval again.</AlertContent></Alert>)}
+      {item.approvalState === "changes_requested" && (<Alert color="warning" className="mt-4"><AlertContent>{item.reviewNote ? <>The reviewer asked: <q>{item.reviewNote}</q> Make the change, then request approval again.</> : "Changes were requested on this post. Make them, then request approval again."}</AlertContent></Alert>)}
       <div className="mt-6 grid gap-5 xl:grid-cols-[1fr_360px_260px] xl:items-start">
         <PrimaryContent s={s} channels={channels} workspaceId={workspaceId} itemId={item.id} music={music} onPickMedia={() => setPicker(true)} />
         <LivePreview s={s} channels={channels} />

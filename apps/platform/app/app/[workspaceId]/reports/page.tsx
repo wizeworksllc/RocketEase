@@ -13,7 +13,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export default async function Page({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [{ workspaceId }, sp] = await Promise.all([params, searchParams]);
-  const { workspace } = await requireWorkspace(workspaceId);
+  const { workspace, session } = await requireWorkspace(workspaceId);
   const canManage = hasCapability(workspace, "reports.export");
   const [{ definitions, runs }, channels, external] = await Promise.all([
     listReports(workspaceId, workspace.timezone),
@@ -21,6 +21,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     canManage ? listExternalRecipients(workspaceId) : Promise.resolve([]),
   ]);
   const preset = one(sp.range);
-  const newInitial = one(sp.new) ? { from: one(sp.from), to: one(sp.to), channelId: one(sp.channel) || undefined, rollingDays: preset === "custom" ? null : preset === "7d" ? 7 : preset === "90d" ? 90 : 28 } : null;
-  return <ReportsScreen data={{ workspaceId, definitions, runs, channels, external, canManage, pdfAvailable: pdfConfigured(), newInitial }} />;
+  const days = preset === "custom" ? null : preset === "7d" ? 7 : preset === "90d" ? 90 : 28;
+  const name = `Performance · ${days ? `last ${days} days` : `${one(sp.from)} to ${one(sp.to)}`}`;
+  const newInitial = one(sp.new) ? { name, recipients: [session.user.email], from: one(sp.from), to: one(sp.to), channelId: one(sp.channel) || undefined, rollingDays: days } : null;
+  return <ReportsScreen data={{ workspaceId, definitions, runs, channels, external, canManage, pdfAvailable: pdfConfigured(), newInitial, me: session.user.email }} />;
 }

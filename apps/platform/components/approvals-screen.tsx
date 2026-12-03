@@ -38,7 +38,7 @@ export function ApprovalsScreen({ data }: { data: ApprovalsData }) {
         {(data.filters.assignee || data.filters.channel) && <button type="button" className="mb-2 text-sm text-info hover:underline" onClick={() => nav({ assignee: null, channel: null })}>Clear all</button>}
       </div>
       {data.automations.length > 0 && <div className="mt-4"><AutomationQueue workspaceId={data.workspaceId} rows={data.automations} /></div>}
-      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <section className="rounded-box border border-base-300" aria-label="Approval queue">
           <div className="flex flex-wrap gap-x-5 gap-y-1 border-b border-base-300 px-4" role="tablist">
             {tabs.map(([key, label, n]) => (<button key={key} type="button" role="tab" aria-selected={data.tab === key} onClick={() => nav({ tab: key })} className={`flex items-center gap-2 whitespace-nowrap border-b-2 py-3 text-sm ${data.tab === key ? "border-base-content font-semibold" : "border-transparent text-secondary"}`}>{label}<span className="rounded-full bg-base-200 px-1.5 text-xs">{n}</span></button>))}
@@ -70,7 +70,7 @@ function QueueRow({ r, active, checked, onCheck, onOpen }: { r: ApprovalRow; act
     <li className={`flex items-start gap-3 px-4 py-3 ${active ? "border-l-2 border-base-content bg-base-200/60" : "hover:bg-base-200/40"}`}>
       {r.state === "pending" && r.canDecide && <Checkbox className="mt-1" checked={checked} onChange={(e) => onCheck(e.target.checked)} aria-label={`Select ${r.title}`} />}
       <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-start gap-3 text-left">
-        <span className="h-14 w-14 shrink-0 overflow-hidden rounded-field bg-base-200">{r.thumbUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" />}</span>
+        <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-field bg-base-200 text-sm font-semibold text-secondary" aria-hidden>{r.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" /> : "Aa"}</span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">{r.channels.slice(0, 3).map((c) => (<NetMark key={c.id} network={c.network} size={14} />))}<span className="truncate text-sm font-semibold">{r.title}</span></span>
           <span className="block truncate text-xs text-secondary">{r.channels.map((c) => c.name).join(" · ") || "No channels"}</span>

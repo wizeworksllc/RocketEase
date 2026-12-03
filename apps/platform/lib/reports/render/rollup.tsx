@@ -7,6 +7,7 @@
 import React from "react"; // see index.tsx: the worker uses the classic JSX runtime
 import type { RollupClient, RollupDocument } from "../document";
 import { BrandRow } from "./shell";
+import { tzLabel } from "../../time";
 
 function RollupCover({ doc }: { doc: RollupDocument }) {
   return (
@@ -38,7 +39,7 @@ function ClientSection({ client }: { client: RollupClient }) {
     <section>
       <h2>{client.name}</h2>
       <p className="small muted">
-        {client.periodLabel} · {client.timezone}
+        {client.periodLabel} · {tzLabel(client.timezone)}
       </p>
       <table style={{ marginTop: 10 }}>
         <thead>

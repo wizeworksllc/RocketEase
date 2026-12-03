@@ -16,6 +16,7 @@ import { overdueRequestsFor } from "@/lib/approvals/due";
 import { listRecommendations } from "@/lib/recommendations/store";
 import { RecommendationsPulse } from "@/components/recommendations/panel";
 import { Checklist, loadChecklist } from "./checklist";
+import { WaitingOnYou } from "./waiting";
 import { CampaignsBody, ChannelState, TopPostsBody } from "./cards";
 
 export const metadata: Metadata = { title: "Home" };
@@ -40,7 +41,8 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
   const hasPosts = Number(scheduledCount) > 0 || recentPublished.length > 0;
   const firstName = session.user.name.split(" ")[0];
   const canCreate = hasCapability(workspace, "content.create");
-  const allDone = checklist.allDone;
+  // The setup list is the workspace's, so only someone who can change the workspace sees it.
+  const allDone = checklist.allDone || !hasCapability(workspace, "workspace.settings");
   const attention = failed.length + disconnected.length + overdue.length;
 
   return (
@@ -70,14 +72,19 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
         </section>
       )}
 
+      <WaitingOnYou workspaceId={workspaceId} me={{ userId: session.user.id, role: workspace.role, grants: workspace.grants }} tz={tz} />
+
       {!allDone && <Checklist steps={checklist.steps} />}
 
       <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card title="Connected accounts" href={workspacePath(workspaceId, "accounts")} linkLabel="Manage">
+        <Card title="Connected accounts" href={workspacePath(workspaceId, "accounts")} linkLabel="Manage accounts">
           {channels.length === 0 ? (
             <Empty title="You haven't connected any accounts yet" body="Connect your social accounts to start publishing and managing your content in one place." cta="Connect accounts" href={workspacePath(workspaceId, "accounts")} />
           ) : (
             <ul className="flex flex-col gap-0.5">{channels.map((c) => (<li key={c.id} className="flex items-center gap-2 text-sm"><NetMark network={c.network} size={16} /><span className="min-w-0 flex-1 truncate font-medium">{c.name}</span><ChannelState status={c.status} /></li>))}</ul>
+          )}
+          {channels.length > 0 && hasCapability(workspace, "channels.manage") && (
+            <Link href={workspacePath(workspaceId, "accounts")} className="mt-auto inline-block self-start pt-3 text-sm font-medium hover:underline">+ Connect another account</Link>
           )}
         </Card>
         <Card title="Content calendar" href={workspacePath(workspaceId, "calendar")} linkLabel="View calendar">
@@ -86,8 +93,11 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
           ) : (
             <ul className="flex flex-col gap-0.5">{upcoming.map(({ v, item, ch }) => (<li key={v.id}><Link href={workspacePath(workspaceId, `posts/${item.id}`)} className="flex items-center gap-2 py-1.5 text-sm hover:underline"><NetMark network={ch.network} size={14} /><span className="min-w-0 flex-1 truncate">{item.title}</span><span className="text-xs text-secondary">{v.scheduledAt ? formatInZone(v.scheduledAt, tz, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></Link></li>))}</ul>
           )}
+          {upcoming.length > 0 && canCreate && (
+            <Link href={workspacePath(workspaceId, "create")} className="mt-auto inline-block self-start pt-3 text-sm font-medium hover:underline">+ Schedule another post</Link>
+          )}
         </Card>
-        <Card title="Inbox" href={workspacePath(workspaceId, "inbox")} linkLabel="Open">
+        <Card title="Inbox" href={workspacePath(workspaceId, "inbox")} linkLabel="View inbox">
           {convs.recent.length === 0 ? (
             <Empty title="No open conversations" body={channels.length ? "Messages, comments, and mentions from your connected channels land here." : "Your messages, comments, and mentions will appear here once you connect your accounts."} cta={channels.length ? "Open inbox" : "Connect accounts"} href={workspacePath(workspaceId, channels.length ? "inbox" : "accounts")} />
           ) : (
@@ -97,13 +107,13 @@ export default async function HomePage({ params }: { params: Promise<{ workspace
             </>
           )}
         </Card>
-        <Card title="Recommendations" href={workspacePath(workspaceId, "analytics/recommendations")} linkLabel="See all">
+        <Card title="Recommendations" href={workspacePath(workspaceId, "analytics/recommendations")} linkLabel="View all">
           <RecommendationsPulse workspaceId={workspaceId} recs={recs} hasChannels={channels.length > 0} hasPublished={recentPublished.length > 0} />
         </Card>
-        <Card title="Top posts" href={workspacePath(workspaceId, "analytics")} linkLabel="Analytics">
+        <Card title="Top posts" href={workspacePath(workspaceId, "analytics")} linkLabel="View analytics">
           <TopPostsBody workspaceId={workspaceId} tz={tz} recent={recentPublished.map(({ item }) => ({ id: item.id, title: item.title }))} />
         </Card>
-        <Card title="Campaigns" href={workspacePath(workspaceId, "campaigns")} linkLabel="Campaigns">
+        <Card title="Campaigns" href={workspacePath(workspaceId, "campaigns")} linkLabel="View all">
           <CampaignsBody workspaceId={workspaceId} tz={tz} />
         </Card>
       </div>

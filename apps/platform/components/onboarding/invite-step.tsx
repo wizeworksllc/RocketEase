@@ -9,6 +9,7 @@ import { inviteMember, type ActionState } from "@/lib/actions/team";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { StepIntro } from "./frame";
 import { initials } from "@/lib/initials";
+import { roleLabel } from "@/lib/role-label";
 
 export type Invitee = { id: string; email: string; role: string; name?: string | null };
 const ROLES = [["admin", "Admin"], ["manager", "Manager"], ["creator", "Creator"], ["responder", "Responder"], ["analyst", "Analyst"], ["client_approver", "Client approver"], ["viewer", "Viewer"]] as const;
@@ -37,7 +38,7 @@ export function InviteStep({ workspaceId, invitees, nextHref }: { workspaceId: s
           <li key={i.id} className="flex items-center gap-3 py-2">
             <Avatar size="sm" color="neutral" alt="">{initials(i.name ?? i.email)}</Avatar>
             <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{i.name ?? i.email.split("@")[0]}</span><span className="block truncate text-xs text-secondary">{i.email}</span></span>
-            <span className="text-xs capitalize text-secondary">{i.role.replace("_", " ")}</span>
+            <span className="text-xs text-secondary">{roleLabel(i.role)}</span>
           </li>
         ))}
         {invitees.length === 0 && <li className="py-3 text-center text-xs text-secondary">No invitations yet. You can also do this later from Team.</li>}

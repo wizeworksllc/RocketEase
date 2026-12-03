@@ -6,6 +6,7 @@ import { workspacePath } from "@/lib/nav";
 import type { WorkspaceSummary } from "@/lib/session";
 import { ChevronsIcon } from "./icons";
 import { initials } from "@/lib/initials";
+import { roleLabel } from "@/lib/role-label";
 
 export function WorkspaceSwitcher({ workspace, workspaces }: { workspace: WorkspaceSummary; workspaces: WorkspaceSummary[] }) {
   const router = useRouter();
@@ -24,7 +25,7 @@ export function WorkspaceSwitcher({ workspace, workspaces }: { workspace: Worksp
           {workspaces.map((w) => (
             <DropdownMenuItem key={w.id} onClick={() => router.push(workspacePath(w.id))}>
               <span className="flex w-full items-center gap-2">
-                <span className="min-w-0 flex-1"><span className="block truncate font-medium">{w.name}</span><span className="block truncate text-xs opacity-60">{w.organizationName} · {w.role.replace("_", " ")}</span></span>
+                <span className="min-w-0 flex-1"><span className="block truncate font-medium">{w.name}</span><span className="block truncate text-xs opacity-60">{w.organizationName} · {roleLabel(w.role)}</span></span>
                 {w.id === workspace.id && <Badge size="sm" variant="soft" color="neutral">Current</Badge>}
               </span>
             </DropdownMenuItem>

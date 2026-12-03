@@ -33,4 +33,4 @@ export function stateLabel(p: GridPost): { icon: StateIcon; label: string } | nu
 
 export const STATE_WORD: Record<GridPost["state"], string> = { live: "Live", scheduled: "Scheduled", draft: "Draft", review: "In review", failed: "Failed" };
 
-export const FORMAT_WORD: Record<string, string> = { image: "Image", carousel: "Carousel", video: "Video", reel: "Reel", story: "Story", text: "Text", document: "Document" };
+export { FORMAT_WORD } from "@/lib/format-word";

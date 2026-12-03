@@ -12,6 +12,8 @@ import { DueDateCard, OverdueBadge } from "./due";
 import { Details, Preview, Timeline, Versions } from "./preview";
 import { STATE, type Anchor, type ApprovalDetailData, type ApprovalsData } from "./types";
 import { initials } from "@/lib/initials";
+import { roleLabel } from "@/lib/role-label";
+import { DECISION_WORD } from "@/lib/approvals/rules";
 
 type Tab = "preview" | "details" | "history" | "activity";
 const POST_ANCHOR: Anchor = { field: null, assetId: null };
@@ -28,7 +30,7 @@ export function ApprovalDetail({ d, data }: { d: ApprovalDetailData; data: Appro
           <div className="flex flex-wrap items-center gap-2"><h2 className="truncate text-lg font-bold">{d.title}</h2><Badge size="sm" variant="soft" color={st.color}>{st.label}</Badge>{d.overdue && <OverdueBadge />}{d.stale && <Badge size="sm" variant="soft" color="warning">Newer version exists</Badge>}</div>
           <p className="mt-0.5 flex items-center gap-2 text-xs text-secondary">{d.channels.map((c) => (<span key={c.id} className="flex items-center gap-1"><NetMark network={c.network} size={12} />{c.name}</span>))}</p>
         </div>
-        <Link href={workspacePath(data.workspaceId, `posts/${d.itemId}`)} className="text-sm font-medium hover:underline">Open post ↗</Link>
+        <Link href={workspacePath(data.workspaceId, `posts/${d.itemId}`)} className="shrink-0 whitespace-nowrap py-1 text-sm font-medium hover:underline">Open post ↗</Link>
       </div>
       <div className="mt-3 flex gap-4 border-b border-base-300" role="tablist">
         {(["preview", "details", "history", "activity"] as const).map((t) => (<button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`border-b-2 py-2 text-sm capitalize ${tab === t ? "border-base-content font-semibold" : "border-transparent text-secondary"}`}>{t}</button>))}
@@ -61,7 +63,7 @@ function ReviewActions({ d, workspaceId }: { d: ApprovalDetailData; workspaceId:
     <div className="rounded-xl border border-base-300 p-3">
       <h3 className="text-sm font-semibold">Review actions</h3>
       {d.state !== "pending" ? (
-        <p className="mt-2 text-xs text-secondary">Decided. Decisions are immutable; a new version needs a new request.</p>
+        <p className="mt-2 text-xs text-secondary">{`This request was ${DECISION_WORD[d.state]?.toLowerCase() ?? "closed"}. If the post changes, it needs a new review.`}</p>
       ) : !d.canDecide ? (
         <p className="mt-2 text-xs text-secondary">{d.decideReason}</p>
       ) : (
@@ -69,11 +71,11 @@ function ReviewActions({ d, workspaceId }: { d: ApprovalDetailData; workspaceId:
           {open > 0 && <p className="text-xs text-warning">{open} unresolved comment{open === 1 ? "" : "s"} on specific fields or media.</p>}
           <Button color="success" loading={pending} onClick={() => decide("approved")}>✓ Approve</Button>
           <Button variant="outline" color="neutral" onClick={() => setMode(mode === "changes" ? "none" : "changes")}>↻ Request changes</Button>
-          <Button variant="ghost" color="error" size="sm" onClick={() => setMode(mode === "reject" ? "none" : "reject")}>Reject</Button>
+          <Button variant="ghost" color="error" onClick={() => setMode(mode === "reject" ? "none" : "reject")}>Reject</Button>
           {mode !== "none" && (<div className="flex flex-col gap-2"><Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={mode === "changes" ? "What needs to change? (required)" : "Reason (required)"} className="w-full text-sm" /><Button size="sm" color={mode === "changes" ? "warning" : "error"} loading={pending} onClick={() => decide(mode === "changes" ? "changes_requested" : "rejected")}>Send</Button></div>)}
         </div>
       )}
-      {d.canCancel && d.state === "pending" && <Button className="mt-2" size="sm" variant="ghost" color="neutral" disabled={pending} onClick={() => run(() => cancelRequest(workspaceId, d.id))}>Withdraw request</Button>}
+      {d.canCancel && d.state === "pending" && <Button className="mt-2 w-full" variant="ghost" color="neutral" disabled={pending} onClick={() => run(() => cancelRequest(workspaceId, d.id))}>Withdraw request</Button>}
     </div>
   );
 }
@@ -83,8 +85,8 @@ function Assignee({ d, data }: { d: ApprovalDetailData; data: ApprovalsData }) {
   return (
     <div className="rounded-xl border border-base-300 p-3">
       <h3 className="text-sm font-semibold">Assignee</h3>
-      {d.assignee ? <div className="mt-2 flex items-center gap-2"><Avatar size="sm" color="neutral" alt="" src={d.assignee.image ?? undefined}>{initials(d.assignee.name)}</Avatar><span className="min-w-0"><span className="block truncate text-sm font-medium">{d.assignee.name}</span><span className="block text-xs capitalize text-secondary">{d.assignee.role.replace("_", " ")}</span></span></div> : <p className="mt-2 text-xs text-secondary">Any approver</p>}
-      {!data.isClientApprover && d.state === "pending" && (<select className="select select-sm mt-2 w-full" value={d.assignee?.userId ?? ""} onChange={(e) => run(() => assignRequest(data.workspaceId, d.id, e.target.value || null))} aria-label="Reassign"><option value="">Reassign…</option>{data.reviewers.map((r) => (<option key={r.userId} value={r.userId}>{r.name} · {r.role.replace("_", " ")}</option>))}</select>)}
+      {d.assignee ? <div className="mt-2 flex items-center gap-2"><Avatar size="sm" color="neutral" alt="" src={d.assignee.image ?? undefined}>{initials(d.assignee.name)}</Avatar><span className="min-w-0"><span className="block truncate text-sm font-medium">{d.assignee.name}</span><span className="block text-xs text-secondary">{roleLabel(d.assignee.role)}</span></span></div> : <p className="mt-2 text-xs text-secondary">Any approver</p>}
+      {!data.isClientApprover && d.state === "pending" && (<select className="select select-sm mt-2 w-full" value={d.assignee?.userId ?? ""} onChange={(e) => run(() => assignRequest(data.workspaceId, d.id, e.target.value || null))} aria-label="Reassign"><option value="">Reassign…</option>{data.reviewers.map((r) => (<option key={r.userId} value={r.userId}>{r.name} · {roleLabel(r.role)}</option>))}</select>)}
     </div>
   );
 }

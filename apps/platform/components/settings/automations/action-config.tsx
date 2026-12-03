@@ -4,20 +4,20 @@ import { Checkbox, Input } from "@wizeworks/silicaui-react";
 import type { WorkspaceRole } from "@/db/schema/app";
 import type { RuleAction } from "@/db/schema/automations";
 import type { AutomationOptions } from "@/lib/automations/queries";
+import { roleLabel } from "@/lib/role-label";
 
 type Props = { action: RuleAction; options: AutomationOptions; onChange: (a: RuleAction) => void };
 
 const NOTIFY_ROLES: WorkspaceRole[] = ["owner", "admin", "manager", "creator", "responder"];
 /** Round-robin only makes sense for roles that can hold a conversation. */
 const ASSIGNABLE_ROLES: WorkspaceRole[] = ["responder", "manager", "admin", "creator", "owner"];
-const label = (r: string) => r.replace("_", " ");
 
 function UserSelect({ value, onChange, allowNone, options }: { value: string; onChange: (v: string) => void; allowNone?: string; options: AutomationOptions }) {
   return (
     <select aria-label="Person" className="select select-sm w-52" value={value} onChange={(e) => onChange(e.target.value)}>
       {allowNone && <option value="">{allowNone}</option>}
       {options.members.map((m) => (
-        <option key={m.userId} value={m.userId}>{m.name} · {label(m.role)}</option>
+        <option key={m.userId} value={m.userId}>{m.name} · {roleLabel(m.role)}</option>
       ))}
     </select>
   );
@@ -31,7 +31,7 @@ function InboxConfig({ action, options, onChange }: Props) {
       return (
         <select aria-label="Role" className="select select-sm w-44" value={action.role} onChange={(e) => onChange({ ...action, role: e.target.value as WorkspaceRole })}>
           {ASSIGNABLE_ROLES.map((r) => (
-            <option key={r} value={r}>{label(r)}s</option>
+            <option key={r} value={r}>{roleLabel(r)}s</option>
           ))}
         </select>
       );
@@ -97,7 +97,7 @@ function NotifyConfig({ action, options, onChange }: { action: Extract<RuleActio
       {NOTIFY_ROLES.map((r) => (
         <label key={r} className="flex items-center gap-1 text-xs text-secondary">
           <Checkbox checked={roles.includes(r)} onChange={(e) => onChange({ ...action, roles: e.target.checked ? [...roles, r] : roles.filter((x) => x !== r) })} />
-          {label(r)}s
+          {roleLabel(r)}s
         </label>
       ))}
       <UserSelect value={action.userIds?.[0] ?? ""} options={options} allowNone="and nobody else" onChange={(id) => onChange({ ...action, userIds: id ? [id] : [] })} />

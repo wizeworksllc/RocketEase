@@ -6,6 +6,7 @@ import { Button, Checkbox, Input, Label, PasswordInput } from "@wizeworks/silica
 import { authClient } from "@/lib/auth-client";
 import { AuthError, AuthHeading, AuthSwitch } from "./shell";
 import { SocialButtons } from "./social-buttons";
+import { safeNext } from "@/lib/safe-next";
 
 /** Legal pages live on the marketing site; a new tab keeps the form filled in. */
 const LEGAL = "https://rocketease.com";
@@ -13,7 +14,8 @@ const LEGAL = "https://rocketease.com";
 /** Sign-up card (auth mockup): name, work email, password, terms consent, optional product updates. */
 export function SignupForm({ note }: { note?: string }) {
   const router = useRouter();
-  const next = useSearchParams().get("next") ?? "/";
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
   const [error, setError] = useState<string | null>(null);
   const [mustAgree, setMustAgree] = useState(false);
   const [pending, setPending] = useState(false);
@@ -48,7 +50,7 @@ export function SignupForm({ note }: { note?: string }) {
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="email">Work email</Label>
-        <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="alex@company.com" required />
+        <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="alex@company.com" defaultValue={params.get("email") ?? undefined} required />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">Password</Label>

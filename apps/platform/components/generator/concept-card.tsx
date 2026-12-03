@@ -4,6 +4,7 @@ import { Badge, Button, Input, Textarea } from "@wizeworks/silicaui-react";
 import { estimatePublishCost, isFreeToPublish, type ChannelKind, type ProviderKey } from "@rocketease/providers/client";
 import { conceptText, type Concept } from "@/lib/ai/generator/types";
 import { NetMark } from "../net-mark";
+import { formatWord } from "@/lib/format-word";
 import { ImageControls } from "./image-controls";
 import { IssueList, LengthMeter } from "./meter";
 import type { GeneratorChannel } from "./types";
@@ -26,7 +27,7 @@ export function ConceptCard({ api, concept: c, channel, imagesEnabled, imageEsti
       <header className="flex flex-wrap items-center gap-2 border-b border-base-300 px-4 py-3">
         <NetMark network={channel?.network ?? ""} size={18} />
         <span className="min-w-0 flex-1 truncate text-sm font-semibold">{channel?.name ?? "Channel"}</span>
-        <Badge size="sm" variant="soft" color="neutral">{c.format}</Badge>
+        <Badge size="sm" variant="soft" color="neutral">{formatWord(c.format)}</Badge>
       </header>
 
       <div className="flex flex-col gap-3 px-4 py-3">

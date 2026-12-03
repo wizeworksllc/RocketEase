@@ -51,3 +51,6 @@ export function dueAtFor(input: { requested?: Date | null; policyHours?: number 
   }
   return { dueAt: new Date(now.getTime() + (input.policyHours ?? 24) * 3_600_000) };
 }
+
+/** An approval decision or request state as people read it. */
+export const DECISION_WORD: Record<string, string> = { approved: "Approved", changes_requested: "Changes requested", rejected: "Rejected", superseded: "Replaced", canceled: "Withdrawn", pending: "Waiting for review" };

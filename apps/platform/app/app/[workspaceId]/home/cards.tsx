@@ -24,7 +24,7 @@ export async function TopPostsBody({ workspaceId, tz, recent }: { workspaceId: s
       </>
     );
   }
-  if (!recent.length) return <Empty title="No posts yet" body="Your best posts show here once you start publishing." cta="Create your first post" href={workspacePath(workspaceId, "create")} />;
+  if (!recent.length) return <Empty title="No published posts yet" body="Your best posts show here once they are live and their numbers arrive." cta="Create your first post" href={workspacePath(workspaceId, "create")} />;
   return (
     <>
       <ul className="flex flex-col gap-0.5">{recent.map((r) => (<li key={r.id}><Link href={workspacePath(workspaceId, `posts/${r.id}`)} className="block truncate py-1.5 text-sm hover:underline">{r.title}</Link></li>))}</ul>
