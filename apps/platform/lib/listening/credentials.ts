@@ -8,6 +8,7 @@
 import type { Network } from "@rocketease/providers";
 import { db } from "@/db";
 import { loadCredential } from "@/lib/providers";
+import { normHandle } from "./own";
 import { THREADS_SEARCH_SCOPE } from "./sources/threads";
 
 export type SearchAs = { ok: true; token: string; as: string } | { ok: false; why: string };
@@ -24,6 +25,12 @@ async function connectedChannel(workspaceId: string, network: Network) {
   const ch = await db.query.channel.findFirst({ where: (c, { and, eq, inArray }) => and(eq(c.workspaceId, workspaceId), eq(c.network, network), inArray(c.status, ["healthy", "degraded"])) });
   const conn = ch && (await db.query.providerConnection.findFirst({ where: (c, { eq }) => eq(c.id, ch.connectionId) }));
   return ch && conn ? { ch, conn } : null;
+}
+
+/** Every handle this workspace posts as on the network, so its own posts are not reported as mentions. */
+export async function ownHandles(workspaceId: string, network: Network): Promise<Set<string>> {
+  const rows = await db.query.channel.findMany({ where: (c, { and, eq }) => and(eq(c.workspaceId, workspaceId), eq(c.network, network)), columns: { handle: true } });
+  return new Set(rows.map((r) => normHandle(r.handle)).filter(Boolean));
 }
 
 export async function searchAs(workspaceId: string, network: "bluesky" | "threads" | "youtube" | "facebook"): Promise<SearchAs> {

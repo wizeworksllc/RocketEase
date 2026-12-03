@@ -7,13 +7,20 @@
 export const LISTENING_NETWORKS = ["bluesky", "threads", "youtube"] as const;
 export type ListeningNetwork = (typeof LISTENING_NETWORKS)[number];
 
+/**
+ * Meta's keyword-search doc (checked 2026-12-03): until App Review approves threads_keyword_search,
+ * search covers only the signed-in user's own posts. Set true when Meta approves it.
+ */
+export const THREADS_PUBLIC_SEARCH = false;
+export const THREADS_OWN_ONLY = "Until Meta approves RocketEase for public search, Threads finds only your own posts, and those are left out here.";
+
 export type Coverage = { label: string; covered: boolean; how: string; doc?: string };
 
 export const LISTENING_COVERAGE: Record<ListeningNetwork | "x" | "reddit" | "instagram" | "facebook" | "others", Coverage> = {
   // app.bsky.feed.searchPosts on the public AppView: q, sort latest, since, limit 1–100 (25 default), cursor.
   bluesky: { label: "Bluesky", covered: true, how: "Post search as the connected Bluesky account, newest first, 25 a page. The public API refuses search without a signed-in session, checked 2026-09-06.", doc: "https://github.com/bluesky-social/atproto/blob/main/lexicons/app/bsky/feed/searchPosts.json" },
   // graph.threads.net/v1.0/keyword_search: permission threads_keyword_search; 2,200 queries a rolling 24 h per user; sensitive keywords answer empty.
-  threads: { label: "Threads", covered: true, how: "Keyword search of public posts through your connected Threads profile; 2,200 searches a day per profile. Terms Threads deems sensitive return nothing.", doc: "https://developers.facebook.com/docs/threads/keyword-search" },
+  threads: { label: "Threads", covered: THREADS_PUBLIC_SEARCH, how: THREADS_PUBLIC_SEARCH ? "Keyword search of public posts through your connected Threads profile; 2,200 searches a day per profile. Terms Threads deems sensitive return nothing." : `Keyword search through your connected Threads profile. ${THREADS_OWN_ONLY}`, doc: "https://developers.facebook.com/docs/threads/keyword-search" },
   // search.list: 1 unit in the Search Queries quota bucket; q, type video, order date, publishedAfter, maxResults 0–50.
   youtube: { label: "YouTube", covered: true, how: "Video titles and descriptions through your connected channel; comments are not searched.", doc: "https://developers.google.com/youtube/v3/docs/search/list" },
   // GET /2/tweets/search/recent: last 7 days, up to 100 a request, available to all tiers — but reads are billed per read on the current plans.

@@ -8,7 +8,7 @@ Every screen in RocketEase, scored on **Design** and **Ease** as the personas op
 them. How and when to score is RULE #6 in [RULEBOOK.md](RULEBOOK.md); this file is
 where the numbers live.
 
-**Scored so far: 74 of 74 screens.** The last four, and the new stop page, were reached on 2026-12-03 (#044–#049). Hard cases the same day: a 40 MB logo (#050), closing the window while a video is made (finished, nothing made twice), a custom range across a month end (totals match the database), real fal clip lengths (each clip ends 0.05 s after the speech, so no word is cut). Not checked: Listening with real results — it needs a real Bluesky, Threads or YouTube account. Update that line as rows fill in —
+**Scored so far: 74 of 74 screens.** The last four, and the new stop page, were reached on 2026-12-03 (#044–#049). Hard cases the same day: a 40 MB logo (#050), closing the window while a video is made (finished, nothing made twice), a custom range across a month end (totals match the database), real fal clip lengths (each clip ends 0.05 s after the speech, so no word is cut). Listening with real results: run on Threads in production (#051); Bluesky and YouTube not run live yet. Update that line as rows fill in —
 it is the denominator, and a rating file that does not show what it has not looked
 at is the same lie as an empty issue list.
 
@@ -90,7 +90,7 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | accounts/connect/[provider] | `/app/[workspaceId]/accounts/connect/[provider]` | 9 | 9 | Help link was 19px tall #043; Bluesky sign-in not run with a real password | P04 |
 | accounts/select/[connectionId] | `/app/[workspaceId]/accounts/select/[connectionId]` | 6 → 8 | 7 → 8 | Format chips are lowercase jargon (text, carousel); #013 | P02 |
 | analytics | `/app/[workspaceId]/analytics` | 3 → 8 | 5 → 8 | With one post, Top posts is mostly empty; no earlier period to compare; #004 | P01 |
-| analytics/listening | `/app/[workspaceId]/analytics/listening` | 6 → 8 | 6 → 8 | A query with real results not checked: no searchable network connected; #030 | P04 |
+| analytics/listening | `/app/[workspaceId]/analytics/listening` | 6 → 8 | 6 → 8 | Real Threads query run in production 2026-12-03: own posts now left out, and Threads states it waits on Meta's approval of public search #051. Bluesky and YouTube still not run live; #030 | P04 |
 | analytics/recommendations | `/app/[workspaceId]/analytics/recommendations` | 6 → 9 | 6 → 8 | Empty for any workspace under 8 posts; the rule is stated but nothing to do today beyond Create; #030 | P04 |
 | approvals | `/app/[workspaceId]/approvals` | 7 → 9 | 8 → 9 | Comments from the rejected version still show on the new one, unlabelled; #016 #017 #023 | P03 |
 | brand | `/app/[workspaceId]/brand` | 8 | 8 | Palette card leaves space under the swatches | P04 |
