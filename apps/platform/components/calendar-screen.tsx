@@ -39,7 +39,7 @@ export function CalendarScreen({ data }: { data: CalendarData }) {
     <div className="mx-auto w-full max-w-360 px-6 py-5 lg:px-8">
       <Toolbar data={data} nav={nav} />
       <StatsRow data={data} nav={nav} />
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_300px]">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[1fr_300px]">
         <div className="min-w-0 rounded-box border border-base-300">
           {data.view === "week" && <WeekView {...viewProps} hours={hours} />}
           {data.view === "month" && <MonthView {...viewProps} />}
@@ -75,7 +75,7 @@ function Toolbar({ data, nav }: { data: CalendarData; nav: Nav }) {
         <Button variant="outline" color="neutral" onClick={() => nav({ date: null })}>Today</Button>
         <select className="select w-auto" value={data.filters.channel} onChange={(e) => nav({ channel: e.target.value || null })} aria-label="Filter by channel"><option value="">All channels</option>{data.channels.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}</select>
         <select className="select w-auto" value={data.filters.status} onChange={(e) => nav({ status: e.target.value || null })} aria-label="Filter by status"><option value="">All statuses</option><option value="draft">Drafts</option><option value="scheduled">Scheduled</option><option value="published">Published</option><option value="failed">Failed</option></select>
-        <label className="flex h-9.5 items-center gap-2 rounded-field border border-base-300 px-3 text-sm"><span className="text-secondary">View</span><select className="bg-transparent font-medium outline-none" value={data.view} onChange={(e) => nav({ view: e.target.value })} aria-label="View"><option value="week">Week</option><option value="month">Month</option><option value="list">List</option></select></label>
+        <label className="flex h-9.5 items-center gap-2 rounded-field border border-base-300 px-3 text-sm"><span className="text-secondary">View</span><select className="h-full bg-transparent font-medium outline-none" value={data.view} onChange={(e) => nav({ view: e.target.value })} aria-label="View"><option value="week">Week</option><option value="month">Month</option><option value="list">List</option></select></label>
       </div>
     </>
   );
@@ -84,7 +84,7 @@ function Toolbar({ data, nav }: { data: CalendarData; nav: Nav }) {
 function StatsRow({ data, nav }: { data: CalendarData; nav: Nav }) {
   const cells: [string, number, string | null][] = [["Scheduled", data.stats.scheduled, "scheduled"], ["Drafts", data.stats.drafts, "draft"], ["Under review", data.stats.underReview, null], ["Needs changes", data.stats.needsChanges + data.stats.failed, "failed"], ["Published", data.stats.published, "published"]];
   return (
-    <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_300px]">
+    <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[1fr_300px]">
       <div className="grid grid-cols-2 divide-base-300 rounded-box border border-base-300 sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
         {cells.map(([label, n, filter]) => (<button key={label} type="button" onClick={() => nav({ status: filter, view: "list" })} className="flex items-center gap-3 px-4 py-3 text-left hover:bg-base-200"><span className="text-2xl font-bold leading-none">{n}</span><span className="text-sm text-secondary">{label}</span></button>))}
       </div>

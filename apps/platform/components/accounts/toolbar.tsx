@@ -6,11 +6,12 @@ import { GROUP_LABEL, type AccountGroup } from "@/lib/accounts/types";
 export type TabKey = "all" | AccountGroup;
 export type Filters = { tab: TabKey; q: string; status: string; type: string };
 
-export const TABS: { key: TabKey; label: string }[] = [
-  { key: "all", label: "All integrations" },
-  { key: "social", label: GROUP_LABEL.social },
-  { key: "ads", label: GROUP_LABEL.ads },
-  { key: "analytics", label: GROUP_LABEL.analytics },
+/** `short` is the phone label: four full labels do not fit 390px. */
+export const TABS: { key: TabKey; label: string; short: string }[] = [
+  { key: "all", label: "All integrations", short: "All" },
+  { key: "social", label: GROUP_LABEL.social, short: "Social" },
+  { key: "ads", label: GROUP_LABEL.ads, short: "Ads" },
+  { key: "analytics", label: GROUP_LABEL.analytics, short: "Analytics" },
 ];
 
 type Props = { filters: Filters; setFilters: (patch: Partial<Filters>) => void; types: string[]; counts: Record<TabKey, number> };
@@ -18,7 +19,7 @@ type Props = { filters: Filters; setFilters: (patch: Partial<Filters>) => void; 
 export function AccountsToolbar({ filters, setFilters, types, counts }: Props) {
   return (
     <>
-      <div className="flex gap-6 overflow-x-auto border-b border-base-300 px-5" role="tablist" aria-label="Integration types">
+      <div className="flex gap-4 overflow-x-auto border-b border-base-300 px-5 sm:gap-6" role="tablist" aria-label="Integration types">
         {TABS.map((t) => {
           const active = filters.tab === t.key;
           return (
@@ -30,7 +31,7 @@ export function AccountsToolbar({ filters, setFilters, types, counts }: Props) {
               onClick={() => setFilters({ tab: t.key })}
               className={`flex items-center gap-2 whitespace-nowrap border-b-2 py-3.5 text-sm ${active ? "border-base-content font-semibold" : "border-transparent text-secondary hover:text-base-content"}`}
             >
-              <span>{t.label}</span>
+              <span className="sm:hidden">{t.short}</span><span className="hidden sm:inline">{t.label}</span>
               <span className="rounded-full bg-base-200 px-2 py-0.5 text-xs text-secondary">{counts[t.key]}</span>
             </button>
           );

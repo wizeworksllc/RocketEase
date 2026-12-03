@@ -47,7 +47,7 @@ function Says({ data, v, set }: { data: EndCardPageData; v: EndCardSettings; set
       <div className="flex flex-col gap-2">
         <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" className="size-4 accent-neutral" checked={v.follow} disabled={!data.canEdit} onChange={(e) => set({ follow: e.target.checked })} />Ask people to follow</label>
         <ul className="divide-y divide-base-200 rounded-field border border-base-300 text-sm">
-          {data.apps.map((a) => <li key={a.placement} className="flex justify-between gap-3 px-3 py-2.5"><span>{a.label}</span>{a.handle ? <span className="font-medium">Follow {a.handle} for more</span> : <span className="text-secondary">No handle yet. <Link href={brandPath(data.workspaceId, "channels")} className="text-base-content underline">Add it</Link></span>}</li>)}
+          {data.apps.map((a) => <li key={a.placement} className="flex items-center justify-between gap-3 px-3 py-1.5"><span>{a.label}</span>{a.handle ? <span className="font-medium">Follow {a.handle} for more</span> : <span className="text-secondary">No handle yet. <Link href={brandPath(data.workspaceId, "channels")} className="inline-block py-1 text-base-content underline">Add it</Link></span>}</li>)}
         </ul>
         <span className="text-sm text-secondary">Handles come from Channel presence. An app with no handle shows no follow line.</span>
       </div>

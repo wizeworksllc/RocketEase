@@ -42,7 +42,7 @@ export function AccountsScreen({ data }: { data: AccountsData }) {
           </>
         }
       />
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_320px]">
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[1fr_320px]">
         <div className="min-w-0 rounded-box border border-base-300">
           <AccountsToolbar filters={filters} setFilters={setFilters} types={types} counts={counts} />
           {groups.map((g) => (

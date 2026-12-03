@@ -27,7 +27,7 @@ export function RecommendationsPulse({ workspaceId, recs, hasChannels, hasPublis
   return (
     <div className="flex flex-col gap-3">
       {recs.map((r) => (<RecommendationCard key={r.id} workspaceId={workspaceId} rec={r} compact />))}
-      <Link href={workspacePath(workspaceId, "analytics/recommendations")} className="text-xs font-medium hover:underline">See all recommendations →</Link>
+      <Link href={workspacePath(workspaceId, "analytics/recommendations")} className="inline-block py-1 text-xs font-medium hover:underline">See all recommendations →</Link>
     </div>
   );
 }

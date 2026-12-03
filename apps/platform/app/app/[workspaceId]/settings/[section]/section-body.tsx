@@ -12,6 +12,7 @@ import { NotificationSettings } from "@/components/settings/notification-setting
 import { RightsGrants } from "@/components/settings/rights-grants";
 import { SsoSettings } from "@/components/settings/sso-settings";
 import { TrackingSettings } from "@/components/settings/tracking-settings";
+import { GoalsDialog } from "@/components/settings/goals-dialog";
 import { GOALS } from "@/lib/actions/settings/catalog";
 import { hasCapability, type WorkspaceContext } from "@/lib/session";
 import { workspacePath } from "@/lib/nav";
@@ -97,7 +98,7 @@ function General({ ctx, goals, canEdit }: { ctx: WorkspaceContext; goals: string
       <dt className="text-secondary">Goals</dt>
       <dd>
         {goalLabels.length ? goalLabels.join(", ") : <span className="text-secondary">Not set</span>}
-        {canEdit && <Link href={`/onboarding/goals?workspace=${workspace.id}`} className="ml-2 text-xs font-medium underline underline-offset-2">Change</Link>}
+        {canEdit && <GoalsDialog workspaceId={workspace.id} initial={GOALS.filter((g) => goals.includes(g.key)).map((g) => g.key)} />}
       </dd>
     </dl>
   );

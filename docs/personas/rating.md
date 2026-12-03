@@ -8,7 +8,7 @@ Every screen in RocketEase, scored on **Design** and **Ease** as the personas op
 them. How and when to score is RULE #6 in [RULEBOOK.md](RULEBOOK.md); this file is
 where the numbers live.
 
-**Scored so far: 36 of 73 screens.** Update that line as rows fill in —
+**Scored so far: 45 of 73 screens.** Update that line as rows fill in —
 it is the denominator, and a rating file that does not show what it has not looked
 at is the same lie as an empty issue list.
 
@@ -86,36 +86,36 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 
 | Screen | Key | Design | Ease | Gap to 10 | Persona |
 | --- | --- | --- | --- | --- | --- |
-| accounts | `/app/[workspaceId]/accounts` | — | — | | |
+| accounts | `/app/[workspaceId]/accounts` | 6 → 9 | 7 → 9 | List card stretched to the rail; phone tabs cut at "Ad…" #040 #041 | P04 |
 | accounts/connect/[provider] | `/app/[workspaceId]/accounts/connect/[provider]` | — | — | | |
 | accounts/select/[connectionId] | `/app/[workspaceId]/accounts/select/[connectionId]` | 6 → 8 | 7 → 8 | Format chips are lowercase jargon (text, carousel); #013 | P02 |
 | analytics | `/app/[workspaceId]/analytics` | 3 → 8 | 5 → 8 | With one post, Top posts is mostly empty; no earlier period to compare; #004 | P01 |
 | analytics/listening | `/app/[workspaceId]/analytics/listening` | 6 → 8 | 6 → 8 | A query with real results not checked: no searchable network connected; #030 | P04 |
 | analytics/recommendations | `/app/[workspaceId]/analytics/recommendations` | 6 → 9 | 6 → 8 | Empty for any workspace under 8 posts; the rule is stated but nothing to do today beyond Create; #030 | P04 |
 | approvals | `/app/[workspaceId]/approvals` | 7 → 9 | 8 → 9 | Comments from the rejected version still show on the new one, unlabelled; #016 #017 #023 | P03 |
-| brand | `/app/[workspaceId]/brand` | — | — | | |
-| brand/end-card | `/app/[workspaceId]/brand/end-card` | — | — | | |
+| brand | `/app/[workspaceId]/brand` | 8 | 8 | Palette card leaves space under the swatches | P04 |
+| brand/end-card | `/app/[workspaceId]/brand/end-card` | 8 | 8 | Long on a phone; the preview comes after the form | P04 |
 | brand/links | `/app/[workspaceId]/brand/links` | 7 → 8 | 4 → 8 | Header card stays light on a phone with no logo; #011 | P02 |
 | calendar | `/app/[workspaceId]/calendar` | 6 → 8 | 6 → 8 | Week shows 6 AM–9 PM by default; earlier posts widen it; #003 | P01 |
 | campaigns | `/app/[workspaceId]/campaigns` | 5 → 8 | 6 → 8 | The table scrolls sideways on a phone once rows exist; #010 | P02 |
 | campaigns/[campaignId] | `/app/[workspaceId]/campaigns/[campaignId]` | 5 → 9 | 5 → 9 | Performance is empty until posts go live; nothing says when the first number arrives; #029 | P04 |
 | content | `/app/[workspaceId]/content` | 5 → 9 | 5 → 9 | Grid only, no list view; Saved templates card is text until a template exists; #028 #034 | P04 |
 | create | `/app/[workspaceId]/create` | 7 → 8 | 5 → 8 | "Add to queue (soon)" is a disabled option on screen; #001 | P01 |
-| create/generate | `/app/[workspaceId]/create/generate` | — | — | | |
+| create/generate | `/app/[workspaceId]/create/generate` | 6 → 8 | 5 → 8 | Said "deployment… text model", sent pictures to Media #041; still a dead end without AI writing | P04 |
 | create/make | `/app/[workspaceId]/create/make` | 6 → 9 | 6 → 9 | Picture result is one size; no way to make two sizes in one go; #025 #026 | P04 |
-| create/make/faces | `/app/[workspaceId]/create/make/faces` | — | — | | |
+| create/make/faces | `/app/[workspaceId]/create/make/faces` | 8 | 8 | "Make a portrait" is grey until a description is typed, with no line saying so | P04 |
 | create/make/talking | `/app/[workspaceId]/create/make/talking` | — | — | | |
 | create/make/talking/[ugcId] | `/app/[workspaceId]/create/make/talking/[ugcId]` | 6 → 9 | 6 → 8 | Mock estimate exceeds the charge (fixed 2 s clips); Write it not checked without a text model; #027 #031 | P04 |
 | create/plan/[contentItemId] | `/app/[workspaceId]/create/plan/[contentItemId]` | — | — | | |
 | create/quick | `/app/[workspaceId]/create/quick` | 7 → 8 | 6 → 8 | Wizard vs. the one-page mobile mockup; #012 | P02 |
-| create/ugc | `/app/[workspaceId]/create/ugc` | — | — | | |
+| create/ugc | `/app/[workspaceId]/create/ugc` | 7 → 8 | 7 → 8 | Dates were UTC ISO #041; an empty draft still lists as "Video · date" | P04 |
 | create/ugc/[ugcId] | `/app/[workspaceId]/create/ugc/[ugcId]` | — | — | | |
 | create/ugc/presenters | `/app/[workspaceId]/create/ugc/presenters` | — | — | | |
 | grid | `/app/[workspaceId]/grid` | 8 | 8 | Only checked with one live post | P02 |
 | home | `/app/[workspaceId]/home` | 8 → 9 | 8 → 9 | Waiting on you shows 5 rows max with no 'view all'; #018 #021 | P03 |
 | inbox | `/app/[workspaceId]/inbox` | 5 → 8 | 6 → 8 | Local Demo tools are small (local only); #007 #010 | P02 |
 | inbox/[conversationId] | `/app/[workspaceId]/inbox/[conversationId]` | 7 → 8 | 6 → 8 | Snooze is text-only next to a bordered Resolve; #007 | P01 |
-| notifications | `/app/[workspaceId]/notifications` | — | — | | |
+| notifications | `/app/[workspaceId]/notifications` | 8 | 8 | Only the empty state seen; a busy list not checked | P04 |
 | posts | `/app/[workspaceId]/posts` | 8 | 8 | Title/text dedupe done; thumbnails only when media exists | P01 |
 | posts/[postId] | `/app/[workspaceId]/posts/[postId]` | 6 → 8 | 6 → 8 | Receipt copy is dense for a first-time owner; #002 | P01 |
 | reports | `/app/[workspaceId]/reports` | 6 → 9 | 6 → 9 | Branded document is HTML, not PDF, until a renderer is configured; #020 | P03 |
@@ -126,9 +126,9 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 
 | Screen | Key | Design | Ease | Gap to 10 | Persona |
 | --- | --- | --- | --- | --- | --- |
-| Settings › General | `/app/[workspaceId]/settings/general` | — | — | | |
+| Settings › General | `/app/[workspaceId]/settings/general` | 7 → 9 | 5 → 9 | Goals › Change used to leave Settings for onboarding #041 | P04 |
 | Settings › Team and roles | `/app/[workspaceId]/settings/team` | 8 | 8 | Only a link to Team plus policies; two places to look for roles | P03 |
-| Settings › Notifications | `/app/[workspaceId]/settings/notifications` | — | — | | |
+| Settings › Notifications | `/app/[workspaceId]/settings/notifications` | 4 → 9 | 4 → 9 | Phone: descriptions one word wide #040 | P04 |
 | Settings › Inbox | `/app/[workspaceId]/settings/inbox` | — | — | | |
 | Settings › Automations | `/app/[workspaceId]/settings/automations` | — | — | | |
 | Settings › Recycling | `/app/[workspaceId]/settings/recycling` | — | — | | |
@@ -147,7 +147,7 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | Screen | Key | Design | Ease | Gap to 10 | Persona |
 | --- | --- | --- | --- | --- | --- |
 | Brand › Identity | `/app/[workspaceId]/brand/identity` | 8 | 8 | Fields at page size; banned-word lint proved | P01 |
-| Brand › Voice | `/app/[workspaceId]/brand/voice` | 8 | 8 | Intro repeats the page description | P01 |
+| Brand › Voice | `/app/[workspaceId]/brand/voice` | 8 → 9 | 8 → 9 | Intro repeated the page description #039 (P01 found it) | P04 |
 | Brand › Visual identity | `/app/[workspaceId]/brand/visual` | — | — | | |
 | Brand › Messaging | `/app/[workspaceId]/brand/messaging` | — | — | | |
 | Brand › Audiences | `/app/[workspaceId]/brand/audiences` | — | — | | |

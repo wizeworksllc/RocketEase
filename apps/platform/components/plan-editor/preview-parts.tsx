@@ -79,8 +79,8 @@ export function AcceptSection({ state, data }: { state: PlanEditorState; data: E
         </ul>
       )}
 
-      {data.issues.filter((i) => !i.placement || i.placement === state.placement).slice(0, 3).map((i) => (
-        <p key={`${i.code}-${i.overlayId ?? i.placement ?? ""}`} className={`text-xs ${i.severity === "error" ? "text-error" : "text-warning"}`}>
+      {data.issues.filter((i) => !i.placement || i.placement === state.placement).slice(0, 3).map((i, n) => (
+        <p key={`${n}-${i.code}-${i.overlayId ?? i.placement ?? ""}`} className={`text-xs ${i.severity === "error" ? "text-error" : "text-warning"}`}>
           {i.message}
         </p>
       ))}

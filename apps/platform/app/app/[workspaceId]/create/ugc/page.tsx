@@ -13,6 +13,7 @@ import { AppPage, PageEmpty, PageHeader } from "@/components/page-frame";
 import { workspacePath } from "@/lib/nav";
 import { hasFeature } from "@/lib/features";
 import { requireWorkspace } from "@/lib/session";
+import { formatInZone } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Talking videos" };
 
@@ -38,7 +39,7 @@ export default async function UgcListPage({ params }: { params: Promise<{ worksp
               <Link href={workspacePath(workspaceId, `create/make/talking/${r.id}`)} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-base-200">
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{r.title}</span>
-                  <span className="text-xs text-secondary">{r.lines.length} {r.lines.length === 1 ? "line" : "lines"} · updated {r.updatedAt.toISOString().slice(0, 10)}</span>
+                  <span className="text-xs text-secondary">{r.lines.length} {r.lines.length === 1 ? "line" : "lines"} · updated {formatInZone(r.updatedAt, ctx.workspace.timezone)}</span>
                 </span>
                 <span className={`text-xs font-medium ${r.state === "failed" ? "text-error" : r.state === "ready" ? "text-success" : "text-secondary"}`}>{STATE[r.state]}</span>
               </Link>

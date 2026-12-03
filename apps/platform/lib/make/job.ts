@@ -20,7 +20,7 @@ export async function jobView(workspaceId: string, jobId: string): Promise<JobVi
   if (job.state === "failed" || job.state === "cancelled") return { state: "failed", reason: job.errorNote ?? "The model returned nothing." };
   if (job.state !== "succeeded") return { state: "working" };
   const files = await madeFiles(workspaceId, job.assetIds);
-  if (files.some((f) => f.status === "failed")) return { state: "failed", reason: "The file was made but could not be processed for the library." };
+  if (files.some((f) => f.status === "failed")) return { state: "failed", reason: "The file was made but could not be prepared for Media." };
   // "Use in a post" before the file is ready would open Create without it.
   if (files.some((f) => !f.ready)) return { state: "working" };
   return { state: "done", files };

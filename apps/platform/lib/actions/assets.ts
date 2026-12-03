@@ -18,7 +18,7 @@ const guard = async <T>(fn: () => Promise<T>): Promise<T | ActionState> => {
   try {
     return await fn();
   } catch (e) {
-    if (e instanceof AuthorizationError) return fail("You don't have permission to manage the content library.");
+    if (e instanceof AuthorizationError) return fail("You don't have permission to manage Media.");
     throw e;
   }
 };

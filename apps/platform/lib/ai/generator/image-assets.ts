@@ -28,6 +28,6 @@ export async function generateConceptImages(
   const run = await runMediaJobNow({ ...actor, spec: conceptImageSpec(prompt, opts, altText) });
   if ("error" in run) return run;
   // Nothing failed — this model takes minutes, so the library is where it lands.
-  if ("pending" in run) return { pending: "The image is being made. It also lands in your library.", mediaJobId: run.mediaJobId };
+  if ("pending" in run) return { pending: "The image is being made. It also lands in Media.", mediaJobId: run.mediaJobId };
   return { assetIds: run.assetIds };
 }

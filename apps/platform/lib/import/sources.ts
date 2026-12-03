@@ -33,7 +33,7 @@ const REFRESH_AHEAD_MS = 2 * 60_000;
 export async function accessTokenFor(sourceId: string): Promise<string> {
   return db.transaction(async (tx) => {
     const [row] = await tx.select().from(importSource).where(eq(importSource.id, sourceId)).for("update");
-    if (!row || row.status !== "healthy") throw new Error("Canva is not connected. Connect it again from the library.");
+    if (!row || row.status !== "healthy") throw new Error("Canva is not connected. Connect it again from Media.");
     const cred = openImportSecret(row);
     if (Date.parse(cred.expiresAt) - Date.now() > REFRESH_AHEAD_MS) return cred.accessToken;
     const cfg = canvaAppConfig();

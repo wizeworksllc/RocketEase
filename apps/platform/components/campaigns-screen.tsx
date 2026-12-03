@@ -21,13 +21,28 @@ function Row({ r, workspaceId, canManage }: { r: CampaignListRow; workspaceId: s
       <td className="py-2"><Link href={workspacePath(workspaceId, `campaigns/${r.id}`)} className="font-medium hover:underline">{r.name}</Link>{r.alerts.length > 0 && <div className="mt-0.5 flex flex-wrap gap-1">{r.alerts.map((a) => (<span key={a} className="rounded-field bg-warning/10 px-1.5 text-xs text-warning">! {a}</span>))}</div>}</td>
       <td className="py-2 text-sm">{OBJECTIVE_LABEL[r.objective]}</td>
       <td className="py-2"><Badge size="sm" variant="soft" color={STATUS_COLOR[r.status]}>{STATUS_LABEL[r.status]}</Badge></td>
-      <td className="py-2 text-xs text-secondary">{r.start && r.end ? `${r.start} – ${r.end}` : r.start ? `From ${r.start}` : r.end ? `Until ${r.end}` : "—"}</td>
+      <td className="py-2 text-xs text-secondary">{dates(r)}</td>
       <td className="py-2 text-xs text-secondary">{r.owner ?? "—"}</td>
       <td className="py-2"><span className="flex items-center gap-1">{r.networks.map((n) => (<NetMark key={n} network={n} size={14} />))}{r.networks.length === 0 && <span className="text-xs text-secondary">{r.contentCount ? `${r.contentCount} item${r.contentCount > 1 ? "s" : ""}` : "—"}</span>}</span></td>
       <td className="py-2 text-right text-sm font-semibold">{r.spend === null ? <MissingValue reason="No linked ad campaign" label="Spend" /> : formatMoney(r.spend, r.currency, { compact: true })}</td>
       <td className="py-2 text-right text-sm">{r.conversions !== null ? `${formatMetric(METRICS.conversions, r.conversions)} conv.` : r.engagement !== null ? `${formatMetric(METRICS.engagement, r.engagement)} eng.` : <span className="text-secondary">—</span>}</td>
       <td className="py-2 text-right">{canManage && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => archiveCampaign(workspaceId, r.id, r.archived))}>{r.archived ? "Restore" : "Archive"}</Button>}</td>
     </tr>
+  );
+}
+
+const dates = (r: CampaignListRow) => (r.start && r.end ? `${r.start} – ${r.end}` : r.start ? `From ${r.start}` : r.end ? `Until ${r.end}` : "No dates");
+
+/** The phone row: nine columns do not fit 390px, so the list keeps what tells campaigns apart. */
+function Card({ r, workspaceId }: { r: CampaignListRow; workspaceId: string }) {
+  return (
+    <li>
+      <Link href={workspacePath(workspaceId, `campaigns/${r.id}`)} className="flex flex-col gap-1 py-3">
+        <span className="flex items-center justify-between gap-2"><span className="min-w-0 truncate font-medium">{r.name}</span><Badge size="sm" variant="soft" color={STATUS_COLOR[r.status]}>{STATUS_LABEL[r.status]}</Badge></span>
+        <span className="text-xs text-secondary">{OBJECTIVE_LABEL[r.objective]} · {dates(r)}</span>
+        {r.alerts.length > 0 && <span className="text-xs font-medium text-warning">! {r.alerts.join(" · ")}</span>}
+      </Link>
+    </li>
   );
 }
 
@@ -57,8 +72,9 @@ export function CampaignsScreen({ data }: { data: CampaignsListData }) {
           {!data.archived && data.canDraft && <Button className="mt-4" color="primary" onClick={() => setCreating(true)}>Create the first campaign</Button>}
         </section>
       )) : (
-      <section className="rounded-box border border-base-300 p-4" aria-label="Campaign list">
-        <div className="overflow-x-auto">
+      <section className="min-w-0 rounded-box border border-base-300 p-4" aria-label="Campaign list">
+        <ul className="divide-y divide-base-300 md:hidden">{data.rows.map((r) => <Card key={r.id} r={r} workspaceId={data.workspaceId} />)}</ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-200 text-sm">
             <thead className="text-xs text-secondary"><tr><th className="pb-2 text-left font-medium">Campaign</th><th className="pb-2 text-left font-medium">Objective</th><th className="pb-2 text-left font-medium">Status</th><th className="pb-2 text-left font-medium">Dates</th><th className="pb-2 text-left font-medium">Owner</th><th className="pb-2 text-left font-medium">Channels</th><th className="pb-2 text-right font-medium">Spend</th><th className="pb-2 text-right font-medium">Outcomes</th><th /></tr></thead>
             <tbody className="divide-y divide-base-300">

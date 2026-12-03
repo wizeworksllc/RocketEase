@@ -31,15 +31,15 @@ function Unconfigured({ workspaceId, imagesEnabled }: { workspaceId: string; ima
     <AppPage>
       <PageHeader title="Generate" />
       <PageEmpty
-        title="AI drafting isn't configured"
+        title="AI writing is not switched on yet"
         description={
           imagesEnabled
-            ? "This deployment has no text model set, so concepts can't be written. Image generation is a separate model and still works — generate one from Media. Everything else in Create works as usual."
-            : "This deployment has no model key set, so nothing can be generated. Everything else in Create works as usual — write the post yourself and publish it."
+            ? "Post ideas cannot be written yet. Pictures and videos still work in Make with AI, and everything else in Create works as usual."
+            : "Nothing can be made with AI yet. Everything else in Create works as usual: write the post yourself and publish it."
         }
         primary={
           imagesEnabled
-            ? { label: "Open Media", href: workspacePath(workspaceId, "content") }
+            ? { label: "Open Make with AI", href: workspacePath(workspaceId, "create/make") }
             : { label: "Open Create", href: workspacePath(workspaceId, "create") }
         }
         secondary={{ label: "Back to Home", href: workspacePath(workspaceId, "home") }}

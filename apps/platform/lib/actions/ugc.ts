@@ -77,7 +77,7 @@ export async function createUgcVideo(input: { workspaceId: string }): Promise<Ac
       .values({
         organizationId: ctx.workspace.organizationId,
         workspaceId: input.workspaceId,
-        title: fallbackTitle({ kind: "Video" }),
+        title: fallbackTitle({ kind: "Video", timeZone: ctx.workspace.timezone }),
         presenterId: face?.id ?? null,
         voiceModelKey: voice?.modelKey ?? null,
         vendorVoice: voice?.vendorVoice ?? null,
@@ -93,7 +93,8 @@ export async function saveUgcVideo(input: z.input<typeof saveSchema>): Promise<A
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "That script can't be saved.");
   const d = parsed.data;
   return guard(async () => {
-    if (!(await gate(d.workspaceId))) return fail(NO_ACCESS);
+    const ctx = await gate(d.workspaceId);
+    if (!ctx) return fail(NO_ACCESS);
     const row = await load(d.workspaceId, d.ugcId);
     if (!row) return fail("That video no longer exists.");
     if (row.state === "rendering") return fail("This video is being made. Stop it first to change the script.");
@@ -101,7 +102,7 @@ export async function saveUgcVideo(input: z.input<typeof saveSchema>): Promise<A
     await db
       .update(ugcVideo)
       .set({
-        title: videoTitle(d.title, titleSource(row.lines, row.brief), titleSource(d.lines, d.brief === undefined ? row.brief : d.brief)), presenterId: d.presenterId, voiceModelKey: d.voiceModelKey, vendorVoice: d.vendorVoice, usage: d.usage, lines: d.lines,
+        title: videoTitle(d.title, titleSource(row.lines, row.brief), titleSource(d.lines, d.brief === undefined ? row.brief : d.brief), ctx.workspace.timezone), presenterId: d.presenterId, voiceModelKey: d.voiceModelKey, vendorVoice: d.vendorVoice, usage: d.usage, lines: d.lines,
         ...(d.brief !== undefined ? { brief: d.brief } : {}),
         ...(d.captions ? { captions: { on: d.captions.on, look: readCaptionLook(d.captions.look) } } : {}),
         ...(d.endCard ? { endCard: { on: d.endCard.on, cta: d.endCard.cta || null } } : {}),

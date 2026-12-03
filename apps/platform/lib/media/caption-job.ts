@@ -56,7 +56,7 @@ export async function burnCaptionTrack(input: CaptionBurnInput): Promise<Caption
   if (!isPlacement(input.placement)) return { error: `Unknown placement “${input.placement}”.` };
 
   const [source] = await db.select().from(asset).where(and(eq(asset.id, input.assetId), isNull(asset.deletedAt)));
-  if (!source) return { error: "That video is no longer in the library." };
+  if (!source) return { error: "That video is no longer in Media." };
   if (source.kind !== "video") return { error: "Captions can only be burned into a video." };
 
   const [track] = await db.select().from(captionTrack).where(eq(captionTrack.id, input.captionTrackId));

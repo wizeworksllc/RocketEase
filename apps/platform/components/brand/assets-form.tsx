@@ -33,19 +33,19 @@ export function AssetsForm({ workspaceId, initial, library, libraryHref, canEdit
   return (
     <form onSubmit={save} className="mt-4 flex max-w-240 flex-col gap-8">
       <SectionIntro>
-        The media anyone making a post should reach for first — product shots, headshots, b-roll. These are library assets, so rights and expiry are the ones already recorded there; an asset whose rights have lapsed still cannot be published.
+        The media anyone making a post should reach for first — product shots, headshots, b-roll. They are files from Media, so they keep the rights and expiry dates recorded there. A file whose rights have ended still cannot be published.
       </SectionIntro>
 
       <section className="flex flex-col gap-3" aria-labelledby="bas-h">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h3 id="bas-h" className="text-base font-semibold">From the content library</h3>
+            <h3 id="bas-h" className="text-base font-semibold">From Media</h3>
             <p className="mt-1 text-sm text-secondary">{v.assetIds.length} marked as brand assets.</p>
           </div>
-          <Link href={libraryHref} className="text-sm font-medium underline underline-offset-2">Open library</Link>
+          <Link href={libraryHref} className="inline-block py-1 text-sm font-medium underline underline-offset-2">Open Media</Link>
         </div>
         {library.length === 0 ? (
-          <p className="text-sm text-secondary">Nothing in the library yet. Upload there first, then mark the brand ones here.</p>
+          <p className="text-sm text-secondary">Nothing in Media yet. Upload there first, then mark the brand ones here.</p>
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             {library.map((a) => (
