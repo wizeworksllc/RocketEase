@@ -10,7 +10,7 @@ import { getAdapter, loadCredential, toDescriptor } from "@/lib/providers";
 import type { HandlerContext } from "./index";
 import { MAX_ATTEMPTS, err, finish, retryLater, succeed } from "./publish/outcome";
 import { deferForMusic } from "./publish/music-wait";
-import { musicForPublish, reportMusicExport } from "@/lib/music/publish";
+import { musicForPublish, musicTarget, reportMusicExport, type MusicForPublish } from "@/lib/music/publish";
 
 type Attempt = { result: PublishResult | null; failure: VariantError | null; retryable: boolean };
 
@@ -42,13 +42,14 @@ export async function publishExecute(data: JobPayloads["publish.execute"], ctx: 
   if (blocking.length) return finish(job.id, v, item, err("validation", blocking[0].message, blocking[0].code), l);
 
   // Music is mixed into the file before it goes anywhere; a mix still rendering waits.
-  const music = await musicForPublish(item, v.settings, resolveVariant(item, v).assetIds);
+  const music = await musicForPublish(item, v.settings, resolveVariant(item, v).assetIds, musicTarget(ch, v));
   if (music.kind === "wait") return deferForMusic(job, v, item, l);
   if (music.kind === "failed") return finish(job.id, v, item, err("media", `Music: ${music.reason}`), l);
 
   await db.update(postVariant).set({ status: "publishing", attempts: v.attempts + 1, updatedAt: new Date() }).where(eq(postVariant.id, v.id));
-  if (music.kind === "ready") l.info("publishing with mixed music", { assetIds: music.assetIds, trackId: music.trackId });
-  const attempt = await tryPublish(conn, ch, item, v, job.id, l, music.kind === "ready" ? music.assetIds : undefined);
+  if (music.kind === "ready") l.info("publishing with mixed music", { assetIds: music.assetIds, trackId: music.trackId, format: music.format });
+  if (music.kind === "network") l.info("publishing with network music", { networkMusic: music.networkMusic.kind });
+  const attempt = await tryPublish(conn, ch, item, v, job.id, l, music);
   if (attempt.result && music.kind === "ready") await reportMusicExport(music, ch.network, item.workspaceId, l);
   if (attempt.result) return succeed(job, v, item, ch, attempt.result, l);
   if (attempt.retryable && job.attempt < MAX_ATTEMPTS) return retryLater(job, v, item, attempt.failure!, l);
@@ -60,17 +61,20 @@ async function cancel(jobId: string, lastError?: VariantError) {
 }
 
 /** Publish once; an ambiguous provider error is reconciled with findPublication before it counts as a failure. */
-async function tryPublish(conn: Parameters<typeof loadCredential>[0], ch: Parameters<typeof toDescriptor>[0], item: Parameters<typeof resolveVariant>[0], v: Parameters<typeof resolveVariant>[1], jobId: string, l: HandlerContext["log"], mixedAssetIds?: string[]): Promise<Attempt> {
+async function tryPublish(conn: Parameters<typeof loadCredential>[0], ch: Parameters<typeof toDescriptor>[0], item: Parameters<typeof resolveVariant>[0], v: Parameters<typeof resolveVariant>[1], jobId: string, l: HandlerContext["log"], music: MusicForPublish): Promise<Attempt> {
   const adapter = getAdapter(conn.provider);
   const descriptor = toDescriptor(ch);
   const r = resolveVariant(item, v);
   try {
     const cred = await loadCredential(conn);
-    const { media } = await mediaForAssets(mixedAssetIds ?? r.assetIds, { forPublish: true });
+    const { media } = await mediaForAssets(music.kind === "ready" ? music.assetIds : r.assetIds, { forPublish: true });
+    // Photos made into a video go out in the channel's video format.
+    const format = music.kind === "ready" && music.format ? music.format : v.format;
+    const networkMusic = music.kind === "network" ? music.networkMusic : undefined;
     const cover = await coverForPublish(v.settings, r.assetIds);
-    l.info("publishing", { format: v.format, media: media.length, coverOffsetMs: cover?.offsetMs ?? null });
+    l.info("publishing", { format, media: media.length, coverOffsetMs: cover?.offsetMs ?? null });
     try {
-      const result = await adapter.publish(cred, descriptor, { idempotencyKey: v.idempotencyKey, format: v.format, title: item.title, text: r.text, media, cover, link: r.link, firstComment: r.firstComment, settings: v.settings, disclosure: toDisclosureInput(item.syntheticMedia) });
+      const result = await adapter.publish(cred, descriptor, { idempotencyKey: v.idempotencyKey, format, title: item.title, text: r.text, media, cover, link: r.link, firstComment: r.firstComment, settings: v.settings, disclosure: toDisclosureInput(item.syntheticMedia), networkMusic });
       return { result, failure: null, retryable: false };
     } catch (e) {
       if (!(e instanceof ProviderError && e.ambiguous)) throw e;

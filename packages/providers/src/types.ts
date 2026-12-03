@@ -10,6 +10,7 @@ import type { DisclosureEmission, DisclosureInput, DisclosureSupport } from "./d
 import type { InboxItem, InboxPage, ReplyLookup, ReplyRequest, ReplyResult } from "./inbox-types";
 import type { InsightsPage, InsightsRequest } from "./insights-types";
 import type { AdAccountDescriptor, PaidInsightsPage, PaidInsightsRequest, PaidObjects, PromotionRequest, PromotionResult } from "./ads-types";
+import type { NetworkMusic } from "./music";
 
 export type ProviderKey = "mock" | "meta" | "linkedin" | "tiktok" | "youtube" | "pinterest" | "x" | "google_business" | "threads" | "bluesky";
 
@@ -135,6 +136,8 @@ export type PublishRequest = {
   settings?: Record<string, unknown>;
   /** AI disclosure the author declared; adapters map it to a field or a caption line. */
   disclosure?: DisclosureInput;
+  /** Music the network adds itself (music.ts); absent when none, or when ours is mixed into the file. */
+  networkMusic?: NetworkMusic;
 };
 
 export type ValidationIssue = {

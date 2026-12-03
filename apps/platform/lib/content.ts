@@ -4,6 +4,7 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { draftIssue, type MediaInput, type PublishFormat, type ValidationIssue } from "@rocketease/providers";
 import { musicIssues } from "@/lib/music/validate";
+import { musicTarget } from "@/lib/music/publish";
 import { db } from "@/db";
 import { asset, assetRendition } from "@/db/schema/assets";
 import { channel } from "@/db/schema/connections";
@@ -122,7 +123,7 @@ export async function validateVariant(item: ContentItem, v: PostVariant): Promis
     } catch (e) {
       issues.push({ severity: "error", code: "provider_unavailable", message: e instanceof Error ? e.message : "Provider unavailable", field: "settings" });
     }
-    issues.push(...musicIssues(v.settings, media));
+    issues.push(...musicIssues(v.settings, media, musicTarget(ch, v)));
     // The kit's banned words and quoted claim phrases block here, not only in the drafting prompt (M14.4).
     issues.push(...brandLintIssues(readBrandKit(settings), { text: r.text, firstComment: r.firstComment }));
     if (v.scheduledAt && v.scheduledAt.getTime() < Date.now() - 60_000 && v.status === "draft")

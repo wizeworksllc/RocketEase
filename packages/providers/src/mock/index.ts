@@ -24,6 +24,8 @@ import { ProviderError } from "../types";
 import type { InboxItem } from "../inbox-types";
 import { validateAgainstCapabilities } from "../validate";
 import { applyDisclosure } from "../disclosure";
+import type { NetworkMusic } from "../music";
+import { searchMockSounds } from "./sounds";
 import { fetchInbox, findReply, hideItem, mockInbox, reply } from "./inbox";
 import { fetchInsights, mockInsights } from "./insights";
 import { fetchPaidInsights, fetchPaidObjects, findPromotion, listAdAccounts, mockAds, promote, setPaidObjectStatus } from "./ads";
@@ -58,7 +60,7 @@ export type MockBehaviour = {
 
 type Store = {
   behaviour: MockBehaviour;
-  posts: Map<string, PublishResult & { channelId: string; idempotencyKey: string; text: string; coverOffsetMs: number | null }>;
+  posts: Map<string, PublishResult & { channelId: string; idempotencyKey: string; text: string; coverOffsetMs: number | null; networkMusic: NetworkMusic | null }>;
   codes: Set<string>;
   revokedTokens: Set<string>;
 };
@@ -169,7 +171,7 @@ export const mockProvider: ProviderAdapter = {
     const remoteId = `mockpost_${Math.random().toString(36).slice(2)}`;
     const result = { remoteId, url: `https://demo.invalid/${channel.handle ?? channel.remoteId}/${remoteId}`, publishedAt: now(), disclosure };
     // The cover is recorded so a test can prove the chosen frame is what got sent.
-    store().posts.set(remoteId, { ...result, channelId: channel.remoteId, idempotencyKey: req.idempotencyKey, text: req.text, coverOffsetMs: req.cover?.offsetMs ?? null });
+    store().posts.set(remoteId, { ...result, channelId: channel.remoteId, idempotencyKey: req.idempotencyKey, text: req.text, coverOffsetMs: req.cover?.offsetMs ?? null, networkMusic: req.networkMusic ?? null });
 
     if (store().behaviour.ambiguousPublish) {
       // The post exists remotely, but the caller never learns that — exactly the case reconciliation must catch.
@@ -177,6 +179,8 @@ export const mockProvider: ProviderAdapter = {
     }
     return result;
   },
+
+  async searchSounds(cred, _channel, query) { assertToken(cred); return searchMockSounds(query.term); },
 
   async findPublication(cred, _channel, idempotencyKey) {
     assertToken(cred);

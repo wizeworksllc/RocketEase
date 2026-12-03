@@ -3,6 +3,7 @@ export * from "./inbox-types";
 export * from "./insights-types";
 export * from "./ads-types";
 export { validateAgainstCapabilities } from "./validate";
+export { autoMusicOn, NETWORK_MUSIC, networkVolume, soundsOn, type NetworkMusic, type NetworkMusicSupport, type NetworkSound } from "./music";
 export { HIDE_SUPPORT, hideWhy, type HideSupport } from "./moderation";
 export { MESSAGING_RULES, dmWhy, type MessagingRules } from "./messaging";
 export {

@@ -53,6 +53,16 @@ cannot go live: the beta grant stays closed until a paid plan exists.
    Credits: one `ai_usage` row (kind `music`) per mix, priced by `music-track` in
    `AI_MEDIA_CREDIT_RATES_JSON`. Unset = "Music price isn't set yet" and nothing charged.
    Previews are never charged to the customer; a reschedule reuses the mix.
-   Open: ask Epidemic whether one stored download may serve every customer.
-3. Instagram sounds tab + `audio_configuration`; TikTok `auto_add_music`.
-4. Photos → short video with music.
+   Decided 2026-12-02 (Brandon): one stored download serves every customer until Epidemic says it
+   may not — nothing it publishes forbids it. `MUSIC_SHARED_DOWNLOADS=false` switches to one copy
+   per organization with no other change. Each download's price is recorded
+   (`MUSIC_DOWNLOAD_COST_USD`) and "Our spend" shows songs bought against mixes made.
+3. Instagram sounds tab + `audio_configuration`; TikTok `auto_add_music`. ✅ 2026-12-02
+   `lib/music/plan.ts` decides per network. Instagram: `GET /ig_audio` (audio_type=music,
+   user_id, search_query; trending with no term) as the Facebook Login user token; the REELS
+   container takes `audio_configuration={audio_id, audio_volume, video_volume}` (1–100, no start
+   point). The IG User Media reference does not list `audio_configuration` yet, only the audio-api
+   page does — first live publish confirms it. TikTok: `post_info.auto_add_music`, DIRECT_POST only.
+4. Photos → short video with music. ✅ 2026-12-02 — `slideshow.ts`: each photo holds whole beats
+   near 3 s (3 s flat with no tempo), fitted in 1080×1920 on black, then the normal mix. Channels
+   that take no video (Business Profile) get the photos alone, and Create says so.

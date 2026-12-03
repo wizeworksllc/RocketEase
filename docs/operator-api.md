@@ -86,13 +86,18 @@ Answers `{ "beta": <one beta, shape above> }`. Audited against the target organi
   "highest": { "organizationId": "…", "name": "Demo Agency", "percent": 16 },
   "byVendor": [{ "vendor": "fal", "label": "fal", "jobs": 9, "vendorCostUsd": 3.8 }],
   "byOrganization": [{ "organizationId": "…", "name": "…", "jobs": 10, "vendorCostUsd": 4.12, "percent": 16 }],
-  "epidemic": { "creditsUsed": 5400, "creditsTotal": 25000, "downloads": 4, "previews": 14 }
+  "epidemic": { "creditsUsed": 5400, "creditsTotal": 25000, "downloads": 4, "previews": 14 },
+  "songs": { "bought": 2, "mixes": 9, "costUsd": null }
 }
 ```
 
 `nearLimit` counts organizations at 80% of `ceilingUsd` or more. `byOrganization` lists only
 organizations with a cost that month. `epidemic` counts every recorded Epidemic call ever
 (the free credits do not renew), not the month; it is `null` when the catalogue is not Epidemic.
+`songs` is the month: `bought` = song downloads (each one is paid once and reused by every
+customer, `MUSIC_SHARED_DOWNLOADS`), `mixes` = music mixes finished, `costUsd` = what the
+downloads cost us from `MUSIC_DOWNLOAD_COST_USD`, `null` when a download has no recorded price.
+Song cost is NOT in `vendorCostUsd`, which stays what the media ceiling counts.
 
 ## Capabilities (console side)
 

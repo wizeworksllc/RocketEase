@@ -1,18 +1,18 @@
 "use client";
 
-import { formatClock, type MusicChoice } from "@/lib/music/choice";
+import { formatClock, type LibraryMusic } from "@/lib/music/choice";
 import type { MusicTrack } from "@/lib/music/types";
 import { PlayButton, trackMeta } from "./track-row";
 import type { usePreview } from "./use-preview";
 import { WaveformRange } from "./waveform-range";
 
 type Props = {
-  choice: MusicChoice;
+  choice: LibraryMusic;
   track: MusicTrack | null;
   waveform: number[] | null;
   videoSeconds: number | null;
   preview: ReturnType<typeof usePreview>;
-  onChange: (c: MusicChoice) => void;
+  onChange: (c: LibraryMusic) => void;
   onReplace: () => void;
   onRemove: () => void;
 };
@@ -41,7 +41,7 @@ export function ChosenTrack({ choice, track, waveform, videoSeconds, preview, on
   );
 }
 
-function Volume({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+export function Volume({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   return (
     <label className="flex flex-col gap-1.5 text-xs font-medium">
       <span className="flex justify-between">{label}<span className="tabular-nums text-secondary">{value === 0 ? "Off" : `${value}%`}</span></span>
