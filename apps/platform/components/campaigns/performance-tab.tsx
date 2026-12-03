@@ -7,6 +7,7 @@ import { engagementOf } from "@/lib/analytics/derive";
 import { conversionsUnavailable } from "@/lib/tracking/availability";
 import type { CampaignDetailData } from "@/lib/campaigns/detail";
 import { workspacePath } from "@/lib/nav";
+import { formatInZone } from "@/lib/time";
 import { Legend, LineChart } from "../analytics/charts";
 import { Scorecards } from "../analytics/scorecard";
 import { NetMark } from "../net-mark";
@@ -34,7 +35,7 @@ export function PerformanceTab({ data, nav }: { data: CampaignDetailData; nav: T
         <table className="w-full text-sm">
           <thead className="text-xs text-secondary"><tr><th className="pb-1 text-left font-medium">Post</th><th className="pb-1 text-right font-medium">Reach</th><th className="pb-1 text-right font-medium">Engagement</th><th className="pb-1 text-right font-medium">Clicks</th></tr></thead>
           <tbody className="divide-y divide-base-300">
-            {p.top.map((t, i) => (<tr key={i}><td className="py-2"><Link href={workspacePath(data.workspaceId, `posts/${t.itemId}`)} className="flex items-center gap-2 hover:underline"><NetMark network={t.network} size={14} /><span className="min-w-0"><span className="block truncate font-medium">{t.title}</span><span className="block text-xs text-secondary">{t.publishedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {t.channelName}</span></span></Link></td><td className="py-2 text-right">{formatMetric(METRICS.reach, t.reach)}</td><td className="py-2 text-right font-semibold">{formatMetric(METRICS.engagement, t.engagement)}</td><td className="py-2 text-right">{formatMetric(METRICS.link_clicks, t.clicks)}</td></tr>))}
+            {p.top.map((t, i) => (<tr key={i}><td className="py-2"><Link href={workspacePath(data.workspaceId, `posts/${t.itemId}`)} className="flex items-center gap-2 hover:underline"><NetMark network={t.network} size={14} /><span className="min-w-0"><span className="block truncate font-medium">{t.title}</span><span className="block text-xs text-secondary">{formatInZone(t.publishedAt, data.timezone, { month: "short", day: "numeric", year: "numeric" })} · {t.channelName}</span></span></Link></td><td className="py-2 text-right">{formatMetric(METRICS.reach, t.reach)}</td><td className="py-2 text-right font-semibold">{formatMetric(METRICS.engagement, t.engagement)}</td><td className="py-2 text-right">{formatMetric(METRICS.link_clicks, t.clicks)}</td></tr>))}
             {p.top.length === 0 && <tr><td colSpan={4}><Empty>No published posts with insights in this period.</Empty></td></tr>}
           </tbody>
         </table>

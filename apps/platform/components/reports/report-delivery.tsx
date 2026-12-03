@@ -36,6 +36,8 @@ function ExternalPicker({ v, set, external }: { v: ReportInput; set: SetField; e
 function FormatRow({ v, set, recipients, setRecipients }: Omit<Props, "external">) {
   const pickFormat = (format: ReportInput["format"]) => {
     set("format", format);
+    // "(clients)" is in the option's name, so picking it means client-facing; it can still be unticked.
+    if (format === "html") set("clientFacing", true);
     if (format === "csv") {
       set("clientFacing", false);
       set("externalRecipients", []);

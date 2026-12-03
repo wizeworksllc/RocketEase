@@ -7,6 +7,7 @@ import { brandingLogoKey, loadBranding, saveBranding } from "@/lib/reports/brand
 import { headObject, presignUpload } from "@/lib/storage";
 import { fail, guard, type ActionState } from "@/lib/actions/content/shared";
 import { requireOrgAdmin } from "./shared";
+import { MAX_LOGO_BYTES } from "@/lib/brand/fit-logo";
 
 const schema = z.object({
   agencyName: z.string().max(80).default(""),
@@ -16,7 +17,6 @@ const schema = z.object({
 export type BrandingInput = z.infer<typeof schema>;
 
 const LOGO_TYPES: Record<string, string> = { "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/svg+xml": ".svg" };
-const MAX_LOGO_BYTES = 512 * 1024;
 
 /** Agency name, footer and reply-to used on every client-facing report and email. */
 export async function saveAgencyBranding(organizationId: string, input: BrandingInput): Promise<ActionState> {
@@ -39,7 +39,7 @@ export async function beginAgencyLogoUpload(organizationId: string, input: { mim
     await requireOrgAdmin(organizationId);
     const ext = LOGO_TYPES[input.mimeType];
     if (!ext) return fail("Use a PNG, JPG, WebP, or SVG logo.");
-    if (!Number.isFinite(input.bytes) || input.bytes <= 0 || input.bytes > MAX_LOGO_BYTES) return fail("Logos must be under 512 KB so they can be embedded in the report.");
+    if (!Number.isFinite(input.bytes) || input.bytes <= 0 || input.bytes > MAX_LOGO_BYTES) return fail("This logo is over 512 KB and could not be made smaller. Save it as a simpler PNG or SVG and try again.");
     const key = brandingLogoKey(organizationId, ext);
     const upload = await presignUpload(key, input.mimeType, MAX_LOGO_BYTES);
     return { key, upload };

@@ -9,9 +9,9 @@ import { LOGO_ROLES, type Logo, type LogoRole } from "@/lib/brand/types";
 import { requireCapability } from "@/lib/session";
 import { headObject, presignUpload } from "@/lib/storage";
 import { fail, guard, type ActionState } from "../content/shared";
+import { MAX_LOGO_BYTES } from "@/lib/brand/fit-logo";
 
-const MAX_LOGO_BYTES = 512 * 1024;
-const TOO_BIG = "Logos must be under 512 KB so they can be embedded in reports and creative.";
+const TOO_BIG = "This logo is over 512 KB and could not be made smaller. Save it as a simpler PNG or SVG and try again.";
 
 const base = z.object({ workspaceId: z.string().min(1), role: z.enum(LOGO_ROLES) });
 const beginSchema = base.extend({ mimeType: z.string().min(1), bytes: z.number().int().positive() });

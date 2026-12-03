@@ -6,6 +6,7 @@ import { beginBrandLogoUpload, completeBrandLogoUpload, removeBrandLogo } from "
 import { LOGO_LABEL, LOGO_ROLES, showsOnDark, type LogoRole } from "@/lib/brand/types";
 import type { LogoView } from "@/lib/brand/view-types";
 import { useActionFeedback } from "@/lib/use-action-feedback";
+import { SHRUNK_NOTE, fitLogo } from "@/lib/brand/fit-logo";
 
 type Props = { workspaceId: string; logos: LogoView[]; canEdit: boolean };
 
@@ -21,13 +22,15 @@ function Slot({ workspaceId, role, current, canEdit }: { workspaceId: string; ro
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
-  async function upload(file: File) {
+  async function upload(picked: File) {
     setBusy(true);
     try {
+      const { file, shrunk } = await fitLogo(picked);
       const begin = await beginBrandLogoUpload({ workspaceId, role, mimeType: file.type, bytes: file.size });
       if (!("upload" in begin)) throw new Error(begin.error ?? "Upload could not start");
       await put(begin.upload.url, file, begin.upload.headers);
-      notify(await completeBrandLogoUpload({ workspaceId, role, key: begin.key, note: current?.note ?? "" }));
+      const done = await completeBrandLogoUpload({ workspaceId, role, key: begin.key, note: current?.note ?? "" });
+      notify(shrunk && done.ok ? { ok: `${done.ok} ${SHRUNK_NOTE}` } : done);
       router.refresh();
     } catch (e) {
       notify({ error: e instanceof Error ? e.message : "Upload failed" });
@@ -60,7 +63,7 @@ export function LogosPanel({ workspaceId, logos, canEdit }: Props) {
     <section className="mt-4 flex flex-col gap-3" aria-labelledby="brand-logos-h">
       <div>
         <h3 id="brand-logos-h" className="text-base font-semibold">Logos</h3>
-        <p className="mt-1 text-sm leading-relaxed text-secondary">PNG, JPG, WebP or SVG, under 512 KB each. Generated images never draw a logo — it is placed afterwards from the real file.</p>
+        <p className="mt-1 text-sm leading-relaxed text-secondary">PNG, JPG, WebP or SVG. Big pictures are made smaller to fit. Generated images never draw a logo — it is placed afterwards from the real file.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {LOGO_ROLES.map((role) => (

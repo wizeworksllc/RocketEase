@@ -51,7 +51,7 @@ export function ReportsScreen({ data }: { data: ReportsData }) {
           {data.definitions.length > 0 && <thead className="text-xs text-secondary"><tr><th className="pb-2 text-left font-medium">Report</th><th className="pb-2 text-left font-medium">Schedule</th><th className="pb-2 text-left font-medium">Last run</th><th className="pb-2 text-left font-medium">Next run</th><th /></tr></thead>}
           <tbody className="divide-y divide-base-300">
             {data.definitions.map((d) => (<DefinitionRow key={d.id} d={d} workspaceId={data.workspaceId} canManage={data.canManage} />))}
-            {data.definitions.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-sm text-secondary">No saved reports yet. Build a view in Analytics and choose “Save as report”.</td></tr>}
+            {data.definitions.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-sm text-secondary">No saved reports yet. Press New report, or build a view in Analytics and choose “Save as report”.</td></tr>}
           </tbody>
         </table>
       </section>

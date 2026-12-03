@@ -8,12 +8,13 @@
  */
 import { db } from "@/db";
 import { appUrl } from "@/lib/app-url";
-import { reportShare } from "@/db/schema/analytics";
+import { and, eq, inArray } from "drizzle-orm";
+import { externalRecipient, reportShare } from "@/db/schema/analytics";
 import { emit } from "@/lib/jobs/outbox";
 import { presignGet } from "@/lib/storage";
 import { formatInZone } from "@/lib/time";
 import { loadBranding, logoDataUri } from "./branding";
-import { DEFAULT_SHARE_DAYS, mintShareToken, shareExpiry } from "./share";
+import { DEFAULT_SHARE_DAYS, mintShareToken, shareExpiry, stopToken } from "./share";
 import type { ResolvedRecipients } from "./recipients";
 
 export { appUrl } from "@/lib/app-url";
@@ -40,6 +41,13 @@ export async function createShare(input: { run: DeliveryInput["run"]; days?: num
   return { id: row.id, token, url: shareUrl(token), expiresAt };
 }
 
+/** One "stop these emails" link per outside address; members manage their reports in the app. */
+async function stopLinks(workspaceId: string, external: string[]): Promise<Map<string, string>> {
+  if (external.length === 0) return new Map();
+  const rows = await db.select({ id: externalRecipient.id, email: externalRecipient.email }).from(externalRecipient).where(and(eq(externalRecipient.workspaceId, workspaceId), inArray(externalRecipient.email, external)));
+  return new Map(rows.map((r) => [r.email.trim().toLowerCase(), `${appUrl()}/r/stop/${stopToken(r.id)}`]));
+}
+
 /** Enqueue every mail for one finished run. Returns what was actually addressed. */
 export async function deliverReport(input: DeliveryInput): Promise<{ delivered: string[]; shareUrl: string | null }> {
   const { recipients, workspace: ws } = input;
@@ -63,9 +71,10 @@ export async function deliverReport(input: DeliveryInput): Promise<{ delivered: 
   const share = await createShare({ run: input.run });
   const brand = { name: usesClient ? ws.name : branding.agencyName || ws.name, logoDataUri: logoDataUriValue, footerText: branding.footerText || null };
   const data = { brand, reportName: input.run.name, period: input.period, url: share.url, expiresLabel: formatInZone(share.expiresAt, ws.timezone, { dateStyle: "medium" }) };
+  const stops = await stopLinks(ws.id, recipients.external);
   await db.transaction(async (tx) => {
     for (const to of all) {
-      await emit(tx, "mail.send", { to, template: "client_report", data, organizationId: ws.organizationId, replyTo: branding.replyTo || undefined }, { organizationId: ws.organizationId, workspaceId: ws.id });
+      await emit(tx, "mail.send", { to, template: "client_report", data: { ...data, stopUrl: stops.get(to.trim().toLowerCase()) }, organizationId: ws.organizationId, replyTo: branding.replyTo || undefined }, { organizationId: ws.organizationId, workspaceId: ws.id });
     }
   });
   return { delivered: all, shareUrl: share.url };

@@ -49,7 +49,7 @@ export default async function TeamPage({ params }: { params: Promise<{ workspace
   return (
     <AppPage>
       <PageHeader title="Team" description={`Who can work in ${ctx.workspace.name}, and what they can do.`} />
-      <TeamPanel workspaceId={workspaceId} members={members} invitations={invitations} canManage={canManage} myRole={ctx.workspace.role} />
+      <TeamPanel workspaceId={workspaceId} members={members} invitations={invitations} canManage={canManage} myRole={ctx.workspace.role} timezone={ctx.workspace.timezone} />
     </AppPage>
   );
 }
