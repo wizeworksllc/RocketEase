@@ -15,6 +15,7 @@ import { pendingAutomationApprovals } from "@/lib/automations/queries";
 import { hasCapability, requireWorkspace } from "@/lib/session";
 import { presignGet } from "@/lib/storage";
 import { formatInZone } from "@/lib/time";
+import { DECISION_WORD } from "@/lib/approvals/rules";
 
 export const metadata: Metadata = { title: "Approvals" };
 
@@ -100,7 +101,7 @@ export default async function ApprovalsPage({ params, searchParams }: { params: 
       timeline: [
         { kind: "submitted", label: "Submitted", by: row.requester, at: row.createdAt },
         ...(row.assignee ? [{ kind: "assigned", label: "Assigned", by: `to ${row.assignee.name}`, at: row.createdAt }] : []),
-        ...decisions.map((d) => ({ kind: d.d.decision, label: d.d.decision.replace("_", " "), by: d.by ?? "—", at: formatInZone(d.d.createdAt, tz, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) })),
+        ...decisions.map((d) => ({ kind: d.d.decision, label: DECISION_WORD[d.d.decision] ?? d.d.decision, by: d.by ?? "Someone removed", at: formatInZone(d.d.createdAt, tz, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) })),
         ...(row.state === "pending" ? [{ kind: "pending", label: "Pending review", by: row.assignee?.name ?? "Approvers", at: "Current step" }] : []),
       ],
       comments: comments.map((c) => ({ id: c.c.id, by: c.by ?? "—", image: c.image, body: c.c.body, at: formatInZone(c.c.createdAt, tz, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), mine: c.c.authorUserId === me.userId, resolved: Boolean(c.c.resolvedAt), field: c.c.field, assetId: c.c.assetId, parentId: c.c.parentId })),

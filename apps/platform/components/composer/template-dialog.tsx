@@ -35,14 +35,14 @@ export function TemplateDialog({ workspaceId, itemId, templates, canEdit, trigge
 }
 
 function TemplateList({ templates, canEdit, pending, onStart, onDelete }: { templates: TemplateRow[]; canEdit: boolean; pending: boolean; onStart: (id: string) => void; onDelete: (id: string) => void }) {
-  if (templates.length === 0) return <p className="mt-2 text-sm text-secondary/70">No templates yet. Save one above to reuse it later.</p>;
+  if (templates.length === 0) return <p className="mt-2 text-sm text-secondary">No templates yet. Save one above to reuse it later.</p>;
   return (
     <ul className="mt-2 max-h-72 divide-y divide-base-300 overflow-y-auto rounded-box border border-base-300">
       {templates.map((t) => (
         <li key={t.id} className="flex items-center gap-3 px-3 py-2">
-          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{t.name}</span><span className="block truncate text-xs text-secondary/70">{t.text || "No text"} · {t.channelCount} channel{t.channelCount === 1 ? "" : "s"} · used {t.usageCount}×</span></span>
-          <Button size="xs" variant="outline" color="neutral" disabled={pending} onClick={() => onStart(t.id)}>Use</Button>
-          {canEdit && <Button size="xs" variant="ghost" color="error" disabled={pending} onClick={() => onDelete(t.id)} aria-label={`Delete template ${t.name}`}>×</Button>}
+          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{t.name}</span><span className="block truncate text-xs text-secondary">{t.text || "No text"} · {t.channelCount} channel{t.channelCount === 1 ? "" : "s"} · used {t.usageCount}×</span></span>
+          <Button size="sm" variant="outline" color="neutral" disabled={pending} onClick={() => onStart(t.id)}>Use</Button>
+          {canEdit && <Button size="sm" variant="ghost" color="error" disabled={pending} onClick={() => onDelete(t.id)} aria-label={`Delete template ${t.name}`}>×</Button>}
         </li>
       ))}
     </ul>

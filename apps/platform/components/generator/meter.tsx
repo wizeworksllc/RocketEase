@@ -11,14 +11,14 @@ export function LengthMeter({ label, count, limit, note }: { label: string; coun
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-2 text-xs">
         <span className="font-medium">{label}</span>
-        <span className={over ? "text-error" : "text-secondary/70"}>{limit === undefined ? `${count} characters` : `${count} / ${limit}`}</span>
+        <span className={over ? "text-error" : "text-secondary"}>{limit === undefined ? `${count} characters` : `${count} / ${limit}`}</span>
       </div>
       {limit !== undefined && (
         <div className="h-1 w-full overflow-hidden rounded-full bg-base-200" role="presentation">
           <div className={`h-full ${over ? "bg-error" : "bg-base-content"}`} style={{ width: `${pct}%` }} />
         </div>
       )}
-      {note && <p className="text-xs text-secondary/70">{note}</p>}
+      {note && <p className="text-xs text-secondary">{note}</p>}
     </div>
   );
 }

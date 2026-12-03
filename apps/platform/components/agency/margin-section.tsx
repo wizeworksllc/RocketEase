@@ -53,7 +53,7 @@ export async function EconomicsSection({ organizationId, userId, clients, timezo
       <MarginTable organizationId={organizationId} rows={report.rows} totals={report.totals} rates={report.rates} canEdit />
       <StatementsBlock organizationId={organizationId} clients={clients} inputs={inputs} rates={report.rates} period={window} />
 
-      <dl className="mt-4 grid gap-x-6 gap-y-1 border-t border-base-300 pt-3 text-xs text-secondary/70 sm:grid-cols-2">
+      <dl className="mt-4 grid gap-x-6 gap-y-1 border-t border-base-300 pt-3 text-xs text-secondary sm:grid-cols-2">
         {DEFINITIONS.slice(0, 6).map(([term, meaning]) => (
           <div key={term} className="flex gap-1.5">
             <dt className="shrink-0 font-medium text-secondary">{term}:</dt>

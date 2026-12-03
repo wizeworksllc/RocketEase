@@ -17,7 +17,7 @@ export function DeliveryChoice({ channelId, network, value, onChange }: Props) {
       <legend className="mb-1 text-sm font-semibold">How it goes to {label}</legend>
       <label className="flex items-center gap-2"><Radio name={`delivery-${channelId}`} checked={current === "direct"} onChange={() => onChange("direct")} />Post it on {label}</label>
       <label className="flex items-center gap-2"><Radio name={`delivery-${channelId}`} checked={current === "draft"} onChange={() => onChange("draft")} />Send it to {label} as a draft</label>
-      {current === "draft" && <p className="text-xs text-secondary/70">You finish and post it yourself, from {support.where}.</p>}
+      {current === "draft" && <p className="text-xs text-secondary">You finish and post it yourself, from {support.where}.</p>}
     </fieldset>
   );
 }

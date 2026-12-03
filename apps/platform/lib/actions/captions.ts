@@ -54,7 +54,7 @@ export async function requestCaptions(input: z.input<typeof requestSchema>): Pro
     const ctx = await gate(workspaceId, "content.create");
     if (!ctx) return fail(NO_ACCESS);
     const row = await loadAsset(workspaceId, assetId);
-    if (!row) return fail("That file is no longer in the library.");
+    if (!row) return fail("That file is no longer in Media.");
     if (row.kind !== "video" && row.kind !== "audio") return fail("Only video and audio can be transcribed.");
 
     await db.transaction(async (tx) => {
@@ -85,7 +85,7 @@ export async function saveCaptions(input: z.input<typeof editSchema>): Promise<A
     const ctx = await gate(workspaceId, "content.create");
     if (!ctx) return fail(NO_ACCESS);
     const row = await loadAsset(workspaceId, assetId);
-    if (!row) return fail("That file is no longer in the library.");
+    if (!row) return fail("That file is no longer in Media.");
 
     const track = await upsertCaptionTrack({
       organizationId: row.organizationId,
@@ -122,7 +122,7 @@ export async function burnInCaptions(input: z.input<typeof burnSchema>): Promise
   return guard(async () => {
     if (!(await gate(workspaceId, "content.create"))) return fail(NO_ACCESS);
     const row = await loadAsset(workspaceId, assetId);
-    if (!row) return fail("That video is no longer in the library.");
+    if (!row) return fail("That video is no longer in Media.");
     if (row.kind !== "video") return fail("Captions can only be burned into a video.");
 
     await db.transaction(async (tx) => {
@@ -132,7 +132,7 @@ export async function burnInCaptions(input: z.input<typeof burnSchema>): Promise
         dedupeKey: `media.render:burn:${assetId}:${captionTrackId}:${placement}`,
       });
     });
-    return { ok: "Burning captions in. A new captioned video will appear in the library." };
+    return { ok: "Burning captions in. A new captioned video will appear in Media." };
   });
 }
 
@@ -150,7 +150,7 @@ export async function reviewCaptions(input: z.input<typeof base>): Promise<Capti
   if (!parsed.success) return { error: "Invalid request" };
   if (!(await gate(parsed.data.workspaceId))) return { error: NO_ACCESS };
   const row = await loadAsset(parsed.data.workspaceId, parsed.data.assetId);
-  if (!row) return { error: "That file is no longer in the library." };
+  if (!row) return { error: "That file is no longer in Media." };
 
   const tracks = await db.select().from(captionTrack).where(eq(captionTrack.assetId, row.id));
   return tracks.map((t) => {

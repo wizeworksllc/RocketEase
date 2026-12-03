@@ -12,7 +12,7 @@ export function DraftsTray({ data, setDrag }: Props) {
   const drag = data.canPublish;
   return (
     <section className="rounded-box border border-base-300 p-4" aria-labelledby="drafts-h">
-      <h2 id="drafts-h" className="text-sm font-semibold">Unscheduled drafts <span className="font-normal text-secondary/70">({data.drafts.length})</span></h2>
+      <h2 id="drafts-h" className="text-sm font-semibold">Unscheduled drafts <span className="font-normal text-secondary">({data.drafts.length})</span></h2>
       <ul className="mt-2 flex flex-col divide-y divide-base-300">
         {data.drafts.map((d) => (
           <li key={d.itemId}>
@@ -24,11 +24,11 @@ export function DraftsTray({ data, setDrag }: Props) {
               className={`block py-2 hover:bg-base-200 ${drag ? "cursor-grab" : ""}`}
             >
               <span className="block truncate text-sm font-medium">{d.title}</span>
-              <span className="block truncate text-xs text-secondary/70">{d.text || "No text yet"}</span>
+              <span className="block truncate text-xs text-secondary">{d.text || "No text yet"}</span>
             </Link>
           </li>
         ))}
-        {data.drafts.length === 0 && <li className="py-2 text-xs text-secondary/70">Every draft for this profile has a date.</li>}
+        {data.drafts.length === 0 && <li className="py-2 text-xs text-secondary">Every draft for this profile has a date.</li>}
       </ul>
       {drag && data.drafts.length > 0 && <p className="mt-2 text-xs text-secondary">Drop a draft on a gap to schedule it at your usual time.</p>}
     </section>

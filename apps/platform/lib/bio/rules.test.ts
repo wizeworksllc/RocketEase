@@ -23,11 +23,13 @@ describe("link addresses", () => {
     expect(normalizeUrl("piggles.shop/autumn")).toEqual({ url: "https://piggles.shop/autumn" });
     expect(normalizeUrl("http://example.com/a?b=1")).toEqual({ url: "http://example.com/a?b=1" });
     expect(normalizeUrl("")).toEqual({ url: "" });
+    expect(normalizeUrl("+1 559-555-0199")).toEqual({ url: "tel:+15595550199" });
+    expect(normalizeUrl("tel:(559) 555-0199")).toEqual({ url: "tel:5595550199" });
   });
 
   it("refuses anything that is not a web page", () => {
-    expect(normalizeUrl("javascript:alert(1)")).toEqual({ error: "Links must start with http:// or https://." });
-    expect(normalizeUrl("data:text/html,hi")).toEqual({ error: "Links must start with http:// or https://." });
+    expect(normalizeUrl("javascript:alert(1)")).toEqual({ error: "Links must be a web address or a phone number." });
+    expect(normalizeUrl("data:text/html,hi")).toEqual({ error: "Links must be a web address or a phone number." });
     expect(normalizeUrl("nodots")).toEqual({ error: "That is not a web address." });
   });
 

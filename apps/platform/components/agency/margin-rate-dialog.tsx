@@ -45,7 +45,7 @@ export function RateDialog({ organizationId, workspaceId, clientName, initial }:
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button size="xs" variant="outline" color="neutral" onClick={() => setOpen(true)}>
+      <Button size="sm" variant="outline" color="neutral" onClick={() => setOpen(true)}>
         {initial ? "Edit rate" : "Set rate"}
       </Button>
       <DialogContent className="max-w-130">
@@ -90,7 +90,7 @@ function RateFields({ values: v, set }: { values: RateFormValues; set: Setter })
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="rate-billing-email">Billing email</Label>
         <Input id="rate-billing-email" size="sm" type="email" maxLength={254} value={v.billingEmail ?? ""} onChange={(e) => set("billingEmail", e.target.value || null)} placeholder="Statements are emailed here" />
-        <span className="text-xs text-secondary/70">Stripe sends the statement to this address from your account.</span>
+        <span className="text-xs text-secondary">Stripe sends the statement to this address from your account.</span>
       </div>
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <Label htmlFor="rate-note">Note</Label>
@@ -105,7 +105,7 @@ function Amount({ id, label, hint, value, onChange }: { id: string; label: strin
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <Input id={id} size="sm" inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} placeholder="—" />
-      {hint && <span className="text-xs text-secondary/70">{hint}</span>}
+      {hint && <span className="text-xs text-secondary">{hint}</span>}
     </div>
   );
 }

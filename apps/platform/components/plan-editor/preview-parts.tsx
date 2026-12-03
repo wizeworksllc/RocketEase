@@ -35,11 +35,11 @@ type StepperProps = { index: number; count: number; onStep: (index: number) => v
 export function TakeStepper({ index, count, onStep }: StepperProps) {
   return (
     <div className="flex items-center gap-2 text-xs text-secondary">
-      <button type="button" className="btn btn-outline btn-xs" onClick={() => onStep(Math.max(0, index - 1))} disabled={index === 0}>
+      <button type="button" className="btn btn-outline btn-sm" onClick={() => onStep(Math.max(0, index - 1))} disabled={index === 0}>
         ‹
       </button>
       Take {index + 1} of {count} — plays through in plan order; assembly joins them into one file on accept
-      <button type="button" className="btn btn-outline btn-xs" onClick={() => onStep(Math.min(count - 1, index + 1))} disabled={index >= count - 1}>
+      <button type="button" className="btn btn-outline btn-sm" onClick={() => onStep(Math.min(count - 1, index + 1))} disabled={index >= count - 1}>
         ›
       </button>
     </div>
@@ -54,10 +54,10 @@ export function AcceptSection({ state, data }: { state: PlanEditorState; data: E
   const statuses = data.statuses.filter((s) => s.placement === state.placement);
   return (
     <section className="rounded-box border border-base-300 bg-base-100 p-4">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div>
+      <div className="mb-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h2 className="text-sm font-semibold">{heading(acceptance?.state)}</h2>
-          <p className="text-xs text-secondary">Accepting flattens this placement into files and re-runs preflight. Nothing publishes from an unaccepted plan.</p>
+          <p className="text-xs text-secondary">Accepting makes the final files for this size and checks them again. Nothing is published until you accept.</p>
         </div>
         <div className="flex shrink-0 gap-2">
           <Button size="sm" color="primary" onClick={() => void state.accept(state.placement)} disabled={state.busy}>
@@ -79,13 +79,13 @@ export function AcceptSection({ state, data }: { state: PlanEditorState; data: E
         </ul>
       )}
 
-      {data.issues.filter((i) => !i.placement || i.placement === state.placement).slice(0, 3).map((i) => (
-        <p key={`${i.code}-${i.overlayId ?? i.placement ?? ""}`} className={`text-xs ${i.severity === "error" ? "text-error" : "text-warning"}`}>
+      {data.issues.filter((i) => !i.placement || i.placement === state.placement).slice(0, 3).map((i, n) => (
+        <p key={`${n}-${i.code}-${i.overlayId ?? i.placement ?? ""}`} className={`text-xs ${i.severity === "error" ? "text-error" : "text-warning"}`}>
           {i.message}
         </p>
       ))}
 
-      <p className="mt-2 text-xs text-secondary/70">The browser preview approximates type metrics and the audio mix; the accepted render is authoritative.</p>
+      <p className="mt-2 text-xs text-secondary">The browser preview approximates type metrics and the audio mix; the accepted render is authoritative.</p>
     </section>
   );
 }

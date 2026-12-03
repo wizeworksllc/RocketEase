@@ -21,7 +21,7 @@ import { guard } from "./content/shared";
 /* Every state carries the optional { error, ok } shape so `guard()` fits without a cast. */
 export type GeneratorState = Partial<GeneratorResult> & { error?: string; ok?: string };
 export type ConceptState = { concept?: Concept; error?: string; ok?: string };
-export type ImageState = { images?: { assetId: string; url: string }[]; error?: string; ok?: string };
+export type ImageState = { images?: { assetId: string; url: string }[]; error?: string; ok?: string; mediaJobId?: string };
 export type SendState = { url?: string; error?: string; ok?: string };
 export type SaveState = { error?: string; ok?: string };
 
@@ -101,7 +101,7 @@ export async function generateImage(input: z.input<typeof imageSchema>): Promise
     const style = brandImagePrompt(await loadBrandKit(ws));
     const res = await generateConceptImages(actor, [prompt, style].filter(Boolean).join("\n\n"), { aspect, count }, altText ?? null);
     if ("error" in res) return res;
-    if ("pending" in res) return { ok: res.pending };
+    if ("pending" in res) return { ok: res.pending, mediaJobId: res.mediaJobId };
     await track("ai.image.generated", { userId: actor.userId, organizationId: actor.organizationId, workspaceId: ws, surface: "action:generator.image", props: { count: res.assetIds.length, aspect, branded: Boolean(style) } });
     return { images: await previews(ws, res.assetIds) };
   });

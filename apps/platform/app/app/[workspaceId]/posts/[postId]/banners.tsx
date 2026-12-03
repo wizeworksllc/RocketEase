@@ -18,7 +18,7 @@ export function ApprovalBanner({ workspaceId, item, dueAt, requestId, tz }: { wo
     return <div className="mt-6 rounded-box border border-warning/40 bg-warning/10 px-5 py-3 text-sm"><strong>Changes requested.</strong> See the comments below, edit the post, then request approval again.</div>;
   }
   if (item.approvalState === "approved" && !["scheduled", "published", "partially_published", "publishing"].includes(item.status)) {
-    return <div className="mt-6 rounded-box border border-success/40 bg-success/10 px-5 py-3 text-sm"><strong>Approved.</strong> Schedule it from the composer, or it was scheduled automatically if the request asked for that.</div>;
+    return <div className="mt-6 rounded-box border border-success/40 bg-success/10 px-5 py-3 text-sm"><strong>Approved.</strong> Schedule it from Edit, or it was scheduled automatically if the request asked for that.</div>;
   }
   return null;
 }

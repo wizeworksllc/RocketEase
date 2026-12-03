@@ -19,11 +19,11 @@ export function InstallCard({ install }: { install: InstallView }) {
     <section aria-labelledby="billing-install">
       <h3 id="billing-install" className="text-base font-semibold">This install</h3>
       <dl className="mt-4 grid max-w-140 grid-cols-[160px_1fr] gap-y-3 text-sm">
-        <dt className="text-secondary/70">Version</dt>
+        <dt className="text-secondary">Version</dt>
         <dd className="font-mono text-xs">{install.version}{install.sha ? ` (${install.sha})` : ""}</dd>
-        <dt className="text-secondary/70">Channel</dt>
+        <dt className="text-secondary">Channel</dt>
         <dd>{install.channel}</dd>
-        <dt className="text-secondary/70">Updates</dt>
+        <dt className="text-secondary">Updates</dt>
         <dd><UpdateLine install={install} /></dd>
       </dl>
     </section>

@@ -21,11 +21,11 @@ export function ActionList({ trigger, actions, options, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-2">
-      {actions.length === 0 && <p className="text-sm text-secondary/70">No actions yet. A rule needs at least one.</p>}
+      {actions.length === 0 && <p className="text-sm text-secondary">No actions yet. A rule needs at least one.</p>}
       <ol className="flex flex-col gap-2">
         {actions.map((a, i) => (
           <li key={`${i}-${a.kind}`} className="flex flex-wrap items-center gap-2 rounded-field border border-base-300 p-2">
-            <span className="text-xs text-secondary/70">{i + 1}.</span>
+            <span className="text-xs text-secondary">{i + 1}.</span>
             <select
               aria-label={`Action ${i + 1}`}
               className="select select-sm w-60"
@@ -38,15 +38,15 @@ export function ActionList({ trigger, actions, options, onChange }: Props) {
             </select>
             <ActionConfig action={a} options={options} onChange={(next) => set(i, next)} />
             <span className="ml-auto flex gap-1">
-              <Button type="button" size="xs" variant="ghost" color="neutral" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move action ${i + 1} up`}>↑</Button>
-              <Button type="button" size="xs" variant="ghost" color="neutral" onClick={() => move(i, 1)} disabled={i === actions.length - 1} aria-label={`Move action ${i + 1} down`}>↓</Button>
-              <Button type="button" size="xs" variant="ghost" color="neutral" onClick={() => onChange(actions.filter((_, n) => n !== i))} aria-label={`Remove action ${i + 1}`}>Remove</Button>
+              <Button type="button" size="sm" variant="ghost" color="neutral" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move action ${i + 1} up`}>↑</Button>
+              <Button type="button" size="sm" variant="ghost" color="neutral" onClick={() => move(i, 1)} disabled={i === actions.length - 1} aria-label={`Move action ${i + 1} down`}>↓</Button>
+              <Button type="button" size="sm" variant="ghost" color="neutral" onClick={() => onChange(actions.filter((_, n) => n !== i))} aria-label={`Remove action ${i + 1}`}>Remove</Button>
             </span>
           </li>
         ))}
       </ol>
       <div>
-        <Button type="button" size="xs" variant="outline" color="neutral" disabled={actions.length >= 8} onClick={() => onChange([...actions, blankAction(allowed[0])])}>
+        <Button type="button" size="sm" variant="outline" color="neutral" disabled={actions.length >= 8} onClick={() => onChange([...actions, blankAction(allowed[0])])}>
           Add action
         </Button>
       </div>

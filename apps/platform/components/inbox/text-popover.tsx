@@ -39,8 +39,8 @@ export function TextPopover({ trigger, title, placeholder, initial = "", multili
             <Input size="sm" value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} maxLength={maxLength} autoFocus aria-label={title} />
           )}
           <div className="flex justify-end gap-2">
-            <Button type="button" size="xs" variant="ghost" color="neutral" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" size="xs" color="primary" loading={pending} disabled={!value.trim()}>{submitLabel}</Button>
+            <Button type="button" size="sm" variant="ghost" color="neutral" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="submit" size="sm" color="primary" loading={pending} disabled={!value.trim()}>{submitLabel}</Button>
           </div>
         </form>
       </PopoverContent>

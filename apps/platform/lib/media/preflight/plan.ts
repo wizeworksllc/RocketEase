@@ -60,7 +60,7 @@ function assetIssues(a: PreflightAsset, networks: string[], now: Date): Creative
 function assetChecks(input: PlanPreflightInput, networks: string[], now: Date): CreativeIssue[] {
   return referencedAssetIds(input.plan).flatMap((id) => {
     const asset = input.assets.get(id);
-    if (!asset) return [error("asset_missing", "An image this plan refers to is no longer in the library.")];
+    if (!asset) return [error("asset_missing", "An image this plan refers to is no longer in Media.")];
     return assetIssues(asset, networks, now);
   });
 }

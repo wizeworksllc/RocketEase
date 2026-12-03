@@ -35,7 +35,7 @@ export function Invoices({ invoices, timezone }: { invoices: InvoiceRow[]; timez
                       View
                     </a>
                   ) : (
-                    <span className="text-sm text-secondary/70">—</span>
+                    <span className="text-sm text-secondary">—</span>
                   )}
                 </td>
               </tr>

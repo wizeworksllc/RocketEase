@@ -31,11 +31,11 @@ function Summary({ data, onShowTone }: { data: AccountsData; onShowTone: (tone: 
   return (
     <section className={CARD} aria-labelledby="summary-h">
       <h2 id="summary-h" className="text-sm font-semibold">Connection summary</h2>
-      <dl className="mt-3 flex flex-col gap-2 text-sm">
+      <dl className="mt-3 flex flex-col gap-1.5 text-sm">
         <div className="flex items-center justify-between"><dt className="text-secondary">Total accounts</dt><dd className="font-semibold">{summary.total}</dd></div>
         {lines.map((l) => (
           <div key={l.tone} className="flex items-center justify-between">
-            <dt><button type="button" onClick={() => onShowTone(l.tone)} className="flex items-center gap-2 text-secondary hover:text-base-content"><span className={`h-2 w-2 rounded-full ${l.dot}`} aria-hidden="true" />{l.label}</button></dt>
+            <dt><button type="button" onClick={() => onShowTone(l.tone)} className="flex items-center gap-2 py-0.5 text-secondary hover:text-base-content"><span className={`h-2 w-2 rounded-full ${l.dot}`} aria-hidden="true" />{l.label}</button></dt>
             <dd className="font-semibold">{l.n}</dd>
           </div>
         ))}
@@ -56,8 +56,8 @@ function Expiring({ rows }: { rows: ExpiringRow[] }) {
         {rows.map((r) => (
           <li key={r.id} className="flex items-center gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-field border border-base-300">{r.network && <NetMark network={r.network} size={16} />}</span>
-            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{r.title}</span><span className="block truncate text-xs text-secondary/70">{r.note}</span></span>
-            {r.action.href && <a href={r.action.href} className={buttonClasses({ size: "xs", variant: r.action.emphasis ? "solid" : "outline", color: r.action.emphasis ? "primary" : "neutral" })}>{r.action.label}</a>}
+            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{r.title}</span><span className="block truncate text-xs text-secondary">{r.note}</span></span>
+            {r.action.href && <a href={r.action.href} className={buttonClasses({ size: "sm", variant: r.action.emphasis ? "solid" : "outline", color: r.action.emphasis ? "primary" : "neutral" })}>{r.action.label}</a>}
           </li>
         ))}
       </ul>
@@ -73,12 +73,12 @@ function Recommended({ rows, canManage }: { rows: RecommendedRow[]; canManage: b
         {rows.slice(0, 4).map((r) => (
           <li key={r.key} className="flex items-start gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-field border border-base-300">{r.network && <NetMark network={r.network} size={16} />}</span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{r.title}</span><span className="block text-xs leading-relaxed text-secondary/70">{r.blurb}</span></span>
-            {canManage && r.href && <a href={r.href} className={`${buttonClasses({ size: "xs", variant: "outline", color: "neutral" })} shrink-0`}>Connect</a>}
+            <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{r.title}</span><span className="block text-xs leading-relaxed text-secondary">{r.blurb}</span></span>
+            {canManage && r.href && <a href={r.href} className={`${buttonClasses({ size: "sm", variant: "outline", color: "neutral" })} shrink-0`}>Connect</a>}
           </li>
         ))}
       </ul>
-      <Link href="/capabilities" target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs font-medium hover:underline">What each network supports →</Link>
+      <Link href="/capabilities" target="_blank" rel="noreferrer" className="mt-3 inline-block py-1 text-xs font-medium hover:underline">What each network supports →</Link>
     </section>
   );
 }
@@ -90,7 +90,7 @@ function InProgress({ row, pending, onDiscard }: { row: PendingRow; pending: boo
       <h2 id={`progress-${row.id}`} className="text-sm font-semibold">Connection in progress</h2>
       <div className="mt-3 flex items-center gap-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-field border border-base-300">{row.network && <NetMark network={row.network} size={16} />}</span>
-        <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{row.title}</span><span className="block text-xs leading-relaxed text-secondary/70">{row.note}</span></span>
+        <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{row.title}</span><span className="block text-xs leading-relaxed text-secondary">{row.note}</span></span>
       </div>
       <div className="mt-3 flex gap-2">
         <Link href={row.selectHref} className={`${buttonClasses({ size: "sm", color: "primary" })} flex-1`}>Choose accounts</Link>

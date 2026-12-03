@@ -41,13 +41,13 @@ function Slot({ workspaceId, role, current, canEdit }: { workspaceId: string; ro
       <span className="text-xs font-medium">{LOGO_LABEL[role]}</span>
       <div className={`flex h-20 items-center justify-center rounded-field p-2 ${showsOnDark(role) ? "bg-neutral" : "bg-base-200"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {current ? <img src={current.url} alt={`${LOGO_LABEL[role]} logo`} className="max-h-16 max-w-full" /> : <span className="text-xs text-secondary/70">Empty</span>}
+        {current ? <img src={current.url} alt={`${LOGO_LABEL[role]} logo`} className="max-h-16 max-w-full" /> : <span className="text-xs text-secondary">Empty</span>}
       </div>
       {canEdit && (
         <div className="flex gap-1">
           <input ref={fileRef} type="file" accept={ACCEPT} className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-          <Button size="xs" variant="outline" color="neutral" loading={busy} onClick={() => fileRef.current?.click()}>{current ? "Replace" : "Upload"}</Button>
-          {current && <Button size="xs" variant="ghost" color="error" onClick={() => run(() => removeBrandLogo({ workspaceId, role }))}>Remove</Button>}
+          <Button size="sm" variant="outline" color="neutral" loading={busy} onClick={() => fileRef.current?.click()}>{current ? "Replace" : "Upload"}</Button>
+          {current && <Button size="sm" variant="ghost" color="error" onClick={() => run(() => removeBrandLogo({ workspaceId, role }))}>Remove</Button>}
         </div>
       )}
     </div>
@@ -57,7 +57,7 @@ function Slot({ workspaceId, role, current, canEdit }: { workspaceId: string; ro
 /** One slot per logo variant, so "which file do I use for a square avatar" has an answer. */
 export function LogosPanel({ workspaceId, logos, canEdit }: Props) {
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="brand-logos-h">
+    <section className="mt-4 flex flex-col gap-3" aria-labelledby="brand-logos-h">
       <div>
         <h3 id="brand-logos-h" className="text-base font-semibold">Logos</h3>
         <p className="mt-1 text-sm leading-relaxed text-secondary">PNG, JPG, WebP or SVG, under 512 KB each. Generated images never draw a logo — it is placed afterwards from the real file.</p>

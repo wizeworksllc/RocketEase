@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Alert, AlertContent, Button } from "@wizeworks/silicaui-react";
+import { Button } from "@wizeworks/silicaui-react";
 import { workspacePath } from "@/lib/nav";
 import type { ComposerProps } from "../index";
 import { MediaPicker } from "../media-picker";
@@ -19,7 +19,8 @@ const LABEL = { now: "Publish now", draft: "Save as draft", review: "Request app
 export function QuickCompose(props: ComposerProps) {
   const { workspaceId, timezone, item, channels, assets, canPublish, approval, reviewers, tracking } = props;
   const s = useComposer({ workspaceId, timezone, item, channels, assets, approval, tracking });
-  const [step, setStep] = useState(item.channelIds.length ? 1 : 0);
+  // One account is already picked for him, so start at the words.
+  const [step, setStep] = useState(item.channelIds.length || channels.length === 1 ? 1 : 0);
   const [picker, setPicker] = useState(false);
   const last = step === STEPS.length - 1;
   const nextDisabled = (step === 0 && s.selected.length === 0) || (step === 1 && ((!s.text.trim() && s.assetIds.length === 0) || Boolean(s.titleError)));
@@ -28,20 +29,21 @@ export function QuickCompose(props: ComposerProps) {
   return (
     <div className="mx-auto flex w-full max-w-160 flex-col gap-4 px-4 py-4 pb-28">
       <div className="flex items-center gap-3">
-        <Link href={workspacePath(workspaceId, "home")} className="text-lg" aria-label="Back to Home">←</Link>
+        <Link href={workspacePath(workspaceId, "home")} className="-ml-2 grid size-10 shrink-0 place-items-center rounded-field text-lg hover:bg-base-200" aria-label="Back to Home">←</Link>
         <div className="min-w-0 flex-1"><h1 className="text-xl font-bold tracking-tight">Create post</h1><p className="text-sm text-secondary">Build, customize, and publish content.</p></div>
-        <Link href={workspacePath(workspaceId, s.isSaved ? `create?item=${item.id}` : "create")} className="text-xs font-medium text-secondary hover:underline">Full editor</Link>
+        <Link href={workspacePath(workspaceId, s.isSaved ? `create?item=${item.id}` : "create")} className="btn btn-ghost btn-sm shrink-0">Full editor</Link>
       </div>
       <ol className="flex items-center gap-1" aria-label="Steps">
         {STEPS.map((label, i) => (
-          <li key={label} className="flex flex-1 flex-col gap-1">
-            <button type="button" onClick={() => i < step && setStep(i)} disabled={i > step} className={`h-1 w-full rounded-full ${i <= step ? "bg-base-content" : "bg-base-300"}`} aria-label={`${label}${i === step ? " (current)" : ""}`} aria-current={i === step ? "step" : undefined} />
-            <span className={`text-xs ${i === step ? "font-semibold" : "text-secondary/70"}`}>{label}</span>
+          <li key={label} className="flex-1">
+            <button type="button" onClick={() => i < step && setStep(i)} disabled={i > step} className="flex w-full flex-col gap-1 py-1 text-left" aria-current={i === step ? "step" : undefined}>
+              <span className={`h-1 w-full rounded-full ${i <= step ? "bg-base-content" : "bg-base-300"}`} aria-hidden="true" />
+              <span className={`text-xs ${i === step ? "font-semibold" : "text-secondary"}`}>{label}</span>
+            </button>
           </li>
         ))}
       </ol>
-      <span className="text-xs text-secondary/70" aria-live="polite">{s.save.saving ? "Saving…" : s.save.error ?? (s.save.savedAt ? "Draft saved" : "")}</span>
-      {s.submitError && (<Alert color="error" role="alert"><AlertContent>{s.submitError}</AlertContent></Alert>)}
+      <span className="text-xs text-secondary" aria-live="polite">{s.save.saving ? "Saving…" : s.save.error ?? (s.save.savedAt ? "Draft saved" : "")}</span>
 
       {step === 0 && <ChannelStep s={s} channels={channels} workspaceId={workspaceId} />}
       {step === 1 && <TextStep s={s} workspaceId={workspaceId} itemId={item.id} />}

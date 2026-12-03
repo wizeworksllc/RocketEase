@@ -43,7 +43,7 @@ export function Reuse({ workspaceId, itemId, title, canCreate, recs }: Props) {
           </form>
         </>
       ) : (
-        <p className="mt-3 text-sm text-secondary/70">You need permission to create content before you can reuse this post.</p>
+        <p className="mt-3 text-sm text-secondary">You need permission to create content before you can reuse this post.</p>
       )}
     </section>
   );

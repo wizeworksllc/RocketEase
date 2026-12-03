@@ -52,7 +52,8 @@ export type TalkingData = {
   /** This month's AI credits. Null when they can't be read. */
   credits: Credits | null;
   /** The finished cut, when there is one. */
-  cut: { url: string | null; assetId: string; renderedAt: string } | null;
+  /** `seconds` is the probed length of the file; null when it could not be measured. */
+  cut: { url: string | null; assetId: string; renderedAt: string; seconds: number | null } | null;
   contentItemId: string | null;
   /** Workspace owners may add a real person. */
   isOwner: boolean;

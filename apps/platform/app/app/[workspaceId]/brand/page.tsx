@@ -30,7 +30,8 @@ export default async function BrandOverview({ params }: { params: Promise<{ work
         <AudiencesCard workspaceId={workspaceId} kit={kit} />
         <RulesCard workspaceId={workspaceId} kit={kit} />
         <AssetsCard workspaceId={workspaceId} assets={assets} links={kit.assets.links.length} />
-        <ChannelsCard workspaceId={workspaceId} kit={kit} />
+        {/* Ten cards: the last one takes the whole row at three columns instead of sitting alone. */}
+        <div className="grid xl:col-span-3"><ChannelsCard workspaceId={workspaceId} kit={kit} /></div>
       </div>
     </div>
   );

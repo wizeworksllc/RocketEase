@@ -19,6 +19,7 @@ import { ContentTab } from "./content-tab";
 import { OverviewTab } from "./overview-tab";
 import { PerformanceTab } from "./performance-tab";
 import { ActivityTab, AudienceTab, ConversationsTab } from "./side-tabs";
+import { ConfirmDialog } from "../confirm-dialog";
 
 export type TabNav = (patch: Record<string, string | null>) => void;
 
@@ -30,15 +31,15 @@ function HeaderActions({ data, onEdit }: { data: CampaignDetailData; onEdit: () 
   return (
     <div className="flex flex-wrap items-center gap-2">
       {c.archived ? (
-        <Button size="sm" variant="outline" color="neutral" loading={pending} onClick={() => run(() => archiveCampaign(data.workspaceId, c.id, true))}>Restore</Button>
+        <Button variant="outline" color="neutral" loading={pending} onClick={() => run(() => archiveCampaign(data.workspaceId, c.id, true))}>Restore</Button>
       ) : (
         <>
-          {next && <Button size="sm" variant="outline" color="neutral" loading={pending} onClick={() => run(() => setCampaignStatus(data.workspaceId, c.id, next.to))}>{next.label}</Button>}
-          {c.status === "active" && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => setCampaignStatus(data.workspaceId, c.id, "completed"))}>Mark completed</Button>}
-          <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => { if (window.confirm(`Archive "${c.name}"? Nothing is deleted.`)) run(() => archiveCampaign(data.workspaceId, c.id)); }}>Archive</Button>
+          {next && <Button variant="outline" color="neutral" loading={pending} onClick={() => run(() => setCampaignStatus(data.workspaceId, c.id, next.to))}>{next.label}</Button>}
+          {c.status === "active" && <Button variant="outline" color="neutral" loading={pending} onClick={() => run(() => setCampaignStatus(data.workspaceId, c.id, "completed"))}>Mark completed</Button>}
+          <ConfirmDialog trigger={<Button variant="outline" color="neutral" disabled={pending}>Archive</Button>} title={`Archive ${c.name}?`} description="It leaves the campaign list. Nothing is deleted, and you can restore it from Show archived." confirmLabel="Archive" color="primary" onConfirm={() => run(() => archiveCampaign(data.workspaceId, c.id))} />
         </>
       )}
-      <Button size="sm" color="primary" onClick={onEdit}>Edit campaign</Button>
+      <Button color="primary" onClick={onEdit}>Edit campaign</Button>
     </div>
   );
 }
@@ -58,7 +59,7 @@ export function CampaignDetailScreen({ data }: { data: CampaignDetailData }) {
   const tabHref = (tab: CampaignTab) => `${base}?tab=${tab}&${filtersToQuery(data.filters)}`;
   return (
     <div className="mx-auto flex w-full max-w-360 flex-col gap-4 px-4 py-5 lg:px-8">
-      <nav className="text-xs text-secondary" aria-label="Breadcrumb"><Link href={workspacePath(data.workspaceId, "campaigns")} className="hover:underline">Campaigns</Link> <span aria-hidden="true">›</span> <span className="text-base-content">{c.name}</span></nav>
+      <nav className="text-xs text-secondary" aria-label="Breadcrumb"><Link href={workspacePath(data.workspaceId, "campaigns")} className="inline-block py-1 hover:underline">Campaigns</Link> <span aria-hidden="true">›</span> <span className="text-base-content">{c.name}</span></nav>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -79,7 +80,7 @@ export function CampaignDetailScreen({ data }: { data: CampaignDetailData }) {
       )}
       <div className="border-b border-base-300">
         <div className="flex gap-5 overflow-x-auto" role="tablist">
-          {CAMPAIGN_TABS.map((t) => (<Link key={t.key} href={tabHref(t.key)} role="tab" aria-selected={data.tab === t.key} className={`whitespace-nowrap border-b-2 py-2 text-sm ${data.tab === t.key ? "border-base-content font-semibold" : "border-transparent text-secondary hover:text-base-content"}`}>{t.label}</Link>))}
+          {CAMPAIGN_TABS.map((t) => (<Link key={t.key} href={tabHref(t.key)} role="tab" aria-selected={data.tab === t.key} className={`min-w-6 whitespace-nowrap border-b-2 py-2 text-center text-sm ${data.tab === t.key ? "border-base-content font-semibold" : "border-transparent text-secondary hover:text-base-content"}`}>{t.label}</Link>))}
         </div>
       </div>
       <ClocksStrip clocks={data.clocks} />

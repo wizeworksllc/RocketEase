@@ -20,7 +20,7 @@ export function BioEmpty({ workspaceId, canEdit, kitName, host }: { workspaceId:
       ) : (
         <p className="mt-4 text-sm text-secondary">An owner, admin or manager creates it.</p>
       )}
-      <p className="mt-3 text-xs text-secondary/70">The page stays private until you switch it to Live.</p>
+      <p className="mt-3 text-xs text-secondary">The page stays private until you switch it to Live.</p>
     </div>
   );
 }

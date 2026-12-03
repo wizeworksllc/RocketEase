@@ -35,7 +35,7 @@ function Privacy({ id, info, audited, value, onChange }: { id: string; info: Tik
         })}
       </select>
       {branded && <p className="text-xs text-secondary">{TIKTOK_TEXT.brandedNotPrivate}</p>}
-      {!audited && <p className="text-xs text-secondary/70">TikTok has not reviewed RocketEase yet, so posts can only be Only me, and the TikTok account must be private.</p>}
+      {!audited && <p className="text-xs text-secondary">TikTok has not reviewed RocketEase yet, so posts can only be Only me, and the TikTok account must be private.</p>}
     </div>
   );
 }
@@ -79,19 +79,19 @@ export function TikTokPostSettingsPanel({ workspaceId, channel, video, value, on
   return (
     <div className="flex flex-col gap-4 rounded-box border border-base-300 p-4" aria-label={`TikTok settings for ${channel.name}`}>
       <h3 className="text-sm font-semibold">TikTok · {channel.name}</h3>
-      {!r && <p className="text-xs text-secondary/70">Reading this account&apos;s TikTok settings…</p>}
+      {!r && <p className="text-xs text-secondary">Reading this account&apos;s TikTok settings…</p>}
       {r && "error" in r && <p role="alert" className="rounded-field bg-error/10 px-3 py-2 text-xs text-error">{r.error} TikTok will not take this post until that is fixed.</p>}
       {r && "info" in r && (
         <>
           <Creator info={r.info} />
           <DeliveryChoice channelId={channel.id} network="tiktok" value={value.delivery} onChange={(delivery) => onChange({ ...value, delivery })} />
-          {draft ? (<p className="text-xs text-secondary/70">{TIKTOK_TEXT.draft} You choose who can see it there.</p>) : (
+          {draft ? (<p className="text-xs text-secondary">{TIKTOK_TEXT.draft} You choose who can see it there.</p>) : (
             <>
               <Privacy id={id} info={r.info} audited={r.audited} value={value} onChange={onChange} />
               <Interactions info={r.info} video={video} value={value} onChange={onChange} />
               <TikTokCommercial id={id} value={value} onChange={onChange} />
-              {video && r.info.maxVideoSeconds && <p className="text-xs text-secondary/70">This account can post videos up to {r.info.maxVideoSeconds} seconds.</p>}
-              <p className="text-xs text-secondary/70">{TIKTOK_TEXT.processing}</p>
+              {video && r.info.maxVideoSeconds && <p className="text-xs text-secondary">This account can post videos up to {r.info.maxVideoSeconds} seconds.</p>}
+              <p className="text-xs text-secondary">{TIKTOK_TEXT.processing}</p>
               <TikTokDeclaration value={value} />
             </>
           )}

@@ -4,6 +4,7 @@ import { Badge, Button, Input, Textarea } from "@wizeworks/silicaui-react";
 import { estimatePublishCost, isFreeToPublish, type ChannelKind, type ProviderKey } from "@rocketease/providers/client";
 import { conceptText, type Concept } from "@/lib/ai/generator/types";
 import { NetMark } from "../net-mark";
+import { formatWord } from "@/lib/format-word";
 import { ImageControls } from "./image-controls";
 import { IssueList, LengthMeter } from "./meter";
 import type { GeneratorChannel } from "./types";
@@ -26,7 +27,7 @@ export function ConceptCard({ api, concept: c, channel, imagesEnabled, imageEsti
       <header className="flex flex-wrap items-center gap-2 border-b border-base-300 px-4 py-3">
         <NetMark network={channel?.network ?? ""} size={18} />
         <span className="min-w-0 flex-1 truncate text-sm font-semibold">{channel?.name ?? "Channel"}</span>
-        <Badge size="xs" variant="soft" color="neutral">{c.format}</Badge>
+        <Badge size="sm" variant="soft" color="neutral">{formatWord(c.format)}</Badge>
       </header>
 
       <div className="flex flex-col gap-3 px-4 py-3">
@@ -57,7 +58,7 @@ export function ConceptCard({ api, concept: c, channel, imagesEnabled, imageEsti
 
         <LengthMeter label="Post length" count={text.length} limit={channel?.textMax ?? undefined} />
         <IssueList issues={c.validation} />
-        <p className="text-xs text-secondary/70">Disclosure: {c.disclosure.detail}</p>
+        <p className="text-xs text-secondary">Disclosure: {c.disclosure.detail}</p>
         {channel && <CostNote channel={channel} media={images.length} />}
         {images.length > 0 && <Images images={images} />}
       </div>
@@ -85,7 +86,7 @@ function CostNote({ channel, media }: { channel: GeneratorChannel; media: number
     cost.dailyCap ? `${cost.dailyCap.count} posts per ${cost.dailyCap.window}` : null,
     cost.quota ? `${cost.quota.units} of ${cost.quota.of} API units per ${cost.quota.window}` : null,
   ].filter(Boolean);
-  return <p className="text-xs text-secondary/70">Publishing here: {bits.join(" · ")}.</p>;
+  return <p className="text-xs text-secondary">Publishing here: {bits.join(" · ")}.</p>;
 }
 
 function Labelled({ label, children }: { label: string; children: React.ReactNode }) {
@@ -107,7 +108,7 @@ function Images({ images }: { images: ConceptImage[] }) {
           <img key={img.assetId} src={img.url} alt="" className="size-20 rounded-field border border-base-300 object-cover" />
         ))}
       </div>
-      <p className="text-xs text-secondary/70">AI-generated. The draft will be marked as synthetic media so the disclosure is applied.</p>
+      <p className="text-xs text-secondary">AI-generated. The draft will be marked as synthetic media so the disclosure is applied.</p>
     </div>
   );
 }

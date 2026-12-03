@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ValidationIssue } from "@rocketease/providers";
 import { saveDraft, scheduleItem, type DraftInput } from "@/lib/actions/content";
 import { requestApproval } from "@/lib/actions/approvals";
 import { workspacePath } from "@/lib/nav";
+import { useActionFeedback, type ActionState } from "@/lib/use-action-feedback";
 import type { Approval, ComposerAsset, ComposerChannel, ComposerItem, Method, Override } from "./types";
 import { useTitle } from "./use-title";
 import { splitLink, withUtm, type Utm } from "./utm";
@@ -17,11 +18,11 @@ export type { Utm } from "./utm";
 type Args = { workspaceId: string; timezone: string; item: ComposerItem; channels: ComposerChannel[]; assets: ComposerAsset[]; approval: Approval; tracking: Utm };
 
 function defaultWhen(tz: string) {
-  const d = new Date(Date.now() + 60 * 60_000);
+  const step = 15 * 60_000;
+  const d = new Date(Math.ceil((Date.now() + 60 * 60_000) / step) * step);
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(d);
   const g = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
-  const minute = String(((Math.ceil(Number(g("minute")) / 15) * 15) % 60)).padStart(2, "0");
-  return { date: `${g("year")}-${g("month")}-${g("day")}`, time: `${g("hour")}:${minute}` };
+  return { date: `${g("year")}-${g("month")}-${g("day")}`, time: `${g("hour")}:${g("minute")}` };
 }
 
 // These networks' settings have their own composer section, so they don't imply "Customize".
@@ -62,7 +63,8 @@ type Content = ReturnType<typeof useContent>;
 
 /** When and how it goes out. */
 function useDelivery({ item, timezone, approval }: Args) {
-  const dw = defaultWhen(timezone);
+  // A reopened draft never guesses a day: the one picked before was not kept, so a guess could post on the wrong day.
+  const dw = item.saved ? { date: "", time: "" } : defaultWhen(timezone);
   const [method, setMethod] = useState<Method>(approval.required && approval.state !== "approved" ? "review" : "schedule");
   const [date, setDate] = useState(item.scheduledAtLocal?.slice(0, 10) ?? dw.date);
   const [time, setTime] = useState(item.scheduledAtLocal?.slice(11, 16) ?? dw.time);
@@ -129,23 +131,19 @@ function useAutosave(input: DraftInput, item: ComposerItem) {
 }
 
 function useSubmit({ workspaceId, item }: Args, persist: () => Promise<string | null>, d: Delivery, router: ReturnType<typeof useRouter>) {
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  const submit = (m: Method) => {
-    setSubmitError(null);
-    start(async () => {
-      const saveError = await persist();
-      if (saveError) return setSubmitError(saveError);
-      const detail = workspacePath(workspaceId, `posts/${item.id}`);
-      if (m === "draft") return router.push(detail);
-      const r = m === "review"
-        ? await requestApproval({ workspaceId, itemId: item.id, assigneeUserId: d.reviewer || null, note: d.reviewNote || undefined, scheduleOnApprove: `${d.date}T${d.time}`, dueAt: d.reviewDue || undefined })
-        : await scheduleItem({ workspaceId, itemId: item.id, when: m === "now" ? "now" : `${d.date}T${d.time}` });
-      if (r.error) setSubmitError(r.error);
-      else router.push(("redirect" in r && r.redirect) || detail);
-    });
+  // The shared feedback path: a toast either way, the AI-limit window, and the stale-build card.
+  const { run, pending } = useActionFeedback();
+  const detail = workspacePath(workspaceId, `posts/${item.id}`);
+  const send = async (m: Method): Promise<ActionState & { redirect?: string }> => {
+    const saveError = await persist();
+    if (saveError) return { error: saveError };
+    if (m === "draft") return { ok: "Draft saved." };
+    return m === "review"
+      ? requestApproval({ workspaceId, itemId: item.id, assigneeUserId: d.reviewer || null, note: d.reviewNote || undefined, scheduleOnApprove: d.date && d.time ? `${d.date}T${d.time}` : undefined, dueAt: d.reviewDue || undefined })
+      : scheduleItem({ workspaceId, itemId: item.id, when: m === "now" ? "now" : `${d.date}T${d.time}` });
   };
-  return { submitError, pending, submit };
+  const submit = (m: Method) => run(() => send(m), (r) => { if (!r.error) router.push(r.redirect || detail); });
+  return { pending, submit };
 }
 
 export function useComposer(args: Args) {

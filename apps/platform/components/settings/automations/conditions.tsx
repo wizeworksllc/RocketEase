@@ -43,7 +43,7 @@ export function ConditionRows({ trigger, group, onChange }: Props) {
         </select>
         holds.
       </label>
-      {group.conditions.length === 0 && <p className="text-sm text-secondary/70">No conditions — the rule runs on every one of these events.</p>}
+      {group.conditions.length === 0 && <p className="text-sm text-secondary">No conditions — the rule runs on every one of these events.</p>}
       {group.conditions.map((c, i) => {
         const ops = opsFor(trigger, c.field);
         return (
@@ -67,11 +67,11 @@ export function ConditionRows({ trigger, group, onChange }: Props) {
               ))}
             </select>
             <ValueField trigger={trigger} c={c} onChange={(value) => set(i, { value })} />
-            <Button type="button" size="xs" variant="ghost" color="neutral" onClick={() => remove(i)} aria-label={`Remove condition ${i + 1}`}>Remove</Button>
+            <Button type="button" size="sm" variant="ghost" color="neutral" onClick={() => remove(i)} aria-label={`Remove condition ${i + 1}`}>Remove</Button>
           </div>
         );
       })}
-      <div><Button type="button" size="xs" variant="outline" color="neutral" onClick={add} disabled={!fields.length}>Add condition</Button></div>
+      <div><Button type="button" size="sm" variant="outline" color="neutral" onClick={add} disabled={!fields.length}>Add condition</Button></div>
     </div>
   );
 }

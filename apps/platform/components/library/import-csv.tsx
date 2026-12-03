@@ -95,11 +95,11 @@ function RowTable({ rows, ignored }: { rows: ImportRow[]; ignored: number }) {
           <tbody className="divide-y divide-base-300 align-top">
             {rows.map((r) => (
               <tr key={r.line} className={r.blocked ? "bg-error/5" : ""}>
-                <td className="px-3 py-2 text-secondary/70">{r.line}</td>
-                <td className="max-w-70 px-3 py-2"><span className="block truncate">{r.title}</span>{r.when && <span className="block text-xs text-secondary/70">{r.when}</span>}</td>
+                <td className="px-3 py-2 text-secondary">{r.line}</td>
+                <td className="max-w-70 px-3 py-2"><span className="block truncate">{r.title}</span>{r.when && <span className="block text-xs text-secondary">{r.when}</span>}</td>
                 <td className="px-3 py-2 text-xs text-secondary">{r.channelNames.join(", ") || "—"}</td>
                 <td className="px-3 py-2">
-                  {r.problems.length === 0 ? <span className="text-xs text-secondary/70">Ready</span> : (
+                  {r.problems.length === 0 ? <span className="text-xs text-secondary">Ready</span> : (
                     <ul className="flex flex-col gap-0.5">
                       {r.problems.map((p, i) => (
                         <li key={i} className={`text-xs ${p.severity === "error" ? "text-error" : "text-warning"}`}>{p.severity === "error" ? "✕" : "⚠"} {p.channelName ? `${p.channelName}: ` : ""}{p.message}</li>

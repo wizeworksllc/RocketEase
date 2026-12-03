@@ -140,3 +140,6 @@
 /* --update-offset: the "new version" card's height while it shows (components/shell/update-prompt.tsx). */
 .toast-viewport, [data-base-ui-toast-viewport] { z-index: 70; bottom: calc(1rem + var(--update-offset, 0px)); }
 @media (width < 48rem) { .toast-viewport, [data-base-ui-toast-viewport] { bottom: calc(5.5rem + var(--update-offset, 0px)); } }
+
+/* Phones zoom the page when a field's text is under 16px; unlayered so it beats text-* utilities. */
+@media (width < 48rem) { input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { font-size: 16px; } }

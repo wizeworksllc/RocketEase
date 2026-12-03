@@ -63,7 +63,8 @@ export function RaiseBody({ info, needed, choices, add, setAdd, keep, setKeep }:
           </div>
           <label className="flex items-center gap-2 text-sm"><Checkbox checked={keep} onChange={(e) => setKeep(e.target.checked)} />Keep this limit every month</label>
           <div className="flex flex-col gap-2 border-t border-base-300 pt-3">
-            <div className="flex justify-between gap-3 text-sm"><span>Included in your plan</span><span className="font-semibold tabular-nums">{n(info.included)}</span></div>
+            {/* Only billing makes "included" matter; with billing off it reads as a second, smaller limit. */}
+            {info.mode === "billed" && <div className="flex justify-between gap-3 text-sm"><span>Included in your plan</span><span className="font-semibold tabular-nums">{n(info.included)}</span></div>}
             <div className="flex justify-between gap-3 text-sm"><span>{keep ? "New limit every month" : "New limit this month"}</span><span className="font-semibold tabular-nums">{n(cap)}</span></div>
             <CostLine info={info} cap={cap} />
           </div>

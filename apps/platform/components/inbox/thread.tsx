@@ -11,6 +11,7 @@ import { ReplyComposer } from "./composer";
 import { MessageList } from "./message-list";
 import { SnoozePopover } from "./snooze-popover";
 import { STATUS_BADGE, type InboxScreenData } from "./types";
+import { initials } from "@/lib/initials";
 
 function Controls({ data, d }: { data: InboxScreenData; d: ConversationDetailData }) {
   const { run, pending } = useActionFeedback();
@@ -18,24 +19,25 @@ function Controls({ data, d }: { data: InboxScreenData; d: ConversationDetailDat
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-base-300 px-4 py-2">
       <label className="flex items-center gap-1.5 text-xs text-secondary">Assign to
-        <select className="select select-xs w-auto" value={d.assigneeUserId ?? ""} onChange={(e) => run(() => assignConversation(ws, d.id, e.target.value || null))} aria-label="Assignee" disabled={pending}>
+        <select className="select select-sm w-auto" value={d.assigneeUserId ?? ""} onChange={(e) => run(() => assignConversation(ws, d.id, e.target.value || null))} aria-label="Assignee" disabled={pending}>
           <option value="">Unassigned</option>{data.agents.map((a) => (<option key={a.userId} value={a.userId}>{a.name}</option>))}
         </select>
       </label>
       <label className="flex items-center gap-1.5 text-xs text-secondary">Priority
-        <select className="select select-xs w-auto" value={d.priority} onChange={(e) => run(() => setConversationPriority(ws, d.id, e.target.value))} aria-label="Priority" disabled={pending}>
+        <select className="select select-sm w-auto" value={d.priority} onChange={(e) => run(() => setConversationPriority(ws, d.id, e.target.value))} aria-label="Priority" disabled={pending}>
           <option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option>
         </select>
       </label>
-      <span className="flex-1" />
+      <div className="ml-auto flex items-center gap-2">
       {d.status === "resolved" ? (
-        <Button size="xs" variant="outline" color="neutral" loading={pending} onClick={() => run(() => setConversationStatus(ws, d.id, "open"))}>Reopen</Button>
+        <Button size="sm" variant="outline" color="neutral" loading={pending} onClick={() => run(() => setConversationStatus(ws, d.id, "open"))}>Reopen</Button>
       ) : (
         <>
           <SnoozePopover timezone={data.timezone} pending={pending} onSnooze={(until) => run(() => setConversationStatus(ws, d.id, "snoozed", until))} />
-          <Button size="xs" variant="outline" color="neutral" loading={pending} onClick={() => run(() => setConversationStatus(ws, d.id, "resolved"))}>Resolve</Button>
+          <Button size="sm" variant="outline" color="neutral" loading={pending} onClick={() => run(() => setConversationStatus(ws, d.id, "resolved"))}>Resolve</Button>
         </>
       )}
+      </div>
     </div>
   );
 }
@@ -45,7 +47,7 @@ function PrevNext({ data, id }: { data: InboxScreenData; id: string }) {
   const i = ids.indexOf(id);
   const prev = i > 0 ? ids[i - 1] : null;
   const next = i >= 0 && i < ids.length - 1 ? ids[i + 1] : null;
-  const cls = (on: boolean) => `rounded-field border border-base-300 px-2 py-1 text-xs ${on ? "hover:bg-base-200" : "pointer-events-none opacity-40"}`;
+  const cls = (on: boolean) => `flex h-8 w-8 items-center justify-center rounded-field border border-base-300 text-base ${on ? "hover:bg-base-200" : "pointer-events-none opacity-40"}`;
   return (
     <div className="flex items-center gap-1">
       <Link aria-label="Previous conversation" href={prev ? workspacePath(data.workspaceId, `inbox/${prev}`) : "#"} className={cls(!!prev)}>‹</Link>
@@ -59,11 +61,11 @@ export function ConversationThread({ data, d }: { data: InboxScreenData; d: Conv
   return (
     <section className="flex min-h-0 flex-col rounded-box border border-base-300" aria-label="Conversation">
       <div className="flex items-center gap-3 border-b border-base-300 px-4 py-3">
-        <Link href={workspacePath(data.workspaceId, "inbox")} className="text-sm lg:hidden" aria-label="Back to inbox">←</Link>
-        <Avatar size="md" color="neutral" alt="" src={d.contact.avatarUrl ?? undefined}>{d.contact.name.slice(0, 2).toUpperCase()}</Avatar>
+        <Link href={workspacePath(data.workspaceId, "inbox")} className="flex h-8 w-8 items-center justify-center rounded-field text-base hover:bg-base-200 lg:hidden" aria-label="Back to inbox">←</Link>
+        <Avatar size="md" color="neutral" alt="" src={d.contact.avatarUrl ?? undefined}>{initials(d.contact.name)}</Avatar>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2"><span className="truncate text-base font-bold">{d.contact.name}</span><Badge size="xs" variant="soft" color={st.color}>{st.label}</Badge>{d.overdue && <Badge size="xs" variant="soft" color="error">Past response target</Badge>}</div>
-          <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-secondary"><NetMark network={d.channel.network} size={12} /><span className="truncate">{d.channel.name}{d.contact.handle ? ` • ${d.contact.handle}` : ""} • {d.kindLabel}</span>{d.postUrl && <a href={d.postUrl} target="_blank" rel="noreferrer" className="hover:underline">• View post ↗</a>}</div>
+          <div className="flex flex-wrap items-center gap-2"><span className="truncate text-base font-bold">{d.contact.name}</span><Badge size="sm" variant="soft" color={st.color}>{st.label}</Badge>{d.overdue && <Badge size="sm" variant="soft" color="error"><span aria-hidden="true">!</span> Past response target</Badge>}</div>
+          <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-secondary"><NetMark network={d.channel.network} size={12} /><span className="truncate">{d.channel.name}{d.contact.handle ? ` • ${d.contact.handle}` : ""} • {d.kindLabel}</span>{d.postUrl && <a href={d.postUrl} target="_blank" rel="noreferrer" className="inline-block py-1 hover:underline">• View post ↗</a>}</div>
         </div>
         <PrevNext data={data} id={d.id} />
       </div>

@@ -17,10 +17,10 @@ export function AudiencesForm({ workspaceId, initial, canEdit }: Props) {
   return (
     <form onSubmit={save} className="mt-4 flex max-w-180 flex-col gap-6">
       <SectionIntro>
-        Who each post is angled at. Concepts written for a named reader beat concepts written for everyone — this is what gives two concepts genuinely different angles instead of different wording.
+        A post written for one named reader beats a post written for everyone. Two or three audiences also give AI writing real different angles, not just different words.
       </SectionIntro>
       <Repeater
-        label="Audiences"
+        label="Your audiences"
         rows={v.audiences}
         blank={BLANK}
         max={6}

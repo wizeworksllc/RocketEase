@@ -6,6 +6,7 @@ import { Wordmark } from "@rocketease/ui/brand";
 import { db } from "@/db";
 import { getSession } from "@/lib/session";
 import { AcceptInviteButton } from "@/components/accept-invite-button";
+import { roleLabel } from "@/lib/role-label";
 
 export const metadata: Metadata = { title: "Invitation" };
 
@@ -44,9 +45,9 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
               <h1 className="app-title">Join {ws.name}</h1>
               <p className="mt-2 text-base leading-relaxed text-secondary">
                 You&apos;ve been invited to the <strong>{ws.name}</strong> workspace in <strong>{org.name}</strong> as{" "}
-                <strong className="capitalize">{inv.role.replace("_", " ")}</strong>.
+                <strong>{roleLabel(inv.role)}</strong>.
               </p>
-              <p className="mt-2 text-sm text-secondary/70">Sent to {inv.email}.</p>
+              <p className="mt-2 text-sm text-secondary">Sent to {inv.email}.</p>
               {session ? (
                 <div className="mt-6">
                   {session.user.email.toLowerCase() === inv.email ? (
@@ -59,10 +60,10 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
                 </div>
               ) : (
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <Link href={`/signup?next=${encodeURIComponent(next)}`} className={buttonClasses({ color: "primary" })}>
+                  <Link href={`/signup?next=${encodeURIComponent(next)}&email=${encodeURIComponent(inv.email)}`} className={buttonClasses({ color: "primary" })}>
                     Create account
                   </Link>
-                  <Link href={`/login?next=${encodeURIComponent(next)}`} className={buttonClasses({ color: "neutral", variant: "outline" })}>
+                  <Link href={`/login?next=${encodeURIComponent(next)}&email=${encodeURIComponent(inv.email)}`} className={buttonClasses({ color: "neutral", variant: "outline" })}>
                     I already have an account
                   </Link>
                 </div>

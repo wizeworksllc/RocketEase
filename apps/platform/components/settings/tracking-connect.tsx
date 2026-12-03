@@ -44,8 +44,8 @@ function OAuthCard({ kind, title, blurb, field, workspaceId, enabled }: OAuthPro
       <p className="text-xs leading-relaxed text-secondary">{blurb}</p>
       <input type="hidden" name="workspaceId" value={workspaceId} />
       <Label htmlFor={`${kind}-field`}>{field.label}</Label>
-      <Input id={`${kind}-field`} name={field.name} size="sm" placeholder={field.placeholder} required disabled={!enabled} />
-      <span className="text-xs text-secondary/70">{enabled ? field.hint : `${title} is not configured in this deployment.`}</span>
+      <Input id={`${kind}-field`} name={field.name} placeholder={field.placeholder} required disabled={!enabled} />
+      <span className="text-xs text-secondary">{enabled ? field.hint : `${title} is not configured in this deployment.`}</span>
       <div className="mt-auto pt-2"><Button type="submit" size="sm" color="primary" disabled={!enabled}>Connect</Button></div>
     </form>
   );
@@ -69,8 +69,8 @@ function WebhookCard({ workspaceId, onSecret }: { workspaceId: string; onSecret:
       <h4 className="text-sm font-semibold">Conversion webhook</h4>
       <p className="text-xs leading-relaxed text-secondary">A signed endpoint any pixel or CRM can post conversions to when we have no direct integration.</p>
       <Label htmlFor="webhook-name">Source name</Label>
-      <Input id="webhook-name" size="sm" value={name} onChange={(e) => setName(e.target.value)} placeholder="HubSpot deals" required />
-      <span className="text-xs text-secondary/70">Shown next to every number this source reports.</span>
+      <Input id="webhook-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="HubSpot deals" required />
+      <span className="text-xs text-secondary">Shown next to every number this source reports.</span>
       <div className="mt-auto pt-2"><Button type="submit" size="sm" color="primary" loading={pending} disabled={!name.trim()}>Create endpoint</Button></div>
     </form>
   );

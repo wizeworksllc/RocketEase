@@ -35,7 +35,7 @@ export function CostPreview({ s, channels }: { s: ComposerState; channels: Compo
     <section className="p-4" aria-labelledby="cost-preview-heading">
       <h2 id="cost-preview-heading" className="text-sm font-semibold">Before you publish</h2>
       {charged.length === 0 ? (
-        <p className="mt-2 text-xs text-secondary/70">No per-post cost on any selected channel.</p>
+        <p className="mt-2 text-xs text-secondary">No per-post cost on any selected channel.</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2.5">
           {charged.map((p) => (<CostLine key={p.channel.id} priced={p} />))}
@@ -83,7 +83,7 @@ function FreeGroup({ free }: { free: Priced[] }) {
   if (free.length === 0) return null;
   const names = [...new Set(free.map((p) => NETWORK_LABEL[p.channel.network] ?? p.channel.network))];
   return (
-    <p className="mt-3 flex items-start gap-1.5 text-xs text-secondary/70">
+    <p className="mt-3 flex items-start gap-1.5 text-xs text-secondary">
       <FreeIcon /><span>No per-post cost: {names.join(", ")}. No published limit we can source.</span>
     </p>
   );

@@ -35,7 +35,7 @@ export function IntegrationLine({ row, canManage, pending, onSync, onDisconnect 
           {row.detail.message && <p className="text-sm text-secondary">{row.detail.message}</p>}
           {row.detail.capabilities.length > 0 && <CapabilityList items={row.detail.capabilities} className="mt-1" />}
           {row.detail.quota && <QuotaGauge quota={row.detail.quota} />}
-          {row.detail.scopes.length > 0 && <p className="mt-2 font-mono text-xs text-secondary/70">{row.detail.scopes.join(" · ")}</p>}
+          {row.detail.scopes.length > 0 && <p className="mt-2 font-mono text-xs text-secondary">{row.detail.scopes.join(" · ")}</p>}
         </div>
       )}
     </li>
@@ -48,7 +48,7 @@ function Identity({ row, open, hasDetail, onToggle }: { row: IntegrationRow; ope
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-field border border-base-300">{row.network ? <NetMark network={row.network} size={18} /> : <AnalyticsMark />}</span>
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold">{row.typeLabel}</span>
-        <span className="block truncate text-sm text-secondary/70">{row.name}</span>
+        <span className="block truncate text-sm text-secondary">{row.name}</span>
       </span>
     </>
   );
@@ -64,7 +64,7 @@ function Cell({ top, bottom }: { top: React.ReactNode; bottom: string }) {
   return (
     <div className="min-w-0 text-sm">
       <div className="truncate font-medium">{top}</div>
-      <div className="truncate text-secondary/70">{bottom}</div>
+      <div className="truncate text-secondary">{bottom}</div>
     </div>
   );
 }

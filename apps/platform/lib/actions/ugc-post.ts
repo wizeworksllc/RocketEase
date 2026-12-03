@@ -52,7 +52,7 @@ export async function putVideoInPost(input: z.input<typeof schema>): Promise<Res
       .set({
         adPlan: accepted.plan,
         sharedAssetIds: [cut.assetId],
-        title: videoTitle(video.title, titleSource(video.lines, video.brief), titleSource(video.lines, video.brief)),
+        title: videoTitle(video.title, titleSource(video.lines, video.brief), titleSource(video.lines, video.brief), ctx.workspace.timezone),
         sharedText: item.sharedText.trim() ? item.sharedText : video.lines.map((l) => l.text.trim()).join(" "),
         syntheticMedia: item.syntheticMedia?.flag === "synthetic_media" ? item.syntheticMedia : label,
         updatedAt: new Date(),

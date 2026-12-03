@@ -49,7 +49,7 @@ export function CopyPanel({ state }: { state: PlanEditorState }) {
             <AnchorSelect value={t.anchor} onChange={(anchor) => update(t.id, { anchor })} />
             <button
               type="button"
-              className="btn btn-ghost btn-xs"
+              className="btn btn-ghost btn-sm"
               aria-label={`Remove ${TEXT_ROLE_LABELS[t.role]}`}
               onClick={() => state.setOverlays(state.plan.overlays.filter((o) => o.id !== t.id))}
             >
@@ -65,7 +65,7 @@ export function CopyPanel({ state }: { state: PlanEditorState }) {
             <button
               key={role}
               type="button"
-              className="btn btn-outline btn-xs"
+              className="btn btn-outline btn-sm"
               onClick={() => state.setOverlays([...state.plan.overlays, textOverlay(role, "")])}
             >
               + {TEXT_ROLE_LABELS[role]}

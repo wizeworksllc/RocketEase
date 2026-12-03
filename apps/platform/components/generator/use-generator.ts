@@ -90,7 +90,7 @@ export function useGenerator(workspaceId: string, channels: GeneratorChannel[]) 
     if (res.ok) return toast.add({ title: res.ok, type: "success" });
     if (!res.images?.length) return fail("No image came back.");
     setImages((m) => ({ ...m, [c.id]: [...(m[c.id] ?? []), ...res.images!] }));
-    toast.add({ title: "Image added to the library. It's marked AI-generated.", type: "success" });
+    toast.add({ title: "Image added to Media. It's marked AI-generated.", type: "success" });
   };
 
   const save = async (name: string) => {

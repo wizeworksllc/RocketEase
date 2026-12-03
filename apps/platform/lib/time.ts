@@ -39,3 +39,17 @@ export function formatInZone(at: Date, tz: string, opts: Intl.DateTimeFormatOpti
 export function dayKey(at: Date, tz: string) {
   return utcToZonedInput(at, tz).slice(0, 10);
 }
+
+/** An IANA zone as people read it: "America/Los_Angeles" → "America/Los Angeles". */
+export const tzLabel = (tz: string) => tz.replace(/_/g, " ");
+
+/** A wall-clock "2026-12-02T19:00" as people read it: "Dec 2, 2026, 7:00 PM". No zone math; it is already local. */
+/** A "when" a post can carry: "now", or a full "YYYY-MM-DDTHH:mm" wall time. */
+export const isWhen = (v: string | null | undefined): v is string => !!v && (v === "now" || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v));
+
+export function wallTimeLabel(local: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(local);
+  if (!m) return local;
+  const at = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
+  return at.toLocaleString("en-US", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" });
+}

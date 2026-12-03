@@ -8,7 +8,7 @@ import { workspaceMembership, type WorkspaceRole } from "@/db/schema/app";
 import { approvalDecision, approvalRequest, comment } from "@/db/schema/approvals";
 import { contentItem, contentVersion, postVariant, type VersionSnapshot } from "@/db/schema/content";
 import { canDecide, matchPolicy, submitForApprovalCore } from "@/lib/approvals";
-import { dueAtFor } from "@/lib/approvals/rules";
+import { DECISION_WORD, dueAtFor } from "@/lib/approvals/rules";
 import { audit } from "@/lib/audit";
 import { track } from "@/lib/telemetry";
 import { AuthorizationError } from "@/lib/authz";
@@ -17,7 +17,7 @@ import { emit } from "@/lib/jobs/outbox";
 import { notify } from "@/lib/notifications";
 import { requireCapability, requireWorkspace } from "@/lib/session";
 import { workspacePath } from "@/lib/nav";
-import { formatInZone, zonedToUtc } from "@/lib/time";
+import { formatInZone, isWhen, zonedToUtc } from "@/lib/time";
 import { scheduleItem } from "./content";
 
 export type ActionState = { error?: string; ok?: string };
@@ -44,12 +44,12 @@ export async function approvalRequirement(workspaceId: string, itemId: string): 
 }
 
 /** `dueAt` is "YYYY-MM-DDTHH:mm" in the workspace timezone, like `scheduleOnApprove`; empty means the policy window. */
-const requestSchema = z.object({ workspaceId: z.string(), itemId: z.string(), assigneeUserId: z.string().optional().nullable(), note: z.string().max(1000).optional(), scheduleOnApprove: z.string().optional(), dueAt: z.string().optional() });
+const requestSchema = z.object({ workspaceId: z.string(), itemId: z.string(), assigneeUserId: z.string().optional().nullable(), note: z.string().max(1000).optional(), scheduleOnApprove: z.string().optional().refine((v) => !v || isWhen(v), "Pick both a day and a time, or leave both empty."), dueAt: z.string().optional() });
 
 /** Freeze a version and open a request. Supersedes any pending request for the item. */
 export async function requestApproval(input: z.infer<typeof requestSchema>): Promise<ActionState & { requestId?: string }> {
   const parsed = requestSchema.safeParse(input);
-  if (!parsed.success) return fail("Invalid request");
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid request");
   const { workspaceId, itemId, assigneeUserId, note, scheduleOnApprove, dueAt } = parsed.data;
   return guard(async () => {
     const ctx = await requireCapability(workspaceId, "content.edit");
@@ -96,7 +96,7 @@ export async function decideRequest(input: z.infer<typeof decideSchema>): Promis
     const ctx = await requireWorkspace(workspaceId);
     const req = await db.query.approvalRequest.findFirst({ where: (r, { and, eq }) => and(eq(r.id, requestId), eq(r.workspaceId, workspaceId)) });
     if (!req) return fail("Request not found.");
-    if (req.state !== "pending") return fail(`This request was already ${req.state.replace("_", " ")}.`);
+    if (req.state !== "pending") return fail(`This request was already ${(DECISION_WORD[req.state] ?? req.state).toLowerCase()}.`);
     const item = await db.query.contentItem.findFirst({ where: (c, { eq }) => eq(c.id, req.contentItemId) });
     if (!item) return fail("Post not found.");
     // Stale version guard: the item moved on after the request was made.
@@ -107,19 +107,23 @@ export async function decideRequest(input: z.infer<typeof decideSchema>): Promis
       return fail(gate.reason ?? "Not permitted.");
     }
 
-    await db.transaction(async (tx) => {
+    // Claim the request inside the write: of two clicks at once, only one finds it still pending.
+    const won = await db.transaction(async (tx) => {
+      const [claimed] = await tx.update(approvalRequest).set({ state: kind, decidedAt: new Date(), updatedAt: new Date() }).where(and(eq(approvalRequest.id, req.id), eq(approvalRequest.state, "pending"))).returning({ id: approvalRequest.id });
+      if (!claimed) return false;
       await tx.insert(approvalDecision).values({ requestId: req.id, versionId: req.versionId, decidedByUserId: ctx.session.user.id, decision: kind, comment: text ?? null });
-      await tx.update(approvalRequest).set({ state: kind, decidedAt: new Date(), updatedAt: new Date() }).where(eq(approvalRequest.id, req.id));
       await tx.update(contentItem).set({ approvalState: kind === "rejected" ? "changes_requested" : kind, status: kind === "approved" ? "approved" : "changes_requested", updatedAt: new Date() }).where(eq(contentItem.id, item.id));
       if (text) await tx.insert(comment).values({ organizationId: item.organizationId, workspaceId, contentItemId: item.id, versionId: req.versionId, authorUserId: ctx.session.user.id, body: text });
       await emit(tx, "automation.evaluate", { trigger: "approval.decided", refId: req.id }, { organizationId: item.organizationId, workspaceId, dedupeKey: `automation:approval:${req.id}` });
+      return true;
     });
+    if (!won) return fail("Someone decided this request a moment ago. Refresh to see the decision.");
     await audit({ action: `approval.${kind}`, actorUserId: ctx.session.user.id, organizationId: item.organizationId, workspaceId, targetType: "approval_request", targetId: req.id, summary: { note: text } });
     await track("approval_decided", { userId: ctx.session.user.id, organizationId: item.organizationId, workspaceId, surface: "action:decideRequest", props: { decision: kind } });
-    await notify({ workspaceId, organizationId: item.organizationId, userId: req.requestedByUserId, kind: "approval.decided", title: `${item.title}: ${kind.replace("_", " ")}`, body: text ?? `${ctx.session.user.name} approved this post.`, href: workspacePath(workspaceId, `posts/${item.id}`), email: true });
+    await notify({ workspaceId, organizationId: item.organizationId, userId: req.requestedByUserId, kind: "approval.decided", title: `${DECISION_WORD[kind] ?? kind}: ${item.title}`, body: text ?? `${ctx.session.user.name} approved this post.`, href: workspacePath(workspaceId, `posts/${item.id}`), email: true });
 
     let extra = "";
-    if (kind === "approved" && req.scheduleOnApprove) {
+    if (kind === "approved" && isWhen(req.scheduleOnApprove)) {
       const r = await scheduleItem({ workspaceId, itemId: item.id, when: req.scheduleOnApprove });
       extra = r.error ? ` Scheduling failed: ${r.error}` : req.scheduleOnApprove === "now" ? " Publishing now." : " Scheduled as requested.";
     }

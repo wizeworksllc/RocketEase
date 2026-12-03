@@ -34,7 +34,7 @@ export function CapabilityNotes({ entries }: { entries: CatalogEntry[] }) {
     <section aria-labelledby="why-heading" className="mt-12">
       <h2 id="why-heading" className="text-lg font-semibold">Why</h2>
       <p className="mt-1 text-sm text-secondary">Every limit above comes from the network&apos;s own API and the access it grants — never from a RocketEase plan.</p>
-      <div className="mt-5 grid gap-6 lg:grid-cols-2">
+      <div className="mt-5 gap-6 lg:columns-2 *:mb-6 *:break-inside-avoid">
         {entries.map((entry) => {
           const notes = notesFor(entry);
           if (notes.length === 0) return null;

@@ -7,6 +7,7 @@ import { workspacePath } from "@/lib/nav";
 import { ExpandButton, PlayBadge, useMediaLightbox } from "../shared/media-lightbox";
 import { lightboxMedia, type ComposerAsset } from "./types";
 import { filesFromPaste, useMediaUpload } from "./use-media-upload";
+import { buttonClasses } from "@wizeworks/silicaui-react/server";
 
 type Props = { assets: ComposerAsset[]; selected: string[]; onChange: (ids: string[]) => void; onClose: () => void; workspaceId: string };
 
@@ -61,7 +62,7 @@ export function MediaPicker({ assets, selected, onChange, onClose, workspaceId }
       >
         <div className="flex items-center justify-between gap-3 border-b border-base-300 px-5 py-4">
           <h2 id="picker-h" className="text-base font-semibold">
-            Add media <span className="font-normal text-secondary/70">· {local.length} selected</span>
+            Add media <span className="font-normal text-secondary">· {local.length} selected</span>
           </h2>
           <div className="flex items-center gap-3">
             <input
@@ -78,8 +79,8 @@ export function MediaPicker({ assets, selected, onChange, onClose, workspaceId }
             <Button variant="outline" color="neutral" size="sm" onClick={() => fileInput.current?.click()}>
               Upload
             </Button>
-            <Link href={workspacePath(workspaceId, "content")} target="_blank" rel="noopener" className="text-sm font-medium hover:underline">
-              Media ↗
+            <Link href={workspacePath(workspaceId, "content")} target="_blank" rel="noopener" className={buttonClasses({ variant: "ghost", color: "neutral", size: "sm" })}>
+              Open Media ↗
             </Link>
           </div>
         </div>
@@ -98,7 +99,7 @@ export function MediaPicker({ assets, selected, onChange, onClose, workspaceId }
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-5 py-4">
-          <p className="text-xs text-secondary/70" aria-live="polite">
+          <p className="text-xs text-secondary" aria-live="polite">
             {failed.length ? (
               <span className="text-error">{failed[0]?.error ?? "Upload failed"}</span>
             ) : timedOut ? (
@@ -148,7 +149,7 @@ function AssetGrid({ assets, local, toggle, pending, uploading }: GridProps) {
     <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
       {Array.from({ length: pending + uploading }).map((_, i) => (
         <li key={`busy-${i}`}>
-          <div className="flex aspect-square w-full items-center justify-center rounded-lg border-2 border-dashed border-base-300 bg-base-200 text-xs text-secondary/70">
+          <div className="flex aspect-square w-full items-center justify-center rounded-lg border-2 border-dashed border-base-300 bg-base-200 text-xs text-secondary">
             {i < uploading ? "Uploading…" : "Processing…"}
           </div>
         </li>
@@ -169,7 +170,7 @@ function AssetGrid({ assets, local, toggle, pending, uploading }: GridProps) {
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img src={a.thumbUrl} alt={a.altText ?? ""} className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full items-center justify-center bg-base-200 text-xs uppercase text-secondary/70">{a.kind}</div>
+                <div className="flex h-full items-center justify-center bg-base-200 text-xs uppercase text-secondary">{a.kind}</div>
               )}
               {idx >= 0 && (
                 <span className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-base-content text-xs font-bold text-base-100">{idx + 1}</span>

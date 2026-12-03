@@ -8,6 +8,8 @@ import { authClient } from "@/lib/auth-client";
 import { lookupSso } from "@/lib/actions/security/sso";
 import { AuthError, AuthHeading, AuthSwitch } from "./shell";
 import { SocialButtons } from "./social-buttons";
+import { QueryToast } from "@/components/query-toast";
+import { safeNext } from "@/lib/safe-next";
 
 /**
  * Sign-in card (auth mockup). The address still decides the route: a domain
@@ -16,8 +18,9 @@ import { SocialButtons } from "./social-buttons";
  */
 export function LoginForm() {
   const router = useRouter();
-  const next = useSearchParams().get("next") ?? "/";
-  const [email, setEmail] = useState("");
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  const [email, setEmail] = useState(params.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
   const [ssoProvider, setSsoProvider] = useState<string | null>(null);
@@ -47,6 +50,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      <QueryToast ok={params.get("reset") ? "Password changed. Log in with your new password." : null} />
       <AuthHeading mode="login" />
       <SocialButtons mode="login" />
       <AuthError error={error} />
@@ -58,7 +62,7 @@ export function LoginForm() {
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
           <Label htmlFor="password">Password</Label>
-          <Link href="/reset-password" className="text-xs font-medium text-secondary underline-offset-2 hover:underline">Forgot password?</Link>
+          <Link href="/reset-password" className="inline-block py-1 text-sm font-medium text-secondary underline-offset-2 hover:underline">Forgot password?</Link>
         </div>
         <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       </div>

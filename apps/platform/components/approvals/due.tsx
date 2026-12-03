@@ -19,7 +19,7 @@ function ClockIcon({ size = 11 }: { size?: number }) {
 /** Icon + label, never colour alone: a request past its due time and still waiting. */
 export function OverdueBadge() {
   return (
-    <Badge size="xs" variant="soft" color="error">
+    <Badge size="sm" variant="soft" color="error">
       <ClockIcon />
       <span className="ml-1">Overdue</span>
     </Badge>

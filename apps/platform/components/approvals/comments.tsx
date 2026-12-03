@@ -6,6 +6,7 @@ import { addComment, resolveComment } from "@/lib/actions/approvals";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { AnchorBadge } from "./preview";
 import { FIELD_LABEL, anchorKey, type Anchor, type ApprovalDetailData, type ApprovalsData, type CommentRow } from "./types";
+import { initials } from "@/lib/initials";
 
 const POST_ANCHOR: Anchor = { field: null, assetId: null };
 const anchorLabel = (a: Anchor, media: { id: string; alt: string }[]) =>
@@ -19,7 +20,7 @@ function Composer({ data, itemId, anchor, media, onClear, parentId, placeholder 
     <div className="mt-2">
       {!parentId && anchorKey(anchor) !== "post" && (
         <p className="mb-1 flex items-center gap-1 text-xs text-secondary">
-          On <Badge size="xs" variant="soft" color="neutral">{anchorLabel(anchor, media)}</Badge>
+          On <Badge size="sm" variant="soft" color="neutral">{anchorLabel(anchor, media)}</Badge>
           <button type="button" className="underline" onClick={onClear}>clear</button>
         </p>
       )}
@@ -36,13 +37,13 @@ function Comment({ c, replies, data, itemId, canComment }: { c: CommentRow; repl
   const [replying, setReplying] = useState(false);
   return (
     <li className={`flex gap-2 text-xs ${c.resolved ? "opacity-60" : ""}`}>
-      <Avatar size="xs" color="neutral" alt="" src={c.image ?? undefined}>{c.by.slice(0, 2).toUpperCase()}</Avatar>
+      <Avatar size="xs" color="neutral" alt="" src={c.image ?? undefined}>{initials(c.by)}</Avatar>
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-1"><span className="font-semibold">{c.mine ? "You" : c.by}</span><span className="text-secondary/70">{c.at}</span><AnchorBadge c={c} />{c.resolved && <Badge size="xs" variant="soft" color="success">Resolved</Badge>}</span>
+        <span className="flex flex-wrap items-center gap-1"><span className="font-semibold">{c.mine ? "You" : c.by}</span><span className="text-secondary">{c.at}</span><AnchorBadge c={c} />{c.resolved && <Badge size="sm" variant="soft" color="success">Resolved</Badge>}</span>
         <span className="block whitespace-pre-wrap">{c.body}</span>
         {replies.length > 0 && (
           <ul className="mt-1.5 flex flex-col gap-1.5 border-l border-base-300 pl-2">
-            {replies.map((r) => (<li key={r.id}><span className="font-semibold">{r.mine ? "You" : r.by}</span> <span className="text-secondary/70">{r.at}</span><span className="block whitespace-pre-wrap">{r.body}</span></li>))}
+            {replies.map((r) => (<li key={r.id}><span className="font-semibold">{r.mine ? "You" : r.by}</span> <span className="text-secondary">{r.at}</span><span className="block whitespace-pre-wrap">{r.body}</span></li>))}
           </ul>
         )}
         {canComment && (
@@ -71,15 +72,15 @@ export function Comments({ d, data, anchor, onAnchor }: { d: ApprovalDetailData;
         {resolvedCount > 0 && <button type="button" className="text-xs text-secondary underline" onClick={() => setShowResolved((v) => !v)}>{showResolved ? "Hide" : "Show"} resolved</button>}
       </div>
       {data.canComment && <Composer data={data} itemId={d.itemId} anchor={anchor} media={media} onClear={() => onAnchor(POST_ANCHOR)} placeholder="Add a comment..." />}
-      {data.canComment && anchorKey(anchor) === "post" && <p className="mt-1 text-xs text-secondary/70">Click a field or image in the preview to comment on it directly.</p>}
+      {data.canComment && anchorKey(anchor) === "post" && <p className="mt-1 text-xs text-secondary">Click a field or image in the preview to comment on it directly.</p>}
       <div className="mt-3 flex flex-col gap-3">
         {groups.map((g) => (
           <div key={g.key}>
-            {g.key !== "post" && <p className="mb-1 text-xs font-medium text-secondary/70">{anchorLabel(g.list[0], media)}</p>}
+            {g.key !== "post" && <p className="mb-1 text-xs font-medium text-secondary">{anchorLabel(g.list[0], media)}</p>}
             <ul className="flex flex-col gap-3">{g.list.map((c) => (<Comment key={c.id} c={c} replies={d.comments.filter((r) => r.parentId === c.id)} data={data} itemId={d.itemId} canComment={data.canComment} />))}</ul>
           </div>
         ))}
-        {roots.length === 0 && <p className="text-xs text-secondary/70">No comments yet.</p>}
+        {roots.length === 0 && <p className="text-xs text-secondary">No comments yet.</p>}
       </div>
     </div>
   );

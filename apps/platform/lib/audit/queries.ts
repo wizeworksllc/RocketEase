@@ -3,6 +3,7 @@ import { and, desc, eq, gte, lt, lte, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { auditEvent } from "@/db/schema/app";
 import { user } from "@/db/schema/auth";
+import { noteOf } from "./note";
 
 export const PAGE_SIZE = 50;
 
@@ -31,21 +32,6 @@ export type AuditLogData = {
 };
 
 export const EMPTY_AUDIT: AuditLogData = { workspaceId: "", rows: [], filters: { action: "", actor: "", from: "", to: "" }, actions: [], actors: [], nextCursor: null, total: 0, canExport: false };
-
-/** A one-line description of what changed, without dumping the whole payload. */
-function noteOf(summary: { before?: unknown; after?: unknown; note?: string } | null): string | null {
-  if (!summary) return null;
-  if (summary.note) return summary.note;
-  const after = summary.after;
-  if (after && typeof after === "object") {
-    const parts = Object.entries(after as Record<string, unknown>)
-      .filter(([, v]) => v !== null && v !== undefined && typeof v !== "object")
-      .slice(0, 3)
-      .map(([k, v]) => `${k}: ${String(v)}`);
-    if (parts.length) return parts.join(", ");
-  }
-  return null;
-}
 
 /** `createdAt.toISOString()|id`, so paging is stable when two rows share a timestamp. */
 const encodeCursor = (r: { createdAt: Date; id: string }) => `${r.createdAt.toISOString()}|${r.id}`;

@@ -23,7 +23,7 @@ export function GroupSection({ group, rows, canManage, pending, showFooter, onSy
       </ul>
       {showFooter && (
         <div className="px-5 pb-4 pt-1">
-          <button type="button" onClick={() => onViewAll(group)} className="text-sm font-medium hover:underline">
+          <button type="button" onClick={() => onViewAll(group)} className="inline-block py-1 text-sm font-medium hover:underline">
             View all {GROUP_LABEL[group].toLowerCase()} →
           </button>
         </div>

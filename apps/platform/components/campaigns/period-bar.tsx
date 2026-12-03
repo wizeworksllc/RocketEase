@@ -1,6 +1,6 @@
 "use client";
 
-import type { AnalyticsFilters } from "@/lib/analytics/periods";
+import { periodLabel as fmtPeriod, type AnalyticsFilters } from "@/lib/analytics/periods";
 import type { TabNav } from "./detail-screen";
 
 /** Persistent date/comparison/scope filters (pages.md Analytics) reused inside campaign tabs. */
@@ -18,7 +18,7 @@ export function PeriodBar({ filters, periodLabel, compareLabel, nav, right }: { 
         <select className="select select-sm w-auto" value={filters.scope} onChange={(e) => nav({ scope: e.target.value === "all" ? null : e.target.value })} aria-label="Scope">
           <option value="all">Organic + paid</option><option value="organic">Organic only</option><option value="paid">Paid only</option>
         </select>
-        <span className="text-xs text-secondary">{periodLabel}{compareLabel ? ` · vs ${compareLabel.from} – ${compareLabel.to}` : ""}</span>
+        <span className="text-xs text-secondary">{periodLabel}{compareLabel ? ` · vs ${fmtPeriod(compareLabel)}` : ""}</span>
       </div>
       {right}
     </div>
@@ -28,10 +28,11 @@ export function PeriodBar({ filters, periodLabel, compareLabel, nav, right }: { 
 export function Panel({ title, action, children, className = "" }: { title: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={`flex flex-col rounded-box border border-base-300 p-4 ${className}`} aria-label={title}>
-      <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-semibold">{title}</h2>{action}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold">{title}</h2>{action}</div>
       <div className="mt-3 flex-1">{children}</div>
     </section>
   );
 }
 
-export const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-4 text-center text-xs text-secondary/70">{children}</p>;
+/** Centred in whatever room the panel has, so a tall empty panel reads as empty, not broken. */
+export const Empty = ({ children }: { children: React.ReactNode }) => <p className="flex h-full min-h-24 items-center justify-center px-4 text-center text-sm text-secondary">{children}</p>;

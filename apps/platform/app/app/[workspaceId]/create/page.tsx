@@ -20,7 +20,8 @@ export default async function CreatePage({ params, searchParams }: { params: Pro
   if (r.kind === "no_channels") return <>{make}<NoChannels workspaceId={workspaceId} saved={Boolean(sp.item)} /></>;
   return (
     <>
-      {make}
+      {/* Arrived with media already attached ("Use in a post"): the door to make some is noise. */}
+      {r.props.item.sharedAssetIds.length === 0 && make}
       <Composer {...r.props} />
     </>
   );

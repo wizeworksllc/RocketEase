@@ -47,7 +47,7 @@ export type VoiceoverJobResult = { assetId: string; truncatedVoiceBy: number | n
 
 export async function runVoiceoverJob(input: VoiceoverJobInput): Promise<VoiceoverJobResult> {
   const [source] = await db.select().from(asset).where(eq(asset.id, input.assetId));
-  if (!source || source.workspaceId !== input.workspaceId || source.deletedAt) return { error: "That clip is no longer in the library." };
+  if (!source || source.workspaceId !== input.workspaceId || source.deletedAt) return { error: "That clip is no longer in Media." };
   if (source.kind !== "video") return { error: "A voice-over can only go on a video." };
 
   /*

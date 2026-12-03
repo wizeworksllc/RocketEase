@@ -37,7 +37,7 @@ export function ConnectionForm({ workspaceId, connection, onDone }: { workspaceI
   return (
     <form onSubmit={submit} className="mt-3 grid gap-3 sm:grid-cols-2">
       <Field label="Connection name" hint="Lowercase, no spaces. Shown in sign-in URLs.">
-        <Input size="sm" value={d.providerId} onChange={(e) => set("providerId", e.target.value)} disabled={Boolean(connection)} required />
+        <Input value={d.providerId} onChange={(e) => set("providerId", e.target.value)} disabled={Boolean(connection)} required />
       </Field>
       <Field label="Protocol">
         <select className="select select-sm" value={d.protocol} onChange={(e) => set("protocol", e.target.value as Draft["protocol"])} disabled={Boolean(connection)}>
@@ -46,10 +46,10 @@ export function ConnectionForm({ workspaceId, connection, onDone }: { workspaceI
         </select>
       </Field>
       <Field label="Email domains" hint="Comma separated for multiple domains.">
-        <Input size="sm" value={d.domain} onChange={(e) => set("domain", e.target.value)} placeholder="acme.com, acme.co.uk" required />
+        <Input value={d.domain} onChange={(e) => set("domain", e.target.value)} placeholder="acme.com, acme.co.uk" required />
       </Field>
       <Field label="Issuer URL" hint="From your identity provider.">
-        <Input size="sm" type="url" value={d.issuer} onChange={(e) => set("issuer", e.target.value)} required />
+        <Input type="url" value={d.issuer} onChange={(e) => set("issuer", e.target.value)} required />
       </Field>
       {d.protocol === "oidc" ? <OidcFields d={d} set={set} editing={Boolean(connection)} /> : <SamlFields d={d} set={set} />}
       <div className="flex items-center gap-2 sm:col-span-2">
@@ -63,9 +63,9 @@ export function ConnectionForm({ workspaceId, connection, onDone }: { workspaceI
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-xs font-medium text-secondary">{label}</Label>
+      <Label>{label}</Label>
       {children}
-      {hint && <p className="text-xs text-secondary/70">{hint}</p>}
+      {hint && <p className="text-xs text-secondary">{hint}</p>}
     </div>
   );
 }
@@ -76,13 +76,13 @@ function OidcFields({ d, set, editing }: FieldProps & { editing: boolean }) {
   return (
     <>
       <Field label="Client ID">
-        <Input size="sm" value={d.clientId} onChange={(e) => set("clientId", e.target.value)} required />
+        <Input value={d.clientId} onChange={(e) => set("clientId", e.target.value)} required />
       </Field>
       <Field label="Client secret" hint={editing ? "Leave blank to keep the stored secret." : undefined}>
-        <Input size="sm" type="password" autoComplete="off" value={d.clientSecret} onChange={(e) => set("clientSecret", e.target.value)} required={!editing} />
+        <Input type="password" autoComplete="off" value={d.clientSecret} onChange={(e) => set("clientSecret", e.target.value)} required={!editing} />
       </Field>
       <Field label="Discovery endpoint" hint="Optional. Defaults to the issuer's .well-known document.">
-        <Input size="sm" type="url" value={d.discoveryEndpoint} onChange={(e) => set("discoveryEndpoint", e.target.value)} />
+        <Input type="url" value={d.discoveryEndpoint} onChange={(e) => set("discoveryEndpoint", e.target.value)} />
       </Field>
     </>
   );
@@ -92,13 +92,13 @@ function SamlFields({ d, set }: FieldProps) {
   return (
     <>
       <Field label="Sign-on URL (entry point)">
-        <Input size="sm" type="url" value={d.entryPoint} onChange={(e) => set("entryPoint", e.target.value)} required />
+        <Input type="url" value={d.entryPoint} onChange={(e) => set("entryPoint", e.target.value)} required />
       </Field>
       <Field label="IdP entity ID" hint="Optional. Defaults to the issuer URL.">
-        <Input size="sm" value={d.idpEntityId} onChange={(e) => set("idpEntityId", e.target.value)} />
+        <Input value={d.idpEntityId} onChange={(e) => set("idpEntityId", e.target.value)} />
       </Field>
       <div className="flex flex-col gap-1.5 sm:col-span-2">
-        <Label className="text-xs font-medium text-secondary">Signing certificate (PEM)</Label>
+        <Label>Signing certificate (PEM)</Label>
         <Textarea size="sm" className="font-mono" rows={5} value={d.cert} onChange={(e) => set("cert", e.target.value)} required />
       </div>
     </>

@@ -15,9 +15,9 @@ export function ListeningScreen({ data }: { data: ListeningScreenData }) {
   const seg = (on: boolean) => `rounded-field px-3 py-1.5 text-sm ${on ? "bg-base-content font-semibold text-base-100" : "text-secondary hover:text-base-content"}`;
   return (
     <div className="mx-auto flex w-full max-w-360 flex-col gap-4 px-4 py-5 lg:px-8">
-      <nav className="text-sm text-secondary/70" aria-label="Breadcrumb">
-        <Link href={workspacePath(data.workspaceId, "analytics")} className="hover:underline">Analytics</Link> <span className="mx-1">›</span>
-        {data.view === "ads" ? (<><Link href={base} className="hover:underline">Listening</Link> <span className="mx-1">›</span> <span className="text-base-content">Ad library</span></>) : <span className="text-base-content">Listening</span>}
+      <nav className="text-sm text-secondary" aria-label="Breadcrumb">
+        <Link href={workspacePath(data.workspaceId, "analytics")} className="inline-block py-1 hover:underline">Analytics</Link> <span className="mx-1">›</span>
+        {data.view === "ads" ? (<><Link href={base} className="inline-block py-1 hover:underline">Listening</Link> <span className="mx-1">›</span> <span className="text-base-content">Ad library</span></>) : <span className="text-base-content">Listening</span>}
       </nav>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
@@ -44,7 +44,7 @@ export function ListeningScreen({ data }: { data: ListeningScreenData }) {
             <QueriesRail data={data} />
             <Feed data={data} />
           </div>
-          <CoverageGrid title="Coverage — what each network lets us search" rows={data.coverage} />
+          <CoverageGrid title="Networks we can search" rows={data.coverage} />
         </>
       )}
     </div>

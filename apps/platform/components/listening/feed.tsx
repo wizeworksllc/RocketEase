@@ -22,7 +22,7 @@ function Row({ h, workspaceId, canEdit }: { h: HitRow; workspaceId: string; canE
         <p className="text-sm leading-relaxed">{h.text}</p>
         <div className="flex gap-3 text-xs">
           {h.url && <a href={h.url} target="_blank" rel="noreferrer" className="underline">Open {h.network === "youtube" ? "video" : "post"} ↗</a>}
-          {canEdit && <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => hideListeningHit(workspaceId, h.id))}>Hide from feed</Button>}
+          {canEdit && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => hideListeningHit(workspaceId, h.id))}>Hide from feed</Button>}
         </div>
       </div>
     </li>
@@ -37,24 +37,24 @@ function Pager({ data }: { data: ListeningScreenData }) {
   const from = total ? (page - 1) * pageSize + 1 : 0;
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
-      <span>{total ? `Showing ${from}–${Math.min(total, page * pageSize)} of ${total} hit${total === 1 ? "" : "s"}` : "No hits yet"}</span>
-      <nav className="flex items-center gap-1" aria-label="Pages">
+      <span>{total ? `Showing ${from}–${Math.min(total, page * pageSize)} of ${total} hit${total === 1 ? "" : "s"}` : "No posts found yet"}</span>
+      {total > pageSize && <nav className="flex items-center gap-1" aria-label="Pages">
         <Link href={href(page - 1)} className={cls(page > 1)} aria-label="Previous page">‹</Link>
         {Array.from({ length: pages }, (_, i) => i + 1).slice(Math.max(0, page - 3), page + 2).map((p) => (<Link key={p} href={href(p)} className={cls(true, p === page)} aria-current={p === page ? "page" : undefined}>{p}</Link>))}
         <Link href={href(page + 1)} className={cls(page < pages)} aria-label="Next page">›</Link>
-      </nav>
+      </nav>}
     </div>
   );
 }
 
 export function Feed({ data }: { data: ListeningScreenData }) {
   const base = `${workspacePath(data.workspaceId, "analytics/listening")}?query=${data.activeQueryId ?? ""}`;
-  const tab = (on: boolean) => `border-b-2 px-3 py-2 text-sm ${on ? "border-base-content font-semibold" : "border-transparent text-secondary"}`;
+  const tab = (on: boolean) => `shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm ${on ? "border-base-content font-semibold" : "border-transparent text-secondary"}`;
   const total = Object.values(data.feed.counts).reduce((a, b) => a + b, 0);
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded-box border border-base-300 p-4" aria-label="Feed">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <nav className="flex border-b border-base-300" role="tablist" aria-label="Network">
+        <nav className="flex max-w-full overflow-x-auto border-b border-base-300" role="tablist" aria-label="Network">
           <Link href={base} role="tab" aria-selected={!data.network} className={tab(!data.network)}>All networks {total}</Link>
           {LISTENING_NETWORKS.map((n) => (<Link key={n} href={`${base}&network=${n}`} role="tab" aria-selected={data.network === n} className={tab(data.network === n)}>{LISTENING_COVERAGE[n].label} {data.feed.counts[n]}</Link>))}
         </nav>
@@ -62,9 +62,9 @@ export function Feed({ data }: { data: ListeningScreenData }) {
       </div>
       <ul className="flex flex-col">
         {data.feed.rows.map((h) => (<Row key={h.id} h={h} workspaceId={data.workspaceId} canEdit={data.canEdit} />))}
-        {data.feed.rows.length === 0 && <li className="py-8 text-center text-sm text-secondary/70">{data.activeQueryId ? "Nothing matched yet. The first check reaches 7 days back and runs within a minute of saving." : "Create a query to start."}</li>}
+        {data.feed.rows.length === 0 && <li className="py-8 text-center text-sm text-secondary">{data.activeQueryId ? "Nothing matched yet. The first check reaches 7 days back and runs within a minute of saving." : "Create a query to start."}</li>}
       </ul>
-      <Pager data={data} />
+      {data.feed.total > 0 && <Pager data={data} />}
     </section>
   );
 }

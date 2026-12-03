@@ -30,6 +30,8 @@ export function LinkRow({ workspaceId, link, canEdit, limits, drag, onMove }: Pr
   const [title, setTitle] = useState(link.title);
   const [url, setUrl] = useState(displayUrl(link.url));
   const d = !canEdit || pending;
+  // Typing never locks while another field saves; only the switch and remove wait.
+  const typing = !canEdit;
   const save = (patch: { title?: string; url?: string; enabled?: boolean }) => run(() => updateLink({ workspaceId, linkId: link.id, ...patch }));
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowUp") { e.preventDefault(); onMove(-1); }
@@ -42,12 +44,16 @@ export function LinkRow({ workspaceId, link, canEdit, limits, drag, onMove }: Pr
       onDragEnd={drag.onDragEnd}
       onDragOver={drag.onDragOver}
       onDrop={drag.onDrop}
-      className={`grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-3 rounded-box border p-3 md:grid-cols-[20px_minmax(0,1fr)_104px_36px_28px] ${link.enabled ? "bg-base-100" : "bg-base-200/60"} ${drag.over ? "border-base-content" : "border-base-300"} ${drag.dragging ? "opacity-50" : ""}`}
+      className={`grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 rounded-box border p-3 md:grid-cols-[32px_minmax(0,1fr)_104px_36px_32px] ${link.enabled ? "bg-base-100" : "bg-base-200/60"} ${drag.over ? "border-base-content" : "border-base-300"} ${drag.dragging ? "opacity-50" : ""}`}
     >
-      <button type="button" className="cursor-grab text-secondary/70 disabled:cursor-default" aria-label={`Move ${link.title || "link"} (arrow keys)`} disabled={!canEdit} onKeyDown={onKey}><GripIcon /></button>
+      <div className="flex flex-col items-center">
+        <button type="button" className="hidden size-8 cursor-grab place-items-center text-secondary disabled:cursor-default md:grid" aria-label={`Move ${link.title || "link"} (arrow keys)`} disabled={!canEdit} onKeyDown={onKey}><GripIcon /></button>
+        <button type="button" className="grid size-8 place-items-center rounded-field text-secondary hover:bg-base-200 md:hidden" aria-label={`Move ${link.title || "link"} up`} disabled={!canEdit} onClick={() => onMove(-1)}>↑</button>
+        <button type="button" className="grid size-8 place-items-center rounded-field text-secondary hover:bg-base-200 md:hidden" aria-label={`Move ${link.title || "link"} down`} disabled={!canEdit} onClick={() => onMove(1)}>↓</button>
+      </div>
       <div className="flex min-w-0 flex-col gap-1.5">
-        <Input size="sm" value={title} maxLength={limits.title} placeholder="Title people tap" disabled={d} aria-label="Link title" onChange={(e) => setTitle(e.target.value)} onBlur={() => { if (title !== link.title) save({ title }); }} />
-        <Input size="sm" value={url} maxLength={limits.url} placeholder="example.com/page" disabled={d} aria-label="Link address" className="text-secondary" onChange={(e) => setUrl(e.target.value)} onBlur={() => { if (url !== displayUrl(link.url)) save({ url }); }} />
+        <Input value={title} maxLength={limits.title} placeholder="Title people tap" disabled={typing} aria-label="Link title" onChange={(e) => setTitle(e.target.value)} onBlur={() => { if (title !== link.title) save({ title }); }} />
+        <Input value={url} maxLength={limits.url} placeholder="example.com/page or a phone number" disabled={typing} aria-label="Link address" className="text-secondary" onChange={(e) => setUrl(e.target.value)} onBlur={() => { if (url !== displayUrl(link.url)) save({ url }); }} />
       </div>
       <div className="col-start-2 flex flex-col text-right tabular-nums md:col-start-auto">
         <span className="text-base font-semibold leading-5">{link.clicks.week}</span>
@@ -56,7 +62,7 @@ export function LinkRow({ workspaceId, link, canEdit, limits, drag, onMove }: Pr
       </div>
       <Switch checked={link.enabled} disabled={d} onCheckedChange={(v: boolean) => save({ enabled: v })} aria-label={`${link.title || "Link"} shown`} />
       <ConfirmDialog
-        trigger={<button type="button" className="flex h-7 w-7 items-center justify-center rounded-field text-secondary hover:bg-base-200 disabled:opacity-50" aria-label={`Remove ${link.title || "link"}`} disabled={d}><TrashIcon /></button>}
+        trigger={<button type="button" className="flex size-8 items-center justify-center rounded-field text-secondary hover:bg-base-200 disabled:opacity-50" aria-label={`Remove ${link.title || "link"}`} disabled={d}><TrashIcon /></button>}
         title="Remove this link?"
         description={`“${link.title || "Untitled"}” and its ${link.clicks.all.toLocaleString()} recorded clicks are removed. Switch it off instead to hide it and keep the counts.`}
         confirmLabel="Remove"

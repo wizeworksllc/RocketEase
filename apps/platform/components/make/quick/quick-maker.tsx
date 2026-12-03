@@ -30,8 +30,8 @@ export function QuickMaker({ data }: { data: QuickData }) {
 
   const make = () => run(async () => {
     if (video) return makeClip({ workspaceId: data.workspaceId, brief, photoAssetId: photo, seconds, aspect: shape });
-    const r = await generateImage({ workspaceId: data.workspaceId, prompt: brief, aspect: SHAPES.find((s) => s.key === shape)!.image, count: 1 });
-    return "images" in r && r.images ? { ok: "Picture made. It's in your library too.", made: r.images.map((i) => i.assetId) } : r;
+    const r = await generateImage({ workspaceId: data.workspaceId, prompt: brief, aspect: SHAPES.find((s) => s.key === shape)!.image, count: 1, altText: brief.trim().slice(0, 1_000) || undefined });
+    return "images" in r && r.images ? { ok: "Picture made. It's in Media too.", made: r.images.map((i) => i.assetId) } : r;
   }, (r) => {
     if ("mediaJobId" in r && r.mediaJobId) router.push(here(`job=${r.mediaJobId}`));
     if ("made" in r && Array.isArray(r.made)) router.push(here(`made=${r.made.join(",")}`));

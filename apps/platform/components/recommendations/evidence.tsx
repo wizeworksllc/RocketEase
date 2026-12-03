@@ -15,7 +15,7 @@ export function EvidenceDetails({ evidence }: { evidence: Evidence }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-2">
-      <button type="button" className="text-xs font-medium underline underline-offset-2" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+      <button type="button" className="inline-block py-1 text-xs font-medium underline underline-offset-2" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         Why we think this {open ? "▴" : "▾"}
       </button>
       {open && (
@@ -31,8 +31,8 @@ export function EvidenceDetails({ evidence }: { evidence: Evidence }) {
           <p className="mt-2 text-secondary">
             Window {evidence.period.from} → {evidence.period.to} · {evidence.samples.map((s) => `${s.label}: ${s.n}`).join(" · ")}
           </p>
-          {evidence.note && <p className="mt-1 text-secondary/70">{evidence.note}</p>}
-          <p className="mt-1 text-secondary/70">Metric definitions {evidence.definitionsVersion}</p>
+          {evidence.note && <p className="mt-1 text-secondary">{evidence.note}</p>}
+          <p className="mt-1 text-secondary">Metric definitions {evidence.definitionsVersion}</p>
         </div>
       )}
     </div>

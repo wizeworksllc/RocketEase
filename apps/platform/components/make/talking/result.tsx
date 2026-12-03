@@ -21,7 +21,12 @@ function captionLine(d: TalkingData) {
   return `Captions: ${CAPTION_LABELS.styles[l.style]}, ${CAPTION_LABELS.positions[l.position].toLowerCase()}`;
 }
 
-const cardLine = (d: TalkingData) => `End card · “${d.endCard.cta || d.brandEndCard.cta || "your brand's card"}” · ${d.brandEndCard.holdSeconds} s`;
+const cardLine = (d: TalkingData) => {
+  const cta = d.endCard.cta || d.brandEndCard.cta;
+  return `End card · ${cta ? `“${cta}”` : "your brand, no call to action"} · ${d.brandEndCard.holdSeconds} s`;
+};
+/** The measured length of the file; the estimate only when nothing was measured. */
+const lengthOf = (d: TalkingData) => (d.cut?.seconds ? `${Math.round(d.cut.seconds)} s` : `about ${Math.round(d.estimate.seconds + (d.endCard.on ? d.brandEndCard.totalSeconds : 0))} s`);
 
 export function TalkingResult({ data, state, editHref }: { data: TalkingData; state: TalkingState; editHref: string }) {
   const face = data.faces.find((f) => f.id === data.presenterId);
@@ -29,7 +34,7 @@ export function TalkingResult({ data, state, editHref }: { data: TalkingData; st
     <div className="grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
       <div className="flex flex-col gap-2">
         {data.cut?.url ? <video src={data.cut.url} controls playsInline className="aspect-9/16 w-76 rounded-box bg-neutral" /> : <div className="flex aspect-9/16 w-76 items-center justify-center rounded-box bg-base-200 text-sm text-secondary">The video file is missing.</div>}
-        <div className="flex flex-wrap gap-2 text-sm text-secondary"><span>about {Math.round(data.estimate.seconds + (data.endCard.on ? data.brandEndCard.totalSeconds : 0))} s · 9:16 · {captionLine(data)}</span><Link href={editHref} className="text-base-content underline">Change captions or end card</Link></div>
+        <div className="flex flex-wrap gap-2 text-sm text-secondary"><span>{lengthOf(data)} · 9:16 · {captionLine(data)}</span><Link href={editHref} className="inline-block py-1 text-base-content underline">Change captions or end card</Link></div>
         <span className="text-xs text-secondary">Changing captions or the end card only redraws them. No line is made again.</span>
       </div>
       <div className="flex min-w-0 flex-col gap-5">

@@ -9,6 +9,7 @@ import { asset, assetRendition } from "@/db/schema/assets";
 import { user } from "@/db/schema/auth";
 import { contentItem, postVariant } from "@/db/schema/content";
 import { approvalRequirement, reviewerOptions } from "@/lib/actions/approvals";
+import { latestReviewNotes } from "@/lib/approvals/notes";
 import { createFromTemplate, listTemplates } from "@/lib/actions/templates";
 import { readTracking } from "@/lib/actions/settings/catalog";
 import { publishableChannels } from "@/lib/content";
@@ -73,8 +74,9 @@ async function loadItem(workspaceId: string, id: string, sp: Search, assets: Com
   if (!item) return { redirect: workspacePath(workspaceId, "posts") };
   if (["publishing", "published", "partially_published"].includes(item.status)) return { redirect: workspacePath(workspaceId, `posts/${item.id}`) };
   const variants = await db.select().from(postVariant).where(eq(postVariant.contentItemId, item.id));
+  const reviewNote = item.approvalState === "changes_requested" ? ((await latestReviewNotes([item.id])).get(item.id) ?? null) : null;
   return {
-    id: item.id, saved: true, title: item.title, createdAt: item.createdAt.toISOString(), status: item.status, approvalState: item.approvalState,
+    id: item.id, saved: true, title: item.title, createdAt: item.createdAt.toISOString(), status: item.status, approvalState: item.approvalState, reviewNote,
     sharedText: item.sharedText || (sp.text ?? ""),
     sharedAssetIds: item.sharedAssetIds.length === 0 ? pickAsset(sp, assets) : item.sharedAssetIds,
     link: item.link,

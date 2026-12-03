@@ -20,25 +20,25 @@ const OPTIONS = [7, 14, 30, DEFAULT_SHARE_DAYS, 60, 90, 180].filter((v, i, a) =>
 export function ShareForm({ days, setDays, passcode, setPasscode, busy, onCreate, created, onCopy }: Props) {
   return (
     <>
-      <div className="mt-3 flex items-end gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1 text-xs">
           <span className="font-medium text-secondary">Expires in</span>
-          <select className="select select-xs w-24" value={days} onChange={(e) => setDays(Number(e.target.value))}>
+          <select className="select select-sm w-full" value={days} onChange={(e) => setDays(Number(e.target.value))}>
             {OPTIONS.map((d) => (<option key={d} value={d}>{d} days</option>))}
           </select>
         </label>
-        <label className="flex flex-1 flex-col gap-1 text-xs">
+        <label className="flex flex-col gap-1 text-xs">
           <span className="font-medium text-secondary">Passcode (optional)</span>
-          <input className="input input-xs" value={passcode} onChange={(e) => setPasscode(e.target.value)} placeholder="At least 4 characters" />
+          <input className="input input-sm w-full" value={passcode} onChange={(e) => setPasscode(e.target.value)} placeholder="4+ characters" />
         </label>
-        <Button size="xs" color="primary" loading={busy} onClick={onCreate}>Create link</Button>
+        <Button size="sm" color="primary" className="col-span-2" loading={busy} onClick={onCreate}>Create link</Button>
       </div>
       {created && (
         <div className="mt-3 rounded-field border border-base-300 p-2">
           <p className="text-xs font-medium">Copy this link now — it is not shown again.</p>
           <div className="mt-1 flex gap-2">
-            <input readOnly className="input input-xs flex-1 font-mono" value={created} onFocus={(e) => e.currentTarget.select()} aria-label="Share link" />
-            <Button size="xs" variant="outline" color="neutral" onClick={() => onCopy(created)}>Copy</Button>
+            <input readOnly className="input input-sm flex-1 font-mono" value={created} onFocus={(e) => e.currentTarget.select()} aria-label="Share link" />
+            <Button size="sm" variant="outline" color="neutral" onClick={() => onCopy(created)}>Copy</Button>
           </div>
         </div>
       )}

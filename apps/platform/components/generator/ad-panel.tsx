@@ -37,14 +37,14 @@ function AdSetCard({ set, spec }: { set: AdSet; spec: AdSpec }) {
       <header className="flex flex-wrap items-center gap-2 border-b border-base-300 px-4 py-3">
         <NetMark network={set.network} size={18} />
         <span className="text-sm font-semibold">{set.networkLabel}</span>
-        <span className="text-xs text-secondary/70">{spec.placement}</span>
-        {!spec.verified && <Badge size="xs" variant="soft" color="warning">Limits unverified</Badge>}
+        <span className="text-xs text-secondary">{spec.placement}</span>
+        {!spec.verified && <Badge size="sm" variant="soft" color="warning">Limits unverified</Badge>}
       </header>
       <div className="grid gap-4 px-4 py-4 lg:grid-cols-2">
         {set.variants.map((v) => (<AdVariantCard key={v.id} variant={v} spec={spec} />))}
       </div>
       {spec.sourceUrl && (
-        <p className="border-t border-base-300 px-4 py-2 text-xs text-secondary/70">
+        <p className="border-t border-base-300 px-4 py-2 text-xs text-secondary">
           Field limits from <a href={spec.sourceUrl} target="_blank" rel="noreferrer" className="underline">{spec.networkLabel}&apos;s own ads guide</a>.
         </p>
       )}
@@ -71,7 +71,7 @@ function AdVariantCard({ variant, spec }: { variant: AdVariant; spec: AdSpec }) 
     <div className="flex flex-col gap-3 rounded-field border border-base-300 p-3">
       {FIELDS.map((f) => {
         const field = spec.fields[f];
-        if (field.unavailable) return <p key={f} className="text-xs text-secondary/70">{field.label}: {field.note}</p>;
+        if (field.unavailable) return <p key={f} className="text-xs text-secondary">{field.label}: {field.note}</p>;
         return (
           <label key={f} className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-secondary">{field.label}</span>
@@ -85,8 +85,8 @@ function AdVariantCard({ variant, spec }: { variant: AdVariant; spec: AdSpec }) 
         );
       })}
       <div className="flex items-center justify-between gap-2">
-        <Badge size="xs" variant="soft" color="neutral">{AD_CTA_LABELS[variant.cta]}</Badge>
-        <Button size="xs" variant="ghost" color="neutral" onClick={copyAll}>Copy</Button>
+        <Badge size="sm" variant="soft" color="neutral">{AD_CTA_LABELS[variant.cta]}</Badge>
+        <Button size="sm" variant="ghost" color="neutral" onClick={copyAll}>Copy</Button>
       </div>
       <IssueList issues={issues} />
     </div>

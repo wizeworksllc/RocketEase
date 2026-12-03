@@ -29,6 +29,7 @@ import { describeNarrowing, mergeRights } from "./rights-merge";
 import { savePlan, withRender, writeDerivedAsset } from "./render-store";
 import { assembleVideo, type ClipBytes } from "./video/assemble";
 import { buildAssemblySpec, durationIssues, type AssemblySpec } from "./video/spec";
+import { renderFileName } from "./render-name";
 
 export type AssemblyInput = { contentItemId: string; placement: string; variantId: string };
 export type AssemblyResult = { assetId: string; notes: string[] } | { error: string };
@@ -155,7 +156,7 @@ export async function assemblePlanVariant(input: AssemblyInput): Promise<Assembl
     width: spec.canvas.width,
     height: spec.canvas.height,
     durationSeconds: Math.round((spec.totalMs + (endCard ? endCard.fadeMs + endCard.holdMs : 0)) / 1000),
-    fileName: `ad-${placement}-${variant.id.replace(/[^a-z0-9]+/gi, "-")}${result.extension}`,
+    fileName: renderFileName(item.title, placement, variant.id, result.extension),
     altText: renderSpec.texts.map((t) => t.text).join(". ") || null,
     action: `assembled for ${canvas.label}`,
     extraChain: [...(overlay ? ["type composited from the brand kit"] : []), ...(endCard ? ["end card composited from the brand kit"] : [])],

@@ -33,9 +33,19 @@ export function nextFreeSlug(base: string, taken: (slug: string) => boolean): st
 }
 
 /** A link must be http(s); a bare host gets https://. Anything else (javascript:, data:) is refused. */
+/** "+1 559-555-0199" or "tel:…" → "tel:+15595550199"; anything else is not a phone number. */
+function telLink(raw: string): string | null {
+  const body = raw.replace(/^tel:/i, "");
+  if (!/^\+?[\d\s().-]{7,20}$/.test(body)) return null;
+  const digits = body.replace(/[^\d]/g, "");
+  return digits.length >= 7 ? `tel:${body.trim().startsWith("+") ? "+" : ""}${digits}` : null;
+}
+
 export function normalizeUrl(raw: string): { url: string } | { error: string } {
   const trimmed = raw.trim();
   if (!trimmed) return { url: "" };
+  const phone = telLink(trimmed);
+  if (phone) return { url: phone };
   const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
   let parsed: URL;
   try {
@@ -43,14 +53,14 @@ export function normalizeUrl(raw: string): { url: string } | { error: string } {
   } catch {
     return { error: "That is not a web address." };
   }
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return { error: "Links must start with http:// or https://." };
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return { error: "Links must be a web address or a phone number." };
   if (!parsed.hostname.includes(".") && parsed.hostname !== "localhost") return { error: "That is not a web address." };
   if (withScheme.length > BIO_LIMITS.url) return { error: `A link can be ${BIO_LIMITS.url} characters at most.` };
   return { url: parsed.toString() };
 }
 
 /** The address as people type it: no scheme, no trailing slash. */
-export const displayUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+export const displayUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/^tel:/, "").replace(/\/$/, "");
 
 /** #rgb or #rrggbb only. */
 const isHex = (v: string) => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v);

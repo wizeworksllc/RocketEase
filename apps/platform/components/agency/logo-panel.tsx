@@ -36,22 +36,22 @@ export function LogoPanel({ organizationId, logoUrl, canEdit }: { organizationId
       <span className="text-xs font-medium text-secondary">Logo</span>
       <div className="flex h-24 items-center justify-center rounded-box border border-base-300 p-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {logoUrl ? <img src={logoUrl} alt="Agency logo" className="max-h-16 max-w-full" /> : <span className="text-xs text-secondary/70">No logo yet</span>}
+        {logoUrl ? <img src={logoUrl} alt="Agency logo" className="max-h-16 max-w-full" /> : <span className="text-xs text-secondary">No logo yet</span>}
       </div>
       {canEdit && (
         <div className="flex gap-2">
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-          <Button size="xs" variant="outline" color="neutral" loading={uploading} onClick={() => fileRef.current?.click()}>
+          <Button size="sm" variant="outline" color="neutral" loading={uploading} onClick={() => fileRef.current?.click()}>
             {logoUrl ? "Replace" : "Upload"}
           </Button>
           {logoUrl && (
-            <Button size="xs" variant="ghost" color="error" onClick={() => run(() => removeAgencyLogo(organizationId))}>
+            <Button size="sm" variant="ghost" color="error" onClick={() => run(() => removeAgencyLogo(organizationId))}>
               Remove
             </Button>
           )}
         </div>
       )}
-      <p className="text-xs text-secondary/70">PNG, JPG, WebP or SVG, under 512 KB — it is embedded in every report so the file stays self-contained.</p>
+      <p className="text-xs text-secondary">PNG, JPG, WebP or SVG, under 512 KB — it is embedded in every report so the file stays self-contained.</p>
     </div>
   );
 }

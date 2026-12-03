@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClasses } from "@wizeworks/silicaui-react/server";
 import { ApprovalPolicies } from "@/components/approval-policies";
 import { SecurityPanel } from "@/components/security-panel";
 import { ApiKeys } from "@/components/settings/api-keys";
@@ -12,10 +13,13 @@ import { NotificationSettings } from "@/components/settings/notification-setting
 import { RightsGrants } from "@/components/settings/rights-grants";
 import { SsoSettings } from "@/components/settings/sso-settings";
 import { TrackingSettings } from "@/components/settings/tracking-settings";
+import { GoalsDialog } from "@/components/settings/goals-dialog";
 import { GOALS } from "@/lib/actions/settings/catalog";
 import { hasCapability, type WorkspaceContext } from "@/lib/session";
 import { workspacePath } from "@/lib/nav";
 import type { SectionData } from "./load";
+import { roleLabel } from "@/lib/role-label";
+import { tzLabel } from "@/lib/time";
 
 type Props = { section: string; label: string; ctx: WorkspaceContext; data: SectionData };
 
@@ -62,12 +66,18 @@ export function SectionBody({ section, label, ctx, data }: Props) {
     case "audit":
       return <AuditLog data={data.audit} timezone={workspace.timezone} />;
     default:
-      return (
-        <p className="mt-3 max-w-140 text-sm leading-relaxed text-secondary">
-          {label} settings arrive with the feature they govern. Changes here will show explicit save and impact feedback, and every change is recorded in the audit log.
-        </p>
-      );
+      return <ElsewhereNote workspaceId={workspace.id} label={label} />;
   }
+}
+
+/** Only "accounts" lands here: its settings live on the Connected accounts page itself. */
+function ElsewhereNote({ workspaceId, label }: { workspaceId: string; label: string }) {
+  return (
+    <div className="mt-3 flex max-w-140 flex-col items-start gap-3">
+      <p className="text-sm leading-relaxed text-secondary">Connect, reconnect and remove {label.toLowerCase()} on their own page.</p>
+      <Link href={workspacePath(workspaceId, "accounts")} className={buttonClasses({ size: "sm", variant: "outline", color: "neutral" })}>Open {label}</Link>
+    </div>
+  );
 }
 
 /** One chip per distinct network among the connected channels. */
@@ -82,20 +92,20 @@ function General({ ctx, goals, canEdit }: { ctx: WorkspaceContext; goals: string
   const goalLabels = GOALS.filter((g) => goals.includes(g.key)).map((g) => g.label);
   return (
     <dl className="mt-4 grid max-w-140 grid-cols-[140px_1fr] gap-y-3 text-sm">
-      <dt className="text-secondary/70">Workspace</dt>
+      <dt className="text-secondary">Workspace</dt>
       <dd className="font-medium">{workspace.name}</dd>
-      <dt className="text-secondary/70">Slug</dt>
+      <dt className="text-secondary">Slug</dt>
       <dd className="font-mono text-sm">{workspace.slug}</dd>
-      <dt className="text-secondary/70">Timezone</dt>
-      <dd>{workspace.timezone}</dd>
-      <dt className="text-secondary/70">Organization</dt>
+      <dt className="text-secondary">Time zone</dt>
+      <dd>{tzLabel(workspace.timezone)}</dd>
+      <dt className="text-secondary">Organization</dt>
       <dd>{workspace.organizationName}</dd>
-      <dt className="text-secondary/70">Your role</dt>
-      <dd className="capitalize">{workspace.role.replace("_", " ")}</dd>
-      <dt className="text-secondary/70">Goals</dt>
+      <dt className="text-secondary">Your role</dt>
+      <dd>{roleLabel(workspace.role)}</dd>
+      <dt className="text-secondary">Goals</dt>
       <dd>
-        {goalLabels.length ? goalLabels.join(", ") : <span className="text-secondary/70">Not set</span>}
-        {canEdit && <Link href={`/onboarding/goals?workspace=${workspace.id}`} className="ml-2 text-xs font-medium underline underline-offset-2">Change</Link>}
+        {goalLabels.length ? goalLabels.join(", ") : <span className="text-secondary">Not set</span>}
+        {canEdit && <GoalsDialog workspaceId={workspace.id} initial={GOALS.filter((g) => goals.includes(g.key)).map((g) => g.key)} />}
       </dd>
     </dl>
   );

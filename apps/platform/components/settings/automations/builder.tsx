@@ -8,6 +8,7 @@ import type { AutomationOptions, RuleRow } from "@/lib/automations/queries";
 import { blankAction } from "./action-config";
 import { ActionList } from "./action-list";
 import { ConditionRows } from "./conditions";
+import { roleLabel } from "@/lib/role-label";
 
 export type Draft = {
   id?: string;
@@ -58,7 +59,7 @@ function Section({ step, title, children }: { step: number; title: string; child
   return (
     <section className="border-t border-base-300 pt-4 first:border-t-0 first:pt-0">
       <h4 className="text-sm font-semibold">
-        <span className="text-secondary/70">{step}.</span> {title}
+        <span className="text-secondary">{step}.</span> {title}
       </h4>
       <div className="mt-2">{children}</div>
     </section>
@@ -73,14 +74,14 @@ function TriggerScope({ draft, options, onChange }: { draft: Draft; options: Aut
           <Label htmlFor="au-threshold">Trip at (% of planned budget)</Label>
           <Input id="au-threshold" type="number" size="sm" className="w-28" min={1} max={1000} value={draft.thresholdPercent} onChange={(e) => onChange({ ...draft, thresholdPercent: e.target.value })} />
         </div>
-        <p className="pb-1.5 text-xs text-secondary/70">Only campaigns with a planned budget are measured.</p>
+        <p className="pb-1.5 text-xs text-secondary">Only campaigns with a planned budget are measured.</p>
       </div>
     );
   }
   if (!options.channels.length) return null;
   return (
     <fieldset className="mt-3">
-      <legend className="text-xs text-secondary/70">Channels (none selected = all)</legend>
+      <legend className="text-xs text-secondary">Channels (none selected = all)</legend>
       <div className="mt-1 flex flex-wrap gap-3">
         {options.channels.map((c) => (
           <label key={c.id} className="flex items-center gap-1.5 text-sm">
@@ -108,7 +109,7 @@ function Identity({ draft, onChange }: Change) {
         </label>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="au-desc">What it is for <span className="font-normal text-secondary/70">(optional)</span></Label>
+        <Label htmlFor="au-desc">What it is for <span className="font-normal text-secondary">(optional)</span></Label>
         <Textarea id="au-desc" rows={2} maxLength={300} className="w-full text-sm" value={draft.description} onChange={(e) => onChange({ ...draft, description: e.target.value })} />
       </div>
     </>
@@ -122,9 +123,9 @@ function ApprovalGate({ draft, onChange }: Change) {
           <Switch checked={draft.requiresApproval} onCheckedChange={(v: boolean) => onChange({ ...draft, requiresApproval: v })} />
           Ask a person before applying anything
         </label>
-        <p className="mt-1 text-xs text-secondary/70">Sending a saved reply and pausing ads always ask, whatever this is set to. Requests appear in Approvals.</p>
+        <p className="mt-1 text-xs text-secondary">Sending a saved reply and pausing ads always ask, whatever this is set to. Requests appear in Approvals.</p>
         <fieldset className="mt-2">
-          <legend className="text-xs text-secondary/70">Who may decide</legend>
+          <legend className="text-xs text-secondary">Who may decide</legend>
           <div className="mt-1 flex flex-wrap gap-3">
             {APPROVER_ROLES.map((r) => (
               <label key={r} className="flex items-center gap-1.5 text-sm">
@@ -132,7 +133,7 @@ function ApprovalGate({ draft, onChange }: Change) {
                   checked={draft.approverRoles.includes(r)}
                   onChange={(e) => onChange({ ...draft, approverRoles: e.target.checked ? [...draft.approverRoles, r] : draft.approverRoles.filter((x) => x !== r) })}
                 />
-                {r.replace("_", " ")}
+                {roleLabel(r)}
               </label>
             ))}
           </div>
@@ -158,7 +159,7 @@ export function RuleBuilder({ draft, options, pending, onChange, onSave, onCance
             <option key={t} value={t}>{TRIGGER_LABEL[t]}</option>
           ))}
         </select>
-        <p className="mt-1 text-xs text-secondary/70">{TRIGGER_HINT[draft.trigger]}</p>
+        <p className="mt-1 text-xs text-secondary">{TRIGGER_HINT[draft.trigger]}</p>
         <TriggerScope draft={draft} options={options} onChange={onChange} />
       </Section>
 

@@ -41,7 +41,7 @@ export function CredentialsConnectForm({ workspaceId, provider, network, display
       <div className="mt-5 flex flex-col gap-4">
         {form.fields.map((f) => (
           <div key={f.name} className="flex flex-col gap-1.5">
-            <Label htmlFor={`cred-${f.name}`} className="text-xs font-medium text-secondary">{f.label}</Label>
+            <Label htmlFor={`cred-${f.name}`}>{f.label}</Label>
             <Input id={`cred-${f.name}`} name={f.name} type={f.type} placeholder={f.placeholder} autoComplete={f.autoComplete} defaultValue={f.type === "password" ? undefined : state.values?.[f.name]} required autoFocus={f === form.fields[0]} />
             {f.help && <p className="text-xs text-secondary">{f.help}</p>}
           </div>
@@ -49,7 +49,7 @@ export function CredentialsConnectForm({ workspaceId, provider, network, display
       </div>
       {form.help && (
         <p className="mt-4 text-sm">
-          <a href={form.help.href} target="_blank" rel="noreferrer" className="underline underline-offset-2">{form.help.label}</a>
+          <a href={form.help.href} target="_blank" rel="noreferrer" className="inline-block py-1 underline underline-offset-2">{form.help.label}</a>
           <span className="text-secondary"> (opens {displayName})</span>
         </p>
       )}

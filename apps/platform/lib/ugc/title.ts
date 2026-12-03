@@ -12,7 +12,7 @@ export const titleSource = (lines: readonly Pick<UgcLine, "text">[], brief: { pr
   lines.find((l) => l.text.trim())?.text ?? brief?.product ?? "";
 
 /** The title to store. A title we made keeps following the script; a typed one is kept. */
-export function videoTitle(sent: string, storedSource: string, source: string): string {
+export function videoTitle(sent: string, storedSource: string, source: string, timeZone?: string): string {
   const auto = OLD_DEFAULTS.has(sent) || isFallbackTitle(sent) || sent === deriveTitle(storedSource, { kind: "Video" });
-  return auto ? deriveTitle(source, { kind: "Video" }) : sent;
+  return auto ? deriveTitle(source, { kind: "Video", timeZone }) : sent;
 }

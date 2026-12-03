@@ -6,8 +6,8 @@ import { setWorkspaceGoals } from "@/lib/actions/settings/goals";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { workspacePath } from "@/lib/nav";
 import { StepIntro } from "@/components/onboarding/frame";
-
-const TargetIcon = () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" /></svg>;
+import { buttonClasses } from "@wizeworks/silicaui-react/server";
+import { TargetIcon } from "@rocketease/ui/icons";
 
 /** Step 4: goals stored in workspace.settings. Uncontrolled inputs so a click before hydration still counts. */
 export function GoalsForm({ workspaceId, workspaceName, initial, nextHref }: { workspaceId: string; workspaceName: string; initial: GoalKey[]; nextHref?: string }) {
@@ -21,12 +21,12 @@ export function GoalsForm({ workspaceId, workspaceName, initial, nextHref }: { w
   };
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
-      <StepIntro icon={<TargetIcon />} title="What are your top goals?" copy={`We'll customize ${workspaceName}'s experience based on what matters most.`} />
+      <StepIntro icon={<TargetIcon />} title="What are your top goals?" copy={`What is ${workspaceName} working toward? Pick as many as apply. Every feature stays on either way.`} />
       <ul className="flex flex-col gap-2">
         {GOALS.map((g) => (
           <li key={g.key}>
             <label className="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-3 py-2.5">
-              <span className="flex-1"><span className="block text-sm font-semibold">{g.label}</span><span className="block text-xs text-secondary">{g.desc}</span></span>
+              <span className="flex-1"><span className="block text-sm font-semibold">{g.label}</span><span className="block text-sm text-secondary">{g.desc}</span></span>
               <Checkbox name="goals" value={g.key} defaultChecked={initial.includes(g.key)} aria-label={g.label} />
             </label>
           </li>
@@ -34,7 +34,7 @@ export function GoalsForm({ workspaceId, workspaceName, initial, nextHref }: { w
       </ul>
       <div className="flex flex-col items-center gap-2">
         <Button type="submit" color="primary" size="lg" block loading={pending}>Continue</Button>
-        <button type="button" className="text-sm text-secondary hover:underline" onClick={() => router.push(done)}>Skip for now</button>
+        <button type="button" className={buttonClasses({ variant: "ghost", color: "neutral" })} onClick={() => router.push(done)}>Skip for now</button>
       </div>
     </form>
   );

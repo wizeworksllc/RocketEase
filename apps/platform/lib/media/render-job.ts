@@ -15,7 +15,7 @@ import { asset, type Asset } from "@/db/schema/assets";
 import { contentItem } from "@/db/schema/content";
 import { loadBrandKit } from "@/lib/brand/load";
 import { getObjectBuffer } from "@/lib/storage";
-import { isPlacement, type Placement } from "./canvas/specs";
+import { isPlacement } from "./canvas/specs";
 import { renderAd } from "./compose/render";
 import { fingerprint } from "./compose/fingerprint";
 import { resolveRenderSpec, type RenderSpec } from "./compose/spec";
@@ -24,6 +24,7 @@ import { variantById } from "./plan/variants";
 import type { CreativeIssue } from "./preflight";
 import { preflightRender } from "./preflight";
 import { savePlan, withRender, writeCompositeAsset, type RenderActor } from "./render-store";
+import { renderFileName } from "./render-name";
 
 export type RenderJobInput = { contentItemId: string; placement: string; variantId: string };
 export type RenderJobResult = { assetId: string; issues: CreativeIssue[] } | { error: string };
@@ -49,9 +50,6 @@ async function fetchLayers(spec: RenderSpec, base: Asset | null) {
   }
   return { baseBytes, logos };
 }
-
-const fileNameFor = (placement: Placement, variantId: string, extension: string) =>
-  `ad-${placement}-${variantId.replace(/[^a-z0-9]+/gi, "-")}${extension}`;
 
 type Loaded = { item: typeof contentItem.$inferSelect; spec: RenderSpec; base: Asset | null; actor: RenderActor };
 
@@ -101,7 +99,7 @@ export async function renderPlanVariant(input: RenderJobInput): Promise<RenderJo
     actor,
     base,
     result,
-    fileName: fileNameFor(spec.placement, spec.variantId, result.extension),
+    fileName: renderFileName(item.title, spec.placement, spec.variantId, result.extension),
     altText: spec.texts.map((t) => t.text).join(". ") || null,
   });
 

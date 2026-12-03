@@ -27,17 +27,24 @@ function Channels({ channels }: { channels: PostRow["channels"] }) {
   );
 }
 
+/** A title made from the first words of the text says nothing the text does not. */
+const titleIsText = (r: PostRow) => Boolean(r.text) && r.text.startsWith(r.title.replace(/…$/, "").trim());
+
+const TextIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>;
+
 function Row({ r, workspaceId, tz }: { r: PostRow; workspaceId: string; tz: string }) {
   const w = when(r, tz);
   return (
     <li>
       <Link href={workspacePath(workspaceId, postHref(r.status, r.id))} className={`flex gap-3 px-4 py-3 hover:bg-base-200 ${COLS}`}>
-        <span className="h-14 w-14 shrink-0 overflow-hidden rounded-field bg-base-200">
-          {r.thumbUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" />}
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-field bg-base-200 text-secondary">
+          {r.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" /> : <TextIcon />}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate font-semibold">{r.title}</span>
-          <span className="truncate text-sm text-secondary">{r.text || "No text yet"}</span>
+          {titleIsText(r) ? <span className="line-clamp-2 font-semibold">{r.text}</span> : <>
+            <span className="truncate font-semibold">{r.title}</span>
+            <span className="truncate text-sm text-secondary">{r.text || "No text yet"}</span>
+          </>}
           <span className="flex flex-wrap items-center gap-2 text-sm md:hidden"><PostStatusChip status={r.status} group={r.group} /><span className="text-secondary">{w.line}</span></span>
         </span>
         <span className="hidden text-sm md:block">{mediaSummary(r.mediaKinds)}</span>

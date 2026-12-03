@@ -11,6 +11,7 @@ import { daysUntil, remainingLabel } from "@/lib/rights/format";
 import { NetMark } from "../net-mark";
 import { ExpandButton, useMediaLightbox } from "../shared/media-lightbox";
 import { formatCredits } from "@/lib/ai/usage/credits";
+import { scanLabel } from "@/lib/assets/scan-note";
 import { fmtBytes, fmtDate, viewableMedia, type AssetCard, type CollectionRow } from "./types";
 
 type Props = { a: AssetCard; workspaceId: string; canEdit: boolean; timezone: string; collections: CollectionRow[]; onClose: () => void };
@@ -20,25 +21,25 @@ export function DetailPanel({ a, workspaceId, canEdit, timezone, collections, on
   return (
     <div className="rounded-box border border-base-300 p-4">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2"><h2 className="truncate text-base font-semibold">{a.fileName}</h2><Badge size="xs" variant="soft" color="success" className="capitalize">{a.kind}</Badge></div>
-        <button type="button" onClick={onClose} aria-label="Close" className="text-secondary/70 hover:text-base-content">✕</button>
+        <div className="flex min-w-0 items-center gap-2"><h2 className="truncate text-base font-semibold">{a.fileName}</h2><Badge size="sm" variant="soft" color="success" className="capitalize">{a.kind}</Badge></div>
+        <button type="button" onClick={onClose} aria-label="Close" className="text-secondary hover:text-base-content">✕</button>
       </div>
       <Preview a={a} />
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-        <dt className="text-secondary/70">Uploaded</dt><dd className="text-right">{fmtDate(a.createdAt, timezone)}</dd>
-        <dt className="text-secondary/70">Dimensions</dt><dd className="text-right">{a.width && a.height ? `${a.width} × ${a.height}` : "—"}</dd>
-        <dt className="text-secondary/70">Size</dt><dd className="text-right">{fmtBytes(a.bytes)}</dd>
-        <dt className="text-secondary/70">Type</dt><dd className="text-right">{a.mimeType}</dd>
-        <dt className="text-secondary/70">Scan</dt><dd className="text-right capitalize">{a.scanStatus}{a.scanNote ? ` · ${a.scanNote}` : ""}</dd>
+        <dt className="text-secondary">Uploaded</dt><dd className="text-right">{fmtDate(a.createdAt, timezone)}</dd>
+        <dt className="text-secondary">Dimensions</dt><dd className="text-right">{a.width && a.height ? `${a.width} × ${a.height}` : "—"}</dd>
+        <dt className="text-secondary">Size</dt><dd className="text-right">{fmtBytes(a.bytes)}</dd>
+        <dt className="text-secondary">Type</dt><dd className="text-right">{a.mimeType}</dd>
+        <dt className="text-secondary">Scan</dt><dd className="text-right">{scanLabel(a.scanStatus, a.scanNote)}</dd>
       </dl>
       {a.generation && <Generation g={a.generation} />}
       <h3 className="mt-4 text-sm font-semibold">Used in</h3>
-      {used.length ? <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">{used.map(([network, n]) => (<li key={network} className="flex items-center gap-1.5"><NetMark network={network} />{n} post{n === 1 ? "" : "s"}</li>))}</ul> : <p className="mt-1 text-sm text-secondary/70">Not used in any post yet.</p>}
+      {used.length ? <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">{used.map(([network, n]) => (<li key={network} className="flex items-center gap-1.5"><NetMark network={network} />{n} post{n === 1 ? "" : "s"}</li>))}</ul> : <p className="mt-1 text-sm text-secondary">Not used in any post yet.</p>}
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
         <Link href={workspacePath(workspaceId, `create?asset=${a.id}`)} className="hover:underline">+ Add to post</Link>
         <Link href={workspacePath(workspaceId, `posts?asset=${a.id}`)} className="hover:underline">Posts with this file →</Link>
       </div>
-      {canEdit ? <EditForm a={a} workspaceId={workspaceId} collections={collections} onClose={onClose} /> : <p className="mt-4 text-sm text-secondary/70">You can view this asset but not edit it.</p>}
+      {canEdit ? <EditForm a={a} workspaceId={workspaceId} collections={collections} onClose={onClose} /> : <p className="mt-4 text-sm text-secondary">You can view this asset but not edit it.</p>}
     </div>
   );
 }
@@ -58,11 +59,11 @@ function Generation({ g }: { g: NonNullable<AssetCard["generation"]> }) {
     <section className="mt-4" aria-labelledby="gen-info">
       <h3 id="gen-info" className="text-sm font-semibold">AI-generated</h3>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-        <dt className="text-secondary/70">Model</dt><dd className="text-right">{g.model}</dd>
-        <dt className="text-secondary/70">Credits</dt>
-        <dd className="text-right">{g.credits === null ? <span className="text-secondary/70">Not billed</span> : formatCredits(g.credits)}</dd>
+        <dt className="text-secondary">Model</dt><dd className="text-right">{g.model}</dd>
+        <dt className="text-secondary">Credits</dt>
+        <dd className="text-right">{g.credits === null ? <span className="text-secondary">Not billed</span> : formatCredits(g.credits)}</dd>
       </dl>
-      {g.reason && <p className="mt-1 text-xs text-secondary/70">{g.reason}</p>}
+      {g.reason && <p className="mt-1 text-xs text-secondary">{g.reason}</p>}
     </section>
   );
 }
@@ -83,7 +84,7 @@ function Preview({ a }: { a: AssetCard }) {
           <ExpandButton onClick={() => open(0)} label={`View ${a.title ?? a.fileName} full size`} className="absolute right-2 top-2" />
         </>
       ) : (
-        <div className="p-8 text-center text-sm text-secondary/70">{a.uploadStatus === "ready" ? "No preview" : "Processing…"}</div>
+        <div className="p-8 text-center text-sm text-secondary">{a.uploadStatus === "ready" ? "No preview" : "Processing…"}</div>
       )}
       {lightbox}
     </div>
@@ -105,10 +106,10 @@ function EditForm({ a, workspaceId, collections, onClose }: { a: AssetCard; work
       <TagEditor tags={tags} onChange={setTags} />
       <div>
         <h3 className="text-sm font-semibold">Variants</h3>
-        {a.renditions.length ? <ul className="mt-2 flex flex-wrap gap-2">{a.renditions.map((r) => (<li key={r.kind} className="rounded-md border border-base-300 px-2 py-1 text-xs"><span className="font-medium capitalize">{r.kind}</span> {r.width && r.height ? `${r.width}×${r.height}` : ""} {fmtBytes(r.bytes)}</li>))}</ul> : <p className="mt-1 text-xs text-secondary/70">Network-sized variants are generated when the asset is used.</p>}
+        {a.renditions.length ? <ul className="mt-2 flex flex-wrap gap-2">{a.renditions.map((r) => (<li key={r.kind} className="rounded-md border border-base-300 px-2 py-1 text-xs"><span className="font-medium capitalize">{r.kind}</span> {r.width && r.height ? `${r.width}×${r.height}` : ""} {fmtBytes(r.bytes)}</li>))}</ul> : <p className="mt-1 text-xs text-secondary">Network-sized variants are generated when the asset is used.</p>}
       </div>
       <div className="flex flex-col gap-1.5"><Label htmlFor="d-title">Title</Label><Input id="d-title" name="title" size="sm" defaultValue={a.title ?? ""} /></div>
-      <div className="flex flex-col gap-1.5"><Label htmlFor="d-alt">Alt text {a.kind === "image" && <span className="text-secondary/70">(required to publish)</span>}</Label><Textarea id="d-alt" name="altText" rows={2} defaultValue={a.altText ?? ""} placeholder="Describe the image for people who can't see it" /></div>
+      <div className="flex flex-col gap-1.5"><Label htmlFor="d-alt">Alt text {a.kind === "image" && <span className="text-secondary">(required to publish)</span>}</Label><Textarea id="d-alt" name="altText" rows={2} defaultValue={a.altText ?? ""} placeholder="Describe the image for people who can't see it" /></div>
       <div className="flex flex-col gap-1.5"><Label htmlFor="d-caption">Default caption</Label><Textarea id="d-caption" name="caption" rows={2} defaultValue={a.caption ?? ""} /></div>
       {a.kind === "image" && <ReferenceField a={a} />}
       <RightsFields a={a} />
@@ -143,7 +144,7 @@ function ReferenceField({ a }: { a: AssetCard }) {
         <option value="style">Style reference</option>
         <option value="talent">Talent</option>
       </select>
-      <p className="text-xs text-secondary/70">A product shot can open a generated clip, so the real thing is on screen rather than something that resembles it.</p>
+      <p className="text-xs text-secondary">A product shot can open a generated clip, so the real thing is on screen rather than something that resembles it.</p>
     </div>
   );
 }
@@ -156,7 +157,7 @@ function RightsFields({ a }: { a: AssetCard }) {
     <div className="flex flex-col gap-3 rounded-box border border-base-300 p-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">Rights</h3>
-        {left && <Badge size="xs" variant="soft" color={expired ? "error" : "warning"}><span aria-hidden="true">{expired ? "!" : "◷"}</span> {left}</Badge>}
+        {left && <Badge size="sm" variant="soft" color={expired ? "error" : "warning"}><span aria-hidden="true">{expired ? "!" : "◷"}</span> {left}</Badge>}
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5"><Label htmlFor="d-rights">Licence / source</Label><Input id="d-rights" name="rightsNote" size="sm" defaultValue={a.rightsNote ?? ""} placeholder="License / source" /></div>
@@ -169,7 +170,7 @@ function RightsFields({ a }: { a: AssetCard }) {
           <option value="organic">Organic only</option>
           <option value="paid">Paid only</option>
         </select>
-        <p className="text-xs text-secondary/70">Promoting media cleared for organic use only is blocked. Record the paid licence in Settings → Rights and authorisations.</p>
+        <p className="text-xs text-secondary">Promoting media cleared for organic use only is blocked. Record the paid licence in Settings → Rights and authorisations.</p>
       </div>
     </div>
   );
@@ -182,7 +183,7 @@ function TagEditor({ tags, onChange }: { tags: string[]; onChange: (t: string[])
     <div>
       <h3 className="text-sm font-semibold">Tags</h3>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {tags.map((t) => (<span key={t} className="flex items-center gap-1 rounded-md border border-base-300 px-2 py-0.5 text-xs">{t}<button type="button" aria-label={`Remove ${t}`} onClick={() => onChange(tags.filter((x) => x !== t))} className="text-secondary/70">×</button></span>))}
+        {tags.map((t) => (<span key={t} className="flex items-center gap-1 rounded-md border border-base-300 px-2 py-0.5 text-xs">{t}<button type="button" aria-label={`Remove ${t}`} onClick={() => onChange(tags.filter((x) => x !== t))} className="text-secondary">×</button></span>))}
         {adding ? <Input size="sm" className="w-30" autoFocus placeholder="tag" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(e.currentTarget.value); } if (e.key === "Escape") setAdding(false); }} onBlur={() => setAdding(false)} /> : <button type="button" className="text-xs text-secondary hover:underline" onClick={() => setAdding(true)}>+ Add tag</button>}
       </div>
     </div>

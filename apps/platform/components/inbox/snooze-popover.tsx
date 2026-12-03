@@ -28,7 +28,7 @@ export function SnoozePopover({ timezone, pending, onSnooze }: Props) {
   const pick = (v: string) => { setOpen(false); onSnooze(v); };
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger><Button size="xs" variant="ghost" color="neutral" disabled={pending}>Snooze</Button></PopoverTrigger>
+      <PopoverTrigger><Button size="sm" variant="outline" color="neutral" disabled={pending}>Snooze</Button></PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-3">
         <PopoverTitle className="text-sm font-semibold">Snooze until</PopoverTitle>
         <ul className="mt-2 flex flex-col">
@@ -36,7 +36,7 @@ export function SnoozePopover({ timezone, pending, onSnooze }: Props) {
         </ul>
         <form className="mt-2 flex flex-col gap-2 border-t border-base-300 pt-2" onSubmit={(e) => { e.preventDefault(); if (custom) pick(custom); }}>
           <Input type="datetime-local" size="sm" value={custom} onChange={(e) => setCustom(e.target.value)} aria-label={`Custom time (${timezone})`} />
-          <div className="flex items-center justify-between"><span className="text-xs text-secondary/70">{timezone.replace("_", " ")}</span><Button type="submit" size="xs" color="primary" disabled={!custom}>Snooze</Button></div>
+          <div className="flex items-center justify-between"><span className="text-xs text-secondary">{timezone.replace("_", " ")}</span><Button type="submit" size="sm" color="primary" disabled={!custom}>Snooze</Button></div>
         </form>
       </PopoverContent>
     </Popover>

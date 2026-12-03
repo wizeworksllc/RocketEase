@@ -31,16 +31,16 @@ export function VoiceForm({ workspaceId, voice, rules, canEdit, aiEnabled }: Pro
   return (
     <form onSubmit={save} className="mt-4 flex max-w-180 flex-col gap-6">
       <SectionIntro>
-        How this brand sounds. Drafting uses it as guidance — it never invents facts, offers, or prices, and nothing is published, spent, or answered until a person presses send.
+        AI writing uses this as a guide. It never invents facts, offers or prices, and nothing goes out until a person presses send.
       </SectionIntro>
-      {!aiEnabled && <Alert color="info" variant="soft" role="status">Drafting is turned off for this deployment. Voice is saved and used as soon as it is enabled.</Alert>}
+      {!aiEnabled && <Alert color="info" variant="soft" role="status">AI writing is not switched on yet. Your voice is saved now and used as soon as it is.</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="bv-tone" label="Tone" hint="A few words, the way you would brief a new writer." value={v.tone} disabled={d} maxLength={VL.tone} placeholder="Direct, warm, no jargon" onChange={(tone) => set({ tone })} />
         <Field id="bv-aud" label="Audience" hint="Who reads these posts." value={v.audience} disabled={d} maxLength={VL.audience} placeholder="Independent salon owners" onChange={(audience) => set({ audience })} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <LinesField id="bv-do" label="Do" value={v.doList} disabled={d} max={VL.items} placeholder="Lead with the customer's problem&#10;Name the product once" onChange={(doList) => set({ doList })} />
-        <LinesField id="bv-dont" label="Don't" value={v.dontList} disabled={d} max={VL.items} placeholder="No exclamation marks&#10;Never say &quot;revolutionary&quot;" onChange={(dontList) => set({ dontList })} />
+        <LinesField id="bv-do" label="Do" value={v.doList} disabled={d} max={VL.items} placeholder={"Lead with the customer's problem\nName the product once"} onChange={(doList) => set({ doList })} />
+        <LinesField id="bv-dont" label="Don't" value={v.dontList} disabled={d} max={VL.items} placeholder={'No exclamation marks\nNever say "revolutionary"'} onChange={(dontList) => set({ dontList })} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField id="bv-emoji" label="Emoji" value={v.emoji} disabled={d} options={EMOJI} onChange={(emoji) => set({ emoji: emoji as VoiceRules["emoji"] })} />
@@ -50,7 +50,7 @@ export function VoiceForm({ workspaceId, voice, rules, canEdit, aiEnabled }: Pro
         <Field id="bv-read" label="Reading level" hint="Optional. e.g. plain English, no industry terms." value={v.readingLevel} disabled={d} maxLength={120} onChange={(readingLevel) => set({ readingLevel })} />
         <Field id="bv-cta" label="How calls to action sound" value={v.ctaStyle} disabled={d} maxLength={200} placeholder="Invite, never pressure" onChange={(ctaStyle) => set({ ctaStyle })} />
       </div>
-      <LinesField id="bv-banned" label="Words to never use" hint="One per line. Drafting is told to avoid these, and a post that contains one cannot be scheduled until it is changed." value={v.bannedWords} disabled={d} rows={3} placeholder="synergy&#10;game-changing" onChange={(bannedWords) => set({ bannedWords })} />
+      <LinesField id="bv-banned" label="Words to never use" hint="One per line. Drafting is told to avoid these, and a post that contains one cannot be scheduled until it is changed." value={v.bannedWords} disabled={d} rows={3} placeholder={"synergy\ngame-changing"} onChange={(bannedWords) => set({ bannedWords })} />
       <AreaField
         id="bv-ex"
         label="Posts that already sound right"
@@ -58,7 +58,7 @@ export function VoiceForm({ workspaceId, voice, rules, canEdit, aiEnabled }: Pro
         rows={6}
         disabled={d}
         value={v.examples.join("\n\n")}
-        placeholder="Paste a post you were happy with.&#10;&#10;Separate each one with a blank line."
+        placeholder={"Paste a post you were happy with.\n\nSeparate each one with a blank line."}
         onChange={(text) => set({ examples: fromBlocks(text, VL.examples) })}
       />
       <SaveBar canEdit={canEdit} dirty={dirty} pending={pending} label="Save voice" />

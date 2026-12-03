@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { channel } from "@/db/schema/connections";
 import { NETWORK_LABEL } from "@/components/composer/types";
@@ -25,8 +25,11 @@ export type BrandSectionData = {
 const EMPTY: BrandSectionData = { kit: EMPTY_KIT, aiEnabled: false, logos: [], networks: [], library: [], requireAiDisclosure: false };
 
 async function networkOptions(workspaceId: string): Promise<NetworkOption[]> {
-  const rows = await db.selectDistinct({ network: channel.network }).from(channel).where(eq(channel.workspaceId, workspaceId));
-  return rows.map((r) => ({ network: r.network, label: NETWORK_LABEL[r.network] ?? r.network })).sort((a, b) => a.label.localeCompare(b.label));
+  const rows = await db.select({ network: channel.network, handle: channel.handle }).from(channel).where(and(eq(channel.workspaceId, workspaceId), ne(channel.status, "disconnected")));
+  // One option per network; its handle is the first connected account's, offered as a suggestion.
+  const byNetwork = new Map<string, string | null>();
+  for (const r of rows) if (!byNetwork.get(r.network)) byNetwork.set(r.network, r.handle?.trim() || null);
+  return [...byNetwork].map(([network, handle]) => ({ network, handle, label: NETWORK_LABEL[network] ?? network })).sort((a, b) => a.label.localeCompare(b.label));
 }
 
 /** Loads only what the requested section renders. */

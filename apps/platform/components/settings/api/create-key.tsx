@@ -38,8 +38,8 @@ export function CreateKey({ workspaceId, offered, onMinted }: Props) {
     <form onSubmit={submit} className="mt-3 flex max-w-160 flex-col gap-4 rounded-box border border-base-300 p-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="key-name">Name</Label>
-        <Input id="key-name" size="sm" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Claude Desktop — Ana" required />
-        <span className="text-xs text-secondary/70">Name it after the agent or person using it, so you know what you are revoking.</span>
+        <Input id="key-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Claude Desktop — Ana" required />
+        <span className="text-xs text-secondary">Name it after the agent or person using it, so you know what you are revoking.</span>
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium">Scopes</legend>
@@ -48,7 +48,7 @@ export function CreateKey({ workspaceId, offered, onMinted }: Props) {
             <Checkbox className="mt-0.5" checked={scopes.includes(s.scope)} onChange={(e) => setScopes(toggle(scopes, s.scope, e.target.checked))} />
             <span>
               <span className="font-medium">{s.label}</span>
-              <span className="ml-2 font-mono text-xs text-secondary/70">{s.scope}</span>
+              <span className="ml-2 font-mono text-xs text-secondary">{s.scope}</span>
               <span className="block text-xs text-secondary">{s.desc}</span>
             </span>
           </label>

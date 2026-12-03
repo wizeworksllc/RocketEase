@@ -22,7 +22,7 @@ export function PostsFilters({ workspaceId, group, q, assetId, counts }: Props) 
   const tabs: { key: PostGroup | null; label: string; n: number }[] = [{ key: null, label: "All", n: counts.all }, ...POST_GROUPS.map((g) => ({ key: g, label: GROUP_LABEL[g], n: counts[g] }))];
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <nav aria-label="Filter by status" className="flex gap-2 overflow-x-auto pb-1">
+      <nav aria-label="Filter by status" className="relative flex gap-2 overflow-x-auto pb-1">
         {tabs.map((t) => (
           <Link key={t.label} href={postsHref(workspaceId, { group: t.key, q, assetId })} aria-current={t.key === group ? "page" : undefined} className={`shrink-0 ${pill(t.key === group)}`}>
             {t.label} <span className="font-medium opacity-75">{t.n}</span>

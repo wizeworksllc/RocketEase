@@ -27,7 +27,7 @@ export function HeaderCard({ data }: { data: EditorData }) {
           ) : (
             <span className="flex h-18 w-18 items-center justify-center rounded-full bg-base-content text-2xl font-bold text-base-100" aria-hidden="true">{name.trim().charAt(0).toUpperCase() || "•"}</span>
           )}
-          <select className="select select-xs w-full" value={page.avatar} disabled={d} aria-label="Avatar" onChange={(e) => run(() => updateBioPage({ workspaceId: data.workspaceId, avatar: e.target.value as AvatarSource }))}>
+          <select className="select select-sm w-full" value={page.avatar} disabled={d} aria-label="Avatar" onChange={(e) => run(() => updateBioPage({ workspaceId: data.workspaceId, avatar: e.target.value as AvatarSource }))}>
             <option value="logo">{data.avatarUrl ? "Brand logo" : "Brand logo (none uploaded)"}</option>
             <option value="none">Initial</option>
           </select>
@@ -36,7 +36,7 @@ export function HeaderCard({ data }: { data: EditorData }) {
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <Label htmlFor="bio-name">Name</Label>
-            <Input id="bio-name" size="sm" value={name} maxLength={data.limits.name} disabled={d} onChange={(e) => setName(e.target.value)} onBlur={() => { if (name.trim() && name !== page.name) save({ name }); }} />
+            <Input id="bio-name" value={name} maxLength={data.limits.name} disabled={d} onChange={(e) => setName(e.target.value)} onBlur={() => { if (name.trim() && name !== page.name) save({ name }); }} />
             <Hint>Starts from Brand › Identity › display name. Change it here without changing the kit.</Hint>
           </div>
           <div className="flex flex-col gap-1">

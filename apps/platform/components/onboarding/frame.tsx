@@ -21,7 +21,7 @@ export function OnboardingFrame({ step, exitHref, children }: { step: Onboarding
           <Step key={s.key} color={i <= current ? "primary" : undefined} data-content={i < current ? "✓" : String(i + 1)}>{s.label}</Step>
         ))}
       </Steps>
-      {exitHref ? <Link href={exitHref} className="shrink-0 text-sm text-secondary hover:underline">Exit onboarding</Link> : <span />}
+      {exitHref ? <Link href={exitHref} className="shrink-0 py-2 text-sm text-secondary hover:underline">Exit onboarding</Link> : <span />}
     </>
   );
   return (

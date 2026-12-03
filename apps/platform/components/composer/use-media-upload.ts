@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@wizeworks/silicaui-react";
 import { useUploads } from "../library/use-uploads";
 import type { ComposerAsset } from "./types";
 
@@ -19,6 +20,7 @@ export type PendingUpload = { assetId: string; since: number };
  */
 export function useMediaUpload(workspaceId: string, assets: ComposerAsset[], onSelect: (id: string) => void) {
   const router = useRouter();
+  const toast = useToast();
   const [pending, setPending] = useState<PendingUpload[]>([]);
   const [timedOut, setTimedOut] = useState(false);
   const select = useRef(onSelect);
@@ -51,14 +53,20 @@ export function useMediaUpload(workspaceId: string, assets: ComposerAsset[], onS
 
   const onFiles = useCallback(
     (files: FileList | File[] | null) => {
-      const list = files ? Array.from(files) : [];
+      const all = files ? Array.from(files) : [];
+      const list = all.filter(isPostMedia);
+      const refused = all.filter((f) => !isPostMedia(f)).map((f) => f.name);
+      if (refused.length) toast.add({ title: `${refused.join(", ")} is not a picture or video, so it can't go in a post.`, type: "error", timeout: 7000 });
       if (list.length) void uploadFiles(list);
     },
-    [uploadFiles],
+    [uploadFiles, toast],
   );
 
   return { uploads, pending, timedOut, onFiles };
 }
+
+/** A post takes pictures and videos only; the picker's `accept` does not cover drag and paste. */
+const isPostMedia = (f: File) => f.type.startsWith("image/") || f.type.startsWith("video/");
 
 /** Files from a paste event, if the clipboard carried any. */
 export function filesFromPaste(e: ClipboardEvent | React.ClipboardEvent): File[] {

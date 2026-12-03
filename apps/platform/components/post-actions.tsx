@@ -29,8 +29,8 @@ export function PostActions({ workspaceId, itemId, canPublish, hasFailed, hasSch
           <Button type="button" size="sm" variant="ghost" color="neutral" onClick={() => setResched(false)}>Cancel</Button>
         </form>
       )}
-      {canPublish && hasScheduled && <Button variant="ghost" color="neutral" disabled={pending} onClick={() => run(() => cancelSchedule(workspaceId, itemId))}>Unschedule</Button>}
-      <Button variant="ghost" color="neutral" disabled={pending} onClick={onDuplicate}>Duplicate</Button>
+      {canPublish && hasScheduled && <Button variant="outline" color="neutral" disabled={pending} onClick={() => run(() => cancelSchedule(workspaceId, itemId))}>Unschedule</Button>}
+      <Button variant="outline" color="neutral" disabled={pending} onClick={onDuplicate}>Duplicate</Button>
       {isDraft && <ConfirmDialog trigger={<Button variant="ghost" color="error" disabled={pending}>Delete</Button>} title="Delete this draft?" description="The draft and its per-channel variants are removed. Published history is never deleted." confirmLabel="Delete" onConfirm={onDelete} />}
     </div>
   );

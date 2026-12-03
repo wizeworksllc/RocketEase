@@ -17,15 +17,15 @@ export function TikTokCommercial({ id, value, onChange }: Props) {
         Disclose commercial content
         <Switch checked={on} onCheckedChange={(v: boolean) => onChange({ ...value, commercial: v, ...(v ? {} : { yourBrand: false, brandedContent: false }) })} aria-describedby={`${id}-commercial-hint`} />
       </label>
-      <p id={`${id}-commercial-hint`} className="text-xs text-secondary/70">Turn on if this post promotes you, a brand, a product or a service.</p>
+      <p id={`${id}-commercial-hint`} className="text-xs text-secondary">Turn on if this post promotes you, a brand, a product or a service.</p>
       {on && (
         <div className="flex flex-col gap-2 rounded-field border border-base-300 p-3 text-sm">
-          <label className="flex items-start gap-2"><Checkbox checked={Boolean(value.yourBrand)} onChange={() => onChange({ ...value, yourBrand: !value.yourBrand })} /><span><span className="font-medium">Your brand</span><br /><span className="text-xs text-secondary/70">You are promoting yourself or your own business.</span></span></label>
+          <label className="flex items-start gap-2"><Checkbox checked={Boolean(value.yourBrand)} onChange={() => onChange({ ...value, yourBrand: !value.yourBrand })} /><span><span className="font-medium">Your brand</span><br /><span className="text-xs text-secondary">You are promoting yourself or your own business.</span></span></label>
           <label className={`flex items-start gap-2 ${isPrivate ? "opacity-50" : ""}`}>
             <Checkbox checked={Boolean(value.brandedContent)} disabled={isPrivate} onChange={() => onChange({ ...value, brandedContent: !value.brandedContent })} />
-            <span><span className="font-medium">Branded content</span><br /><span className="text-xs text-secondary/70">You are promoting another brand or a third party.</span></span>
+            <span><span className="font-medium">Branded content</span><br /><span className="text-xs text-secondary">You are promoting another brand or a third party.</span></span>
           </label>
-          {isPrivate && <p className="text-xs text-secondary/70">{TIKTOK_TEXT.brandedNotPrivate}</p>}
+          {isPrivate && <p className="text-xs text-secondary">{TIKTOK_TEXT.brandedNotPrivate}</p>}
           {noChoice && <p className="text-xs text-error">{TIKTOK_TEXT.needCommercialChoice}</p>}
           {label && <p className="text-xs">{label}</p>}
         </div>

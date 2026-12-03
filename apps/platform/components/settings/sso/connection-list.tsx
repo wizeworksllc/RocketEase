@@ -48,19 +48,19 @@ function Row({ c, workspaceId, canManage, editing, onEdit }: RowProps) {
       <div className="min-w-0">
         <p className="flex items-center gap-2 font-medium">
           {c.providerId}
-          <Badge size="xs" variant="soft" color="neutral">{c.protocol === "saml" ? "SAML 2.0" : "OpenID Connect"}</Badge>
-          {c.enforced && <Badge size="xs" variant="soft" color="neutral">Required</Badge>}
+          <Badge size="sm" variant="soft" color="neutral">{c.protocol === "saml" ? "SAML 2.0" : "OpenID Connect"}</Badge>
+          {c.enforced && <Badge size="sm" variant="soft" color="neutral">Required</Badge>}
         </p>
         <p className="mt-1 truncate text-sm text-secondary">{c.domains.join(", ")}</p>
-        <p className="truncate text-xs text-secondary/70">{c.issuer}</p>
+        <p className="truncate text-xs text-secondary">{c.issuer}</p>
       </div>
       <div className="flex items-center gap-3">
         <label className="flex items-center gap-2 text-sm">
           <Switch checked={c.enforced} disabled={!canManage || pending} onCheckedChange={(v: boolean) => run(() => setSsoEnforcement({ workspaceId, providerId: c.providerId, enforced: v }))} />
           <span>Require SSO</span>
         </label>
-        {canManage && <Button size="xs" variant="outline" color="neutral" onClick={onEdit}>{editing ? "Close" : "Edit"}</Button>}
-        {canManage && <Button size="xs" variant="ghost" color="error" loading={pending} onClick={() => run(() => removeSsoProvider({ workspaceId, providerId: c.providerId }))}>Remove</Button>}
+        {canManage && <Button size="sm" variant="outline" color="neutral" onClick={onEdit}>{editing ? "Close" : "Edit"}</Button>}
+        {canManage && <Button size="sm" variant="ghost" color="error" loading={pending} onClick={() => run(() => removeSsoProvider({ workspaceId, providerId: c.providerId }))}>Remove</Button>}
       </div>
     </div>
   );

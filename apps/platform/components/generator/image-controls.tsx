@@ -39,7 +39,7 @@ export function ImageControls({ api, conceptId, estimate, onGenerate }: Props) {
         {ASPECTS.map((a) => (
           <Hint key={a.key} text={a.hint}>
             <Button
-              size="xs"
+              size="sm"
               variant={aspect === a.key ? "solid" : "ghost"}
               color="neutral"
               disabled={busy}
@@ -55,7 +55,7 @@ export function ImageControls({ api, conceptId, estimate, onGenerate }: Props) {
         {busy ? "Generating image…" : "Generate image"}
       </Button>
       {/* Spend is stated BEFORE the button is pressed, not discovered afterwards. */}
-      {estimate && <span className="text-xs text-secondary/70">{estimate}</span>}
+      {estimate && <span className="text-xs text-secondary">{estimate}</span>}
     </div>
   );
 }

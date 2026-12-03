@@ -5,8 +5,15 @@ import { AreaField, Field, SaveBar, SectionIntro } from "./fields";
 import { useSectionForm } from "./use-section-form";
 
 type Values = { channels: ChannelPresence[] };
-export type NetworkOption = { network: string; label: string };
+export type NetworkOption = { network: string; label: string; handle?: string | null };
 type Props = { workspaceId: string; initial: ChannelPresence[]; networks: NetworkOption[]; canEdit: boolean };
+
+/** The connected account's handle, one click away when the field is empty. */
+function Suggest({ current, suggested, disabled, use }: { current: string; suggested?: string | null; disabled: boolean; use: (h: string) => void }) {
+  if (current.trim() || !suggested || disabled) return null;
+  const h = suggested.startsWith("@") ? suggested : `@${suggested}`;
+  return <button type="button" className="self-start py-1 text-xs font-medium underline underline-offset-2" onClick={() => use(h)}>Use {h} from the connected account</button>;
+}
 
 /** One row per connected network, so the list can never drift from the accounts that exist. */
 export function ChannelsForm({ workspaceId, initial, networks, canEdit }: Props) {
@@ -20,12 +27,15 @@ export function ChannelsForm({ workspaceId, initial, networks, canEdit }: Props)
       <SectionIntro>
         The profile copy that lives on each network. Kept here so a bio rewrite does not mean logging into four apps to find the current one.
       </SectionIntro>
-      {!networks.length && <p className="text-sm text-secondary/70">Connect an account first — these fields follow the channels this workspace actually has.</p>}
+      {!networks.length && <p className="text-sm text-secondary">Connect an account first — these fields follow the channels this workspace actually has.</p>}
       {v.channels.map((c) => (
         <section key={c.network} className="flex flex-col gap-3 rounded-box border border-base-300 p-4" aria-labelledby={`bc-${c.network}`}>
           <h3 id={`bc-${c.network}`} className="text-base font-semibold">{networks.find((n) => n.network === c.network)?.label ?? c.network}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field id={`bc-h-${c.network}`} label="Handle" value={c.handle} disabled={d} maxLength={120} placeholder="@ashandoak" onChange={(handle) => update(c.network, { handle })} />
+            <div className="flex flex-col gap-1">
+              <Field id={`bc-h-${c.network}`} label="Handle" value={c.handle} disabled={d} maxLength={120} placeholder="@ashandoak" onChange={(handle) => update(c.network, { handle })} />
+              <Suggest current={c.handle} suggested={networks.find((n) => n.network === c.network)?.handle} disabled={d} use={(handle) => update(c.network, { handle })} />
+            </div>
             <Field id={`bc-l-${c.network}`} label="Link in bio" type="url" value={c.linkInBio} disabled={d} maxLength={200} placeholder="https://" onChange={(linkInBio) => update(c.network, { linkInBio })} />
           </div>
           <AreaField id={`bc-b-${c.network}`} label="Bio" rows={3} disabled={d} maxLength={2000} value={c.bio} onChange={(bio) => update(c.network, { bio })} />

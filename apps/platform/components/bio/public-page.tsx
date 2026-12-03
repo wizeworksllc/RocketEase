@@ -45,7 +45,7 @@ export function PublicBioPage({ page, hrefFor, compact = false }: Props) {
           </div>
         </section>
       )}
-      <a href="https://rocketease.com" className="mt-auto pt-6 text-xs text-secondary/70 hover:underline">Made with RocketEase</a>
+      <a href="https://rocketease.com" className="mt-auto pt-6 text-xs text-secondary hover:underline">Made with RocketEase</a>
     </div>
   );
 }

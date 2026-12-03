@@ -6,6 +6,8 @@ import { Alert, AlertContent, Avatar, Badge, Button, Checkbox } from "@wizeworks
 import { NetMark } from "./net-mark";
 import { discardConnection, selectChannels, type ActionState } from "@/lib/actions/connections";
 import { workspacePath } from "@/lib/nav";
+import { initials } from "@/lib/initials";
+import { formatWord } from "@/lib/format-word";
 
 export type SelectableChannel = {
   key: string;
@@ -56,29 +58,29 @@ export function ChannelSelectForm({ workspaceId, connectionId, channels, error, 
             <label className={`flex items-start gap-4 p-4 ${c.already ? "opacity-60" : "cursor-pointer hover:bg-base-200"}`}>
               <Checkbox name="selected" value={c.key} defaultChecked={!c.already && c.publishable} disabled={c.already} className="mt-1" />
               <Avatar size="md" shape="rounded" color="neutral" alt="" src={c.avatarUrl ?? undefined}>
-                {c.name.slice(0, 2).toUpperCase()}
+                {initials(c.name)}
               </Avatar>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <NetMark network={c.network} />
-                  <span className="font-semibold">{c.name}</span>
-                  {c.handle && <span className="text-sm text-secondary/70">{c.handle}</span>}
-                  {c.already && <Badge size="xs" variant="soft" color="neutral">Already connected</Badge>}
+                  <span className="flex min-w-0 items-center gap-2"><NetMark network={c.network} /><span className="font-semibold">{c.name}</span></span>
+                  {c.handle && <span className="text-sm text-secondary">{c.handle}</span>}
+                  {c.already && <Badge size="sm" variant="soft" color="neutral">Already connected</Badge>}
                 </span>
                 <span className="mt-1 block text-sm text-secondary">{KIND_LABEL[c.kind] ?? c.kind}</span>
                 <span className="mt-2 flex flex-wrap gap-1.5">
                   {c.publishable ? (
                     c.formats.map((f) => (
-                      <Badge key={f} size="xs" variant="outline" color="neutral">
-                        {f}
+                      <Badge key={f} size="sm" variant="outline" color="neutral">
+                        {formatWord(f)}
                       </Badge>
                     ))
                   ) : (
-                    <Badge size="xs" variant="soft" color="warning">
-                      Read-only{c.reason ? ` · ${c.reason}` : ""}
-                    </Badge>
+                    <>
+                      <Badge size="sm" variant="soft" color="warning">Read-only</Badge>
+                      {c.reason && <span className="w-full text-sm text-secondary">{c.reason}</span>}
+                    </>
                   )}
-                  {c.inbox && <Badge size="xs" variant="outline" color="neutral">inbox</Badge>}
+                  {c.inbox && <Badge size="sm" variant="outline" color="neutral">Inbox</Badge>}
                 </span>
               </span>
             </label>

@@ -9,7 +9,7 @@ import { workspacePath } from "@/lib/nav";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { NetMark } from "../net-mark";
 import { StepIntro } from "./frame";
-import { Hint } from "@/components/shared/hint";
+import { buttonClasses } from "@wizeworks/silicaui-react/server";
 
 type Channel = { id: string; name: string; network: string };
 
@@ -35,18 +35,19 @@ export function FirstPostStep({ workspaceId, channels, doneHref }: { workspaceId
     <div>
       <StepIntro icon={<SendIcon size={22} />} title="Let's create your first post" copy="Kick things off by drafting a post for your audience." />
       <div className="rounded-box border border-base-300 p-3">
-        <div className="flex items-center gap-1.5" aria-label="Channels">
-          {channels.map((c) => (
-            <Hint key={c.id} text={c.name}><button type="button" onClick={() => toggle(c.id)} aria-pressed={selected.includes(c.id)} aria-label={c.name} className={`rounded-full p-0.5 ${selected.includes(c.id) ? "ring-2 ring-primary ring-offset-1" : "opacity-40"}`}><NetMark network={c.network} size={18} /></button></Hint>
-          ))}
-          {channels.length === 0 && <span className="text-xs text-secondary">No channels connected yet — you can still draft.</span>}
+        <div className="flex flex-wrap items-center gap-1.5" aria-label="Channels">
+          {channels.map((c) => {
+            const on = selected.includes(c.id);
+            return <button key={c.id} type="button" onClick={() => toggle(c.id)} aria-pressed={on} className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-sm ${on ? "border-base-content" : "border-base-300 text-secondary line-through"}`}><NetMark network={c.network} size={16} />{c.name}</button>;
+          })}
+          {channels.length === 0 && <span className="text-sm text-secondary">No channels connected yet. You can still write a draft.</span>}
         </div>
         <Textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder="Small daily choices. Big long-term results…" className="mt-3 w-full text-sm" aria-label="Post text" />
-        <div className="mt-2 flex items-center justify-between text-xs text-secondary/70"><span>Add media, hashtags, and per-channel edits in Create.</span><span>{text.length} / 2,200</span></div>
+        <div className="mt-2 flex items-center justify-between text-xs text-secondary"><span>Add media, hashtags, and per-channel edits in Create.</span><span>{text.length} / 2,200</span></div>
       </div>
       <div className="mt-6 flex flex-col items-center gap-2">
         <Button color="primary" size="lg" block loading={pending} disabled={!text.trim()} onClick={start}>Continue in Create</Button>
-        <Link href={doneHref} className="text-sm text-secondary hover:underline">Skip for now</Link>
+        <Link href={doneHref} className={buttonClasses({ variant: "ghost", color: "neutral" })}>Skip for now</Link>
       </div>
     </div>
   );

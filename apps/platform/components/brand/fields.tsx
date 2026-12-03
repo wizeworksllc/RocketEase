@@ -8,8 +8,8 @@ export function Field({ id, label, hint, disabled, value, onChange, placeholder,
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} size="sm" type={type} value={value} disabled={disabled} maxLength={maxLength} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
-      {hint && <span className="text-xs text-secondary/70">{hint}</span>}
+      <Input id={id} type={type} value={value} disabled={disabled} maxLength={maxLength} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      {hint && <span className="text-xs text-secondary">{hint}</span>}
     </div>
   );
 }
@@ -19,7 +19,7 @@ export function AreaField({ id, label, hint, disabled, value, onChange, placehol
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <Textarea id={id} rows={rows} className="w-full text-sm" value={value} disabled={disabled} maxLength={maxLength} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
-      {hint && <span className="text-xs text-secondary/70">{hint}</span>}
+      {hint && <span className="text-xs text-secondary">{hint}</span>}
     </div>
   );
 }
@@ -38,19 +38,19 @@ export function SelectField({ id, label, hint, disabled, value, onChange, option
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <NativeSelect id={id} size="sm" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+      <NativeSelect id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
       </NativeSelect>
-      {hint && <span className="text-xs text-secondary/70">{hint}</span>}
+      {hint && <span className="text-xs text-secondary">{hint}</span>}
     </div>
   );
 }
 
 /** Every brand form ends the same way: what it affects, then one save. */
 export function SaveBar({ canEdit, dirty, pending, label = "Save" }: { canEdit: boolean; dirty: boolean; pending: boolean; label?: string }) {
-  if (!canEdit) return <p className="text-xs text-secondary/70">Only owners and admins can change the brand. You can read it here.</p>;
+  if (!canEdit) return <p className="text-xs text-secondary">Only owners and admins can change the brand. You can read it here.</p>;
   return (
     <div>
       <Button type="submit" color="primary" loading={pending} disabled={!dirty}>{label}</Button>

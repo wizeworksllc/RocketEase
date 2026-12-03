@@ -10,6 +10,7 @@ import { useActionFeedback } from "@/lib/use-action-feedback";
 import type { AnalyticsData } from "@/lib/analytics/screen";
 import { HelpPanel } from "@/components/shared/hint";
 import { SourceHealth } from "./source-health";
+import { tzLabel } from "@/lib/time";
 
 export function AnalyticsFilterBar({ data }: { data: AnalyticsData }) {
   const router = useRouter();
@@ -20,7 +21,7 @@ export function AnalyticsFilterBar({ data }: { data: AnalyticsData }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <select className="select select-sm w-auto" value={f.preset} onChange={(e) => go({ preset: e.target.value as AnalyticsFilters["preset"] })} aria-label="Date range">
+        <select className="select w-auto" value={f.preset} onChange={(e) => go({ preset: e.target.value as AnalyticsFilters["preset"] })} aria-label="Date range">
           <option value="7d">Last 7 days</option><option value="28d">Last 28 days</option><option value="90d">Last 90 days</option><option value="custom">Custom…</option>
         </select>
         {f.preset === "custom" && (
@@ -29,26 +30,26 @@ export function AnalyticsFilterBar({ data }: { data: AnalyticsData }) {
             <input type="date" className="input input-sm w-auto" value={f.to} onChange={(e) => go({ preset: "custom", to: e.target.value })} aria-label="To" />
           </>
         )}
-        <select className="select select-sm w-auto" value={f.channelId ?? ""} onChange={(e) => go({ channelId: e.target.value || undefined })} aria-label="Channel">
+        <select className="select w-auto" value={f.channelId ?? ""} onChange={(e) => go({ channelId: e.target.value || undefined })} aria-label="Channel">
           <option value="">All channels</option>{data.channels.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
         </select>
-        <select className="select select-sm w-auto" value={f.campaignId ?? ""} onChange={(e) => go({ campaignId: e.target.value || undefined })} aria-label="Campaign"><option value="">All campaigns</option>{data.campaigns.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}</select>
-        <select className="select select-sm w-auto" value={f.scope} onChange={(e) => go({ scope: e.target.value as AnalyticsFilters["scope"] })} aria-label="Scope">
+        <select className="select w-auto" value={f.campaignId ?? ""} onChange={(e) => go({ campaignId: e.target.value || undefined })} aria-label="Campaign"><option value="">All campaigns</option>{data.campaigns.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}</select>
+        <select className="select w-auto" value={f.scope} onChange={(e) => go({ scope: e.target.value as AnalyticsFilters["scope"] })} aria-label="Scope">
           <option value="all">Organic + paid</option><option value="organic">Organic only</option><option value="paid">Paid only</option>
         </select>
-        <select className="select select-sm w-auto" value={f.compare} onChange={(e) => go({ compare: e.target.value as AnalyticsFilters["compare"] })} aria-label="Comparison">
+        <select className="select w-auto" value={f.compare} onChange={(e) => go({ compare: e.target.value as AnalyticsFilters["compare"] })} aria-label="Comparison">
           <option value="previous">Compare: previous period</option><option value="year">Compare: previous year</option><option value="none">No comparison</option>
         </select>
-        {data.canExport && <Link href={exportHref} className="btn btn-primary btn-sm">Export CSV</Link>}
+        {data.canExport && <Link href={exportHref} className="btn btn-outline">Export CSV</Link>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
-        <span>{data.periodLabel}{data.compareLabel ? ` · compared with ${data.compareLabel}` : ""} · {data.timezone}</span>
+        <span>{data.periodLabel}{data.compareLabel ? ` · compared with ${data.compareLabel}` : ""} · {tzLabel(data.timezone)}</span>
         <span className="flex items-center gap-2">
           {data.refreshedLabel ? `Data refreshed ${data.refreshedLabel}` : "No insights ingested yet"}
           <SourceHealth workspaceId={data.workspaceId} stale={data.stale} />
           {/* Info-level findings (e.g. a definition break) are notes, not problems: they never colour the header. */}
           {data.quality.open > 0 && <QualityNotes issues={data.quality.issues} count={data.quality.open} />}
-          <Button size="xs" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => refreshInsightsNow(data.workspaceId))}>Refresh</Button>
+          <Button size="sm" variant="outline" color="neutral" loading={pending} onClick={() => run(() => refreshInsightsNow(data.workspaceId))}>Refresh</Button>
         </span>
       </div>
     </div>

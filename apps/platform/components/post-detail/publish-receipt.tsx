@@ -16,7 +16,7 @@ export function PublishReceipt({ receipt, tz }: { receipt: Receipt; tz: string }
           <StepGlyph icon={chip.icon} tone={chip.tone} size={12} />
           <span>{receipt.headline}</span>
         </span>
-        {receipt.attempts > 1 && <span className="text-xs text-secondary/70">{receipt.attempts} attempts</span>}
+        {receipt.attempts > 1 && <span className="text-xs text-secondary">{receipt.attempts} attempts</span>}
       </div>
       <p className="mt-1 text-sm text-secondary">{receipt.summary}</p>
       {receipt.steps.length > 0 && (
@@ -27,7 +27,7 @@ export function PublishReceipt({ receipt, tz }: { receipt: Receipt; tz: string }
         </ol>
       )}
       {receipt.remoteId && (
-        <p className="mt-2 text-xs text-secondary/70">
+        <p className="mt-2 text-xs text-secondary">
           Network id <span className="font-mono">{receipt.remoteId}</span>
           {receipt.permalink && (
             <>
@@ -54,7 +54,7 @@ function Step({ step, tz }: { step: ReceiptStep; tz: string }) {
         <span className="font-medium">{step.label}</span>
         {step.detail && <span className="block text-xs text-secondary" title={step.fullId ?? undefined}>{step.detail}</span>}
       </span>
-      <time className="shrink-0 text-xs text-secondary/70">{step.at ? formatInZone(step.at, tz, { dateStyle: "short", timeStyle: "short" }) : "—"}</time>
+      <time className="shrink-0 text-xs text-secondary">{step.at ? formatInZone(step.at, tz, { dateStyle: "short", timeStyle: "short" }) : "—"}</time>
     </li>
   );
 }

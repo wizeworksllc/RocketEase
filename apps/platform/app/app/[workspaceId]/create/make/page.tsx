@@ -36,7 +36,7 @@ export default async function MakePage({ params, searchParams }: { params: Promi
           <h1 className="app-title">{showing ? (kind === "video" ? "Your clip" : "Your picture") : "Make with AI"}</h1>
           <p className="text-secondary">Say what you are promoting. We make it. Nothing posts until you say so.</p>
         </div>
-        {kinds.includes("talking") && <Link href={workspacePath(workspaceId, "create/ugc")} className="text-sm underline">Your talking videos</Link>}
+        {kinds.includes("talking") && <Link href={workspacePath(workspaceId, "create/ugc")} className="inline-block py-1 text-sm underline">Your talking videos</Link>}
       </header>
       {!showing && <KindSwitch workspaceId={workspaceId} current={kind} available={kinds} />}
       {showing ? <MadeResult data={data} /> : <QuickMaker data={data} />}

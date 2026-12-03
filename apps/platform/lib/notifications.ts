@@ -39,7 +39,9 @@ export async function notify(input: NotifyInput) {
   await db.transaction(async (tx) => {
     for (const uid of recipients) {
       const [m] = await tx.select({ prefs: workspaceMembership.notificationPreferences }).from(workspaceMembership).where(and(eq(workspaceMembership.workspaceId, input.workspaceId), eq(workspaceMembership.userId, uid)));
-      const prefs: StoredPrefs = m?.prefs ?? {};
+      // Someone who left the workspace cannot open what the notice points at.
+      if (!m) continue;
+      const prefs: StoredPrefs = m.prefs ?? {};
       if (inAppWanted(prefs, input.kind)) {
         await tx.insert(notification).values({ organizationId: input.organizationId, workspaceId: input.workspaceId, userId: uid, kind: input.kind, title: input.title, body: input.body ?? null, href: input.href ?? null });
       }

@@ -19,6 +19,7 @@ import { newObjectKey, putObject } from "@/lib/storage";
 import { credentialForOutput } from "./c2pa";
 import { mismatches, probeBuffer, wholeSeconds } from "./probe";
 import { sniffContainer } from "./sniff";
+import { slug } from "./render-name";
 
 export type NormalizeActor = { organizationId: string; workspaceId: string; userId: string | null };
 
@@ -45,8 +46,9 @@ export type NormalizeInput = {
 
 export type NormalizeResult = { assetIds: string[]; mismatches: string[] };
 
-const fileName = (kind: AssetKind, extension: string, i: number) =>
-  `ai-${kind}-${new Date().toISOString().slice(0, 10)}-${i + 1}${extension}`;
+/** Named from the person's own words when there are some; a date otherwise. */
+const fileName = (kind: AssetKind, extension: string, i: number, words?: string | null) =>
+  `${slug(words ?? "") || `ai-${kind}-${new Date().toISOString().slice(0, 10)}`}-${i + 1}${extension}`;
 
 /** One asset per output, each queued for processing exactly like an upload. */
 export async function normalizeOutputs(input: NormalizeInput): Promise<NormalizeResult> {
@@ -81,7 +83,7 @@ export async function normalizeOutputs(input: NormalizeInput): Promise<Normalize
     const credential = credentialForOutput(buf, input.provenance.claimsC2pa);
     if (credential.mismatch) allMismatches.push(`output ${i + 1} provenance: ${credential.mismatch}`);
 
-    const name = fileName(sniffed.kind, sniffed.extension, i);
+    const name = fileName(sniffed.kind, sniffed.extension, i, input.altText);
     const key = newObjectKey(actor.organizationId, actor.workspaceId, "original", name);
     await putObject(key, buf, sniffed.mimeType);
 

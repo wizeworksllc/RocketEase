@@ -25,7 +25,7 @@ export function ChannelOverride({ channel, shared, sharedLink, value, onChange, 
         <label className="flex items-center gap-2 text-xs text-secondary">Override shared text <Switch checked={overriding} onCheckedChange={(v: boolean) => onChange({ ...value, textOverride: v ? shared : null })} /></label>
       </div>
       <Textarea rows={7} value={current} disabled={!overriding} onChange={(e) => onChange({ ...value, textOverride: e.target.value })} className="mt-2 w-full" />
-      <div className="mt-1 text-right text-xs text-secondary/70">{current.length} / {channel.textMax?.toLocaleString() ?? "∞"}</div>
+      <div className="mt-1 text-right text-xs text-secondary">{current.length} / {channel.textMax?.toLocaleString() ?? "∞"}</div>
       {channel.firstComment && (
         <>
           <Label htmlFor={`fc-${channel.id}`} className="mt-4 block text-sm font-semibold">First comment</Label>

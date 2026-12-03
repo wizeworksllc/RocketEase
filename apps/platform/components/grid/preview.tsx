@@ -5,6 +5,7 @@ import { buttonClasses } from "@wizeworks/silicaui-react/server";
 import type { GridData, GridGap, GridPost } from "@/lib/grid/types";
 import { workspacePath } from "@/lib/nav";
 import { GapTile, PostTile } from "./tile";
+import { initials } from "@/lib/initials";
 
 /** What is being dragged: a scheduled tile, or a draft from the tray. */
 export type Drag = { kind: "post"; post: GridPost } | { kind: "draft"; itemId: string; title: string };
@@ -31,7 +32,7 @@ export function GridPreview({ data, drag, setDrag, onSelect, onDropOnPost, onDro
     <div className={`flex w-full flex-col ${phone ? "max-w-100" : ""}`}>
       <div className="mb-4 flex items-center gap-4">
         <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-base-300 text-base font-semibold text-secondary">
-          {channel.avatarUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={channel.avatarUrl} alt="" className="h-full w-full object-cover" /> : channel.name.slice(0, 2).toUpperCase()}
+          {channel.avatarUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={channel.avatarUrl} alt="" className="h-full w-full object-cover" /> : initials(channel.name)}
         </span>
         <div className="min-w-0">
           <div className="truncate text-base font-semibold">{channel.handle ?? channel.name}</div>
