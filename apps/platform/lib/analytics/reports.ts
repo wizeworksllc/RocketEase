@@ -35,7 +35,7 @@ export async function listReports(workspaceId: string, tz: string): Promise<{ de
     db.select({ r: reportRun, by: user.name }).from(reportRun).leftJoin(user, eq(user.id, reportRun.requestedByUserId)).where(eq(reportRun.workspaceId, workspaceId)).orderBy(desc(reportRun.createdAt)).limit(30),
   ]);
   return {
-    definitions: defs.map(({ d, by }) => ({ id: d.id, name: d.name, cadence: d.cadence, recipients: d.recipients.length, window: d.rollingDays ? `Last ${d.rollingDays} days` : `${d.filters.from} → ${d.filters.to}`, lastRun: d.lastRunAt ? formatInZone(d.lastRunAt, tz) : null, nextRun: d.nextRunAt ? formatInZone(d.nextRunAt, tz) : null, createdBy: by, format: d.format, clientFacing: d.clientFacing })),
+    definitions: defs.map(({ d, by }) => ({ id: d.id, name: d.name, cadence: d.cadence, recipients: d.recipients.length + (d.clientFacing ? d.externalRecipients.length : 0), window: d.rollingDays ? `Last ${d.rollingDays} days` : `${d.filters.from} → ${d.filters.to}`, lastRun: d.lastRunAt ? formatInZone(d.lastRunAt, tz) : null, nextRun: d.nextRunAt ? formatInZone(d.nextRunAt, tz) : null, createdBy: by, format: d.format, clientFacing: d.clientFacing })),
     runs: runs.map(({ r, by }) => ({ id: r.id, name: r.name, status: r.status, format: r.format.toUpperCase(), generatedAt: formatInZone(r.finishedAt ?? r.createdAt, tz), by, sizeBytes: r.sizeBytes, error: r.error, objectKey: r.objectKey, definitionId: r.definitionId })),
   };
 }

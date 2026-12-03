@@ -9,7 +9,8 @@ import type { AdItem } from "@/lib/listening/types";
 import { CoverageGrid } from "./coverage";
 
 type Days = 30 | 90 | 365;
-const when = (iso: string | null) => (iso ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(iso)) : null);
+/** The repository's own calendar day: read in UTC, so "2026-11-03" never shows as Nov 2. */
+const when = (iso: string | null) => (iso ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso)) : null);
 
 function AdCard({ a }: { a: AdItem }) {
   return (

@@ -2,13 +2,13 @@
 
 **Version:** 1.0
 **Author:** Claude (persona round 1)
-**Last Updated:** 2026-12-02
+**Last Updated:** 2026-12-03
 
 Every screen in RocketEase, scored on **Design** and **Ease** as the personas open
 them. How and when to score is RULE #6 in [RULEBOOK.md](RULEBOOK.md); this file is
 where the numbers live.
 
-**Scored so far: 69 of 73 screens.** Not reached: `/login/2fa` (no 2FA account), `reports/[reportId]` (Lumen has no report), `/data-deletion/[code]` and `/r/confirm/[token]` (need a real request). Update that line as rows fill in —
+**Scored so far: 74 of 74 screens.** The last four, and the new stop page, were reached on 2026-12-03 (#044–#049). Hard cases the same day: a 40 MB logo (#050), closing the window while a video is made (finished, nothing made twice), a custom range across a month end (totals match the database), real fal clip lengths (each clip ends 0.05 s after the speech, so no word is cut). Not checked: Listening with real results — it needs a real Bluesky, Threads or YouTube account. Update that line as rows fill in —
 it is the denominator, and a rating file that does not show what it has not looked
 at is the same lie as an empty issue list.
 
@@ -75,7 +75,7 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | /agency | `/agency` | 5 → 9 | 6 → 9 | Economics table scrolls sideways on a phone (by design, 11 money columns); #022 | P03 |
 | /capabilities | `/capabilities` | 4 → 9 | 5 → 8 | Page 1,385px wide on phones; last column cut; stretched cards #043. Phone table still scrolls sideways (by design) | P04 |
 | /login | `/login` | 8 | 8 | Links padded to 24px; social buttons same caveat | P01 |
-| /login/2fa | `/login/2fa` | — | — | | |
+| /login/2fa | `/login/2fa` | 9 | 9 | Backup-code switch now a 36px target; same error box as Sign in; #049 | P02 |
 | /reset-password | `/reset-password` | 9 | 9 | New page; uses the shared auth shell; #032 | P04 |
 | /onboarding | `/onboarding` | 7 | 7 | Connect step drops into the full app shell for account select | P01 |
 | /onboarding/goals | `/onboarding/goals` | 8 | 7 → 8 | Copy no longer promises tailoring; #005 | P01 |
@@ -119,7 +119,7 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | posts | `/app/[workspaceId]/posts` | 8 | 8 | Title/text dedupe done; thumbnails only when media exists | P01 |
 | posts/[postId] | `/app/[workspaceId]/posts/[postId]` | 6 → 8 | 6 → 8 | Receipt copy is dense for a first-time owner; #002 | P01 |
 | reports | `/app/[workspaceId]/reports` | 6 → 9 | 6 → 9 | Branded document is HTML, not PDF, until a renderer is configured; #020 | P03 |
-| reports/[reportId] | `/app/[workspaceId]/reports/[reportId]` | — | — | | |
+| reports/[reportId] | `/app/[workspaceId]/reports/[reportId]` | 9 | 8 | Branded document now turns Client-facing on #046; format, schedule and recipients still one long form | P04 |
 | team | `/app/[workspaceId]/team` | 8 → 9 | 7 → 9 | Role help line sits under the form, away from the role picker; #014 #023 | P03 |
 
 ### Settings — 15 screens
@@ -155,15 +155,16 @@ None. Every page.tsx is listed. Dialogs and drawers are scored inside the screen
 | Brand › Assets | `/app/[workspaceId]/brand/assets` | 8 → 9 | 8 → 9 | Said "library" #041 | P04 |
 | Brand › Channel presence | `/app/[workspaceId]/brand/channels` | 8 | 6 → 9 | Handle typed though the account knew it #042 | P04 |
 
-### Shared and public links — 5 screens
+### Shared and public links — 6 screens
 
 | Screen | Key | Design | Ease | Gap to 10 | Persona |
 | --- | --- | --- | --- | --- | --- |
-| /data-deletion/[code] | `/data-deletion/[code]` | — | — | | |
+| /data-deletion/[code] | `/data-deletion/[code]` | 9 | 9 | Network name, wrapped code, app date style #048; support email is an inline 19px link | P04 |
 | /invite/[token] | `/invite/[token]` | 8 | 7 → 9 | Nothing says what the role can do before accepting; #014 | P03 |
 | /l/[slug] | `/l/[slug]` | 9 | 9 | Two buttons, no colour; checked with Herrera's page | P04 |
 | /r/[token] | `/r/[token]` | 5 → 9 | 6 → 9 | Fixed-height frame: the report scrolls inside one screen; #020 | P03 |
-| /r/confirm/[token] | `/r/confirm/[token]` | — | — | | |
+| /r/confirm/[token] | `/r/confirm/[token]` | 9 | 9 | Asks before confirming; second visit says confirmed #044; stop page /r/stop added #045 | P04 |
+| /r/stop/[token] | `/r/stop/[token]` | 9 | 9 | New page: asks before stopping; owner sees Unsubscribed #045 | P04 |
 
 ---
 

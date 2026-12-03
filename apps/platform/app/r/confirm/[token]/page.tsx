@@ -1,39 +1,30 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { rateLimit } from "@/lib/reports/rate-limit";
-import { confirmExternalRecipient } from "@/lib/reports/verify";
-import { clientIp } from "@/lib/client-ip";
+import { redirect } from "next/navigation";
+import { RecipientNotice, recipientVisitor } from "@/components/reports/recipient-notice";
+import { confirmExternalRecipient, lookupConfirmation } from "@/lib/reports/verify";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Confirm report emails", robots: { index: false, follow: false } };
 
-/** Double opt-in landing page. Public: the token in the link is the only proof. */
+const STOP_NOTE = "Every report email has a link to stop them.";
+
+/** Double opt-in landing page. Opening it changes nothing: mail scanners open links, people press buttons. */
 export default async function ConfirmRecipientPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const h = await headers();
-  const ip = clientIp(h) ?? "unknown";
-  const limited = !rateLimit(`confirm:${ip}`, 20, 60_000).ok;
-  const result = limited ? ({ status: "invalid" } as const) : await confirmExternalRecipient(token, { ip: ip === "unknown" ? null : ip, userAgent: h.get("user-agent") });
+  const state = (await recipientVisitor("confirm")).allowed ? await lookupConfirmation(token) : ({ status: "invalid" } as const);
 
-  return (
-    <main className="mx-auto w-full max-w-140 px-6 py-16">
-      {result.status === "ok" ? (
-        <>
-          <h1 className="app-title">You&rsquo;re confirmed</h1>
-          <p className="mt-2 text-base text-secondary">
-            {result.email} will now receive scheduled reports for {result.workspaceName}. Every email carries a link you can ask to have revoked at any time.
-          </p>
-        </>
-      ) : (
-        <>
-          <h1 className="app-title">{result.status === "expired" ? "This confirmation expired" : "This link isn't valid"}</h1>
-          <p className="mt-2 text-base text-secondary">
-            {result.status === "expired"
-              ? "Confirmation links last seven days. Ask whoever invited you to send a new one."
-              : "It may already have been used, or the address was removed. Nothing has been sent to you."}
-          </p>
-        </>
-      )}
-    </main>
-  );
+  async function confirm() {
+    "use server";
+    const v = await recipientVisitor("confirm");
+    if (v.allowed) await confirmExternalRecipient(token, v);
+    redirect(`/r/confirm/${token}`);
+  }
+
+  if (state.status === "pending") {
+    const body = `${state.email} was invited to get scheduled reports for ${state.workspaceName}. Nothing is sent until you say yes. ${STOP_NOTE}`;
+    return <RecipientNotice title={`Get reports for ${state.workspaceName}?`} body={body} action={confirm} label="Yes, send me these reports" />;
+  }
+  if (state.status === "confirmed") return <RecipientNotice title="You’re confirmed" body={`${state.email} will get scheduled reports for ${state.workspaceName}. ${STOP_NOTE}`} />;
+  if (state.status === "expired") return <RecipientNotice title="This confirmation expired" body="Confirmation links last seven days. Ask whoever invited you to send a new one." />;
+  return <RecipientNotice title="This link isn’t valid" body="It may have been cut off when it was copied, or the invite was removed. Nothing has been sent to you." />;
 }

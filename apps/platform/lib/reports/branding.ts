@@ -12,6 +12,7 @@ import { organization } from "@/db/schema/auth";
 import { getObjectBuffer, headObject } from "@/lib/storage";
 import { log } from "@/lib/log";
 import { mergeBranding, parseBranding, type AgencyBranding } from "./branding-data";
+import { MAX_LOGO_BYTES } from "@/lib/brand/fit-logo";
 
 export { EMPTY_BRANDING, brandingLogoKey, mergeBranding, parseBranding, parseClientBrand } from "./branding-data";
 export type { AgencyBranding };
@@ -27,7 +28,6 @@ export async function saveBranding(organizationId: string, branding: AgencyBrand
   await db.update(organization).set({ metadata: mergeBranding(row?.metadata ?? null, branding) }).where(eq(organization.id, organizationId));
 }
 
-const MAX_LOGO_BYTES = 512 * 1024;
 
 /** Inline a stored logo so the report document has no external references. */
 export async function logoDataUri(key: string | null): Promise<string | null> {

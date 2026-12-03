@@ -7,24 +7,25 @@ import { inviteMember, removeMember, revokeInvitation, updateMemberRole, type Ac
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { initials } from "@/lib/initials";
 import { roleLabel } from "@/lib/role-label";
+import { formatInZone } from "@/lib/time";
 import { ConfirmDialog } from "./confirm-dialog";
 
 export type MemberRow = { id: string; userId: string; name: string; email: string; image?: string | null; role: WorkspaceRole; grants: string[]; isYou: boolean };
 export type InvitationRow = { id: string; email: string; role: WorkspaceRole; expiresAt: string; invitedBy: string | null };
-type Props = { workspaceId: string; members: MemberRow[]; invitations: InvitationRow[]; canManage: boolean; myRole: WorkspaceRole };
+type Props = { workspaceId: string; members: MemberRow[]; invitations: InvitationRow[]; canManage: boolean; myRole: WorkspaceRole; timezone: string };
 
 const ROLE_HELP: Record<WorkspaceRole, string> = {
   owner: "Billing, settings, everything.", admin: "Settings, members, channels, publishing, approvals.", manager: "Publish, approve, campaigns, inbox. Settings if granted.",
   creator: "Draft content; publish per policy.", responder: "Handle conversations.", analyst: "Analytics and exports.", client_approver: "Approve only what they're assigned.", viewer: "Read-only analytics.",
 };
 
-export function TeamPanel({ workspaceId, members, invitations, canManage, myRole }: Props) {
+export function TeamPanel({ workspaceId, members, invitations, canManage, myRole, timezone }: Props) {
   const roles = myRole === "owner" ? WORKSPACE_ROLES : WORKSPACE_ROLES.filter((r) => r !== "owner");
   return (
     <div className="mt-8 flex flex-col gap-10">
       {canManage && <InviteForm workspaceId={workspaceId} roles={roles} />}
       <MembersTable workspaceId={workspaceId} members={members} roles={roles} canManage={canManage} myRole={myRole} />
-      {invitations.length > 0 && <InvitationsTable workspaceId={workspaceId} invitations={invitations} canManage={canManage} />}
+      {invitations.length > 0 && <InvitationsTable workspaceId={workspaceId} invitations={invitations} canManage={canManage} timezone={timezone} />}
     </div>
   );
 }
@@ -79,7 +80,7 @@ function MembersTable({ workspaceId, members, roles, canManage, myRole }: { work
   );
 }
 
-function InvitationsTable({ workspaceId, invitations, canManage }: { workspaceId: string; invitations: InvitationRow[]; canManage: boolean }) {
+function InvitationsTable({ workspaceId, invitations, canManage, timezone }: { workspaceId: string; invitations: InvitationRow[]; canManage: boolean; timezone: string }) {
   const { run, pending } = useActionFeedback();
   return (
     <section aria-labelledby="pending-heading">
@@ -89,7 +90,7 @@ function InvitationsTable({ workspaceId, invitations, canManage }: { workspaceId
         <tbody>
           {invitations.map((i) => (
             <tr key={i.id}>
-              <td className="font-medium">{i.email}</td><td>{roleLabel(i.role)}</td><td className="text-sm text-secondary">{new Date(i.expiresAt).toLocaleString()}</td>
+              <td className="font-medium">{i.email}</td><td>{roleLabel(i.role)}</td><td className="text-sm text-secondary">{formatInZone(new Date(i.expiresAt), timezone)}</td>
               {canManage && <td className="text-right"><Button size="sm" variant="ghost" color="neutral" disabled={pending} onClick={() => run(() => revokeInvitation(workspaceId, i.id))}>Revoke</Button></td>}
             </tr>
           ))}

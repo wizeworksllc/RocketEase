@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Alert, AlertContent, Button, Checkbox, Input, Label } from "@wizeworks/silicaui-react";
+import { Button, Checkbox, Input, Label } from "@wizeworks/silicaui-react";
+import { AuthError } from "@/components/auth/shell";
 import { authClient } from "@/lib/auth-client";
 
 export function TwoFactorForm() {
@@ -36,11 +37,7 @@ export function TwoFactorForm() {
           {mode === "totp" ? "Open your authenticator app and enter the 6-digit code." : "Enter one of your backup codes. Each works once."}
         </p>
       </div>
-      {error && (
-        <Alert color="error" role="alert">
-          <AlertContent>{error}</AlertContent>
-        </Alert>
-      )}
+      <AuthError error={error} />
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="code">{mode === "totp" ? "Authenticator code" : "Backup code"}</Label>
         <Input id="code" name="code" inputMode={mode === "totp" ? "numeric" : "text"} autoComplete="one-time-code" required autoFocus className="tracking-widest" />
@@ -51,7 +48,7 @@ export function TwoFactorForm() {
       <Button type="submit" color="primary" size="lg" block loading={pending}>
         Continue
       </Button>
-      <button type="button" className="text-sm font-medium underline-offset-2 hover:underline" onClick={() => setMode(mode === "totp" ? "backup" : "totp")}>
+      <button type="button" className="py-2 text-sm font-medium underline-offset-2 hover:underline" onClick={() => setMode(mode === "totp" ? "backup" : "totp")}>
         {mode === "totp" ? "Use a backup code instead" : "Use my authenticator app"}
       </button>
     </form>

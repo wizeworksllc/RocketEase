@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Button } from "@wizeworks/silicaui-react";
 import { beginAgencyLogoUpload, completeAgencyLogoUpload, removeAgencyLogo } from "@/lib/actions/agency/branding";
 import { useActionFeedback } from "@/lib/use-action-feedback";
+import { SHRUNK_NOTE, fitLogo } from "@/lib/brand/fit-logo";
 
 async function put(url: string, file: File, headers: Record<string, string>) {
   const res = await fetch(url, { method: "PUT", body: file, headers });
@@ -16,13 +17,15 @@ export function LogoPanel({ organizationId, logoUrl, canEdit }: { organizationId
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
-  async function upload(file: File) {
+  async function upload(picked: File) {
     setUploading(true);
     try {
+      const { file, shrunk } = await fitLogo(picked);
       const begin = await beginAgencyLogoUpload(organizationId, { mimeType: file.type, bytes: file.size });
       if (!("upload" in begin)) throw new Error(begin.error ?? "Upload could not start");
       await put(begin.upload.url, file, begin.upload.headers);
-      notify(await completeAgencyLogoUpload(organizationId, begin.key));
+      const done = await completeAgencyLogoUpload(organizationId, begin.key);
+      notify(shrunk && done.ok ? { ok: `${done.ok} ${SHRUNK_NOTE}` } : done);
       router.refresh();
     } catch (e) {
       notify({ error: e instanceof Error ? e.message : "Upload failed" });
@@ -51,7 +54,7 @@ export function LogoPanel({ organizationId, logoUrl, canEdit }: { organizationId
           )}
         </div>
       )}
-      <p className="text-xs text-secondary">PNG, JPG, WebP or SVG, under 512 KB — it is embedded in every report so the file stays self-contained.</p>
+      <p className="text-xs text-secondary">PNG, JPG, WebP or SVG. Big pictures are made smaller to fit, because the logo is embedded in every report.</p>
     </div>
   );
 }

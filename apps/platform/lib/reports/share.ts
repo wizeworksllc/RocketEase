@@ -44,6 +44,20 @@ export function isWellFormedToken(token: string): boolean {
   }
 }
 
+/** The "stop these emails" token: the recipient id plus its signature, so it never expires and cannot be guessed. */
+export const stopToken = (recipientId: string) => `${recipientId}${SEP}${sign(`stop:${recipientId}`)}`;
+
+/** The recipient id a stop token names, or null when it was not signed here. */
+export function readStopToken(token: string): string | null {
+  if (!token || token.length > 128 || !/^[A-Za-z0-9-]+\.[A-Za-z0-9_-]+$/.test(token)) return null;
+  const [id, sig] = token.split(SEP);
+  try {
+    return id && sig && safeEqual(sig, sign(`stop:${id}`)) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 import { DEFAULT_SHARE_DAYS, MAX_SHARE_DAYS } from "./share-config";
 export { DEFAULT_SHARE_DAYS, MAX_SHARE_DAYS };
 

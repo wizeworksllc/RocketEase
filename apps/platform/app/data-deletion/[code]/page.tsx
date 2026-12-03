@@ -3,6 +3,11 @@ import { notFound } from "next/navigation";
 import { Badge } from "@wizeworks/silicaui-react";
 import { db } from "@/db";
 import type { DeletionRequestStatus } from "@/db/schema/connections";
+import { PROVIDER_LABEL } from "@/lib/analytics/breaks";
+import { formatInZone } from "@/lib/time";
+
+/** The requester has no workspace, so days are read in UTC, in the app's date style. */
+const day = (at: Date) => formatInZone(at, "UTC", { dateStyle: "medium" });
 
 export const metadata: Metadata = { title: "Data deletion request — RocketEase" };
 export const dynamic = "force-dynamic";
@@ -35,7 +40,7 @@ export default async function DeletionStatusPage({ params }: { params: Promise<{
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-lg font-semibold">{status.label}</h2>
           <Badge color="neutral" variant="outline">
-            {request.provider}
+            {PROVIDER_LABEL[request.provider] ?? request.provider}
           </Badge>
         </div>
         <p className="mt-3 leading-relaxed text-secondary">{status.body}</p>
@@ -43,16 +48,16 @@ export default async function DeletionStatusPage({ params }: { params: Promise<{
         <dl className="mt-6 space-y-3 border-t border-base-300 pt-5 text-sm">
           <div className="flex justify-between gap-4">
             <dt className="text-secondary">Confirmation code</dt>
-            <dd className="font-mono">{request.confirmationCode}</dd>
+            <dd className="min-w-0 font-mono break-all">{request.confirmationCode}</dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-secondary">Requested</dt>
-            <dd>{request.receivedAt.toISOString().slice(0, 10)}</dd>
+            <dd>{day(request.receivedAt)}</dd>
           </div>
           {request.completedAt && (
             <div className="flex justify-between gap-4">
               <dt className="text-secondary">Completed</dt>
-              <dd>{request.completedAt.toISOString().slice(0, 10)}</dd>
+              <dd>{day(request.completedAt)}</dd>
             </div>
           )}
         </dl>

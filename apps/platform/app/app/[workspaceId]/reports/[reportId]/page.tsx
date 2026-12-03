@@ -23,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ workspaceId: 
   const external = canManage ? await listExternalRecipients(workspaceId) : [];
   return (
     <div className="mx-auto flex w-full max-w-200 flex-col gap-4 px-4 py-5 lg:px-8">
-      <div><Link href={workspacePath(workspaceId, "reports")} className="text-sm text-secondary hover:underline">← Reports</Link><h1 className="app-title mt-1">{def.name}</h1></div>
+      <div><Link href={workspacePath(workspaceId, "reports")} className="inline-block py-1 text-sm text-secondary hover:underline">← Reports</Link><h1 className="app-title mt-1">{def.name}</h1></div>
       {canManage ? (
         <section className="rounded-box border border-base-300 p-4"><ReportForm workspaceId={workspaceId} channels={channels} initial={{ id: def.id, name: def.name, from: def.filters.from, to: def.filters.to, rollingDays: def.rollingDays, channelId: def.filters.channelId, compare: def.filters.compare, scope: def.filters.scope, cadence: def.cadence, recipients: def.recipients, format: def.format, clientFacing: def.clientFacing, externalRecipients: def.externalRecipients }} external={external} /></section>
       ) : (
