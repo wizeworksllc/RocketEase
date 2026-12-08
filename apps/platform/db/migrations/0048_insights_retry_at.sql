@@ -1,0 +1,1 @@
+ALTER TABLE "sync_cursor" ADD COLUMN "retry_at" timestamp with time zone;

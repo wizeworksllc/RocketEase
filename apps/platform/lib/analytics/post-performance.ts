@@ -42,11 +42,14 @@ export async function postPerformance(workspaceId: string, contentItemId: string
         sum(mf.value) filter (where mf.metric in ('reactions','comments','shares','saves')),
         0)::float as engagement,
       coalesce(sum(mf.value) filter (where mf.metric = 'link_clicks'), 0)::float as clicks,
-      count(mf.id)::int as facts, max(mf.fresh_at) as fresh_at
+      count(mf.id)::int as facts,
+      -- An unchanged fact is not rewritten, so "as of" is the last successful check, not the newest row.
+      case when count(mf.id) > 0 then max(sc.last_success_at) end as fresh_at
     from remote_publication rp
       join post_variant pv on pv.id = rp.variant_id
       join channel c on c.id = rp.channel_id
       left join metric_fact mf on mf.channel_id = rp.channel_id and mf.remote_id = rp.remote_id and mf.entity = 'post'
+      left join sync_cursor sc on sc.channel_id = rp.channel_id and sc.resource = 'insights'
     where pv.content_item_id = ${contentItemId} and pv.workspace_id = ${workspaceId}
     group by rp.channel_id, c.name, c.network, rp.remote_id, rp.url, rp.published_at
     order by rp.published_at`);

@@ -10,7 +10,7 @@
  * lives in the platform's metric registry, not here.
  */
 import type { CanonicalMetric, InsightFact, InsightsPage, InsightsRequest } from "../insights-types";
-import { ProviderError, type ChannelDescriptor, type Credential, type ProviderConfig } from "../types";
+import { isProviderError, ProviderError, type ChannelDescriptor, type Credential, type ProviderConfig } from "../types";
 import { graph } from "./graph";
 
 type Series = { name: string; period?: string; values?: { value: number | Record<string, number>; end_time?: string }[]; total_value?: { value: number } };
@@ -59,6 +59,12 @@ function netFollowerGain(series: Series[], fallbackDay: string): InsightFact[] {
     return { entity: "channel" as const, metric: "follower_gain" as const, day, value: num(v.value) - (lost.get(day) ?? 0), source: `meta.${FOLLOWS}-${UNFOLLOWS}` };
   });
 }
+
+/** A rate limit ends the whole pull: asking again for each post only digs the hole deeper. */
+const unlessRateLimited = <T>(fallback: T) => (err: unknown): T => {
+  if (isProviderError(err) && err.category === "rate_limit") throw err;
+  return fallback;
+};
 
 /** Code 100 on an insights call means a metric name in the list is not valid for this object. */
 const isRetiredMetric = (e: unknown) => e instanceof ProviderError && e.category === "validation" && (e.providerCode ?? "").startsWith("100");
@@ -114,7 +120,7 @@ async function channelSeries(cfg: ProviderConfig, t: string, ch: ChannelDescript
     const totals = await igDailyTotals(cfg, t, ch, req);
     facts.push(...totals.facts);
     unsupported.push(...totals.unsupported);
-    const acct = await graph<{ followers_count?: number }>(`/${ch.remoteId}`, cfg, t, { params: { fields: "followers_count" } }).catch(() => ({ followers_count: undefined }));
+    const acct = await graph<{ followers_count?: number }>(`/${ch.remoteId}`, cfg, t, { params: { fields: "followers_count" } }).catch(unlessRateLimited<{ followers_count?: number }>({}));
     if (acct.followers_count != null) facts.push({ entity: "channel", metric: "followers", day: req.until, value: acct.followers_count, source: "meta.followers_count" });
   }
   return { facts, unsupported };
@@ -124,7 +130,7 @@ async function channelSeries(cfg: ProviderConfig, t: string, ch: ChannelDescript
 async function postFacts(cfg: ProviderConfig, t: string, ch: ChannelDescriptor, postId: string, day: string): Promise<{ facts: InsightFact[]; unsupported: string[] }> {
   const ig = ch.kind === "instagram_business";
   const map = ig ? POST_IG_MAP : POST_FB_MAP;
-  const r = await seriesFor(cfg, t, `/${postId}/insights`, Object.keys(map), {}).catch(() => ({ series: [] as Series[], unsupported: [] as string[] }));
+  const r = await seriesFor(cfg, t, `/${postId}/insights`, Object.keys(map), {}).catch(unlessRateLimited({ series: [] as Series[], unsupported: [] as string[] }));
   return { facts: toFacts(r.series, map, "post", postId, day), unsupported: r.unsupported };
 }
 

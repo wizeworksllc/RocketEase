@@ -8,7 +8,10 @@ import { guard, type ActionState } from "./content/shared";
 export async function refreshInsightsNow(workspaceId: string): Promise<ActionState> {
   return guard(async () => {
     await requireWorkspace(workspaceId);
-    const n = await enqueueInsightsIngests(workspaceId);
-    return { ok: n ? `Refreshing ${n} channel${n > 1 ? "s" : ""}. Numbers update in a few seconds.` : "No channels can provide insights yet." };
+    const { queued, waiting } = await enqueueInsightsIngests(workspaceId);
+    const plural = (n: number) => `${n} channel${n > 1 ? "s" : ""}`;
+    const paused = waiting ? ` ${plural(waiting)} hit the network's rate limit and will refresh on their own once it clears.` : "";
+    if (queued) return { ok: `Refreshing ${plural(queued)}. Numbers update in a few seconds.${paused}` };
+    return { ok: waiting ? paused.trim() : "No channels can provide insights yet." };
   });
 }
