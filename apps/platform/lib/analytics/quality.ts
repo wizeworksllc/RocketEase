@@ -1,13 +1,11 @@
-/*
- * Data-quality checks (analytics.md "Data quality", 5.7). Each check returns
- * findings for one workspace; quality-store.ts persists them. Pure SQL over
- * metric_fact + sync_cursor so the worker can run it nightly for every tenant.
- */
+// Data-quality checks (analytics.md "Data quality", 5.7): findings for one workspace, persisted by
+// quality-store.ts. Pure SQL over metric_fact + sync_cursor, so the worker runs it nightly for every tenant.
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import type { QualityKind } from "@/db/schema/quality";
 import { METRICS } from "./metrics";
 import { allBreaks, PROVIDER_NETWORKS } from "./breaks";
+import { isRunningTotal } from "./post-totals";
 
 export type Finding = { kind: QualityKind; subject: string; severity: "info" | "warning" | "error"; message: string; details?: Record<string, unknown> };
 
@@ -69,23 +67,21 @@ export async function checkRevisions(workspaceId: string): Promise<Finding[]> {
   return list.map((r) => ({ kind: "revised", subject: r.channel_id, severity: "info", message: `${r.n} fact(s) revised by the provider (${r.from} to ${r.to})`, details: { channelId: r.channel_id, count: r.n, from: r.from, to: r.to } }));
 }
 
-/** Post-level sums must not exceed the channel-level total for the same metric and day beyond tolerance. */
+/** One day's organic post values must not exceed that day's channel total. Running totals span many days, so they are left out. */
 export async function checkReconciliation(workspaceId: string): Promise<Finding[]> {
   const list = await rows<{ channel_id: string; metric: string; days: number; worst: number }>(sql`
     with c as (select channel_id, metric, day, value::float as total from metric_fact
-               where workspace_id = ${workspaceId} and entity = 'channel' and metric in (${sql.join(RECONCILED_METRICS.map((m) => sql`${m}`), sql`, `)})),
+               where workspace_id = ${workspaceId} and entity = 'channel' and scope = 'organic' and metric in (${sql.join(RECONCILED_METRICS.map((m) => sql`${m}`), sql`, `)})),
          p as (select channel_id, metric, day, sum(value)::float as posts from metric_fact
-               where workspace_id = ${workspaceId} and entity = 'post' group by channel_id, metric, day)
+               where workspace_id = ${workspaceId} and entity = 'post' and scope = 'organic' and not ${isRunningTotal("metric_fact")} group by channel_id, metric, day)
     select c.channel_id, c.metric, count(*)::int as days, max(p.posts - c.total) as worst
     from c join p using (channel_id, metric, day)
     where p.posts > c.total * (1 + ${RECONCILE_TOLERANCE}::float) + 1 group by c.channel_id, c.metric`);
   return list.map((r) => ({ kind: "reconciliation", subject: `${r.channel_id}:${r.metric}`, severity: "warning", message: `${metricName(r.metric)}: post totals exceed the channel total on ${r.days} day(s)`, details: { channelId: r.channel_id, metric: r.metric, days: r.days, worstGap: r.worst, tolerance: RECONCILE_TOLERANCE } }));
 }
 
-/**
- * A stored series that spans one of the registry's definition breaks. Info only:
- * nothing is wrong with the data, but the two halves measure different things.
- */
+/** A stored series that spans one of the registry's definition breaks. Info only: the data is fine,
+ *  but the two halves measure different things. */
 export async function checkDefinitionBreaks(workspaceId: string): Promise<Finding[]> {
   const out: Finding[] = [];
   for (const p of allBreaks()) {

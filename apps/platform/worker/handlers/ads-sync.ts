@@ -35,7 +35,7 @@ export async function adsSync(data: JobPayloads["ads.sync"], ctx: HandlerContext
     const objects = await adapter.fetchPaidObjects(cred, desc);
     const counts = await upsertPaidObjects(account, objects);
     const postByAd = await promotedPostMap(account.id);
-    let facts = { inserted: 0, revised: 0 };
+    let facts = { inserted: 0, updated: 0, unchanged: 0 };
     if (account.channelId) {
       const page = await adapter.fetchPaidInsights(cred, desc, { since: dayStr(since), until: dayStr(until), levels: postByAd.size ? ["campaign", "ad"] : ["campaign"] });
       facts = await upsertPaidFacts({ ...account, channelId: account.channelId }, page, postByAd);

@@ -1,15 +1,6 @@
-/*
- * YouTube insights → canonical daily facts.
- *   YouTube Analytics API reports.query (ids=channel==MINE):
- *     dimensions=day                       → daily channel series
- *     dimensions=video&filters=video==...  → per-video totals FOR THE WINDOW
- *       (the API has no day×video time series report, so those totals are
- *        recorded on the last day of the window, like LinkedIn per-share stats)
- *   Data API channels.list?part=statistics → subscriber count snapshot.
- *
- * `estimatedMinutesWatched` is returned by the same report but has no entry in
- * the platform's canonical metric registry, so it is deliberately not requested.
- */
+// YouTube insights → canonical facts: reports.query by day (channel series) and by video (per-video
+// totals from the oldest video's publish day, so each is that video's running total, stored on `until`),
+// plus the Data API subscriber count.
 import type { CanonicalMetric, InsightFact, InsightsPage, InsightsRequest } from "../insights-types";
 import type { ChannelDescriptor, Credential } from "../types";
 import { ANALYTICS, yt } from "./client";
@@ -60,13 +51,19 @@ async function channelSeries(token: string, req: InsightsRequest): Promise<Insig
   return reportToFacts(res.body, "channel", req.until);
 }
 
-/** Per-video totals over the window; up to 500 video ids may be OR'd in one filter. */
+/** Per-video totals since the oldest video's publish day (a report returns totals for its date range). */
+// A day early: YouTube buckets days in Pacific time, our publish day is UTC. No video has data before it.
+const videoStart = (req: InsightsRequest) => {
+  const from = req.postsPublishedFrom && req.postsPublishedFrom < req.since ? req.postsPublishedFrom : req.since;
+  return new Date(Date.parse(`${from}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+};
+
 async function videoTotals(token: string, ids: string[], req: InsightsRequest): Promise<InsightFact[]> {
   const out: InsightFact[] = [];
   for (let i = 0; i < ids.length; i += 200) {
     const filters = `video==${ids.slice(i, i + 200).join(",")}`;
     const res = await yt<Report>(
-      query({ ids: "channel==MINE", startDate: req.since, endDate: req.until, metrics: VIDEO_METRICS.join(","), dimensions: "video", filters, sort: "-views", maxResults: "200" }),
+      query({ ids: "channel==MINE", startDate: videoStart(req), endDate: req.until, metrics: VIDEO_METRICS.join(","), dimensions: "video", filters, sort: "-views", maxResults: "200" }),
       token,
       { base: ANALYTICS },
     ).catch(() => ({ body: {} as Report }));
