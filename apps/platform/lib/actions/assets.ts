@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { REFERENCE_KINDS, RIGHTS_SCOPES, asset, tag, type AssetKind } from "@/db/schema/assets";
@@ -136,7 +136,7 @@ export async function deleteAsset(workspaceId: string, assetId: string): Promise
     const ctx = await requireCapability(workspaceId, "content.edit");
     const row = await db.query.asset.findFirst({ where: (a, { and, eq, isNull }) => and(eq(a.id, assetId), eq(a.workspaceId, workspaceId), isNull(a.deletedAt)) });
     if (!row) return fail("Asset not found.");
-    const refs = await assetReferences(row.id);
+    const refs = await assetReferences(workspaceId, row.id);
     if (refs > 0) return fail(`This asset is used by ${refs} scheduled or published post${refs === 1 ? "" : "s"}. Remove it from those first.`);
     await db.update(asset).set({ deletedAt: new Date(), updatedAt: new Date() }).where(and(eq(asset.id, row.id), isNull(asset.deletedAt)));
     await audit({ action: "asset.delete", actorUserId: ctx.session.user.id, organizationId: row.organizationId, workspaceId, targetType: "asset", targetId: row.id, summary: { before: { fileName: row.fileName } } });
@@ -145,7 +145,11 @@ export async function deleteAsset(workspaceId: string, assetId: string): Promise
   });
 }
 
-/** Usage references — post variants arrive in M2; until then nothing references assets. */
-async function assetReferences(_assetId: string): Promise<number> {
-  return 0;
+/** Posts that are scheduled, publishing or published with this file: a variant's own list, else the post's shared one. */
+async function assetReferences(workspaceId: string, assetId: string): Promise<number> {
+  const rows = (await db.execute(sql`
+    select count(distinct ci.id)::int as n from post_variant pv join content_item ci on ci.id = pv.content_item_id
+    where pv.workspace_id = ${workspaceId} and ci.deleted_at is null and pv.status in ('scheduled', 'publishing', 'published')
+      and coalesce(pv.asset_ids_override, ci.shared_asset_ids) @> jsonb_build_array(${assetId}::text)`)) as unknown as { n: number }[];
+  return Number(rows[0]?.n ?? 0);
 }

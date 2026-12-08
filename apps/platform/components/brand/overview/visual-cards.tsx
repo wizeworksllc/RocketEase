@@ -20,7 +20,6 @@ export function LogosCard({ workspaceId, logos }: Base & { logos: LogoView[] }) 
             {shown.map((l) => (
               <li key={l.role} className="flex flex-col gap-1">
                 <span className={`flex items-center justify-center rounded-field p-2 ${shown.length === 1 ? "h-28" : "h-16"} ${showsOnDark(l.role) ? "bg-neutral" : "bg-base-200"}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={l.url} alt={`${LOGO_LABEL[l.role]} logo`} className={`${shown.length === 1 ? "max-h-24" : "max-h-12"} max-w-full`} />
                 </span>
                 <span className="truncate text-xs text-secondary">{LOGO_LABEL[l.role]}</span>
@@ -95,7 +94,6 @@ export function AssetsCard({ workspaceId, assets, links }: Base & { assets: Asse
             {assets.slice(0, 6).map((a) => (
               <li key={a.id} className="flex flex-col gap-1">
                 <span className="flex h-16 items-center justify-center overflow-hidden rounded-field bg-base-200">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   {a.url ? <img src={a.url} alt="" className="h-full w-full object-cover" /> : <span className="text-xs text-secondary">No preview</span>}
                 </span>
                 <span className="truncate text-xs text-secondary">{a.expired ? "Rights expired" : (a.size ?? a.title)}</span>

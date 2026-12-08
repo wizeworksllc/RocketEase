@@ -37,7 +37,7 @@ export function PostTile({ post, layout, selected, canDrop, onSelect, draggable,
         style={aspect(layout)}
         className={`relative block w-full overflow-hidden bg-base-200 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content ${layout.titles ? "rounded-field" : ""} ${draggable ? "cursor-grab" : ""} ${canDrop ? "ring-2 ring-inset ring-base-content/40" : ""}`}
       >
-        {post.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={post.thumbUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : <Placeholder />}
+        {post.thumbUrl ? <img src={post.thumbUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : <Placeholder />}
         {post.isVideo && <span className="absolute right-2 top-2 flex text-base-100 drop-shadow">{GridIcon.reel}</span>}
         {pill && <Pill icon={pill.icon} label={pill.label} />}
         {selected && <SelectedRing />}

@@ -26,6 +26,7 @@ register; a finding that turns into work to do gets a bug file here.
 | [B-016](B-016-new-workspace-refused-after-fresh-login.md) | P2 | **fixed** | An owner on a fresh login could not add a workspace: the check read the session's active organization instead of the membership row |
 | [B-017](B-017-insights-rate-limit-retry-storm.md) | P2 | **fixed** | A Facebook Page Insights rate limit turned the worker into a retry storm |
 | [B-018](B-018-post-totals-counted-every-pull.md) | P1 | **fixed** | Post totals counted the same running total once for every day it was pulled |
+| [B-019](B-019-asset-trash-never-blocked.md) | P1 | **fixed** | Moving a file to the trash was never blocked by the posts that use it |
 
 **Severity** — P0 production down or data loss · P1 wrong public output, money, or
 a control that does not control · P2 wrong or misleading in-product · P3 cosmetic.

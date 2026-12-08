@@ -1,18 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { workspaceMembership, type WorkspaceRole } from "@/db/schema/app";
 import { approvalDecision, approvalRequest, comment } from "@/db/schema/approvals";
-import { contentItem, contentVersion, postVariant, type VersionSnapshot } from "@/db/schema/content";
+import { contentItem } from "@/db/schema/content";
 import { canDecide, matchPolicy, submitForApprovalCore } from "@/lib/approvals";
 import { DECISION_WORD, dueAtFor } from "@/lib/approvals/rules";
 import { audit } from "@/lib/audit";
 import { track } from "@/lib/telemetry";
 import { AuthorizationError } from "@/lib/authz";
-import { summarizeItem, validateVariant } from "@/lib/content";
+import { summarizeItem } from "@/lib/content";
 import { emit } from "@/lib/jobs/outbox";
 import { notify } from "@/lib/notifications";
 import { requireCapability, requireWorkspace } from "@/lib/session";

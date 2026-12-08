@@ -9,7 +9,6 @@ import { db } from "@/db";
 import { asset } from "@/db/schema/assets";
 import { SYNTHETIC_FLAGS, contentItem, postVariant, type SyntheticMedia } from "@/db/schema/content";
 import { audit } from "@/lib/audit";
-import { track } from "@/lib/telemetry";
 import { inferFormat, summarizeItem, validateVariant } from "@/lib/content";
 import { createContentItem, ownedAssetIds } from "@/lib/authoring";
 import { TITLE_REQUIRED, isAutoTitle, nextTitle, titleKind, titleProblem } from "@/lib/content-title";

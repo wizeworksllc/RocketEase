@@ -47,7 +47,7 @@ export function CoverPicker({ workspaceId, selected, network, canEdit }: Props) 
           {!locked && (
             <div className="mt-2 flex flex-wrap gap-2">
               {frames.length === 0 && !pulling && <Button size="sm" variant="outline" color="neutral" loading={pending} onClick={() => run(() => requestCoverFrames(workspaceId, post.videoAssetId!), () => setPulling(true))}>Pull frames</Button>}
-              {post.coverOffsetMs !== null && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => setCoverFrame(workspaceId, post.variantId, null))}>Use the network's default</Button>}
+              {post.coverOffsetMs !== null && <Button size="sm" variant="ghost" color="neutral" loading={pending} onClick={() => run(() => setCoverFrame(workspaceId, post.variantId, null))}>Use the network&apos;s default</Button>}
             </div>
           )}
         </>
@@ -63,7 +63,6 @@ function FrameRow({ frames, chosen, disabled, onPick }: { frames: GridSelected["
         const on = chosen === f.offsetMs;
         return (
           <button key={f.id} type="button" role="radio" aria-checked={on} aria-label={`Frame at ${(f.offsetMs / 1000).toFixed(1)} seconds`} disabled={disabled} onClick={() => onPick(f.id)} className={`relative h-16 w-12 overflow-hidden rounded-selector bg-base-200 ${on ? "outline-2 outline-offset-1 outline-base-content" : "hover:opacity-80"} disabled:cursor-not-allowed`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={f.url} alt="" className="h-full w-full object-cover" />
             <span className="absolute bottom-0.5 right-0.5 rounded-selector bg-base-content/85 px-1 text-xs text-base-100">{Math.round(f.offsetMs / 1000)}s</span>
           </button>

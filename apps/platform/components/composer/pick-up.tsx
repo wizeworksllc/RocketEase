@@ -1,9 +1,7 @@
 "use client";
 
-/*
- * "Pick up where you left off" on a new post: the latest drafts and failed
- * posts, one click to open. Hidden for this visit with ×; it never blocks.
- */
+// "Pick up where you left off" on a new post: the latest drafts and failed posts, one click to open.
+// Hidden for this visit with ×; it never blocks.
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@wizeworks/silicaui-react";
@@ -17,7 +15,7 @@ function Card({ r, workspaceId, timezone }: { r: ResumeItem; workspaceId: string
   return (
     <Link href={workspacePath(workspaceId, `create?item=${r.id}`)} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-field border border-base-300 bg-base-100 px-2.5 py-2 hover:border-base-content">
       <span className="h-9 w-9 shrink-0 overflow-hidden rounded-field bg-base-200">
-        {r.thumbUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" />}
+        {r.thumbUrl && <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" />}
       </span>
       <span className="flex min-w-0 flex-col">
         <span className="truncate text-sm font-semibold">{r.title}</span>

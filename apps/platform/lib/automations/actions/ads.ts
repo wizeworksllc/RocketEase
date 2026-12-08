@@ -1,11 +1,8 @@
-/*
- * Paid actions. Pausing is the only spend mutation an automation may make, and
- * it always passes through the approval gate first (capabilities.ts) — a rule
- * can stop money going out, never start it.
- */
+// Paid actions. Pausing is the only spend mutation an automation may make, and it always passes the approval gate
+// first (capabilities.ts): a rule can stop money going out, never start it.
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { adAccount, adCampaign, campaignEvent, promotion } from "@/db/schema/campaigns";
+import { adCampaign, campaignEvent, promotion } from "@/db/schema/campaigns";
 import type { ActionOutcome, RuleAction } from "@/db/schema/automations";
 import { toAccountDescriptor } from "@/lib/campaigns/paid-import";
 import { getAdapter, loadCredential } from "@/lib/providers";

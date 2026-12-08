@@ -8,10 +8,8 @@ export type LightboxMedia = { id: string; kind: "image" | "video"; src: string |
 
 type Props = { items: LightboxMedia[]; index: number | null; onIndexChange: (index: number | null) => void };
 
-/**
- * Silica's `<Lightbox>` hard-codes an `<img>`, and half our media is video — so
- * this wears Silica's own `lightbox-*` chrome and picks the element per item.
- */
+// Silica's `<Lightbox>` hard-codes an `<img>`, and half our media is video, so this wears Silica's own
+// `lightbox-*` chrome and picks the element per item.
 export function MediaLightbox({ items, index, onIndexChange }: Props) {
   const popup = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
@@ -53,7 +51,7 @@ export function MediaLightbox({ items, index, onIndexChange }: Props) {
 function Slide({ item }: { item: LightboxMedia }) {
   if (!item.src) return <p className="lightbox-caption">This file has no preview yet.</p>;
   if (item.kind === "video") return <video key={item.id} src={item.src} controls autoPlay playsInline className="lightbox-image" />;
-  /* eslint-disable-next-line @next/next/no-img-element */
+   
   return <img key={item.id} src={item.src} alt={item.alt ?? ""} className="lightbox-image" />;
 }
 
@@ -107,10 +105,8 @@ export function PlayBadge() {
   );
 }
 
-/**
- * The corner affordance for tiles whose own click already means something else.
- * Render it as a SIBLING of the tile button — never inside one.
- */
+// The corner affordance for tiles whose own click already means something else.
+// Render it as a SIBLING of the tile button — never inside one.
 export function ExpandButton({ onClick, label, className = "" }: { onClick: () => void; label: string; className?: string }) {
   return (
     <Hint text={label}>

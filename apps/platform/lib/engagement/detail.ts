@@ -2,7 +2,7 @@ import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
 import { automationRule } from "@/db/schema/automations";
-import { contactIdentity, conversation, conversationEvent, internalNote, message, savedReply, type Message } from "@/db/schema/engagement";
+import { conversation, conversationEvent, internalNote, message, savedReply, type Message } from "@/db/schema/engagement";
 import { networkLabel } from "@/lib/publishing/receipt-copy";
 import { formatInZone } from "@/lib/time";
 import { KIND_LABEL } from "./format";

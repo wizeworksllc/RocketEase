@@ -1,13 +1,10 @@
-/*
- * Stripe Connect webhook: events from the agencies' connected accounts.
- * Signed with STRIPE_CONNECT_WEBHOOK_SECRET (a separate endpoint in the Stripe
- * dashboard, "Events on connected accounts"); public in middleware like the
- * platform webhook. Applied exactly once through the same claim table.
- */
+// Stripe Connect webhook: events from the agencies' connected accounts, signed with STRIPE_CONNECT_WEBHOOK_SECRET
+// (its own endpoint, "Events on connected accounts"). Public in middleware like the platform webhook; applied
+// exactly once through the same claim table.
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { agencyBillingAccount, clientStatement } from "@/db/schema/agency";
+import { clientStatement } from "@/db/schema/agency";
 import { applyConnectEvent, type StatementStore } from "@/lib/agency/statement-webhook";
 import { audit } from "@/lib/audit";
 import { billingConfigured, stripe } from "@/lib/billing/stripe";

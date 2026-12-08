@@ -20,7 +20,7 @@ export function CalendarScreen({ data }: { data: CalendarData }) {
   const [drag, setDrag] = useState<CalendarPost | null>(null);
   const [confirm, setConfirm] = useState<{ post: CalendarPost; day: string; time: string } | null>(null);
 
-  const nav: Nav = (patch) => { const next = new URLSearchParams(params.toString()); for (const [k, v] of Object.entries(patch)) v ? next.set(k, v) : next.delete(k); router.push(`?${next.toString()}`); };
+  const nav: Nav = (patch) => { const next = new URLSearchParams(params.toString()); for (const [k, v] of Object.entries(patch)) { if (v) next.set(k, v); else next.delete(k); } router.push(`?${next.toString()}`); };
   const dayCount = data.view === "month" ? Math.round((new Date(`${data.rangeEnd}T00:00:00Z`).getTime() - new Date(`${data.rangeStart}T00:00:00Z`).getTime()) / 86_400_000) : 7;
   const days = useMemo(() => Array.from({ length: dayCount }, (_, i) => addDays(data.rangeStart, i)), [data.rangeStart, dayCount]);
   const hours = useMemo(() => { const hs = data.posts.map((p) => Number(p.localTime?.slice(0, 2))).filter((h) => !Number.isNaN(h)); const lo = Math.min(7, ...hs), hi = Math.max(21, ...hs); return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i); }, [data.posts]);

@@ -1,14 +1,8 @@
 "use server";
 
-/*
- * Whole-plan take generation (M12.6 orchestration).
- *
- * The person chose a real content length; the plan holds the takes that add
- * up to it. This is the button that generates every take that is still
- * missing — one media job per shot, each through the same routing, ceiling
- * and consent gates, with the TOTAL credits shown before anything spends.
- * Unpriced shots are counted, never summed as zero (the totalEstimate rule).
- */
+// Whole-plan take generation (M12.6): one media job for every take still missing, each through the same routing,
+// ceiling and consent gates, with the TOTAL credits shown before anything spends. Unpriced shots are counted,
+// never summed as zero (the totalEstimate rule).
 import { z } from "zod";
 import { isUnknownCost } from "@rocketease/media";
 import { fail, guard, type ActionState } from "@/lib/actions/content/shared";
@@ -49,7 +43,7 @@ export async function previewAllTakes(input: z.input<typeof idSchema>): Promise<
   let total = 0;
   let unpriced = 0;
   let ready = 0;
-  const takes = missing.map((shot, i) => {
+  const takes = missing.map((shot) => {
     const label = `Shot ${loaded.plan.shots.indexOf(shot) + 1}${shot.durationSeconds ? ` · ${shot.durationSeconds}s` : ""}`;
     if (shot.direction.trim().length < 3) return { shotId: shot.id, label, credits: "", error: "Needs direction before it can be generated." };
     const preview = previewJob(specFor(loaded.plan, shot).spec);

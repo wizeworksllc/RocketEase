@@ -38,7 +38,6 @@ export function LogoPanel({ organizationId, logoUrl, canEdit }: { organizationId
     <div className="flex flex-col gap-2">
       <span className="text-xs font-medium text-secondary">Logo</span>
       <div className="flex h-24 items-center justify-center rounded-box border border-base-300 p-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         {logoUrl ? <img src={logoUrl} alt="Agency logo" className="max-h-16 max-w-full" /> : <span className="text-xs text-secondary">No logo yet</span>}
       </div>
       {canEdit && (

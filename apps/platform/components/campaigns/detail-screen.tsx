@@ -53,7 +53,7 @@ export function CampaignDetailScreen({ data }: { data: CampaignDetailData }) {
   const base = workspacePath(data.workspaceId, `campaigns/${c.id}`);
   const nav: TabNav = (patch) => {
     const next = new URLSearchParams(params.toString());
-    for (const [k, v] of Object.entries(patch)) v ? next.set(k, v) : next.delete(k);
+    for (const [k, v] of Object.entries(patch)) { if (v) next.set(k, v); else next.delete(k); }
     router.push(`${base}?${next.toString()}`);
   };
   const tabHref = (tab: CampaignTab) => `${base}?tab=${tab}&${filtersToQuery(data.filters)}`;

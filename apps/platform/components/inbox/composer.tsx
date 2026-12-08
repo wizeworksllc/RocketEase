@@ -57,7 +57,7 @@ export function ReplyComposer({ d, workspaceId, canHandle }: { d: ConversationDe
       </div>
       <div className={`px-4 pb-3 pt-2 ${mode === "note" ? "bg-warning/10" : ""}`}>
         {mode === "reply" && <WindowLine s={d.sendable} />}
-        <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={mode === "note" ? "Internal note — only your team sees this" : closed ? "The customer must write again before a reply can go out." : "Type your message..."} className="w-full text-sm" aria-label={mode === "reply" ? "Reply" : "Internal note"} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !over && !(mode === "reply" && closed)) mode === "reply" ? send(false) : run(() => addInternalNote(workspaceId, d.id, text), clear); }} />
+        <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={mode === "note" ? "Internal note — only your team sees this" : closed ? "The customer must write again before a reply can go out." : "Type your message..."} className="w-full text-sm" aria-label={mode === "reply" ? "Reply" : "Internal note"} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !over && !(mode === "reply" && closed)) if (mode === "reply") send(false); else run(() => addInternalNote(workspaceId, d.id, text), clear); }} />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           {mode === "reply" ? <SavedReplies d={d} workspaceId={workspaceId} text={text} onPick={(b) => setText((t) => (t ? `${t}\n${b}` : b))} onSave={saveAsReply} /> : <span className="text-xs text-secondary">Notes never reach the customer.</span>}
           <div className="flex items-center gap-2">

@@ -1,12 +1,9 @@
 import { boolean, index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { organization, user } from "./auth";
-import { id, now, workspace } from "./app";
+import { id, now } from "./app";
 
-/**
- * SCIM 2.0 provisioning credential, one active row per organization. Only the
- * SHA-256 of the bearer token is kept — the plaintext is shown once when it is
- * minted and can never be read back. `prefix` is the display stub in Settings.
- */
+// SCIM 2.0 provisioning credential, one active row per organization. Only the SHA-256 of the bearer token is kept:
+// the plaintext is shown once when minted and never again. `prefix` is the display stub in Settings.
 export const scimToken = pgTable(
   "scim_token",
   {
@@ -26,11 +23,8 @@ export const scimToken = pgTable(
   (t) => [uniqueIndex("scim_token_hash_idx").on(t.tokenHash), index("scim_token_org_idx").on(t.organizationId)],
 );
 
-/**
- * SCIM `User` resource ↔ Better Auth user, scoped to one organization. Holds
- * the IdP's `externalId` and the SCIM `active` flag; workspace access still
- * lives in workspace_membership (driven by SCIM `Group` membership).
- */
+// SCIM `User` ↔ Better Auth user, scoped to one organization: the IdP's `externalId` and the SCIM `active` flag.
+// Workspace access still lives in workspace_membership (driven by SCIM `Group` membership).
 export const scimIdentity = pgTable(
   "scim_identity",
   {

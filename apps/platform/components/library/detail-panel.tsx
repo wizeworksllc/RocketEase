@@ -44,16 +44,9 @@ export function DetailPanel({ a, workspaceId, canEdit, timezone, collections, on
   );
 }
 
-/**
- * What this image cost the CUSTOMER, in credits — the one unit the product
- * bills in, so an image and a draft are comparable.
- *
- * Deliberately not vendor dollars. This screen is workspace-scoped, and what we
- * pay Azure is cost of goods; showing it hands over our margin and anchors a
- * price. Our own spend stays on media_job, the "media job charged" log line and
- * the ceiling. "Not billed" is said out loud rather than shown as free, because
- * an unmetered job is the case worth spotting.
- */
+// What this image cost the CUSTOMER, in credits (the unit drafts bill in too). Never vendor dollars: that is our
+// cost of goods and would hand over our margin; our spend stays on media_job and the ceiling. "Not billed" is
+// said out loud, because an unmetered job is the case worth spotting.
 function Generation({ g }: { g: NonNullable<AssetCard["generation"]> }) {
   return (
     <section className="mt-4" aria-labelledby="gen-info">
@@ -75,7 +68,6 @@ function Preview({ a }: { a: AssetCard }) {
     <div className="relative mt-3 overflow-hidden rounded-lg bg-base-200">
       {a.kind === "image" && src ? (
         <button type="button" onClick={() => open(0)} className="block w-full cursor-zoom-in" aria-label={`View ${a.title ?? a.fileName} full size`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt={a.altText ?? ""} className="max-h-65 w-full object-cover" />
         </button>
       ) : a.kind === "video" && a.originalUrl ? (
@@ -125,14 +117,8 @@ function EditForm({ a, workspaceId, collections, onClose }: { a: AssetCard; work
   );
 }
 
-/**
- * What a model may be handed this image AS.
- *
- * Images only: a video cannot be a reference frame. `product` is the one that
- * earns its place — Sora's reference becomes the literal first frame, so this
- * is the difference between the real product on screen and a convincing
- * lookalike.
- */
+// What a model may be handed this image AS (images only: a video cannot be a reference frame). `product` matters
+// most: Sora's reference becomes the literal first frame — the real product on screen, not a lookalike.
 function ReferenceField({ a }: { a: AssetCard }) {
   return (
     <div className="flex flex-col gap-1.5">

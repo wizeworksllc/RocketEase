@@ -32,7 +32,7 @@ export function LibraryScreen({ data }: { data: LibraryData }) {
 
   const nav: Nav = (patch) => {
     const next = new URLSearchParams(params.toString());
-    for (const [k, v] of Object.entries(patch)) v ? next.set(k, v) : next.delete(k);
+    for (const [k, v] of Object.entries(patch)) { if (v) next.set(k, v); else next.delete(k); }
     if (!("page" in patch)) next.delete("page");
     router.push(`?${next.toString()}`);
   };
@@ -115,7 +115,7 @@ function BottomRow({ data, nav }: { data: LibraryData; nav: Nav }) {
       <section className="rounded-box border border-base-300 p-4" aria-labelledby="recent-h">
         <div className="flex items-center justify-between"><h2 id="recent-h" className="text-sm font-semibold">Recent uploads</h2><button type="button" className="inline-block py-1 text-xs font-medium hover:underline" onClick={() => nav({ sort: "newest", tab: null, folder: null, smart: null })}>View all</button></div>
         <ul className="mt-3 flex flex-col gap-2.5">
-          {data.recent.map((r) => (<li key={r.id}><button type="button" onClick={() => nav({ asset: r.id })} className="flex w-full items-center gap-3 text-left"><span className="h-8 w-8 shrink-0 overflow-hidden rounded-md bg-base-200">{r.thumbUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{r.fileName}</span><span className="block text-xs text-secondary">{fmtDate(r.createdAt, data.timezone)}</span></span><span className="text-xs text-secondary">{fmtBytes(r.bytes)}</span></button></li>))}
+          {data.recent.map((r) => (<li key={r.id}><button type="button" onClick={() => nav({ asset: r.id })} className="flex w-full items-center gap-3 text-left"><span className="h-8 w-8 shrink-0 overflow-hidden rounded-md bg-base-200">{r.thumbUrl && <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{r.fileName}</span><span className="block text-xs text-secondary">{fmtDate(r.createdAt, data.timezone)}</span></span><span className="text-xs text-secondary">{fmtBytes(r.bytes)}</span></button></li>))}
           {data.recent.length === 0 && <li className="text-sm text-secondary">Nothing uploaded yet.</li>}
         </ul>
       </section>

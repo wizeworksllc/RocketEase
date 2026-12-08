@@ -44,11 +44,8 @@ export function PerformanceTab({ data, nav }: { data: CampaignDetailData; nav: T
   );
 }
 
-/**
- * Organic vs paid, with the site-reported conversion half labelled by its own
- * model / window / currency / freshness (analytics.md: attribution always shows
- * where a number came from).
- */
+// Organic vs paid; the site-reported conversion half is labelled with its own model, window, currency and
+// freshness (analytics.md: attribution always shows where a number came from).
 function OrganicVsPaid({ data }: { data: CampaignDetailData }) {
   const p = data.perf!;
   const hasPaid = p.paid.spend != null;
@@ -70,7 +67,7 @@ function OrganicVsPaid({ data }: { data: CampaignDetailData }) {
           <tr><td className="py-2">Spend</td><td className="py-2 text-right text-secondary">n/a</td><td className="py-2 text-right font-semibold">{p.paid.spend == null ? <span className="text-secondary">—</span> : formatMetric(METRICS.spend, p.paid.spend)}</td></tr>
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-secondary">Organic = facts on the campaign's published posts. Paid = facts on ad campaigns linked to this campaign{data.attribution ? ` (${data.attribution.currency})` : ""}. {METRICS.reach.caveat}</p>
+      <p className="mt-2 text-xs text-secondary">Organic = facts on the campaign&apos;s published posts. Paid = facts on ad campaigns linked to this campaign{data.attribution ? ` (${data.attribution.currency})` : ""}. {METRICS.reach.caveat}</p>
       {c ? <SourceProvenance p={p} /> : <p className="mt-2 text-xs text-secondary">{why}</p>}
     </Panel>
   );
@@ -89,7 +86,7 @@ function SourceProvenance({ p }: { p: NonNullable<CampaignDetailData["perf"]> })
         <dt className="text-secondary">Currency</dt><dd>{c.currency} (no conversion applied)</dd>
         <dt className="text-secondary">Freshness</dt><dd>{p.conversionsFreshLabel ?? "never synced"}</dd>
       </dl>
-      <p className="mt-2 text-xs text-secondary">Matched on this campaign's utm_campaign. Paid clicks are counted once by the ad platform and never again here.</p>
+      <p className="mt-2 text-xs text-secondary">Matched on this campaign&apos;s utm_campaign. Paid clicks are counted once by the ad platform and never again here.</p>
     </div>
   );
 }

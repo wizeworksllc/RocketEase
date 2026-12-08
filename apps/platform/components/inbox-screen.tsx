@@ -13,16 +13,14 @@ import type { InboxScreenData, Nav } from "./inbox/types";
 
 export type { InboxScreenData } from "./inbox/types";
 
-/**
- * Three-pane inbox (queue / thread / context) per images/conversations.png.
- * On small screens the list and the thread are separate routes.
- */
+// Three-pane inbox (queue / thread / context) per images/conversations.png. On small screens the list and the
+// thread are separate routes.
 export function InboxScreen({ data }: { data: InboxScreenData }) {
   const router = useRouter();
   const params = useSearchParams();
   const nav: Nav = (patch) => {
     const next = new URLSearchParams(params.toString());
-    for (const [k, v] of Object.entries(patch)) v ? next.set(k, v) : next.delete(k);
+    for (const [k, v] of Object.entries(patch)) { if (v) next.set(k, v); else next.delete(k); }
     router.push(`${workspacePath(data.workspaceId, "inbox")}?${next.toString()}`);
   };
   const d = data.detail;

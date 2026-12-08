@@ -9,7 +9,7 @@ export function ReportView({ token, share }: { token: string; share: Ok }) {
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-base-300 pb-5">
         <div>
           {share.brand.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
+             
             <img src={share.brand.logo} alt={share.brand.name} className="max-h-10" />
           ) : (
             <p className="text-sm font-semibold">{share.brand.name}</p>
