@@ -10,6 +10,7 @@ import type { AnalyticsFilters } from "@/lib/analytics/periods";
 import { seriesByNetwork } from "@/lib/analytics/queries";
 import { relativeLabel } from "@/lib/engagement/format";
 import { formatInZone } from "@/lib/time";
+import { countedFact } from "@/lib/analytics/post-totals";
 
 export type ContentRow = { id: string; title: string; status: string; networks: string[]; when: string | null; addedBy: string | null; reach: number | null; engagement: number | null };
 export type AttachableItem = { id: string; title: string; status: string };
@@ -19,8 +20,8 @@ export async function contentTab(workspaceId: string, campaignId: string, tz: st
     select ci.id, ci.title, ci.status, ci.scheduled_at, u.name as added_by,
       (select array_agg(distinct ch.network) from post_variant pv join channel ch on ch.id = pv.channel_id where pv.content_item_id = ci.id) as networks,
       (select max(pv.published_at) from post_variant pv where pv.content_item_id = ci.id) as published_at,
-      (select sum(f.value)::float from metric_fact f where f.entity = 'post' and f.metric = 'reach' and f.remote_id in (select rp.remote_id from post_variant pv join remote_publication rp on rp.variant_id = pv.id where pv.content_item_id = ci.id)) as reach,
-      (select sum(f.value)::float from metric_fact f where f.entity = 'post' and f.metric in ('reactions','comments','shares','saves') and f.remote_id in (select rp.remote_id from post_variant pv join remote_publication rp on rp.variant_id = pv.id where pv.content_item_id = ci.id)) as engagement
+      (select sum(f.value)::float from metric_fact f where f.entity = 'post' and ${countedFact("f")} and f.metric = 'reach' and f.remote_id in (select rp.remote_id from post_variant pv join remote_publication rp on rp.variant_id = pv.id where pv.content_item_id = ci.id)) as reach,
+      (select sum(f.value)::float from metric_fact f where f.entity = 'post' and ${countedFact("f")} and f.metric in ('reactions','comments','shares','saves') and f.remote_id in (select rp.remote_id from post_variant pv join remote_publication rp on rp.variant_id = pv.id where pv.content_item_id = ci.id)) as engagement
     from campaign_content cc join content_item ci on ci.id = cc.content_item_id left join "user" u on u.id = cc.added_by_user_id
     where cc.campaign_id = ${campaignId} and ci.deleted_at is null order by coalesce(ci.scheduled_at, ci.created_at) desc`)) as unknown as Record<string, unknown>[];
   const attached = await db.select({ id: campaignContent.contentItemId }).from(campaignContent).where(eq(campaignContent.campaignId, campaignId));

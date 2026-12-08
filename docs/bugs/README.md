@@ -25,6 +25,7 @@ register; a finding that turns into work to do gets a bug file here.
 | [B-015](B-015-whisper-needs-a-file-extension.md) | P1 | **fixed** | Transcription 400s on a file part with no extension, and it failed the whole job |
 | [B-016](B-016-new-workspace-refused-after-fresh-login.md) | P2 | **fixed** | An owner on a fresh login could not add a workspace: the check read the session's active organization instead of the membership row |
 | [B-017](B-017-insights-rate-limit-retry-storm.md) | P2 | **fixed** | A Facebook Page Insights rate limit turned the worker into a retry storm |
+| [B-018](B-018-post-totals-counted-every-pull.md) | P1 | **fixed** | Post totals counted the same running total once for every day it was pulled |
 
 **Severity** — P0 production down or data loss · P1 wrong public output, money, or
 a control that does not control · P2 wrong or misleading in-product · P3 cosmetic.
