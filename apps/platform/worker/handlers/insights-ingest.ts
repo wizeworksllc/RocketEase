@@ -14,7 +14,9 @@ const LOOKBACK_DAYS = 3; // providers revise recent days; always re-pull a short
 const INITIAL_DAYS = 28;
 const dayStr = (d: Date) => d.toISOString().slice(0, 10);
 type Ch = { id: string; organizationId: string; workspaceId: string; name: string; network: string };
-type Cursor = { freshAt: Date | null; attempts: number; retryAt: Date | null } | undefined;
+type Cursor = { freshAt: Date | null; attempts: number; retryAt: Date | null; lastError: string | null } | undefined;
+const RATE_LIMITED = "rate_limit:";
+const changed = (v: string) => sql`${metricFact.value} is distinct from ${v}::numeric(18, 2)`;
 
 /** Upsert facts; an unchanged fact is not written at all, a changed one bumps revision. */
 async function upsertFacts(ch: Ch, facts: InsightFact[]) {
@@ -26,8 +28,8 @@ async function upsertFacts(ch: Ch, facts: InsightFact[]) {
       .values({ organizationId: ch.organizationId, workspaceId: ch.workspaceId, channelId: ch.id, entity: f.entity, remoteId: f.remoteId ?? "", metric: f.metric, day: f.day, value: String(f.value), source: f.source })
       .onConflictDoUpdate({
         target: [metricFact.channelId, metricFact.entity, metricFact.remoteId, metricFact.metric, metricFact.day, metricFact.scope],
-        set: { value: String(f.value), source: f.source, freshAt: new Date(), revision: sql`case when ${metricFact.value} <> ${String(f.value)}::numeric(18, 2) then ${metricFact.revision} + 1 else ${metricFact.revision} end` },
-        setWhere: sql`${metricFact.value} is distinct from ${String(f.value)}::numeric(18, 2) or ${metricFact.source} is distinct from ${f.source}`,
+        set: { value: String(f.value), source: f.source, freshAt: sql`case when ${changed(String(f.value))} then now() else ${metricFact.freshAt} end`, revision: sql`case when ${changed(String(f.value))} then ${metricFact.revision} + 1 else ${metricFact.revision} end` },
+        setWhere: sql`${changed(String(f.value))} or ${metricFact.source} is distinct from ${f.source}`,
       })
       .returning({ created: sql<boolean>`(xmax = 0)` });
     if (row?.created) inserted++;
@@ -44,9 +46,11 @@ async function recordFailure(ch: Ch, cursor: Cursor, err: unknown, l: HandlerCon
   const msg = isProviderError(err) ? `${err.category}: ${err.message}` : String(err);
   const attempts = (cursor?.attempts ?? 0) + 1;
   if (isProviderError(err) && err.category === "rate_limit") {
-    const retryAt = rateLimitRetryAt(attempts, err.retryAfterSeconds, new Date());
-    await saveCursor(ch.id, { lastError: msg, attempts, retryAt });
-    l.warn("insights rate limited; channel waits", { attempts, retryAt: retryAt.toISOString() });
+    // Only rate limits in a row double the wait; any other failure before them starts at 5 minutes.
+    const streak = cursor?.lastError?.startsWith(RATE_LIMITED) ? attempts : 1;
+    const retryAt = rateLimitRetryAt(streak, err.retryAfterSeconds, new Date());
+    await saveCursor(ch.id, { lastError: msg, attempts: streak, retryAt });
+    l.warn("insights rate limited; channel waits", { attempts: streak, retryAt: retryAt.toISOString() });
     return;
   }
   await saveCursor(ch.id, { lastError: msg, attempts });

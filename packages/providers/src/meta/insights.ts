@@ -1,14 +1,6 @@
-/*
- * Meta organic insights → canonical daily facts. Page insights via
- * /{page}/insights (period=day), IG via /{ig}/insights (metric list differs),
- * post insights per remote id. Metric names are kept as provenance.
- *
- * Meta retired its whole impressions/reach/fans family in two waves —
- * 15 Nov 2025 (impressions, page fans) and 15 Jun 2026 (the *_unique family) —
- * and replaced it with media views. The successor names below are Meta's own,
- * from its published deprecation table. What the change means to a reader
- * lives in the platform's metric registry, not here.
- */
+// Meta organic insights (page, IG account, each post) → canonical daily facts; metric names kept as provenance.
+// Meta retired impressions/reach/fans on 15 Nov 2025 and 15 Jun 2026; the successor names below are from its
+// deprecation table. What that means to a reader lives in the platform's metric registry.
 import type { CanonicalMetric, InsightFact, InsightsPage, InsightsRequest } from "../insights-types";
 import { isProviderError, ProviderError, type ChannelDescriptor, type Credential, type ProviderConfig } from "../types";
 import { graph } from "./graph";
@@ -18,12 +10,8 @@ const token = (cred: Credential, ch: ChannelDescriptor) => ch.channelToken ?? cr
 const dayOf = (endTime: string | undefined, fallback: string) => (endTime ? new Date(new Date(endTime).getTime() - 1).toISOString().slice(0, 10) : fallback);
 const num = (v: number | Record<string, number>) => (typeof v === "number" ? v : Object.values(v).reduce((s, x) => s + x, 0));
 
-/*
- * A media view is not an impression and a media viewer is not reach, so the
- * unique one lands on `viewers`, never on `reach`. Meta gave page-level link
- * clicks (page_consumptions_by_consumption_type) no successor at all; post
- * clicks still carry it.
- */
+// A media viewer is not reach, so the unique count lands on `viewers`. Page-level link clicks
+// (page_consumptions_by_consumption_type) have no successor; post clicks still carry them.
 const PAGE_MAP: Record<string, CanonicalMetric> = { page_media_view: "impressions", page_total_media_view_unique: "viewers", page_post_engagements: "engagement", page_video_views: "video_views", page_follows: "followers" };
 const POST_FB_MAP: Record<string, CanonicalMetric> = { post_media_view: "impressions", post_total_media_view_unique: "viewers", post_reactions_by_type_total: "reactions", post_clicks: "link_clicks", post_video_views: "video_views" };
 /** IG account metrics that still come as a daily series. */
@@ -69,11 +57,7 @@ const unlessRateLimited = <T>(fallback: T) => (err: unknown): T => {
 /** Code 100 on an insights call means a metric name in the list is not valid for this object. */
 const isRetiredMetric = (e: unknown) => e instanceof ProviderError && e.category === "validation" && (e.providerCode ?? "").startsWith("100");
 
-/**
- * Meta rejects the WHOLE request when any one metric name is not valid, so a
- * single dead name silently zeroes out every other metric. On that error we ask
- * for each metric on its own, keep what still works, and name what does not.
- */
+/** One invalid metric name fails the WHOLE request, so on that error ask per metric, keep what works, name what does not. */
 async function seriesFor(cfg: ProviderConfig, t: string, path: string, metrics: string[], params: Record<string, string>): Promise<{ series: Series[]; unsupported: string[] }> {
   try {
     const res = await graph<{ data?: Series[] }>(path, cfg, t, { params: { ...params, metric: metrics.join(",") } });

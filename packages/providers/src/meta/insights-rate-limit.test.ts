@@ -11,8 +11,8 @@ const cred = { accessToken: "tok" } as never;
 const page = { id: "c1", remoteId: "123", kind: "facebook_page" } as never;
 const req = { since: "2026-08-01", until: "2026-08-07", postRemoteIds: ["p1", "p2", "p3"] };
 
-/** The production log line, 2026-12-08: no code survived into the log. */
-const pageInsightsLimited = () => mapGraphError(400, { error: { message: "Page Insights is temporarily rate limited. Please try again later.", code: 80001 } });
+/** The production log line, 2026-12-08: no code survived into the log, so none here. */
+const pageInsightsLimited = () => mapGraphError(400, { error: { message: "Page Insights is temporarily rate limited. Please try again later." } });
 
 beforeEach(() => {
   graph.mockReset();
@@ -21,9 +21,15 @@ beforeEach(() => {
 describe("Meta rate limits", () => {
   it("are rate limits whether Meta sends a known code or only its words", () => {
     expect(pageInsightsLimited().category).toBe("rate_limit");
-    expect(mapGraphError(400, { error: { message: "Page Insights is temporarily rate limited." } }).category).toBe("rate_limit");
+    expect(mapGraphError(400, { error: { message: "x", code: 80001 } }).category).toBe("rate_limit");
     expect(mapGraphError(400, { error: { message: "x", code: 80004 } }).category).toBe("rate_limit");
     expect(mapGraphError(400, { error: { message: "(#100) bad metric", code: 100 } }).category).toBe("validation");
+  });
+
+  it("do not match a word that only ends in 'rate', nor override a permission or policy code", () => {
+    expect(mapGraphError(400, { error: { message: "(#100) a separate limit applies", code: 100 } }).category).toBe("validation");
+    expect(mapGraphError(403, { error: { message: "rate limit on this permission", code: 10 } }).category).toBe("permission");
+    expect(mapGraphError(400, { error: { message: "rate limited for policy", code: 368 } }).category).toBe("policy");
   });
 
   it("stop the pull at the first post that is limited, instead of asking every post", async () => {
