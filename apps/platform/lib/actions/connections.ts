@@ -27,63 +27,57 @@ const guard = async <T>(fn: () => Promise<T>): Promise<T | ActionState> => {
   }
 };
 
-/** Step 5: the user explicitly picks which channels join THIS workspace. */
+type Conn = NonNullable<Awaited<ReturnType<typeof db.query.providerConnection.findFirst>>>;
+const keyOf = (c: { kind: string; remoteId: string }) => `${c.kind}:${c.remoteId}`;
+
+/** The accounts this connection already has here; a reconnect refreshes them without a tick. */
+async function liveKeys(connId: string, workspaceId: string): Promise<Set<string>> {
+  const rows = await db.query.channel.findMany({ where: (c, { and: a, eq: e, ne }) => a(e(c.connectionId, connId), e(c.workspaceId, workspaceId), ne(c.status, "disconnected")), columns: { kind: true, remoteId: true } });
+  return new Set(rows.map(keyOf));
+}
+
+/** Upsert each chosen account, seal its own token, queue a sync, and mark the connection active. */
+async function saveChannels(conn: Conn, workspaceId: string, chosen: ChannelDescriptor[]): Promise<string[]> {
+  const created: string[] = [];
+  await db.transaction(async (tx) => {
+    for (const c of chosen) {
+      const [row] = await tx
+        .insert(channel)
+        .values({ organizationId: conn.organizationId, workspaceId, connectionId: conn.id, provider: conn.provider, network: c.network, kind: c.kind, remoteId: c.remoteId, name: c.name, handle: c.handle, avatarUrl: c.avatarUrl, capabilities: c.capabilities, status: "syncing" })
+        .onConflictDoUpdate({
+          target: [channel.workspaceId, channel.provider, channel.remoteId],
+          set: { connectionId: conn.id, name: c.name, handle: c.handle, avatarUrl: c.avatarUrl, capabilities: c.capabilities, status: "syncing", disconnectedAt: null, updatedAt: new Date() },
+        })
+        .returning({ id: channel.id });
+      if (c.channelToken) await tx.update(channel).set({ channelSecret: sealChannelToken(row.id, c.channelToken) }).where(eq(channel.id, row.id));
+      created.push(row.id);
+      await emit(tx, "channel.sync", { channelId: row.id, reason: "initial" }, { organizationId: conn.organizationId, workspaceId, dedupeKey: `channel.sync:${row.id}` });
+    }
+    await tx.update(providerConnection).set({ status: "active", updatedAt: new Date() }).where(eq(providerConnection.id, conn.id));
+  });
+  return created;
+}
+
+/** Step 5: the user explicitly picks which channels join THIS workspace. On a reconnect, Done with no new tick is fine. */
 export async function selectChannels(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = z
-    .object({ workspaceId: z.string().min(1), connectionId: z.string().min(1), selected: z.array(z.string()).min(1, "Choose at least one account") })
+    .object({ workspaceId: z.string().min(1), connectionId: z.string().min(1), selected: z.array(z.string()) })
     .safeParse({ workspaceId: formData.get("workspaceId"), connectionId: formData.get("connectionId"), selected: formData.getAll("selected").map(String) });
-  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Choose at least one account");
+  if (!parsed.success) return fail("Choose at least one account");
   const { workspaceId, connectionId, selected } = parsed.data;
 
   const res = await guard(async () => {
     const ctx = await requireCapability(workspaceId, "channels.manage");
     const conn = await db.query.providerConnection.findFirst({ where: (c, { and, eq }) => and(eq(c.id, connectionId), eq(c.workspaceId, workspaceId)) });
     if (!conn) return fail("Connection not found.");
-    const adapter = getAdapter(conn.provider);
-    const cred = await loadCredential(conn);
-    const available = await adapter.listChannels(cred);
-    const chosen = available.filter((c) => selected.includes(`${c.kind}:${c.remoteId}`));
+    const live = await liveKeys(conn.id, workspaceId);
+    if (selected.length === 0 && live.size === 0) return fail("Choose at least one account");
+    const available = await getAdapter(conn.provider).listChannels(await loadCredential(conn));
+    const chosen = available.filter((c) => selected.includes(keyOf(c)) || live.has(keyOf(c)));
     if (chosen.length === 0) return fail("Those accounts are no longer available. Try reconnecting.");
-
-    const created: string[] = [];
-    await db.transaction(async (tx) => {
-      for (const c of chosen) {
-        const [row] = await tx
-          .insert(channel)
-          .values({
-            organizationId: conn.organizationId,
-            workspaceId,
-            connectionId: conn.id,
-            provider: conn.provider,
-            network: c.network,
-            kind: c.kind,
-            remoteId: c.remoteId,
-            name: c.name,
-            handle: c.handle,
-            avatarUrl: c.avatarUrl,
-            capabilities: c.capabilities,
-            status: "syncing",
-          })
-          .onConflictDoUpdate({
-            target: [channel.workspaceId, channel.provider, channel.remoteId],
-            set: { connectionId: conn.id, name: c.name, handle: c.handle, avatarUrl: c.avatarUrl, capabilities: c.capabilities, status: "syncing", disconnectedAt: null, updatedAt: new Date() },
-          })
-          .returning({ id: channel.id });
-        if (c.channelToken) await tx.update(channel).set({ channelSecret: sealChannelToken(row.id, c.channelToken) }).where(eq(channel.id, row.id));
-        created.push(row.id);
-        await emit(tx, "channel.sync", { channelId: row.id, reason: "initial" }, { organizationId: conn.organizationId, workspaceId, dedupeKey: `channel.sync:${row.id}` });
-      }
-      await tx.update(providerConnection).set({ status: "active", updatedAt: new Date() }).where(eq(providerConnection.id, conn.id));
-    });
-    await audit({
-      action: "channel.connect",
-      actorUserId: ctx.session.user.id,
-      organizationId: conn.organizationId,
-      workspaceId,
-      targetType: "provider_connection",
-      targetId: conn.id,
-      summary: { after: { channels: chosen.map((c) => ({ kind: c.kind, remoteId: c.remoteId, name: c.name })) } },
-    });
+    const created = await saveChannels(conn, workspaceId, chosen);
+    const summary = { after: { channels: chosen.map((c) => ({ kind: c.kind, remoteId: c.remoteId, name: c.name })), reconnect: live.size > 0 } };
+    await audit({ action: "channel.connect", actorUserId: ctx.session.user.id, organizationId: conn.organizationId, workspaceId, targetType: "provider_connection", targetId: conn.id, summary });
     await track("channel_connected", { userId: ctx.session.user.id, organizationId: conn.organizationId, workspaceId, surface: "action:selectChannels", props: { provider: conn.provider, channels: chosen.length } });
     return { ok: "ok", created } as ActionState & { created: string[] };
   });
@@ -99,6 +93,9 @@ export async function discardConnection(workspaceId: string, connectionId: strin
     const ctx = await requireCapability(workspaceId, "channels.manage");
     const conn = await db.query.providerConnection.findFirst({ where: (c, { and, eq }) => and(eq(c.id, connectionId), eq(c.workspaceId, workspaceId), eq(c.status, "selecting")) });
     if (!conn) return fail("Nothing to discard.");
+    // Deleting the connection cascades to its accounts and their posts; only an empty one may go.
+    const used = await db.query.channel.findFirst({ where: (c, { eq }) => eq(c.connectionId, conn.id), columns: { id: true } });
+    if (used) return fail("This connection already has accounts here, so it cannot be discarded. Open Choose accounts and press Done.");
     try {
       await getAdapter(conn.provider).revoke(await loadCredential(conn));
     } catch {

@@ -38,6 +38,8 @@ export function ChannelSelectForm({ workspaceId, connectionId, channels, error, 
   const [state, action, pending] = useActionState<ActionState, FormData>(selectChannels, {});
   const router = useRouter();
   const [discarding, start] = useTransition();
+  // A reconnect: these accounts are already here, so Done refreshes them and there is nothing to discard.
+  const reconnect = channels.some((c) => c.already);
 
   return (
     <form action={action} className="mt-8 max-w-180">
@@ -49,6 +51,7 @@ export function ChannelSelectForm({ workspaceId, connectionId, channels, error, 
           <AlertContent>{error ?? state.error}</AlertContent>
         </Alert>
       )}
+      {reconnect && <p className="mb-4 text-base text-secondary">Signed in again. Accounts already here are refreshed when you press Done. Tick any new account to add it too.</p>}
       {channels.length === 0 && !error && (
         <p className="text-base text-secondary">No accounts were returned. Make sure your login manages at least one page or business account, then reconnect.</p>
       )}
@@ -88,10 +91,10 @@ export function ChannelSelectForm({ workspaceId, connectionId, channels, error, 
         ))}
       </ul>
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Button type="submit" color="primary" loading={pending} disabled={channels.every((c) => c.already)}>
-          Add selected accounts
+        <Button type="submit" color="primary" loading={pending} disabled={channels.length === 0}>
+          {reconnect ? "Done" : "Add selected accounts"}
         </Button>
-        <Button
+        {!reconnect && <Button
           type="button"
           variant="ghost"
           color="neutral"
@@ -104,7 +107,7 @@ export function ChannelSelectForm({ workspaceId, connectionId, channels, error, 
           }
         >
           Cancel and discard connection
-        </Button>
+        </Button>}
       </div>
     </form>
   );

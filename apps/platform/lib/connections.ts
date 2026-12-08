@@ -1,9 +1,9 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import type { Credential, ProviderKey } from "@rocketease/providers";
 import { db } from "@/db";
 import { appUrl } from "@/lib/app-url";
-import { oauthState, providerConnection } from "@/db/schema/connections";
+import { channel, oauthState, providerConnection } from "@/db/schema/connections";
 import { sealCredential } from "@/lib/providers";
 
 export const callbackUrl = (provider: ProviderKey) => `${appUrl()}/api/connect/${provider}/callback`;
@@ -60,9 +60,11 @@ export async function persistConnection(input: PersistConnectionInput): Promise<
     const existing = await db.query.providerConnection.findFirst({ where: (c, { eq }) => eq(c.id, reconnectConnectionId) });
     if (!existing || existing.workspaceId !== workspaceId) return { error: "reconnect_mismatch" };
     if (existing.providerUserId !== cred.providerUserId) return { error: "reconnect_identity" };
+    // Live accounts stay live: "selecting" hides them and offers a discard that would delete them.
+    const live = await db.select({ id: channel.id }).from(channel).where(and(eq(channel.connectionId, existing.id), ne(channel.status, "disconnected"))).limit(1);
     await db
       .update(providerConnection)
-      .set({ secret: sealCredential(existing.id, cred), scopes: cred.scopes, expiresAt, status: "selecting", lastError: null, lastRefreshedAt: new Date(), updatedAt: new Date() })
+      .set({ secret: sealCredential(existing.id, cred), scopes: cred.scopes, expiresAt, status: live.length ? "active" : "selecting", lastError: null, lastRefreshedAt: new Date(), updatedAt: new Date() })
       .where(eq(providerConnection.id, existing.id));
     return { connectionId: existing.id };
   }
