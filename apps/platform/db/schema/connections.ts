@@ -114,6 +114,8 @@ export const syncCursor = pgTable(
     lastSuccessAt: timestamp("last_success_at", { withTimezone: true }),
     lastError: text("last_error"),
     attempts: integer("attempts").notNull().default(0),
+    /** A rate-limited channel is not asked again before this time. */
+    retryAt: timestamp("retry_at", { withTimezone: true }),
     updatedAt: now("updated_at"),
   },
   (t) => [uniqueIndex("sync_cursor_channel_resource_idx").on(t.channelId, t.resource)],

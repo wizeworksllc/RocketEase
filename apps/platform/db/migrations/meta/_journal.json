@@ -337,6 +337,13 @@
       "when": 1796256781596,
       "tag": "0047_music_networks",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796749083026,
+      "tag": "0048_insights_retry_at",
+      "breakpoints": true
     }
   ]
 }
