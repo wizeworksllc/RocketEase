@@ -35,7 +35,8 @@ withoutOwn drops posts whose author handle is any of the workspace's channels on
 
 ## Confirmed by
 
-> Local 2026-12-03: window ticks nothing when no network is ready; Threads line reads the own-posts reason; own.test.ts passes. Production re-check after release: pending.
+> Local 2026-12-03: window ticks nothing when no network is ready; Threads line reads the own-posts reason; own.test.ts passes. Production 2026-12-03 (`4b85002`): the query was made again with Threads ticked; the check ran with no error, found 0 (own posts left out), and Networks we can search read "Bluesky, YouTube".
+> For Meta App Review, the `listening.threads_review` beta (operator console) keeps own posts and ticks Threads for one organization, so the screencast and the reviewer see real results.
 
 ## Rating effect
 

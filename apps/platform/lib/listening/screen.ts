@@ -4,7 +4,8 @@ import { db } from "@/db";
 import { listeningCheck, listeningHit, listeningQuery } from "@/db/schema/listening";
 import { agoLabel } from "@/lib/accounts/format";
 import { formatInZone } from "@/lib/time";
-import { AD_SOURCES, EU_COUNTRIES, LISTENING_COVERAGE, LISTENING_NETWORKS, PAGE_SIZE, THREADS_OWN_ONLY, THREADS_PUBLIC_SEARCH, type AdSource, type Coverage, type ListeningNetwork } from "./coverage";
+import { hasFeature } from "@/lib/features";
+import { AD_SOURCES, EU_COUNTRIES, LISTENING_COVERAGE, LISTENING_NETWORKS, PAGE_SIZE, THREADS_OWN_ONLY, THREADS_PUBLIC_SEARCH, THREADS_REVIEW, type AdSource, type Coverage, type ListeningNetwork } from "./coverage";
 import { searchAs } from "./credentials";
 import { tiktokAdsConfigured } from "./ads/tiktok";
 
@@ -60,16 +61,17 @@ async function feedFor(queryId: string | null, network: ListeningNetwork | null,
 }
 
 /** How each searchable network is reached from this workspace, in a sentence. */
-async function networkState(workspaceId: string): Promise<Record<ListeningNetwork, NetworkState>> {
-  const [bluesky, threads, youtube] = await Promise.all([searchAs(workspaceId, "bluesky"), searchAs(workspaceId, "threads"), searchAs(workspaceId, "youtube")]);
-  const state = (r: Awaited<ReturnType<typeof searchAs>>, caveat = "") => (r.ok ? { ready: !caveat, words: `Searched as ${r.as}.${caveat}` } : { ready: false, words: r.why });
-  return { bluesky: state(bluesky), threads: state(threads, THREADS_PUBLIC_SEARCH ? "" : ` ${THREADS_OWN_ONLY}`), youtube: state(youtube) };
+async function networkState(workspaceId: string, organizationId: string): Promise<Record<ListeningNetwork, NetworkState>> {
+  const [bluesky, threads, youtube, review] = await Promise.all([searchAs(workspaceId, "bluesky"), searchAs(workspaceId, "threads"), searchAs(workspaceId, "youtube"), hasFeature(organizationId, "listening.threads_review")]);
+  const state = (r: Awaited<ReturnType<typeof searchAs>>, caveat = "", ready = !caveat) => (r.ok ? { ready, words: `Searched as ${r.as}.${caveat}` } : { ready: false, words: r.why });
+  const threadsState = THREADS_PUBLIC_SEARCH ? state(threads) : review ? state(threads, ` ${THREADS_REVIEW}`, true) : state(threads, ` ${THREADS_OWN_ONLY}`);
+  return { bluesky: state(bluesky), threads: threadsState, youtube: state(youtube) };
 }
 
-export async function listeningScreen(input: { workspaceId: string; timezone: string; canEdit: boolean; sp: { query?: string; network?: string; page?: string; view?: string } }): Promise<ListeningScreenData> {
+export async function listeningScreen(input: { workspaceId: string; organizationId: string; timezone: string; canEdit: boolean; sp: { query?: string; network?: string; page?: string; view?: string } }): Promise<ListeningScreenData> {
   const { workspaceId, timezone: tz, sp } = input;
   const view = sp.view === "ads" ? "ads" : "listening";
-  const [queries, state, meta] = await Promise.all([queryRows(workspaceId, tz), networkState(workspaceId), searchAs(workspaceId, "facebook")]);
+  const [queries, state, meta] = await Promise.all([queryRows(workspaceId, tz), networkState(workspaceId, input.organizationId), searchAs(workspaceId, "facebook")]);
   const activeQueryId = queries.find((q) => q.id === sp.query)?.id ?? queries[0]?.id ?? null;
   const network = (LISTENING_NETWORKS as readonly string[]).includes(sp.network ?? "") ? (sp.network as ListeningNetwork) : null;
   const feed = await feedFor(activeQueryId, network, Number(sp.page ?? 1) || 1, tz);
