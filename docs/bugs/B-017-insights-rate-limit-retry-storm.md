@@ -23,17 +23,19 @@ Four things, each harmless alone:
 
 ## Fix
 
-- `mapGraphError` treats Business Use Case codes, and Meta's own words "rate limit", as
-  `rate_limit` (`packages/providers/src/meta/graph.ts`).
+- `mapGraphError` treats Business Use Case codes, and Meta's own words "rate limit" (as a
+  whole word, never over a permission or policy code), as `rate_limit` (`meta/graph.ts`).
 - A rate limit ends the pull at once; other per-post failures are still skipped
   (`unlessRateLimited` in `meta/insights.ts`).
 - `sync_cursor.retry_at` parks the channel: 5, 10, 20, 40 minutes … up to 6 hours, or the
-  network's own Retry-After when longer (`lib/analytics/backoff.ts`). The handler records it
+  network's own Retry-After when longer. Only rate limits IN A ROW double the wait; an
+  earlier failure of another kind does not (`lib/analytics/backoff.ts`). The handler records it
   and returns instead of throwing, the handler skips a parked channel, and the schedule does
   not queue one. "Refresh now" says which channels are waiting.
 - The upsert has `setWhere … is distinct from`, compared at the column's precision, so an
-  unchanged fact is not written. "Facts as of" on a post now reads the last successful
-  check (`sync_cursor.last_success_at`) instead of the newest fact row.
+  unchanged fact is not written, and `fresh_at` moves only when the value does. "Facts as of"
+  on a post still reads the facts' own `fresh_at`: it can lag the last check, but it never
+  claims a check that skipped the post (posts outside the ingest window are not re-pulled).
 
 ## Lesson
 

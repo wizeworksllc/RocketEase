@@ -8,13 +8,10 @@ export const now = () => new Date().toISOString();
 
 export type GraphError = { error?: { message?: string; type?: string; code?: number; error_subcode?: number; fbtrace_id?: string } };
 
-/**
- * 4/17/32/613 are the app, user, page and call-count limits; 80000–80014 are the
- * Business Use Case limits. Meta's code for "Page Insights is temporarily rate
- * limited" is not logged anywhere we can see, so its own words count too.
- */
-const isGraphRateLimit = (code: number | undefined, message: string | undefined) =>
-  code === 4 || code === 17 || code === 32 || code === 613 || (code !== undefined && code >= 80000 && code <= 80014) || /rate.?limit/i.test(message ?? "");
+// 4/17/32/613: app, user, page and call-count limits; 80000–80014: Business Use Case limits.
+const isRateLimitCode = (code: number | undefined) => code === 4 || code === 17 || code === 32 || code === 613 || (code !== undefined && code >= 80000 && code <= 80014);
+// Meta's code for "Page Insights is temporarily rate limited" was never logged, so its words count too.
+const saysRateLimited = (message: string | undefined) => /\brate[\s_-]?limit/i.test(message ?? "");
 
 /** Map Graph error codes onto the shared taxonomy (integrations.md "Publishing and replies"). */
 export function mapGraphError(status: number, body: GraphError, ambiguous = false): ProviderError {
@@ -25,7 +22,7 @@ export function mapGraphError(status: number, body: GraphError, ambiguous = fals
   if (code === 100 && status === 400) category = "validation";
   if (code === 1 || code === 2) category = "temporary";
   if (code === 368) category = "policy";
-  if (isGraphRateLimit(code, e?.message)) category = "rate_limit";
+  if (isRateLimitCode(code) || (saysRateLimited(e?.message) && category !== "permission" && category !== "policy")) category = "rate_limit";
   const providerCode = code !== undefined ? `${code}${e?.error_subcode ? `/${e.error_subcode}` : ""}` : undefined;
   return new ProviderError(e?.message ?? `Meta API error (${status})`, { category, providerCode, ambiguous, retryAfterSeconds: category === "rate_limit" ? 300 : undefined });
 }

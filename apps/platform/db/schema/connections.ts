@@ -1,8 +1,5 @@
-/*
- * Connections (docs/originals/data-model.md "Connections", integrations.md).
- * Secrets never live here in plaintext: `provider_connection.secret` is an
- * AES-256-GCM envelope produced by lib/crypto.ts.
- */
+// Connections (docs/originals/data-model.md "Connections", integrations.md). Secrets never live here in
+// plaintext: `provider_connection.secret` is an AES-256-GCM envelope produced by lib/crypto.ts.
 import { sql } from "drizzle-orm";
 import { index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { organization, user } from "./auth";
@@ -163,11 +160,8 @@ export const oauthState = pgTable(
 export type ProviderConnection = typeof providerConnection.$inferSelect;
 export type Channel = typeof channel.$inferSelect;
 
-/**
- * Provider-initiated deauthorization and data-deletion callbacks (Meta requires
- * both to publish an app). Rows are the audit trail behind the public status
- * page, so they outlive the connections they erased.
- */
+/** Provider-initiated deauthorization and data-deletion callbacks (Meta requires both to publish an app).
+ *  Rows are the audit trail behind the public status page, so they outlive the connections they erased. */
 export const DELETION_REQUEST_KINDS = ["deauthorize", "data_deletion"] as const;
 export type DeletionRequestKind = (typeof DELETION_REQUEST_KINDS)[number];
 export const deletionRequestKind = pgEnum("deletion_request_kind", DELETION_REQUEST_KINDS);

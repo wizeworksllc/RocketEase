@@ -3,10 +3,8 @@ import { db } from "@/db";
 import { channel, syncCursor } from "@/db/schema/connections";
 import { enqueue } from "@/lib/jobs/boss";
 
-/**
- * Enqueue an insights pull for every insight-capable channel (singleton per channel).
- * A channel waiting out a rate limit is left alone and counted as `waiting`.
- */
+// Enqueue an insights pull for every insight-capable channel (singleton per channel).
+// A channel waiting out a rate limit is left alone and counted as `waiting`.
 export async function enqueueInsightsIngests(workspaceId?: string, since?: string) {
   const rows = await db.select({ id: channel.id, workspaceId: channel.workspaceId, capabilities: channel.capabilities }).from(channel).where(inArray(channel.status, ["healthy", "degraded"]));
   const parked = await db.select({ channelId: syncCursor.channelId }).from(syncCursor).where(and(eq(syncCursor.resource, "insights"), gt(syncCursor.retryAt, new Date())));

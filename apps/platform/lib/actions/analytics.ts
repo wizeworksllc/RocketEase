@@ -10,7 +10,7 @@ export async function refreshInsightsNow(workspaceId: string): Promise<ActionSta
     await requireWorkspace(workspaceId);
     const { queued, waiting } = await enqueueInsightsIngests(workspaceId);
     const plural = (n: number) => `${n} channel${n > 1 ? "s" : ""}`;
-    const paused = waiting ? ` ${plural(waiting)} hit the network's rate limit and will refresh on their own once it clears.` : "";
+    const paused = waiting ? ` ${plural(waiting)} hit the network's rate limit and will refresh on ${waiting > 1 ? "their" : "its"} own once it clears.` : "";
     if (queued) return { ok: `Refreshing ${plural(queued)}. Numbers update in a few seconds.${paused}` };
     return { ok: waiting ? paused.trim() : "No channels can provide insights yet." };
   });
