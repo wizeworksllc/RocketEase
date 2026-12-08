@@ -1,12 +1,10 @@
-/*
- * Normalised inbox items → contacts, conversations, messages. Idempotent on
- * (channel, remoteId); safe to run from polling and webhooks concurrently.
- */
+// Normalised inbox items → contacts, conversations, messages. Idempotent on (channel, remoteId); safe to run from
+// polling and webhooks concurrently.
 import { and, eq, sql } from "drizzle-orm";
 import type { InboxItem } from "@rocketease/providers";
 import { db, type Db } from "@/db";
 import type { Channel } from "@/db/schema/connections";
-import { contact, contactIdentity, conversation, conversationEvent, inboxSettings, message } from "@/db/schema/engagement";
+import { contact, contactIdentity, conversation, conversationEvent, message } from "@/db/schema/engagement";
 import { emit } from "@/lib/jobs/outbox";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];

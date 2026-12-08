@@ -1,7 +1,5 @@
-/*
- * Timezone helpers without a dependency: the workspace's scheduling timezone
- * is explicit everywhere (data-model.md), storage is UTC.
- */
+// Timezone helpers without a dependency: the workspace's scheduling timezone is explicit everywhere
+// (data-model.md), storage is UTC.
 
 /** Offset (minutes) of `tz` at the given UTC instant. */
 function offsetMinutes(tz: string, at: Date): number {
@@ -17,7 +15,7 @@ export function zonedToUtc(local: string, tz: string): Date {
   const [y, m, day] = d.split("-").map(Number);
   const [hh, mm] = t.split(":").map(Number);
   const guess = Date.UTC(y, m - 1, day, hh, mm);
-  let off = offsetMinutes(tz, new Date(guess));
+  const off = offsetMinutes(tz, new Date(guess));
   let utc = guess - off * 60_000;
   const off2 = offsetMinutes(tz, new Date(utc));
   if (off2 !== off) utc = guess - off2 * 60_000;

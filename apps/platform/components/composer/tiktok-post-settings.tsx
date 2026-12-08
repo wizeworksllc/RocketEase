@@ -64,7 +64,6 @@ function Interactions({ info, video, value, onChange }: { info: TikTokCreatorInf
 function Creator({ info }: { info: TikTokCreatorInfo }) {
   return (
     <div className="flex items-center gap-2 text-sm">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       {info.avatarUrl && <img src={info.avatarUrl} alt="" className="size-6 rounded-full" />}
       <span>Posting to TikTok as <span className="font-semibold">{info.nickname}</span>{info.username ? ` (@${info.username})` : ""}</span>
     </div>

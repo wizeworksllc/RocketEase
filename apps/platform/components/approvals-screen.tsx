@@ -20,7 +20,7 @@ export function ApprovalsScreen({ data }: { data: ApprovalsData }) {
   const params = useSearchParams();
   const { run, pending } = useActionFeedback();
   const [checked, setChecked] = useState<Set<string>>(new Set());
-  const nav: Nav = (patch) => { const next = new URLSearchParams(params.toString()); for (const [k, v] of Object.entries(patch)) v ? next.set(k, v) : next.delete(k); router.push(`?${next.toString()}`); };
+  const nav: Nav = (patch) => { const next = new URLSearchParams(params.toString()); for (const [k, v] of Object.entries(patch)) { if (v) next.set(k, v); else next.delete(k); } router.push(`?${next.toString()}`); };
   // Overdue = still waiting for a decision and past its due time (lib/approvals/rules.ts).
   const tabs = [["all", "All", data.counts.all], ["pending", "Needs review", data.counts.pending], ["overdue", "Overdue", data.counts.overdue], ["changes", "Changes requested", data.counts.changes], ["approved", "Approved", data.counts.approved], ["scheduled", "Scheduled", data.counts.scheduled]] as const;
 
@@ -52,7 +52,7 @@ export function ApprovalsScreen({ data }: { data: ApprovalsData }) {
           )}
           <ul className="divide-y divide-base-300">
             {data.rows.length === 0 && <li className="p-8 text-center text-sm text-secondary">{data.tab === "pending" ? "Nothing waiting for review." : data.tab === "overdue" ? "Nothing is overdue." : "No requests here."}</li>}
-            {data.rows.map((r) => (<QueueRow key={r.id} r={r} active={data.detail?.id === r.id} checked={checked.has(r.id)} onCheck={(on) => { const n = new Set(checked); on ? n.add(r.id) : n.delete(r.id); setChecked(n); }} onOpen={() => nav({ request: r.id })} />))}
+            {data.rows.map((r) => (<QueueRow key={r.id} r={r} active={data.detail?.id === r.id} checked={checked.has(r.id)} onCheck={(on) => { const n = new Set(checked); if (on) n.add(r.id); else n.delete(r.id); setChecked(n); }} onOpen={() => nav({ request: r.id })} />))}
           </ul>
         </section>
         <section className="rounded-box border border-base-300" aria-label="Request detail">
@@ -70,7 +70,7 @@ function QueueRow({ r, active, checked, onCheck, onOpen }: { r: ApprovalRow; act
     <li className={`flex items-start gap-3 px-4 py-3 ${active ? "border-l-2 border-base-content bg-base-200/60" : "hover:bg-base-200/40"}`}>
       {r.state === "pending" && r.canDecide && <Checkbox className="mt-1" checked={checked} onChange={(e) => onCheck(e.target.checked)} aria-label={`Select ${r.title}`} />}
       <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-start gap-3 text-left">
-        <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-field bg-base-200 text-sm font-semibold text-secondary" aria-hidden>{r.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" /> : "Aa"}</span>
+        <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-field bg-base-200 text-sm font-semibold text-secondary" aria-hidden>{r.thumbUrl ? <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" /> : "Aa"}</span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">{r.channels.slice(0, 3).map((c) => (<NetMark key={c.id} network={c.network} size={14} />))}<span className="truncate text-sm font-semibold">{r.title}</span></span>
           <span className="block truncate text-xs text-secondary">{r.channels.map((c) => c.name).join(" · ") || "No channels"}</span>

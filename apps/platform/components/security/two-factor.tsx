@@ -8,7 +8,8 @@ import { useActionFeedback } from "@/lib/use-action-feedback";
 
 type Step = "idle" | "password" | "verify" | "codes";
 
-export function TwoFactor({ enabled }: { enabled: boolean }) {
+/** The setup steps and their handlers: password → QR + code → backup codes, or password → off. */
+function useTwoFactor() {
   const { notify, router } = useActionFeedback();
   const [step, setStep] = useState<Step>("idle");
   const [qr, setQr] = useState<string | null>(null);
@@ -50,7 +51,11 @@ export function TwoFactor({ enabled }: { enabled: boolean }) {
     setStep("idle");
     router.refresh();
   }
+  return { step, setStep, qr, secret, codes, pending, start, verify, disable, router };
+}
 
+export function TwoFactor({ enabled }: { enabled: boolean }) {
+  const { step, setStep, qr, secret, codes, pending, start, verify, disable, router } = useTwoFactor();
   return (
     <section aria-labelledby="mfa-heading" className="rounded-box border border-base-300 p-6">
       <div className="flex items-center justify-between"><h3 id="mfa-heading" className="text-base font-semibold">Two-factor authentication</h3><Badge variant="soft" color={enabled ? "success" : "neutral"}>{enabled ? "On" : "Off"}</Badge></div>
@@ -78,7 +83,6 @@ function VerifyStep({ qr, secret, pending, onSubmit }: { qr: string; secret: str
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={qr} alt="QR code for your authenticator app" width={160} height={160} className="rounded-lg border border-base-300" />
         <div className="text-sm leading-relaxed text-secondary"><p>Scan with your authenticator app, then enter the 6-digit code.</p>{secret && <details className="mt-2"><summary className="cursor-pointer text-sm font-medium">Can&apos;t scan? Show the key</summary><code className="mt-1 block break-all text-xs">{secret}</code></details>}</div>
       </div>

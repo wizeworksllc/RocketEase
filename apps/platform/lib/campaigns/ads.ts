@@ -2,7 +2,7 @@
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { AdAccountDescriptor } from "@rocketease/providers";
 import { db } from "@/db";
-import { adAccount, adCampaign, campaign as campaignTable, promotion, type Campaign } from "@/db/schema/campaigns";
+import { adAccount, campaign as campaignTable, promotion, type Campaign } from "@/db/schema/campaigns";
 import { channel } from "@/db/schema/connections";
 import { contentItem, postVariant } from "@/db/schema/content";
 import { paidRatio } from "@/lib/analytics/metrics";

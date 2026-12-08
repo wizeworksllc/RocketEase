@@ -82,7 +82,7 @@ export function CampaignsScreen({ data }: { data: CampaignsListData }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-secondary">Spend and conversions are imported from linked ad campaigns in the ad account's currency. Outcomes show conversions when paid results exist, otherwise organic engagement.</p>
+        <p className="mt-3 text-xs text-secondary">Spend and conversions are imported from linked ad campaigns in the ad account&apos;s currency. Outcomes show conversions when paid results exist, otherwise organic engagement.</p>
       </section>
       )}
     </div>

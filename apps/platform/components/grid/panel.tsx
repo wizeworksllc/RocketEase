@@ -25,7 +25,7 @@ export function SelectedPanel({ data, onClose }: { data: GridData; onClose: () =
         <button type="button" onClick={onClose} className="flex text-secondary hover:text-base-content" aria-label="Close">{GridIcon.close}</button>
       </div>
       <div className="mt-3 flex gap-3">
-        <span className="h-24 w-18 shrink-0 overflow-hidden rounded-field bg-base-200">{post.thumbUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img src={post.thumbUrl} alt="" className="h-full w-full object-cover" />}</span>
+        <span className="h-24 w-18 shrink-0 overflow-hidden rounded-field bg-base-200">{post.thumbUrl && <img src={post.thumbUrl} alt="" className="h-full w-full object-cover" />}</span>
         <div className="flex min-w-0 flex-col gap-1">
           <div className="truncate text-sm font-semibold">{post.title}</div>
           <div className="text-xs text-secondary">{FORMAT_WORD[post.format] ?? post.format}{post.text ? ` · ${post.text.slice(0, 60)}${post.text.length > 60 ? "…" : ""}` : ""}</div>

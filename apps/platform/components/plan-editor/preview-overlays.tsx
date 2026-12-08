@@ -1,14 +1,8 @@
 "use client";
 
-/*
- * The overlay layer of the preview (M12.6 WP2) — the renderer's OWN resolver
- * and layout, in the browser: resolveRenderSpec has already turned the plan
- * into pixel type and hex, and layoutOverlays stacks anchor groups exactly the
- * way the compositor does. The one divergence is measurement — the renderer
- * measures with Pango, the browser with the DOM — so this measures rendered
- * spans (two passes) rather than estimating, and the frame labels the preview
- * as an approximation anyway.
- */
+// The preview's overlay layer (M12.6 WP2): the renderer's own resolveRenderSpec + layoutOverlays, in the browser.
+// The one difference is measurement (Pango there, the DOM here), so rendered spans are measured in two passes,
+// never estimated, and the frame labels the preview as an approximation.
 import { useLayoutEffect, useRef, useState } from "react";
 import { layoutOverlays, type PlacedItem } from "@/lib/media/compose/layout";
 import type { RenderSpec } from "@/lib/media/compose/spec";
@@ -46,7 +40,7 @@ function OverlayBody({ spec, scale, id, logoUrls }: Props & { id: string }) {
   if (!logo) return null;
   const url = (logo.locator.kind === "object" ? logoUrls[logo.locator.storageKey] : undefined) ?? Object.values(logoUrls)[0];
   if (!url) return null;
-  // eslint-disable-next-line @next/next/no-img-element
+   
   return <img src={url} alt="Brand logo" style={{ width: logo.boxWidthPx * scale, height: "auto" }} />;
 }
 

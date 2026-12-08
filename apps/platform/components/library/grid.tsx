@@ -40,7 +40,7 @@ export function AssetGrid({ data, nav, checked, setChecked, onDropFiles }: Props
         </div>
       ) : (
         <ul className="mt-4 grid grid-cols-2 gap-4 @sm:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5">
-          {data.assets.map((a) => (<AssetTile key={a.id} a={a} selected={a.id === data.selected?.id} checked={checked.has(a.id)} onView={slideOf.has(a.id) ? () => open(slideOf.get(a.id)!) : null} onOpen={() => nav({ asset: a.id, page: String(data.page) })} onCheck={(on) => { const n = new Set(checked); on ? n.add(a.id) : n.delete(a.id); setChecked(n); }} />))}
+          {data.assets.map((a) => (<AssetTile key={a.id} a={a} selected={a.id === data.selected?.id} checked={checked.has(a.id)} onView={slideOf.has(a.id) ? () => open(slideOf.get(a.id)!) : null} onOpen={() => nav({ asset: a.id, page: String(data.page) })} onCheck={(on) => { const n = new Set(checked); if (on) n.add(a.id); else n.delete(a.id); setChecked(n); }} />))}
         </ul>
       )}
       <Pagination data={data} nav={nav} />
@@ -55,7 +55,7 @@ function AssetTile({ a, selected, checked, onOpen, onView, onCheck }: TileProps)
   return (
     <li className={`relative overflow-hidden rounded-lg border ${selected ? "border-base-content" : "border-base-300"}`}>
       <button type="button" onClick={onOpen} className="relative block aspect-4/3 w-full bg-base-200 text-left" aria-label={`Open ${a.title ?? a.fileName}`}>
-        {a.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.thumbUrl} alt={a.altText ?? ""} className="h-full w-full object-cover" loading="lazy" /> : <div className="flex h-full items-center justify-center text-xs font-semibold uppercase text-secondary">{a.uploadStatus === "ready" ? a.kind : a.uploadStatus === "failed" ? "failed" : "processing…"}</div>}
+        {a.thumbUrl ? <img src={a.thumbUrl} alt={a.altText ?? ""} className="h-full w-full object-cover" loading="lazy" /> : <div className="flex h-full items-center justify-center text-xs font-semibold uppercase text-secondary">{a.uploadStatus === "ready" ? a.kind : a.uploadStatus === "failed" ? "failed" : "processing…"}</div>}
         <span className="absolute bottom-2 left-2 rounded bg-black/70 p-1 text-white">{a.kind === "video" ? LibIcon.play : LibIcon.img}</span>
         {a.kind === "video" && a.durationSeconds != null && <span className="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">{fmtDur(a.durationSeconds)}</span>}
         {a.scanStatus !== "clean" && <Badge size="sm" variant="soft" color={a.scanStatus === "infected" ? "error" : "warning"} className="absolute right-2 top-2">{a.scanStatus === "pending" ? "scanning" : a.scanStatus}</Badge>}

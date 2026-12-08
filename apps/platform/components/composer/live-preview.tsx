@@ -54,7 +54,7 @@ function PreviewCard({ ch, text, s, mobile }: { ch: ComposerChannel; text: strin
       </div>
       {media.length > 0 && (
         <div className={`grid ${media.length > 1 ? "grid-cols-2" : "grid-cols-1"} gap-0.5 bg-base-200`}>
-          {media.map((a) => (<div key={a.id} className="relative aspect-square">{a.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.thumbUrl} alt={a.altText ?? ""} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs uppercase text-secondary">{a.kind}</div>}</div>))}
+          {media.map((a) => (<div key={a.id} className="relative aspect-square">{a.thumbUrl ? <img src={a.thumbUrl} alt={a.altText ?? ""} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs uppercase text-secondary">{a.kind}</div>}</div>))}
         </div>
       )}
       <div className="px-3 py-2.5">

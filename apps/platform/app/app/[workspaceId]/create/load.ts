@@ -7,7 +7,7 @@ import { db } from "@/db";
 import { workspace as workspaceTable } from "@/db/schema/app";
 import { asset, assetRendition } from "@/db/schema/assets";
 import { user } from "@/db/schema/auth";
-import { contentItem, postVariant } from "@/db/schema/content";
+import { postVariant } from "@/db/schema/content";
 import { approvalRequirement, reviewerOptions } from "@/lib/actions/approvals";
 import { latestReviewNotes } from "@/lib/approvals/notes";
 import { createFromTemplate, listTemplates } from "@/lib/actions/templates";

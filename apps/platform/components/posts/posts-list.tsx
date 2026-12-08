@@ -38,7 +38,7 @@ function Row({ r, workspaceId, tz }: { r: PostRow; workspaceId: string; tz: stri
     <li>
       <Link href={workspacePath(workspaceId, postHref(r.status, r.id))} className={`flex gap-3 px-4 py-3 hover:bg-base-200 ${COLS}`}>
         <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-field bg-base-200 text-secondary">
-          {r.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" /> : <TextIcon />}
+          {r.thumbUrl ? <img src={r.thumbUrl} alt="" className="h-full w-full object-cover" /> : <TextIcon />}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           {titleIsText(r) ? <span className="line-clamp-2 font-semibold">{r.text}</span> : <>

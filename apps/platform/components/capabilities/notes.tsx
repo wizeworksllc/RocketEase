@@ -1,4 +1,4 @@
-import type { CapabilityPath, CatalogEntry } from "@rocketease/providers/client";
+import type { CatalogEntry } from "@rocketease/providers/client";
 import { CAPABILITY_PATHS, extraNotes, reasonFor } from "@rocketease/providers/client";
 import { NetMark } from "@/components/net-mark";
 import { CAPABILITY_LABELS as LABELS } from "@/lib/capabilities";

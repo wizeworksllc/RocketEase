@@ -21,7 +21,7 @@ export function HashtagSetsSettings({ workspaceId, sets, networks, canEdit }: Pr
     <div className="mt-4 flex max-w-220 flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <p className="max-w-140 text-sm leading-relaxed text-secondary">
-          Saved groups of hashtags Create can drop into a post or its first comment. Each network's own limit still applies — Create warns before a set pushes a channel over it.
+          Saved groups of hashtags Create can drop into a post or its first comment. Each network&apos;s own limit still applies — Create warns before a set pushes a channel over it.
         </p>
         {canEdit && !draft && <Button size="sm" color="primary" onClick={() => setDraft(blank())}>New set</Button>}
       </div>

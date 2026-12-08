@@ -29,7 +29,7 @@ export function GridScreen({ data }: { data: GridData }) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
 
-  const nav: Nav = (patch) => { const next = new URLSearchParams(params.toString()); for (const [k, v] of Object.entries(patch)) v ? next.set(k, v) : next.delete(k); router.push(`?${next.toString()}`); };
+  const nav: Nav = (patch) => { const next = new URLSearchParams(params.toString()); for (const [k, v] of Object.entries(patch)) { if (v) next.set(k, v); else next.delete(k); } router.push(`?${next.toString()}`); };
 
   const onDropOnPost = (target: GridPost) => {
     if (drag?.kind === "post" && target.state === "scheduled" && target.variantId !== drag.post.variantId) setConfirm({ kind: "swap", a: drag.post, b: target });

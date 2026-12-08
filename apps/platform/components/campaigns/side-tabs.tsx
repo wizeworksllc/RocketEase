@@ -42,7 +42,7 @@ export function ConversationsTab({ data }: { data: CampaignDetailData }) {
   const rows = data.conversations!;
   return (
     <Panel title={`Conversations (${rows.length})`} action={<Link href={workspacePath(data.workspaceId, "inbox")} className="text-xs font-medium hover:underline">Open inbox →</Link>}>
-      {rows.length === 0 && <Empty>No comments, mentions or messages on this campaign's published posts yet.</Empty>}
+      {rows.length === 0 && <Empty>No comments, mentions or messages on this campaign&apos;s published posts yet.</Empty>}
       <ul className="divide-y divide-base-300 text-sm">
         {rows.map((r) => (<li key={r.id}><Link href={workspacePath(data.workspaceId, `inbox/${r.id}`)} className="flex items-start gap-3 py-2 hover:bg-base-200/50"><NetMark network={r.channel.network} size={16} /><span className="min-w-0 flex-1"><span className="block font-medium">{r.contact} <span className="text-xs font-normal text-secondary">· {KIND_LABEL[r.kind] ?? r.kind} · {r.channel.name}</span></span><span className="block truncate text-secondary">{r.preview || "(no text)"}</span></span><span className="flex shrink-0 flex-col items-end gap-1"><span className="text-xs text-secondary">{r.lastAt}</span><Badge size="sm" variant="soft" color={r.status === "open" ? "warning" : r.status === "resolved" ? "success" : "neutral"}>{r.status}</Badge></span></Link></li>))}
       </ul>

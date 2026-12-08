@@ -1,12 +1,8 @@
 "use client";
 
-/*
- * The layered preview (M12.6 WP2). Live layers over the real placement
- * geometry: base media, safe-zone guide, the renderer's own resolved
- * overlays, caption cues, and an approximated audio mix. The frame says
- * plainly that the accepted render is authoritative — the browser
- * approximates type metrics and the mix, and hides neither.
- */
+// The layered preview (M12.6 WP2): base media, safe-zone guide, the renderer's resolved overlays, caption cues and
+// an approximated audio mix over the real placement geometry. The frame says the accepted render is authoritative:
+// the browser approximates type metrics and the mix, and hides neither.
 import { useCallback, useMemo, useRef, useState } from "react";
 import { resolveRenderSpec } from "@/lib/media/compose/spec";
 import { BASE_VARIANT_ID, DEFAULT_AUDIO, DEFAULT_CAPTIONS } from "@/lib/media/plan/types";
@@ -25,7 +21,7 @@ type MediaProps = { base: EditorAsset | null; shotId?: string; attach: (el: HTML
 function ShotMedia({ base, shotId, attach, onTime, onEnded }: MediaProps) {
   if (!base?.url) return null;
   if (base.kind === "image") {
-    // eslint-disable-next-line @next/next/no-img-element
+     
     return <img src={base.url} alt="" className="absolute inset-0 h-full w-full object-cover" />;
   }
   if (base.kind !== "video") return null;
@@ -56,10 +52,7 @@ function usePreviewSpec(state: PlanEditorState, data: EditorData) {
   return { shots: variant?.shots ?? [], spec };
 }
 
-/**
- * Multi-take plans play SEQUENTIALLY (the plan's own order) — the browser's
- * stand-in for the concat assembly that runs at accept.
- */
+/** Multi-take plans play SEQUENTIALLY, in plan order: the browser's stand-in for the concat assembly at accept. */
 function useTakePlayback(count: number) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   // State-backed as well: a ref mutation alone never re-runs the audio

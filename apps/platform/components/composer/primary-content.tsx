@@ -147,7 +147,7 @@ function MediaStrip({ s, onPickMedia }: { s: ComposerState; onPickMedia: () => v
       {s.chosenAssets.map((a, i) => (
         <div key={a.id} className="relative aspect-square overflow-hidden rounded-lg border border-base-300 bg-base-200">
           <button type="button" onClick={() => open(i)} className="block h-full w-full cursor-zoom-in" aria-label={`View ${a.fileName} larger`}>
-            {a.thumbUrl ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.thumbUrl} alt={a.altText ?? ""} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs uppercase text-secondary">{a.kind}</div>}
+            {a.thumbUrl ? <img src={a.thumbUrl} alt={a.altText ?? ""} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs uppercase text-secondary">{a.kind}</div>}
             {a.kind === "video" && <PlayBadge />}
           </button>
           <button type="button" onClick={() => s.setAssetIds((ids) => ids.filter((x) => x !== a.id))} className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white" aria-label={`Remove ${a.fileName}`}>×</button>

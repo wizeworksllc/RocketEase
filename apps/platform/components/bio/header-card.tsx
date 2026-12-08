@@ -22,7 +22,7 @@ export function HeaderCard({ data }: { data: EditorData }) {
       <div className="grid gap-4 sm:grid-cols-[96px_minmax(0,1fr)]">
         <div className="flex flex-col items-center gap-1.5">
           {showLogo ? (
-            // eslint-disable-next-line @next/next/no-img-element
+             
             <img src={data.avatarUrl!} alt="" className="h-18 w-18 rounded-full border border-base-300 object-cover" />
           ) : (
             <span className="flex h-18 w-18 items-center justify-center rounded-full bg-base-content text-2xl font-bold text-base-100" aria-hidden="true">{name.trim().charAt(0).toUpperCase() || "•"}</span>

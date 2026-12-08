@@ -42,34 +42,40 @@ function Field({ field, label, children, ...rest }: AnchorProps & { field: strin
   );
 }
 
-export function Preview({ d, ...rest }: { d: ApprovalDetailData } & AnchorProps) {
-  const media = d.snapshot?.media ?? [];
-  /* The grid caps at four tiles; the lightbox carries every attached asset. */
+type Media = NonNullable<ApprovalDetailData["snapshot"]>["media"];
+
+/** Up to four tiles to comment on; the lightbox carries every attached asset. */
+function MediaTiles({ media, ...rest }: { media: Media } & AnchorProps) {
   const slides = media.filter((m) => (m.kind === "image" || m.kind === "video") && m.fullUrl).map((m) => ({ id: m.id, kind: m.kind as "image" | "video", src: m.fullUrl, alt: m.alt }));
   const slideOf = new Map(slides.map((s, i) => [s.id, i]));
   const { open, lightbox } = useMediaLightbox(slides);
   return (
+    <div className={`grid gap-0.5 ${media.length > 1 ? "grid-cols-2" : ""}`}>
+      {media.slice(0, 4).map((m) => {
+        const a = { field: null, assetId: m.id };
+        const active = anchorKey(rest.anchor) === anchorKey(a);
+        const at = slideOf.get(m.id);
+        return (
+          <div key={m.id} className="relative">
+            <button type="button" onClick={() => rest.onAnchor(a)} aria-pressed={active} aria-label={`Comment on ${m.alt || "this image"}`} className={`relative block aspect-square w-full bg-base-200 ${active ? "ring-2 ring-base-content ring-inset" : ""}`}>
+              {m.url && <img src={m.url} alt={m.alt} className="h-full w-full object-cover" />}
+              {m.kind === "video" && <PlayBadge />}
+              <span className="absolute right-1.5 top-1.5 rounded-field bg-base-100/90 px-1.5 py-0.5 text-xs inline-flex items-center gap-0.5"><ChatIcon size={14} />{openAt(rest.comments, a).length > 0 && <span className="ml-0.5 font-semibold">{openAt(rest.comments, a).length}</span>}</span>
+            </button>
+            {at != null && <ExpandButton onClick={() => open(at)} label="View larger" className="absolute bottom-1.5 right-1.5" />}
+          </div>
+        );
+      })}
+      {lightbox}
+    </div>
+  );
+}
+
+export function Preview({ d, ...rest }: { d: ApprovalDetailData } & AnchorProps) {
+  const media = d.snapshot?.media ?? [];
+  return (
     <div className="rounded-xl border border-base-300">
-      {media.length > 0 && (
-        <div className={`grid gap-0.5 ${media.length > 1 ? "grid-cols-2" : ""}`}>
-          {media.slice(0, 4).map((m) => {
-            const a = { field: null, assetId: m.id };
-            const active = anchorKey(rest.anchor) === anchorKey(a);
-            const at = slideOf.get(m.id);
-            return (
-              <div key={m.id} className="relative">
-                <button type="button" onClick={() => rest.onAnchor(a)} aria-pressed={active} aria-label={`Comment on ${m.alt || "this image"}`} className={`relative block aspect-square w-full bg-base-200 ${active ? "ring-2 ring-base-content ring-inset" : ""}`}>
-                  {m.url && /* eslint-disable-next-line @next/next/no-img-element */ <img src={m.url} alt={m.alt} className="h-full w-full object-cover" />}
-                  {m.kind === "video" && <PlayBadge />}
-                  <span className="absolute right-1.5 top-1.5 rounded-field bg-base-100/90 px-1.5 py-0.5 text-xs inline-flex items-center gap-0.5"><ChatIcon size={14} />{openAt(rest.comments, a).length > 0 && <span className="ml-0.5 font-semibold">{openAt(rest.comments, a).length}</span>}</span>
-                </button>
-                {at != null && <ExpandButton onClick={() => open(at)} label="View larger" className="absolute bottom-1.5 right-1.5" />}
-              </div>
-            );
-          })}
-          {lightbox}
-        </div>
-      )}
+      {media.length > 0 && <MediaTiles media={media} {...rest} />}
       <div className="flex flex-col gap-1 p-2">
         <Field field="text" label={FIELD_LABEL.text} {...rest}>
           <p className="whitespace-pre-wrap text-sm leading-normal">{d.snapshot?.text || <em className="text-secondary">No text</em>}</p>

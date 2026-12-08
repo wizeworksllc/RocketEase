@@ -1,9 +1,6 @@
-/*
- * Loads everything buildReceipt needs for one item's destinations: variant
- * state, every publish attempt, the approval that let it out, and what the
- * nightly reconcile last saw at the network.
- */
-import { eq, inArray } from "drizzle-orm";
+// Loads everything buildReceipt needs for one item's destinations: variant state, every publish attempt, the
+// approval that let it out, and what the nightly reconcile last saw at the network.
+import { inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { remotePublication, type ContentItem, type PostVariant, type PublishJobRow } from "@/db/schema/content";
 import { buildReceipt, type PublishReceipt } from "./receipt";

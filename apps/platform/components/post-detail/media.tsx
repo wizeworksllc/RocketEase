@@ -18,7 +18,7 @@ export function PostMedia({ thumbs }: { thumbs: PostThumb[] }) {
         const at = slideOf.get(t.id);
         return (
           <li key={t.id} className="relative h-20 w-20 overflow-hidden rounded-field border border-base-300 bg-base-200">
-            {t.url && /* eslint-disable-next-line @next/next/no-img-element */ <img src={t.url} alt={t.alt} className="h-full w-full object-cover" />}
+            {t.url && <img src={t.url} alt={t.alt} className="h-full w-full object-cover" />}
             {t.kind === "video" && <PlayBadge />}
             {at != null && <ExpandButton onClick={() => open(at)} label={`View ${t.fileName || "this file"} larger`} className="absolute right-1 top-1" />}
           </li>

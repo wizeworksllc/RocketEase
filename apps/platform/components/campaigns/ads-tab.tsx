@@ -104,7 +104,7 @@ export function AdsTab({ data, nav }: { data: CampaignDetailData; nav: TabNav })
           </table>
         </div>
         )}
-        <p className="mt-2 text-xs text-secondary">Figures are for {data.periodLabel} in each account's currency. CPM/CPC/CTR derive from imported spend, impressions and link clicks; “—” means the provider reported nothing for that metric.</p>
+        <p className="mt-2 text-xs text-secondary">Figures are for {data.periodLabel} in each account&apos;s currency. CPM/CPC/CTR derive from imported spend, impressions and link clicks; “—” means the provider reported nothing for that metric.</p>
       </Panel>
     </>
   );

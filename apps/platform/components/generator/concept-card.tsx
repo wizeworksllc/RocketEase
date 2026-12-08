@@ -12,11 +12,8 @@ import type { ConceptImage, GeneratorApi } from "./use-generator";
 
 type Props = { api: GeneratorApi; concept: Concept; channel?: GeneratorChannel; imagesEnabled: boolean; imageEstimate: string | null };
 
-/**
- * One concept, editable in place. The card is a draft a person is expected to
- * rewrite — every field is an input, and nothing leaves the card until they
- * press "Use in Create".
- */
+// One concept, editable in place: a draft a person is expected to rewrite. Every field is an input, and nothing
+// leaves the card until they press "Use in Create".
 export function ConceptCard({ api, concept: c, channel, imagesEnabled, imageEstimate }: Props) {
   const images = api.images[c.id] ?? [];
   const busy = api.busy === c.id;
@@ -33,28 +30,7 @@ export function ConceptCard({ api, concept: c, channel, imagesEnabled, imageEsti
       <div className="flex flex-col gap-3 px-4 py-3">
         {c.rationale && <p className="text-xs text-secondary">Why this angle: {c.rationale}</p>}
 
-        <Labelled label="Hook">
-          <Textarea rows={2} value={c.hook} onChange={(e) => api.edit(c.id, { hook: e.target.value })} aria-label="Hook" />
-        </Labelled>
-        <Labelled label="Body">
-          <Textarea rows={5} value={c.body} onChange={(e) => api.edit(c.id, { body: e.target.value })} aria-label="Body" />
-        </Labelled>
-        <Labelled label="Call to action">
-          <Input value={c.cta} onChange={(e) => api.edit(c.id, { cta: e.target.value })} aria-label="Call to action" />
-        </Labelled>
-        <Labelled label={`Hashtags${channel?.hashtagsMax ? ` (max ${channel.hashtagsMax})` : ""}`}>
-          <Input value={c.hashtags.join(" ")} onChange={(e) => api.edit(c.id, { hashtags: e.target.value.split(/[\s,]+/).map((t) => t.replace(/^#+/, "")).filter(Boolean) })} aria-label="Hashtags" />
-        </Labelled>
-        {c.firstComment !== undefined && (
-          <Labelled label="First comment">
-            <Textarea rows={2} value={c.firstComment} onChange={(e) => api.edit(c.id, { firstComment: e.target.value })} aria-label="First comment" />
-          </Labelled>
-        )}
-        {c.altText !== undefined && (
-          <Labelled label="Alt text suggestion">
-            <Input value={c.altText} onChange={(e) => api.edit(c.id, { altText: e.target.value })} aria-label="Alt text" />
-          </Labelled>
-        )}
+        <ConceptFields api={api} c={c} channel={channel} />
 
         <LengthMeter label="Post length" count={text.length} limit={channel?.textMax ?? undefined} />
         <IssueList issues={c.validation} />
@@ -72,6 +48,36 @@ export function ConceptCard({ api, concept: c, channel, imagesEnabled, imageEsti
         )}
       </footer>
     </article>
+  );
+}
+
+/** Every field of the concept, as inputs. */
+function ConceptFields({ api, c, channel }: { api: GeneratorApi; c: Concept; channel?: GeneratorChannel }) {
+  return (
+    <>
+      <Labelled label="Hook">
+        <Textarea rows={2} value={c.hook} onChange={(e) => api.edit(c.id, { hook: e.target.value })} aria-label="Hook" />
+      </Labelled>
+      <Labelled label="Body">
+        <Textarea rows={5} value={c.body} onChange={(e) => api.edit(c.id, { body: e.target.value })} aria-label="Body" />
+      </Labelled>
+      <Labelled label="Call to action">
+        <Input value={c.cta} onChange={(e) => api.edit(c.id, { cta: e.target.value })} aria-label="Call to action" />
+      </Labelled>
+      <Labelled label={`Hashtags${channel?.hashtagsMax ? ` (max ${channel.hashtagsMax})` : ""}`}>
+        <Input value={c.hashtags.join(" ")} onChange={(e) => api.edit(c.id, { hashtags: e.target.value.split(/[\s,]+/).map((t) => t.replace(/^#+/, "")).filter(Boolean) })} aria-label="Hashtags" />
+      </Labelled>
+      {c.firstComment !== undefined && (
+        <Labelled label="First comment">
+          <Textarea rows={2} value={c.firstComment} onChange={(e) => api.edit(c.id, { firstComment: e.target.value })} aria-label="First comment" />
+        </Labelled>
+      )}
+      {c.altText !== undefined && (
+        <Labelled label="Alt text suggestion">
+          <Input value={c.altText} onChange={(e) => api.edit(c.id, { altText: e.target.value })} aria-label="Alt text" />
+        </Labelled>
+      )}
+    </>
   );
 }
 
@@ -104,7 +110,7 @@ function Images({ images }: { images: ConceptImage[] }) {
       <span className="text-xs font-medium text-secondary">Generated images</span>
       <div className="flex flex-wrap gap-2">
         {images.map((img) => (
-          // eslint-disable-next-line @next/next/no-img-element
+           
           <img key={img.assetId} src={img.url} alt="" className="size-20 rounded-field border border-base-300 object-cover" />
         ))}
       </div>

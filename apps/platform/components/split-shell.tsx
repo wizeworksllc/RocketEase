@@ -17,7 +17,6 @@ export function BrandLink({ size = 28, className = "" }: { size?: number; classN
 export function SidePanel({ label, dim, children }: { label: string; dim?: boolean; children: React.ReactNode }) {
   return (
     <aside data-theme="rke-dark" className="relative hidden overflow-hidden bg-base-100 text-base-content lg:flex lg:w-1/2 lg:flex-col" aria-label={label}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/auth-hero.jpg" alt="" className={`absolute inset-0 h-full w-full object-cover object-right grayscale ${dim ? "opacity-20" : "opacity-60"}`} />
       <div className="relative flex h-full flex-col overflow-y-auto p-10">
         <BrandLink size={30} className="shrink-0 text-lg" />

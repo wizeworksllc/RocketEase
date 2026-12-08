@@ -21,7 +21,7 @@ export function PolicyForm({ draft, channels, pending, onChange, onSave, onCance
       <CheckGroup label="Only for these channels" hint="Leave all unchecked to apply to every channel." options={channels.map((c) => ({ id: c.id, label: c.name }))} value={draft.channelIds} onChange={(v) => onChange({ ...draft, channelIds: v })} empty="No channels connected yet." />
       <CheckGroup label="Who can approve" options={APPROVERS.map((r) => ({ id: r, label: roleLabel(r) }))} value={draft.approverRoles} onChange={(v) => onChange({ ...draft, approverRoles: v as WorkspaceRole[] })} />
       <div className="flex flex-wrap items-center gap-6 text-sm">
-        <label className="flex items-center gap-2">Authors can't approve their own posts <Switch checked={draft.separationOfDuty} onCheckedChange={(v: boolean) => onChange({ ...draft, separationOfDuty: v })} /></label>
+        <label className="flex items-center gap-2">Authors can&apos;t approve their own posts <Switch checked={draft.separationOfDuty} onCheckedChange={(v: boolean) => onChange({ ...draft, separationOfDuty: v })} /></label>
         <label className="flex items-center gap-2">Enabled <Switch checked={draft.enabled} onCheckedChange={(v: boolean) => onChange({ ...draft, enabled: v })} /></label>
       </div>
       <div className="flex gap-2"><Button type="submit" color="primary" loading={pending}>Save policy</Button><Button type="button" variant="ghost" color="neutral" onClick={onCancel}>Cancel</Button></div>

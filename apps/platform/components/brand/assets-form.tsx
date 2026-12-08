@@ -14,7 +14,6 @@ function Card({ a, picked, onToggle, canEdit }: { a: AssetView; picked: boolean;
     <li>
       <button type="button" disabled={!canEdit} onClick={onToggle} aria-pressed={picked} className={`flex w-full flex-col gap-1 rounded-box border p-2 text-left ${picked ? "border-neutral bg-base-200" : "border-base-300"}`}>
         <span className="flex h-24 items-center justify-center overflow-hidden rounded-field bg-base-200">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           {a.url ? <img src={a.url} alt="" className="h-full w-full object-cover" /> : <span className="text-xs text-secondary">No preview</span>}
         </span>
         <span className="truncate text-xs font-medium">{a.title}</span>
@@ -36,24 +35,7 @@ export function AssetsForm({ workspaceId, initial, library, libraryHref, canEdit
         The media anyone making a post should reach for first — product shots, headshots, b-roll. They are files from Media, so they keep the rights and expiry dates recorded there. A file whose rights have ended still cannot be published.
       </SectionIntro>
 
-      <section className="flex flex-col gap-3" aria-labelledby="bas-h">
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <h3 id="bas-h" className="text-base font-semibold">From Media</h3>
-            <p className="mt-1 text-sm text-secondary">{v.assetIds.length} marked as brand assets.</p>
-          </div>
-          <Link href={libraryHref} className="inline-block py-1 text-sm font-medium underline underline-offset-2">Open Media</Link>
-        </div>
-        {library.length === 0 ? (
-          <p className="text-sm text-secondary">Nothing in Media yet. Upload there first, then mark the brand ones here.</p>
-        ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-            {library.map((a) => (
-              <Card key={a.id} a={a} picked={picked.has(a.id)} canEdit={canEdit} onToggle={() => toggle(a.id)} />
-            ))}
-          </ul>
-        )}
-      </section>
+      <FromMedia count={v.assetIds.length} library={library} libraryHref={libraryHref} picked={picked} canEdit={canEdit} onToggle={toggle} />
 
       <Repeater
         label="Media that lives elsewhere"
@@ -74,5 +56,29 @@ export function AssetsForm({ workspaceId, initial, library, libraryHref, canEdit
 
       <SaveBar canEdit={canEdit} dirty={dirty} pending={pending} label="Save brand assets" />
     </form>
+  );
+}
+
+/** The library files marked as brand assets. */
+function FromMedia({ count, library, libraryHref, picked, canEdit, onToggle }: { count: number; library: Props["library"]; libraryHref: string; picked: Set<string>; canEdit: boolean; onToggle: (id: string) => void }) {
+  return (
+    <section className="flex flex-col gap-3" aria-labelledby="bas-h">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <h3 id="bas-h" className="text-base font-semibold">From Media</h3>
+          <p className="mt-1 text-sm text-secondary">{count} marked as brand assets.</p>
+        </div>
+        <Link href={libraryHref} className="inline-block py-1 text-sm font-medium underline underline-offset-2">Open Media</Link>
+      </div>
+      {library.length === 0 ? (
+        <p className="text-sm text-secondary">Nothing in Media yet. Upload there first, then mark the brand ones here.</p>
+      ) : (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          {library.map((a) => (
+            <Card key={a.id} a={a} picked={picked.has(a.id)} canEdit={canEdit} onToggle={() => onToggle(a.id)} />
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

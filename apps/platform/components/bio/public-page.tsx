@@ -3,17 +3,14 @@ import type { PublicPageData } from "@/lib/bio/queries";
 
 type Props = { page: PublicPageData; hrefFor: (linkId: string) => string; compact?: boolean };
 
-/**
- * The public link-in-bio page, also the editor's phone preview. Black, white
- * and structure; the ONE colour is the brand's own button colour, which is
- * content, so it is an inline style and not a class.
- */
+// The public link-in-bio page, also the editor's phone preview. Black, white and structure; the ONE colour is the
+// brand's own button colour, which is content, so it is an inline style and not a class.
 export function PublicBioPage({ page, hrefFor, compact = false }: Props) {
   const avatar = compact ? "h-16 w-16" : "h-20 w-20";
   return (
     <div className={`mx-auto flex w-full max-w-100 flex-col items-center gap-4 bg-base-100 text-base-content ${compact ? "px-5 py-7" : "px-6 py-10"}`}>
       {page.avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img src={page.avatarUrl} alt="" className={`${avatar} rounded-full border border-base-300 object-cover`} />
       ) : (
         <span className={`${avatar} flex items-center justify-center rounded-full bg-base-content text-2xl font-bold text-base-100`} aria-hidden="true">{page.name.trim().charAt(0).toUpperCase() || "•"}</span>
@@ -38,7 +35,6 @@ export function PublicBioPage({ page, hrefFor, compact = false }: Props) {
           <div className="grid grid-cols-3 gap-1.5">
             {page.posts.map((p) => (
               <a key={p.url} href={p.url} target="_blank" rel="noopener noreferrer" className="relative block aspect-square overflow-hidden rounded-md bg-base-200" aria-label={p.title}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.thumbUrl} alt="" className="h-full w-full object-cover" />
               </a>
             ))}

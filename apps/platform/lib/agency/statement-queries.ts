@@ -1,10 +1,8 @@
-/*
- * Reads for the Statements block (M14.10): the agency's Stripe connection and
- * each client's statement for the month. Worker-safe.
- */
+// Reads for the Statements block (M14.10): the agency's Stripe connection and each client's statement for the
+// month. Worker-safe.
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { agencyBillingAccount, clientStatement, type AgencyBillingAccount, type ClientStatement } from "@/db/schema/agency";
+import { clientStatement, type AgencyBillingAccount, type ClientStatement } from "@/db/schema/agency";
 
 /** The connected account, or null while nothing is connected. */
 export async function billingAccountFor(organizationId: string): Promise<AgencyBillingAccount | null> {
