@@ -12,7 +12,7 @@ export const POST_FACT_SHAPE: Record<Network, PostFactShape> = {
   tiktok: "snapshot", // video counters
   x: "snapshot", // public_metrics counters
   bluesky: "snapshot", // like/reply/repost counts
-  youtube: "snapshot", // per-video totals for the pull window, recorded on its last day
+  youtube: "snapshot", // per-video totals since publish, recorded on the fetch day
   google_business: "snapshot", // no post facts today
   pinterest: "daily", // pin analytics daily_metrics
   mock: "daily", // one value per day in the window

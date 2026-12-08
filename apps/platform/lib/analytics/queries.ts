@@ -7,7 +7,7 @@ import { contentItem, postVariant, remotePublication } from "@/db/schema/content
 import { adCampaign, campaignContent } from "@/db/schema/campaigns";
 import type { ReportFilters } from "@/db/schema/analytics";
 import { conversionTotals } from "@/lib/tracking/conversions";
-import { countedFact } from "@/lib/analytics/post-totals";
+import { countedFact, dailyValue } from "@/lib/analytics/post-totals";
 
 export type Period = { from: string; to: string };
 /** `revenue` and `sessions` come from conversion tracking sources (M7), not from a provider's insights. */
@@ -53,7 +53,7 @@ export async function totals(workspaceId: string, f: ReportFilters, p: Period): 
 export type SeriesPoint = { day: string; network: string; value: number };
 export async function seriesByNetwork(workspaceId: string, f: ReportFilters, p: Period, metric: CanonicalMetric): Promise<SeriesPoint[]> {
   const rows = await db
-    .select({ day: metricFact.day, network: channel.network, v: sql<number>`sum(${metricFact.value})::float` })
+    .select({ day: metricFact.day, network: channel.network, v: sql<number>`sum(${dailyValue("metric_fact")})::float` })
     .from(metricFact)
     .innerJoin(channel, eq(channel.id, metricFact.channelId))
     .where(and(scopeWhere(workspaceId, f, p, "channel"), eq(metricFact.metric, metric)))
@@ -80,7 +80,7 @@ export async function channelMix(workspaceId: string, f: ReportFilters, p: Perio
     .select({ channelId: channel.id, name: channel.name, network: channel.network, v: sql<number>`sum(${metricFact.value})::float` })
     .from(metricFact)
     .innerJoin(channel, eq(channel.id, metricFact.channelId))
-    .where(and(scopeWhere(workspaceId, f, p, "channel"), eq(metricFact.metric, metric)))
+    .where(and(scopeWhere(workspaceId, f, p, "channel"), eq(metricFact.metric, metric), countedFact("metric_fact", p)))
     .groupBy(channel.id, channel.name, channel.network)
     .orderBy(sql`sum(${metricFact.value}) desc`);
   return rows.map((r) => ({ channelId: r.channelId, name: r.name, network: r.network, value: Number(r.v) }));

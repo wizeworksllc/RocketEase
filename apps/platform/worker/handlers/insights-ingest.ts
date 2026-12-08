@@ -13,6 +13,7 @@ const RESOURCE = "insights";
 const LOOKBACK_DAYS = 3; // providers revise recent days; always re-pull a short tail
 const INITIAL_DAYS = 28;
 const dayStr = (d: Date) => d.toISOString().slice(0, 10);
+const oldestDay = (posts: { publishedAt: Date | null }[]) => posts.reduce<string | undefined>((min, p) => (p.publishedAt && (!min || dayStr(p.publishedAt) < min) ? dayStr(p.publishedAt) : min), undefined);
 type Ch = { id: string; organizationId: string; workspaceId: string; name: string; network: string };
 type Cursor = { freshAt: Date | null; attempts: number; retryAt: Date | null; lastError: string | null } | undefined;
 const RATE_LIMITED = "rate_limit:";
@@ -73,8 +74,8 @@ export async function insightsIngest(data: JobPayloads["insights.ingest"], ctx: 
   const since = data.since ? new Date(data.since) : cursor?.freshAt ? new Date(cursor.freshAt.getTime() - LOOKBACK_DAYS * 86_400_000) : new Date(until.getTime() - INITIAL_DAYS * 86_400_000);
   try {
     const cred = await loadCredential(conn);
-    const posts = await db.select({ remoteId: remotePublication.remoteId }).from(remotePublication).where(and(eq(remotePublication.channelId, ch.id), eq(remotePublication.state, "published"), gte(remotePublication.publishedAt, new Date(since.getTime() - 30 * 86_400_000))));
-    const page = await adapter.fetchInsights(cred, toDescriptor(ch), { since: dayStr(since), until: dayStr(until), postRemoteIds: posts.map((p) => p.remoteId) });
+    const posts = await db.select({ remoteId: remotePublication.remoteId, publishedAt: remotePublication.publishedAt }).from(remotePublication).where(and(eq(remotePublication.channelId, ch.id), eq(remotePublication.state, "published"), gte(remotePublication.publishedAt, new Date(since.getTime() - 30 * 86_400_000))));
+    const page = await adapter.fetchInsights(cred, toDescriptor(ch), { since: dayStr(since), until: dayStr(until), postRemoteIds: posts.map((p) => p.remoteId), postsPublishedFrom: oldestDay(posts) });
     const counts = await upsertFacts(ch, page.facts);
     // A partial page is a success: name what the network turned down, keep the rest.
     const retired = page.unsupportedMetrics?.length ? `${ch.name}: ${ch.network} rejected these metric names — ${page.unsupportedMetrics.join(", ")}. Every other metric is up to date.` : null;

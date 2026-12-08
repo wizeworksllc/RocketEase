@@ -1,16 +1,10 @@
-/*
- * Insights contract. Adapters return raw daily facts with provider-native
- * metric keys mapped onto the canonical names in the platform's metric
- * registry; the platform owns aggregation, comparison and freshness.
- */
+// Insights contract. Adapters return raw facts with provider-native metric keys mapped onto the canonical
+// names in the platform's metric registry; the platform owns aggregation, comparison and freshness.
 export type CanonicalMetric =
   | "impressions"
   | "reach"
-  /**
-   * Meta's successor to reach from June 2026: unique accounts that VIEWED the
-   * media, not unique accounts the content was delivered to. A separate metric
-   * on purpose — the two must never be summed or charted as one series.
-   */
+  // Meta's successor to reach (June 2026): unique accounts that VIEWED the media, not those it was
+  // delivered to. Kept separate on purpose: never summed or charted with reach as one series.
   | "viewers"
   | "video_views"
   | "reactions"
@@ -45,16 +39,15 @@ export type InsightsRequest = {
   until: string;
   /** Remote post ids to fetch post-level facts for (published in the window or shortly before). */
   postRemoteIds?: string[];
+  /** Day the oldest of `postRemoteIds` was published, so a per-post total can cover the post's whole life. */
+  postsPublishedFrom?: string;
 };
 
 export type InsightsPage = {
   facts: InsightFact[];
   /** Provider-side timezone the days are bucketed in. */
   timezone?: string;
-  /**
-   * Provider metric names the API rejected as no longer valid for this object.
-   * The rest of the page is still good — surfaced so the platform can say which
-   * numbers are missing and why, instead of showing an empty chart.
-   */
+  /** Metric names the API rejected as no longer valid. The rest of the page is good; this lets the
+   *  platform say which numbers are missing and why, instead of showing an empty chart. */
   unsupportedMetrics?: string[];
 };

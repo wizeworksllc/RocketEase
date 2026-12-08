@@ -29,14 +29,22 @@ recommendation engine's post rows.
 - Checked on Postgres (PGlite) with known rows: a Facebook post of 100 · 150 · 200 totals
   200, a pin of 10 · 20 · 30 totals 60, channel rows are unchanged.
 
-## Not fixed here
+## Follow-up (same day)
 
-- `checkReconciliation` (`lib/analytics/quality.ts`) compares post rows with the channel's
-  DAILY total for the same day. For a snapshot network that compares a running total with
-  one day, so it can warn when nothing is wrong.
-- YouTube stores per-video totals for the pull window (about the last 3 days), not the
-  lifetime, so its "newest" is recent views only.
-- `seriesByNetwork` with a campaign selected charts each day's snapshot as that day's value.
+- **Paid boosted-post rows are daily.** The ads API reports one value per day
+  (`time_increment=1`), so `countedFact` sums every paid row; only ORGANIC post facts on a
+  snapshot network are running totals. The first version of the fix treated paid post rows
+  as snapshots and would have kept only their last day.
+- **Channel mix** (`channelMix`) now counts a running total once too.
+- **Day-by-day charts** (`seriesByNetwork`) chart each running total as that day's AMOUNT:
+  the value minus the post's previous one (`dailyValue`). Checked on PGlite: 100 · 150 · 200
+  charts as 100 · 50 · 50.
+- **The reconciliation check** compares only one-day organic post values with the channel's
+  one-day organic total; running totals span many days and are left out.
+- **YouTube per-video totals cover the video's whole life.** The request starts the day
+  before the oldest video was published (`postsPublishedFrom`); YouTube's reference says a
+  report returns totals for its date range, and documents no other way to ask for a lifetime.
+- **The paid import skips unchanged rows**, the same fix as B-017's organic one.
 
 ## Lesson
 

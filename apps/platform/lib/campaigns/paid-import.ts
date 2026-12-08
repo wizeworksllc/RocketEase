@@ -1,9 +1,6 @@
-/*
- * Paid import helpers shared by the ads.sync worker. Worker-safe: no
- * server-only / next/headers imports. Paid facts land in metric_fact with
- * scope = paid — campaign-level rows are keyed by the ad campaign's remote id
- * under entity "channel"; boosted-post rows under entity "post".
- */
+// Paid import helpers for the ads.sync worker (worker-safe: no server-only / next/headers). Paid facts are
+// scope = paid, one value per day: campaign rows keyed by the ad campaign's remote id under entity "channel",
+// boosted-post rows under entity "post".
 import { and, eq, sql } from "drizzle-orm";
 import type { AdAccountDescriptor, CanonicalMetric, PaidInsightsPage, PaidObjects } from "@rocketease/providers";
 import { db } from "@/db";
@@ -64,22 +61,27 @@ function toRows(page: PaidInsightsPage, postByAd: Map<string, string>): FactRow[
   return [...rows.values()];
 }
 
-/** Upsert paid facts (scope = paid). A changed value bumps revision like organic ingest. */
+/** Upsert paid facts (scope = paid). Like organic ingest: an unchanged fact is not written, a changed one bumps revision. */
 export async function upsertPaidFacts(account: AdAccount & { channelId: string }, page: PaidInsightsPage, postByAd: Map<string, string>) {
   let inserted = 0;
-  let revised = 0;
+  let updated = 0;
+  let rows = 0;
   for (const f of toRows(page, postByAd)) {
+    rows++;
     const v = String(Math.round(f.value * 100) / 100);
+    const source = `${f.source}@${page.currency}`;
+    const changed = sql`${metricFact.value} is distinct from ${v}::numeric(18, 2)`;
     const [row] = await db
       .insert(metricFact)
       .values({ organizationId: account.organizationId, workspaceId: account.workspaceId, channelId: account.channelId, entity: f.entity, remoteId: f.remoteId, metric: f.metric, day: f.day, value: v, scope: "paid", source: `${f.source}@${page.currency}` })
       .onConflictDoUpdate({
         target: [metricFact.channelId, metricFact.entity, metricFact.remoteId, metricFact.metric, metricFact.day, metricFact.scope],
-        set: { value: v, source: `${f.source}@${page.currency}`, freshAt: new Date(), revision: sql`case when ${metricFact.value} <> ${v}::numeric then ${metricFact.revision} + 1 else ${metricFact.revision} end` },
+        set: { value: v, source, freshAt: sql`case when ${changed} then now() else ${metricFact.freshAt} end`, revision: sql`case when ${changed} then ${metricFact.revision} + 1 else ${metricFact.revision} end` },
+        setWhere: sql`${changed} or ${metricFact.source} is distinct from ${source}`,
       })
-      .returning({ revision: metricFact.revision, created: sql<boolean>`(xmax = 0)` });
+      .returning({ created: sql<boolean>`(xmax = 0)` });
     if (row?.created) inserted++;
-    else if (row && row.revision > 1) revised++;
+    else if (row) updated++;
   }
-  return { inserted, revised };
+  return { inserted, updated, unchanged: rows - inserted - updated };
 }
