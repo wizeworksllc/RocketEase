@@ -4,6 +4,7 @@ import { workspaceMembership } from "@/db/schema/app";
 import { user } from "@/db/schema/auth";
 import type { CampaignObjective, CampaignStatus } from "@/db/schema/campaigns";
 import { dateLabel } from "./format";
+import { countedFact } from "@/lib/analytics/post-totals";
 
 export type CampaignListRow = {
   id: string; name: string; objective: CampaignObjective; status: CampaignStatus; archived: boolean;
@@ -24,7 +25,7 @@ export async function listCampaigns(workspaceId: string, tz: string, archived = 
       (select array_agg(distinct ch.network) from campaign_content cc join post_variant pv on pv.content_item_id = cc.content_item_id join channel ch on ch.id = pv.channel_id where cc.campaign_id = c.id) as networks,
       (select sum(value)::float from metric_fact f where f.scope = 'paid' and f.entity = 'channel' and f.metric = 'spend' and f.remote_id in (select remote_id from ad_campaign a where a.campaign_id = c.id)) as spend,
       (select sum(value)::float from metric_fact f where f.scope = 'paid' and f.entity = 'channel' and f.metric = 'conversions' and f.remote_id in (select remote_id from ad_campaign a where a.campaign_id = c.id)) as conversions,
-      (select sum(value)::float from metric_fact f where f.entity = 'post' and f.metric in ('reactions','comments','shares','saves') and f.remote_id in (select rp.remote_id from campaign_content cc join post_variant pv on pv.content_item_id = cc.content_item_id join remote_publication rp on rp.variant_id = pv.id where cc.campaign_id = c.id)) as engagement,
+      (select sum(value)::float from metric_fact f where f.entity = 'post' and ${countedFact("f")} and f.metric in ('reactions','comments','shares','saves') and f.remote_id in (select rp.remote_id from campaign_content cc join post_variant pv on pv.content_item_id = cc.content_item_id join remote_publication rp on rp.variant_id = pv.id where cc.campaign_id = c.id)) as engagement,
       (select count(*)::int from ad_campaign a where a.campaign_id = c.id and a.status = 'rejected') as rejected,
       (select count(*)::int from ad_campaign a join ad_account aa on aa.id = a.ad_account_id where a.campaign_id = c.id and aa.last_error is not null) as sync_errors
     from campaign c left join "user" u on u.id = c.owner_user_id

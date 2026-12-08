@@ -7,6 +7,7 @@ import { contentItem, postVariant, remotePublication } from "@/db/schema/content
 import { adCampaign, campaignContent } from "@/db/schema/campaigns";
 import type { ReportFilters } from "@/db/schema/analytics";
 import { conversionTotals } from "@/lib/tracking/conversions";
+import { countedFact } from "@/lib/analytics/post-totals";
 
 export type Period = { from: string; to: string };
 /** `revenue` and `sessions` come from conversion tracking sources (M7), not from a provider's insights. */
@@ -34,7 +35,7 @@ function scopeWhere(workspaceId: string, f: ReportFilters, p: Period, entity: "c
 
 /** Channel-level totals for a period (sums) plus end-of-period followers (last value per channel). */
 export async function totals(workspaceId: string, f: ReportFilters, p: Period): Promise<Totals> {
-  const rows = await db.select({ metric: metricFact.metric, v: sql<number>`sum(${metricFact.value})::float` }).from(metricFact).where(and(scopeWhere(workspaceId, f, p, "channel"), inArray(metricFact.metric, SUMMED))).groupBy(metricFact.metric);
+  const rows = await db.select({ metric: metricFact.metric, v: sql<number>`sum(${metricFact.value})::float` }).from(metricFact).where(and(scopeWhere(workspaceId, f, p, "channel"), inArray(metricFact.metric, SUMMED), countedFact("metric_fact", p))).groupBy(metricFact.metric);
   const out: Totals = {};
   for (const r of rows) out[r.metric] = Number(r.v);
   const last = await db.execute(sql`select sum(value)::float as v from (select distinct on (channel_id) value from metric_fact where ${scopeWhere(workspaceId, f, p, "channel")} and metric = 'followers' order by channel_id, day desc) t`);
@@ -99,7 +100,7 @@ export async function topPosts(workspaceId: string, f: ReportFilters, p: Period,
     .innerJoin(remotePublication, and(eq(remotePublication.channelId, metricFact.channelId), eq(remotePublication.remoteId, metricFact.remoteId)))
     .innerJoin(postVariant, eq(postVariant.id, remotePublication.variantId))
     .innerJoin(contentItem, eq(contentItem.id, postVariant.contentItemId))
-    .where(scopeWhere(workspaceId, f, p, "post"))
+    .where(and(scopeWhere(workspaceId, f, p, "post"), countedFact("metric_fact", p)))
     .groupBy(contentItem.id, contentItem.title, channel.network, channel.name, remotePublication.publishedAt, remotePublication.url)
     .orderBy(sql`${sql.raw(by === "reach" ? "3" : by === "link_clicks" ? "5" : "4")} desc`)
     .limit(limit);

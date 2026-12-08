@@ -1,6 +1,7 @@
 export * from "./types";
 export * from "./inbox-types";
 export * from "./insights-types";
+export { DAILY_POST_FACT_NETWORKS, POST_FACT_SHAPE, type PostFactShape } from "./post-fact-shape";
 export * from "./ads-types";
 export { validateAgainstCapabilities } from "./validate";
 export { autoMusicOn, NETWORK_MUSIC, networkVolume, soundsOn, type NetworkMusic, type NetworkMusicSupport, type NetworkSound } from "./music";
@@ -63,10 +64,8 @@ import { createBlueskyProvider } from "./bluesky";
 
 export type ProviderRegistryConfig = Partial<Record<Exclude<ProviderKey, "mock">, ProviderConfig>> & { enableMock?: boolean };
 
-/**
- * Build the set of adapters available in this deployment. A provider without
- * credentials configured simply isn't offered (feature-flag by configuration).
- */
+// The adapters available in this deployment. A provider without credentials
+// configured simply isn't offered (feature-flag by configuration).
 export function createProviderRegistry(cfg: ProviderRegistryConfig): Map<ProviderKey, ProviderAdapter> {
   const m = new Map<ProviderKey, ProviderAdapter>();
   if (cfg.enableMock) m.set("mock", mockProvider);

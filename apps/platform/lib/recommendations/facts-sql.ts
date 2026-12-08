@@ -1,9 +1,8 @@
-/*
- * Raw fact queries for the recommendation engine. Kept apart from facts.ts so
- * the SQL is readable and every row shape is declared once.
- */
+// Raw fact queries for the recommendation engine. Kept apart from facts.ts so
+// the SQL is readable and every row shape is declared once.
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
+import { countedFact } from "@/lib/analytics/post-totals";
 
 /** Trailing analysis window (days) for post-level and daily facts. */
 export const WINDOW_DAYS = 90;
@@ -16,10 +15,8 @@ export const channelRows = (workspaceId: string) =>
 
 export type PostRow = { item_id: string; title: string; remote_id: string; channel_id: string; published_at: string; format: string; reach: number; engagement: number; clicks: number };
 
-/**
- * One row per published post with its organic post-level facts. Engagement uses
- * the provider total when it reports one, else the sum of its parts (derive.ts).
- */
+// One row per published post with its organic post-level facts (a running total counted once). Engagement uses
+// the provider total when it reports one, else the sum of its parts (derive.ts).
 export const postRows = (workspaceId: string, from: string) =>
   rows<PostRow>(sql`
     select ci.id as item_id, ci.title, rp.remote_id, rp.channel_id, rp.published_at, pv.format,
@@ -32,7 +29,7 @@ export const postRows = (workspaceId: string, from: string) =>
     from remote_publication rp
       join post_variant pv on pv.id = rp.variant_id
       join content_item ci on ci.id = pv.content_item_id
-      left join metric_fact mf on mf.channel_id = rp.channel_id and mf.remote_id = rp.remote_id and mf.entity = 'post' and mf.scope = 'organic'
+      left join metric_fact mf on mf.channel_id = rp.channel_id and mf.remote_id = rp.remote_id and mf.entity = 'post' and mf.scope = 'organic' and ${countedFact("mf")}
     where pv.workspace_id = ${workspaceId} and rp.state = 'published' and ci.deleted_at is null
       and rp.published_at >= ${`${from}T00:00:00Z`}::timestamptz
     group by ci.id, ci.title, rp.remote_id, rp.channel_id, rp.published_at, pv.format`);

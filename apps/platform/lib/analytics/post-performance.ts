@@ -1,6 +1,7 @@
 // Per-post performance for the post detail screen: each publication's stored facts with the freshness stamp
 // the metric contract requires. No estimates — a channel with no facts yet reads as "no data".
 import { sql } from "drizzle-orm";
+import { countedFact } from "@/lib/analytics/post-totals";
 import { db } from "@/db";
 import { DEFINITIONS_VERSION } from "./metrics";
 
@@ -43,7 +44,7 @@ export async function postPerformance(workspaceId: string, contentItemId: string
     from remote_publication rp
       join post_variant pv on pv.id = rp.variant_id
       join channel c on c.id = rp.channel_id
-      left join metric_fact mf on mf.channel_id = rp.channel_id and mf.remote_id = rp.remote_id and mf.entity = 'post'
+      left join metric_fact mf on mf.channel_id = rp.channel_id and mf.remote_id = rp.remote_id and mf.entity = 'post' and ${countedFact("mf")}
     where pv.content_item_id = ${contentItemId} and pv.workspace_id = ${workspaceId}
     group by rp.channel_id, c.name, c.network, rp.remote_id, rp.url, rp.published_at
     order by rp.published_at`);
