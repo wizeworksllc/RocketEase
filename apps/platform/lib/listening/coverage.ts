@@ -13,6 +13,8 @@ export type ListeningNetwork = (typeof LISTENING_NETWORKS)[number];
  */
 export const THREADS_PUBLIC_SEARCH = false;
 export const THREADS_OWN_ONLY = "Until Meta approves RocketEase for public search, Threads finds only your own posts, and those are left out here.";
+/** The same limit for an organization in the listening.threads_review beta, which keeps those posts. */
+export const THREADS_REVIEW = "Until Meta approves RocketEase for public search, Threads finds only your own posts.";
 
 export type Coverage = { label: string; covered: boolean; how: string; doc?: string };
 

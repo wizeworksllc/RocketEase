@@ -7,6 +7,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { ProviderError } from "@rocketease/providers";
 import { db } from "@/db";
+import { hasFeature } from "@/lib/features";
 import { listeningCheck, listeningHit, listeningQuery, type ListeningQuery } from "@/db/schema/listening";
 import { CHECK_EVERY_MS, FIRST_CHECK_DAYS, type ListeningNetwork } from "./coverage";
 import { ownHandles, searchAs } from "./credentials";
@@ -46,12 +47,18 @@ async function writeHits(q: ListeningQuery, network: ListeningNetwork, byTerm: M
   return added;
 }
 
+/** Own posts are never mentions, except for the Threads review beta, where they are all Threads returns. */
+async function ownToDrop(q: ListeningQuery, network: ListeningNetwork): Promise<Set<string>> {
+  if (network === "threads" && (await hasFeature(q.organizationId, "listening.threads_review"))) return new Set();
+  return ownHandles(q.workspaceId, network);
+}
+
 /** Runs one network for the query and records the outcome; never throws. */
 async function checkNetwork(q: ListeningQuery, network: ListeningNetwork): Promise<{ status: "ok" | "failed"; hits: number; note: string | null }> {
   try {
     const since = await sinceFor(q, network);
     const byTerm = new Map<string, ListeningItem[]>();
-    const own = await ownHandles(q.workspaceId, network);
+    const own = await ownToDrop(q, network);
     for (const term of q.terms) byTerm.set(term, withoutOwn(await searchNetwork(q, network, { term, since, limit: PER_TERM }), own));
     const hits = await writeHits(q, network, byTerm);
     await db.insert(listeningCheck).values({ workspaceId: q.workspaceId, queryId: q.id, network, status: "ok", hits, note: null });

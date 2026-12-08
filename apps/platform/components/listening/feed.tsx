@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button } from "@wizeworks/silicaui-react";
 import { hideListeningHit } from "@/lib/actions/listening";
-import { LISTENING_COVERAGE, LISTENING_NETWORKS } from "@/lib/listening/coverage";
+import { CHECK_EVERY_MS, LISTENING_COVERAGE, LISTENING_NETWORKS } from "@/lib/listening/coverage";
 import type { HitRow, ListeningScreenData } from "@/lib/listening/screen";
 import { workspacePath } from "@/lib/nav";
 import { useActionFeedback } from "@/lib/use-action-feedback";
@@ -47,6 +47,13 @@ function Pager({ data }: { data: ListeningScreenData }) {
   );
 }
 
+/** Before the first check, when it runs; after it, when it ran. */
+function emptyWords(data: ListeningScreenData) {
+  if (!data.activeQueryId) return "Create a query to start.";
+  const last = data.queries.find((q) => q.id === data.activeQueryId)?.lastChecked;
+  return last ? `Nothing matched yet. Last checked ${last === "Just now" ? "just now" : last}; checked again every ${CHECK_EVERY_MS / 60_000} minutes.` : "Nothing matched yet. The first check reaches 7 days back and runs within a minute of saving.";
+}
+
 export function Feed({ data }: { data: ListeningScreenData }) {
   const base = `${workspacePath(data.workspaceId, "analytics/listening")}?query=${data.activeQueryId ?? ""}`;
   const tab = (on: boolean) => `shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm ${on ? "border-base-content font-semibold" : "border-transparent text-secondary"}`;
@@ -62,7 +69,7 @@ export function Feed({ data }: { data: ListeningScreenData }) {
       </div>
       <ul className="flex flex-col">
         {data.feed.rows.map((h) => (<Row key={h.id} h={h} workspaceId={data.workspaceId} canEdit={data.canEdit} />))}
-        {data.feed.rows.length === 0 && <li className="py-8 text-center text-sm text-secondary">{data.activeQueryId ? "Nothing matched yet. The first check reaches 7 days back and runs within a minute of saving." : "Create a query to start."}</li>}
+        {data.feed.rows.length === 0 && <li className="py-8 text-center text-sm text-secondary">{emptyWords(data)}</li>}
       </ul>
       {data.feed.total > 0 && <Pager data={data} />}
     </section>

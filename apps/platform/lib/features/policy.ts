@@ -10,7 +10,7 @@
 import type { FeatureGrantState } from "@/db/schema/features";
 
 /** Every beta the product knows about. Adding one here is what makes it grantable. */
-export const BETA_FEATURES = ["media.generation", "music.library"] as const;
+export const BETA_FEATURES = ["media.generation", "music.library", "listening.threads_review"] as const;
 export type BetaFeature = (typeof BETA_FEATURES)[number];
 
 export const isBetaFeature = (value: string): value is BetaFeature => (BETA_FEATURES as readonly string[]).includes(value);

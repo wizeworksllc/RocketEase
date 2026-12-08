@@ -12,6 +12,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { workspaceId } = await params;
   const sp = await searchParams;
   const { workspace } = await requireWorkspace(workspaceId);
-  const data = await listeningScreen({ workspaceId, timezone: workspace.timezone, canEdit: hasCapability(workspace, "content.create"), sp });
+  const data = await listeningScreen({ workspaceId, organizationId: workspace.organizationId, timezone: workspace.timezone, canEdit: hasCapability(workspace, "content.create"), sp });
   return <ListeningScreen data={data} />;
 }
