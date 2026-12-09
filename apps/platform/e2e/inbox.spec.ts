@@ -1,33 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { clickUntilUrl, gotoReady, loadState, pageAs, waitForHydration } from "./helpers";
-
-/** Connect the demo network to the workspace through the real consent + selection flow. */
-async function connectDemoNetwork(page: Page, workspaceId: string) {
-  await gotoReady(page, `/app/${workspaceId}/accounts`);
-  // The accounts list renders the channel KIND plus the handle ("Demo profile @demobrand"),
-  // never the provider's account name, so matching on "Demo Brand" found nothing.
-  const connected = page.getByText("@demobrand", { exact: false }).first();
-  // "Available integrations" in the health rail (components/accounts/rail.tsx) keeps a plain
-  // <a> per network, which is the stable way in. The header's "Connect account" control is a
-  // portaled dropdown AND is rendered twice — once in the header, once in the empty state — so
-  // a locator by that name matches two elements and every click is a strict-mode violation.
-  // Scoped to the Demo row because each row's link is labelled exactly "Connect".
-  const connect = page.getByRole("listitem").filter({ hasText: "Demo network" }).getByRole("link", { name: /^connect$/i });
-  // An attempt that stopped after consent leaves the connection PENDING: the rail then shows
-  // "Connection in progress" and drops Demo network from "Available integrations", so a retry
-  // finds neither of the other two anchors. Resume from the pending row rather than restart.
-  const choose = page.getByRole("link", { name: /choose accounts/i });
-  // The page streams; wait until it shows a connection, a resumable one, or the way in.
-  await expect(connected.or(choose).or(connect).first()).toBeVisible({ timeout: 60_000 });
-  if (await connected.isVisible().catch(() => false)) return;
-  if (await choose.isVisible().catch(() => false)) {
-    await clickUntilUrl(page, choose, /\/accounts\/select\//);
-  } else {
-    await clickUntilUrl(page, connect, /\/connect\/mock\/authorize/);
-    await clickUntilUrl(page, page.getByRole("button", { name: "Allow" }), /\/accounts\/select\//);
-  }
-  await clickUntilUrl(page, page.getByRole("button", { name: /add selected accounts/i }), /\/accounts\?connected=1/);
-}
+import { connectDemoNetwork, gotoReady, loadState, pageAs, waitForHydration } from "./helpers";
 
 /** Dev-mode reloads (Fast Refresh) can wipe the form; re-open the tools and re-fill before each attempt. */
 async function simulateUntilToast(page: Page, marker: string) {
