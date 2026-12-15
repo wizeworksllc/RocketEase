@@ -9,4 +9,6 @@ describe("inboxPollDue", () => {
   it("polls every tick while there is recent activity", () => expect(inboxPollDue({ freshAt: ago(5), lastSuccessAt: ago(2) }, now)).toBe(true));
   it("backs off when the channel is quiet", () => expect(inboxPollDue({ freshAt: ago(90), lastSuccessAt: ago(2) }, now)).toBe(false));
   it("polls a quiet channel again after about 15 minutes", () => expect(inboxPollDue({ freshAt: ago(90), lastSuccessAt: ago(14) }, now)).toBe(true));
+  it("polls every tick for an hour after a post goes out", () => expect(inboxPollDue({ freshAt: ago(90), lastSuccessAt: ago(2) }, now, ago(10))).toBe(true));
+  it("backs off again once the post is an hour old", () => expect(inboxPollDue({ freshAt: ago(90), lastSuccessAt: ago(2) }, now, ago(61))).toBe(false));
 });
