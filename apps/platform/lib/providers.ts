@@ -26,12 +26,11 @@ export function providers(): Map<ProviderKey, ProviderAdapter> {
       meta: oauthApp("META_APP_ID", "META_APP_SECRET", { webhookVerifyToken: env("META_WEBHOOK_VERIFY_TOKEN") }),
       linkedin: oauthApp("LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"),
       // TIKTOK_APP_AUDITED=1 once TikTok approves the app; until then every post is SELF_ONLY.
-      // The TikTok Business app (Accounts API) adds comments and daily insights; off until all three are set.
+      // The TikTok Business app (Accounts API) adds comments and daily insights; off until both are set.
       tiktok: oauthApp("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", {
         audited: env("TIKTOK_APP_AUDITED"),
         businessAppId: env("TIKTOK_BUSINESS_APP_ID"),
         businessSecret: env("TIKTOK_BUSINESS_SECRET"),
-        businessAuthUrl: env("TIKTOK_BUSINESS_AUTH_URL"),
         // TikTok requires the trailing "/" (accounts-api-authorization/v1.3).
         businessRedirectUri: `${appUrl()}/api/connect/tiktok-business/callback/`,
       }),

@@ -160,8 +160,8 @@ review fields, so it is where TikTok work belongs until the demo video exists.
 ### TikTok Business app (Accounts API) — comments and daily insights
 
 - **Why a second app:** Login Kit apps cannot get `comment.list`, `comment.list.manage` or `user.insights`.
-  Those live in TikTok API for Business (business-api.tiktok.com › My Apps), app "RocketEase", created
-  2026-12-16, **Pending** review. The Accounts API Access Application Form was submitted 2026-12-16.
+  Those live in TikTok API for Business (business-api.tiktok.com › My Apps), app "RocketEase", app id
+  `7719840996904828934`, created and **Approved** 2026-12-16. The Accounts API Access Application Form was submitted 2026-12-16.
 - **One TikTok account, two sign-ins.** The customer connects TikTok as before (Login Kit: posting), then
   chooses **Turn on comments** on the account row. That runs the Business sign-in
   (`/api/connect/tiktok-business/start` → `/callback/`) and stores the grant on the SAME connection as
@@ -169,12 +169,11 @@ review fields, so it is where TikTok work belongs until the demo video exists.
   so the two are matched by username, or display name when TikTok sends no username.
 - **Posting stays on Login Kit for now.** The Accounts API can also publish (`/business/video/publish/`).
   Decision 2026-12-16: move posting over only after approval and a live test.
-- **Env** (Key Vault, optional): `TIKTOK_BUSINESS_APP_ID`, `TIKTOK_BUSINESS_SECRET`,
-  `TIKTOK_BUSINESS_AUTH_URL` (the portal's "TikTok account holder authorization URL"). The button stays
-  hidden until all three are set.
-- **TODO at approval:** the redirect URL was registered WITHOUT the final `/`. TikTok requires it. Change both
-  redirect URLs to `https://app.rocketease.com/api/connect/tiktok-business/callback/` (the app is locked
-  while Pending).
+- **Env** (Key Vault, optional): `TIKTOK_BUSINESS_APP_ID`, `TIKTOK_BUSINESS_SECRET`. The button stays
+  hidden until both are set. The sign-in URL is built in `business-auth.ts`, never copied from the portal:
+  the portal's copy carries the first redirect URL it lists, and the code exchange must send the same one.
+- **Redirect URLs** (both lists): `https://app.rocketease.com/api/connect/tiktok-business/callback/`, with the
+  final `/` TikTok requires. Added 2026-12-16; the old entries without `/` are still listed and unused.
 - Tokens: access 1 day, refresh 1 year (`accounts-api-authentication/v1.3`). A refused renewal switches
   comments off with TikTok's reason and never breaks posting.
 
