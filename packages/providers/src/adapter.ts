@@ -87,6 +87,8 @@ export interface ProviderAdapter {
   fetchInsights?(cred: Credential, channel: ChannelDescriptor, req: InsightsRequest): Promise<InsightsPage>;
   /** Turn a parsed webhook event into inbox items (null = not an inbox event). */
   inboxItemsFromWebhook?(event: WebhookEvent): InboxItem[] | null;
+  /** Ask the network to send this channel's events to our webhook (idempotent). Optional. */
+  subscribeWebhooks?(cred: Credential, channel: ChannelDescriptor): Promise<void>;
 
   /** Paid (ads-types.ts): read-only imports; `promote` is the only spend mutation and needs explicit user confirmation (CAM-002). */
   listAdAccounts?(cred: Credential): Promise<AdAccountDescriptor[]>;

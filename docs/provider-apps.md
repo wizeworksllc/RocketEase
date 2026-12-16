@@ -32,6 +32,11 @@ Callback `https://app.rocketease.com/api/webhooks/meta`, verified against the li
 confirmed after a reload. Note the dashboard's own warning: while the app is **Unpublished only test
 webhooks sent from the dashboard are delivered** — no production events, not even from app admins.
 
+App-level fields are not enough on their own: each Page must also be subscribed to the app
+(`POST /{page-id}/subscribed_apps`). `channel.sync` does that on every run, for a Page and for an
+Instagram account's linked Page (2026-12-15; nothing did it before). Until the app is published, a
+DM channel with no webhook in 24 h is polled about every 4 minutes when quiet, not every 14.
+
 Tech Provider verification cleared on 2026-09-18, so the gate in front of Meta App Review is now the
 **submission itself**. The Dashboard checklist has six of ten items green; the four that are not are
 *Customize the Messenger use case*, *Facebook Login for Business*, *App Review* and *publish the app* —

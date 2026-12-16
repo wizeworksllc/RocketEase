@@ -138,14 +138,14 @@ export async function disconnectChannel(workspaceId: string, channelId: string):
   });
 }
 
-/** Manual "check now": re-sync capabilities and health. */
+/** Manual "check now": re-sync capabilities and health, then the inbox (channel.sync queues it once healthy). */
 export async function resyncChannel(workspaceId: string, channelId: string): Promise<ActionState> {
   return guard(async () => {
     const ctx = await requireCapability(workspaceId, "channels.manage");
     const ch = await db.query.channel.findFirst({ where: (c, { and, eq }) => and(eq(c.id, channelId), eq(c.workspaceId, workspaceId)) });
     if (!ch) return fail("Channel not found.");
     await db.update(channel).set({ status: "syncing", updatedAt: new Date() }).where(eq(channel.id, ch.id));
-    await emit(db, "channel.sync", { channelId: ch.id, reason: "scheduled" }, { organizationId: ch.organizationId, workspaceId, dedupeKey: `channel.sync:${ch.id}` });
+    await emit(db, "channel.sync", { channelId: ch.id, reason: "manual" }, { organizationId: ch.organizationId, workspaceId, dedupeKey: `channel.sync:${ch.id}` });
     void ctx;
     revalidatePath(workspacePath(workspaceId, "accounts"));
     return { ok: "Checking…" };

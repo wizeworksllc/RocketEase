@@ -33,7 +33,8 @@ export type InboxItem = {
   rating?: number;
 };
 
-export type InboxPage = { items: InboxItem[]; cursor?: string };
+/** `problems`: parts of the inbox the network refused this time, in its words; the rest still came back. */
+export type InboxPage = { items: InboxItem[]; cursor?: string; problems?: string[] };
 
 export type ReplyRequest = {
   kind: InboxItemKind;

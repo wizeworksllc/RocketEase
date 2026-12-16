@@ -30,11 +30,15 @@ export async function inboxSync(data: JobPayloads["inbox.sync"], ctx: HandlerCon
     const page = await adapter.fetchInbox(cred, toDescriptor(ch), { since: cursor?.freshAt?.toISOString(), cursor: cursor?.cursor ?? undefined });
     const created = await ingestItems(ch, page.items);
     const newest = page.items.reduce((m, i) => (i.occurredAt > m ? i.occurredAt : m), cursor?.freshAt?.toISOString() ?? "");
+    // A part the network refused stays visible on the cursor, even though the rest synced.
+    const problem = page.problems?.join(" · ") ?? null;
+    const set = { cursor: page.cursor ?? null, freshAt: newest ? new Date(newest) : new Date(), lastSuccessAt: new Date(), lastError: problem, attempts: 0 };
     await db
       .insert(syncCursor)
-      .values({ channelId: ch.id, resource: RESOURCE, cursor: page.cursor ?? null, freshAt: newest ? new Date(newest) : new Date(), lastSuccessAt: new Date(), lastError: null, attempts: 0 })
-      .onConflictDoUpdate({ target: [syncCursor.channelId, syncCursor.resource], set: { cursor: page.cursor ?? null, freshAt: newest ? new Date(newest) : new Date(), lastSuccessAt: new Date(), lastError: null, attempts: 0, updatedAt: new Date() } });
+      .values({ channelId: ch.id, resource: RESOURCE, ...set })
+      .onConflictDoUpdate({ target: [syncCursor.channelId, syncCursor.resource], set: { ...set, updatedAt: new Date() } });
     await wakeSnoozed(ch.workspaceId);
+    if (problem) l.warn("inbox partly refused", { problem });
     l.info("inbox synced", { fetched: page.items.length, created });
   } catch (err) {
     const msg = err instanceof ProviderError ? `${err.category}: ${err.message}` : String(err);
