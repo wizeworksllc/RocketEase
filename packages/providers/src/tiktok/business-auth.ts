@@ -8,20 +8,25 @@
 import type { LinkedGrant, LinkedSignIn, ProviderConfig } from "../types";
 import { ProviderError } from "../types";
 import { httpJson } from "../http";
-import { BUSINESS, biz, mapBusinessError, type BizBody } from "./client";
+import { BUSINESS, BUSINESS_SCOPES, biz, mapBusinessError, type BizBody } from "./client";
 
 type TokenData = { access_token?: string; refresh_token?: string; expires_in?: number; refresh_token_expires_in?: number; open_id?: string; scope?: string };
-type BusinessApp = { appId: string; secret: string; authUrl: string; redirectUri: string };
+type BusinessApp = { appId: string; secret: string; redirectUri: string };
+
+/** The "TikTok account holder authorization URL" (accounts-api-authorization/v1.3). */
+const AUTHORIZE = "https://www.tiktok.com/v2/auth/authorize/";
+/** username/display_name for matching the account, plus what comments and insights need. */
+const SIGN_IN_SCOPES = ["user.info.basic", "user.info.username", ...Object.values(BUSINESS_SCOPES).flat()];
 
 /** Renew this long before expiry, so a job never starts with a token about to die. */
 const RENEW_BEFORE_MS = 60 * 60_000;
 const at = (s?: number) => (s ? new Date(Date.now() + s * 1000).toISOString() : undefined);
 
-/** The Business app from ProviderConfig.extra; undefined until all four values are set. */
+/** The Business app from ProviderConfig.extra; undefined until all three values are set. */
 export function businessApp(cfg: ProviderConfig): BusinessApp | undefined {
   const e = cfg.extra ?? {};
-  const app = { appId: e.businessAppId ?? "", secret: e.businessSecret ?? "", authUrl: e.businessAuthUrl ?? "", redirectUri: e.businessRedirectUri ?? "" };
-  return app.appId && app.secret && app.authUrl && app.redirectUri ? app : undefined;
+  const app = { appId: e.businessAppId ?? "", secret: e.businessSecret ?? "", redirectUri: e.businessRedirectUri ?? "" };
+  return app.appId && app.secret && app.redirectUri ? app : undefined;
 }
 
 /** POST to a /tt_user/oauth2/ endpoint: JSON body, no Access-Token header. */
@@ -52,10 +57,14 @@ export function createBusinessSignIn(cfg: ProviderConfig): LinkedSignIn | undefi
   if (!app) return undefined;
   return {
     adds: ["Read the comments on your TikTok videos", "Reply to comments from the Inbox", "Daily views, likes, comments, shares and profile views"],
-    /* The portal shows the whole URL (My Apps › App Detail › Basic Information); we only add state. */
+    /* Built here, not copied from the portal: the portal's copy carries whichever redirect URL it
+       lists first, and the exchange must send the same one. */
     authorizationUrl(state) {
-      const u = new URL(app.authUrl);
-      if (!u.searchParams.has("redirect_uri")) u.searchParams.set("redirect_uri", app.redirectUri);
+      const u = new URL(AUTHORIZE);
+      u.searchParams.set("client_key", app.appId);
+      u.searchParams.set("scope", SIGN_IN_SCOPES.join(","));
+      u.searchParams.set("response_type", "code");
+      u.searchParams.set("redirect_uri", app.redirectUri);
       u.searchParams.set("state", state);
       return u.toString();
     },

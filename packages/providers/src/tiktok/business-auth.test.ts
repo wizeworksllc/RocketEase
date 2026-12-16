@@ -6,8 +6,7 @@ import { capsFor } from "./client";
 import type { ChannelDescriptor, Credential, LinkedGrant } from "../types";
 
 /* Fake answers follow accounts-api-authentication/v1.3 and get-profile-data-of-a-tiktok-account/v1.3. */
-const PORTAL_URL = "https://www.tiktok.com/v2/auth/authorize?client_key=biz-app&scope=user.info.basic%2Ccomment.list&redirect_uri=https%3A%2F%2Fapp.test%2Fapi%2Fconnect%2Ftiktok-business%2Fcallback%2F";
-const cfg = { clientId: "key", clientSecret: "secret", extra: { businessAppId: "biz-app", businessSecret: "biz-secret", businessAuthUrl: PORTAL_URL, businessRedirectUri: "https://app.test/api/connect/tiktok-business/callback/" } };
+const cfg = { clientId: "key", clientSecret: "secret", extra: { businessAppId: "biz-app", businessSecret: "biz-secret", businessRedirectUri: "https://app.test/api/connect/tiktok-business/callback/" } };
 const TOKEN = { code: 0, message: "OK", request_id: "r1", data: { access_token: "btok", expires_in: 86400, open_id: "biz-1", refresh_token: "bref", refresh_token_expires_in: 31536000, scope: "user.info.basic,video.list,comment.list,comment.list.manage,user.insights", token_type: "Bearer" } };
 
 type Route = (init?: RequestInit, url?: string) => { status?: number; body?: unknown };
@@ -33,9 +32,12 @@ describe("TikTok Business sign-in", () => {
     expect(createTikTokProvider(cfg).linkedSignIn).toBeDefined();
   });
 
-  it("keeps the portal's authorization URL and adds only the state", () => {
+  it("builds the account-holder authorization URL with our redirect URL and scopes", () => {
     const u = new URL(createBusinessSignIn(cfg)!.authorizationUrl("st.1"));
+    expect(u.origin + u.pathname).toBe("https://www.tiktok.com/v2/auth/authorize/");
     expect(u.searchParams.get("client_key")).toBe("biz-app");
+    expect(u.searchParams.get("response_type")).toBe("code");
+    expect(u.searchParams.get("scope")!.split(",")).toEqual(["user.info.basic", "user.info.username", "video.list", "comment.list", "comment.list.manage", "user.insights"]);
     expect(u.searchParams.get("redirect_uri")).toBe("https://app.test/api/connect/tiktok-business/callback/");
     expect(u.searchParams.get("state")).toBe("st.1");
   });
