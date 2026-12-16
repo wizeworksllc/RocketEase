@@ -1,10 +1,10 @@
 /*
- * TikTok clients. Two hosts are involved:
+ * TikTok clients. Two programs, two apps, two tokens for one account:
  *   open.tiktokapis.com  — Login Kit, Display API, Content Posting API
- *                          (body: { data, error: { code, message } })
- *   business-api.tiktok.com/open_api/v1.3/business — Business Account API
- *                          (comments, daily insights; body: { code, message, data })
- * Capabilities are derived from the scopes the account actually granted.
+ *                          (body: { data, error: { code, message } }); Credential.accessToken
+ *   business-api.tiktok.com/open_api/v1.3 — Accounts API: comments, daily insights
+ *                          (body: { code, message, data }); Credential.linked (business-auth.ts)
+ * Capabilities are derived from the scopes each sign-in actually granted.
  */
 import type { Capabilities, Credential } from "../types";
 import { hideWhy } from "../moderation";
@@ -18,13 +18,36 @@ export const now = () => new Date().toISOString();
 
 export const SCOPES = {
   base: ["user.info.basic", "user.info.profile", "user.info.stats", "video.list", "video.publish", "video.upload"],
-  comments: ["comment.list"],
-  reply: ["comment.list.manage"],
-  insights: ["video.insights"],
 };
 
+/* Accounts API scopes, granted to the TikTok Business sign-in (Credential.linked), never to Login Kit.
+   Per-field permissions: business-api.tiktok.com/portal/docs/get-profile-data-of-a-tiktok-account/v1.3 */
+export const BUSINESS_SCOPES = {
+  /** /business/video/list/ — the video ids that comment endpoints take. */
+  videos: ["video.list"],
+  comments: ["comment.list"],
+  /** reply/create, hide, delete. */
+  reply: ["comment.list.manage"],
+  /** Daily video_views, likes, comments, shares, profile_views on /business/get/. */
+  insights: ["user.insights"],
+};
+
+const TURN_ON = "Choose Turn on comments on the TikTok account in Connected accounts.";
+
+/** The Accounts API grant when it is usable; undefined when absent or broken. */
+export const liveGrant = (cred: Credential) => (cred.linked && !cred.linked.error ? cred.linked : undefined);
+
+/** Token and business_id for an Accounts API call (business_id = the Business sign-in's open_id). */
+export function bizAuth(cred: Credential): { token: string; businessId: string } {
+  const g = liveGrant(cred);
+  if (!g) throw new ProviderError(cred.linked?.error ? `The TikTok Business sign-in stopped working: ${cred.linked.error} ${TURN_ON}` : `Comments need the TikTok Business sign-in. ${TURN_ON}`, { category: "permission", providerCode: "linked_grant_missing" });
+  return { token: g.accessToken, businessId: g.remoteId };
+}
+
 export function capsFor(cred: Credential): Capabilities {
-  const has = (list: string[]) => list.every((s) => cred.scopes.includes(s));
+  const granted = liveGrant(cred)?.scopes ?? [];
+  const has = (list: string[]) => list.every((s) => granted.includes(s));
+  const missing = cred.linked?.error ? `The TikTok Business sign-in stopped working: ${cred.linked.error} ${TURN_ON}` : undefined;
   const reasons: Record<string, string> = {
     links: "TikTok captions don't render links.",
     firstComment: "Not exposed by the Content Posting API.",
@@ -37,16 +60,17 @@ export function capsFor(cred: Credential): Capabilities {
     webhooks: "TikTok webhooks report publish status and authorization changes only; comments are polled.",
     publishing: "Until TikTok approves the app for the Content Posting API, an unaudited app can only post with SELF_ONLY privacy to private accounts.",
   };
-  if (!has(SCOPES.comments)) reasons.comments = "Reading comments needs the Business Account comment.list scope.";
-  if (!has(SCOPES.reply)) reasons.reply = "Replying to comments needs the Business Account comment.list.manage scope.";
-  if (!has(SCOPES.insights)) reasons.audience = "Daily account insights need the Business Account video.insights scope; only lifetime totals are available.";
+  const comments = has(BUSINESS_SCOPES.videos) && has(BUSINESS_SCOPES.comments);
+  if (!comments) reasons.comments = missing ?? `Reading comments needs the TikTok Business sign-in with comment.list. ${TURN_ON}`;
+  if (!comments || !has(BUSINESS_SCOPES.reply)) reasons.reply = missing ?? `Replying to comments needs the TikTok Business sign-in with comment.list.manage. ${TURN_ON}`;
+  if (!has(BUSINESS_SCOPES.insights)) reasons.audience = missing ?? `Daily account insights need the TikTok Business sign-in with user.insights; only lifetime totals are available. ${TURN_ON}`;
   return {
     // Photo posts take 1-35 images (content-posting-api-reference-photo-post), so one photo is a post too.
     formats: ["video", "image", "carousel"],
     scheduling: "internal",
     limits: { textMaxChars: 2200, imagesMax: 35, videoMaxSeconds: 600, hashtagsMax: 30, mentions: true, firstComment: false, links: "none", altText: false, videoMaxBytes: 4 * 1024 * 1024 * 1024 },
-    inbox: { comments: has(SCOPES.comments), mentions: false, messages: false, reviews: false, reply: has(SCOPES.reply), hide: false },
-    insights: { organic: true, audience: has(SCOPES.insights) },
+    inbox: { comments, mentions: false, messages: false, reviews: false, reply: comments && has(BUSINESS_SCOPES.reply), hide: false },
+    insights: { organic: true, audience: has(BUSINESS_SCOPES.insights) },
     ads: { import: false, manage: false },
     ingestion: { webhooks: true, polling: true },
     disclosure: "api",

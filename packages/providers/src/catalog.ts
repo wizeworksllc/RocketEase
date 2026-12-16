@@ -13,7 +13,7 @@ import { CAPABILITY_PATHS, capabilitySupported, reasonFor, type CapabilityPath, 
 export { CAPABILITY_PATHS, capabilitySupported, extraNotes, reasonFor, type CapabilityPath, type CatalogEntry } from "./capability-paths";
 import { FB_CAPS, IG_CAPS } from "./meta/graph";
 import { MEMBER_CAPS, ORG_CAPS } from "./linkedin/client";
-import { SCOPES as TIKTOK, capsFor as tiktokCaps } from "./tiktok/client";
+import { BUSINESS_SCOPES as TIKTOK_BUSINESS, SCOPES as TIKTOK, capsFor as tiktokCaps } from "./tiktok/client";
 import { SCOPES as YOUTUBE, capsFor as youtubeCaps } from "./youtube/client";
 import { SCOPES as PINTEREST, accountCaps, boardCaps } from "./pinterest/client";
 import { SCOPES as X, capsFor as xCaps } from "./x/client";
@@ -23,9 +23,10 @@ import { CAPS as BLUESKY_CAPS } from "./bluesky/client";
 import { CAPS as MOCK_CAPS } from "./mock";
 
 const cred = (scopes: string[]): Credential => ({ accessToken: "", scopes, providerUserId: "" });
+/** TikTok's best case is two sign-ins: Login Kit plus the TikTok Business grant. */
+const tiktokBoth = (): Credential => ({ ...cred(TIKTOK.base), linked: { accessToken: "", remoteId: "", scopes: Object.values(TIKTOK_BUSINESS).flat() } });
 
 const SCOPE_SETS = {
-  tiktokAll: [...TIKTOK.base, ...TIKTOK.comments, ...TIKTOK.reply, ...TIKTOK.insights],
   youtubeAll: [...YOUTUBE.read, ...YOUTUBE.upload, ...YOUTUBE.comments, ...YOUTUBE.analytics],
   pinterestAll: [...PINTEREST.boards, ...PINTEREST.pins, ...PINTEREST.account],
   xAll: [...X.base, ...X.media, ...X.moderate, ...X.dmRead, ...X.dmWrite],
@@ -57,7 +58,7 @@ export const CAPABILITY_CATALOG: CatalogEntry[] = [
     network: "tiktok",
     kind: "tiktok_account",
     label: "TikTok account",
-    capabilities: tiktokCaps(cred(SCOPE_SETS.tiktokAll)),
+    capabilities: tiktokCaps(tiktokBoth()),
     withDefaultScopes: tiktokCaps(cred(TIKTOK.base)),
   }),
   build({ provider: "youtube", network: "youtube", kind: "youtube_channel", label: "YouTube channel", capabilities: youtubeCaps(cred(SCOPE_SETS.youtubeAll)) }),

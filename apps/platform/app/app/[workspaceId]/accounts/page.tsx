@@ -13,18 +13,21 @@ const ERRORS: Record<string, string> = {
   permission: "The network refused the connection. Check you granted the requested permissions.",
   reconnect_identity: "That's a different network account than the one you're reconnecting. Sign in with the original account.",
   exchange_failed: "The network didn't complete the sign-in. Try again in a moment.",
+  linked_identity: "That TikTok Business sign-in is a different TikTok account. Sign in with the account you connected here.",
+  reconnect_mismatch: "That account is not connected in this workspace any more.",
 };
 
-export default async function AccountsPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ error?: string; connected?: string }> }) {
+export default async function AccountsPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ error?: string; connected?: string; linked?: string }> }) {
   const { workspaceId } = await params;
   const sp = await searchParams;
   const ctx = await requireWorkspace(workspaceId);
   const data = await accountsData(ctx);
-  const notice = sp.connected ? "Accounts added. We're checking permissions and capabilities now." : sp.error ? (ERRORS[sp.error] ?? `Connection failed (${sp.error}).`) : null;
+  const ok = sp.connected ? "Accounts added. We're checking permissions and capabilities now." : sp.linked === "tiktok" ? "TikTok comments are on. New comments show up in the Inbox." : null;
+  const error = sp.error ? (ERRORS[sp.error] ?? `Connection failed (${sp.error}).`) : null;
 
   return (
     <>
-      <QueryToast ok={sp.connected ? notice : null} error={sp.error ? notice : null} />
+      <QueryToast ok={ok} error={error} />
       <AccountsScreen data={data} />
     </>
   );

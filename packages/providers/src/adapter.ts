@@ -8,7 +8,7 @@ import type { NetworkSound } from "./music";
 import type { InboxItem, InboxPage, ModerationRequest, ModerationResult, ReplyLookup, ReplyRequest, ReplyResult } from "./inbox-types";
 import type { InsightsPage, InsightsRequest } from "./insights-types";
 import type { AdAccountDescriptor, PaidInsightsPage, PaidInsightsRequest, PaidObjects, PromotionRequest, PromotionResult } from "./ads-types";
-import type { ChannelDescriptor, ChannelKind, Credential, HealthReport, Network, ProviderKey, PublicationStatus, PublishRequest, PublishResult, ValidationIssue, WebhookEvent } from "./types";
+import type { ChannelDescriptor, ChannelKind, Credential, HealthReport, LinkedGrant, Network, ProviderKey, PublicationStatus, PublishRequest, PublishResult, ValidationIssue, WebhookEvent } from "./types";
 
 export type AuthorizeParams = {
   state: string;
@@ -56,6 +56,8 @@ export interface ProviderAdapter {
    */
   readonly credentialsForm?: CredentialsForm;
   signIn?(values: Record<string, string>): Promise<Credential>;
+  /** Present when a second sign-in can add features to a connected account (configured only). */
+  readonly linkedSignIn?: LinkedSignIn;
 
   authorizationUrl(params: AuthorizeParams): string;
   /** `codeVerifier` is required by providers that mandate PKCE (X); ignored by the rest. */
@@ -114,6 +116,16 @@ export interface ProviderAdapter {
    */
   parseSignedRequest?(rawBody: string): SignedRequest | null;
 }
+
+/** A second OAuth app for the same account. Its result is stored on `Credential.linked`. */
+export type LinkedSignIn = {
+  /** Plain words for what it adds, shown before the person leaves for the network. */
+  adds: string[];
+  authorizationUrl(state: string): string;
+  exchangeCode(code: string): Promise<LinkedGrant>;
+  /** Who signed in, to match against the connected account before anything is stored. */
+  identity(grant: LinkedGrant): Promise<{ username?: string; displayName?: string }>;
+};
 
 /** A verified deauthorize / data-deletion callback from a provider. */
 export type SignedRequest = {

@@ -43,7 +43,8 @@ export async function accountsData(ctx: WorkspaceContext): Promise<AccountsData>
   const rows: IntegrationRow[] = live.flatMap((ch) => {
     const conn = byConnection.get(ch.connectionId);
     if (!conn || conn.status === "selecting") return [];
-    return [socialRow(ch, conn, quotas.find((q) => q.channelId === ch.id) ?? null, tz, workspaceId, canManage, surfacesByChannel.get(ch.id) ?? [])];
+    const linkedOffer = Boolean(providers().get(conn.provider)?.linkedSignIn);
+    return [socialRow(ch, conn, quotas.find((q) => q.channelId === ch.id) ?? null, tz, workspaceId, canManage, surfacesByChannel.get(ch.id) ?? [], linkedOffer)];
   });
 
   for (const { a, network } of ads) {
