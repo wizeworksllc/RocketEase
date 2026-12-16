@@ -7,6 +7,7 @@
 import type { CanonicalMetric, InsightFact, InsightsPage, InsightsRequest } from "../insights-types";
 import type { ChannelDescriptor, Credential } from "../types";
 import { biz, tt } from "./client";
+import { isPublishId } from "./reconcile";
 
 type UserStats = { follower_count?: number; likes_count?: number };
 type VideoStats = { id: string; view_count?: number; like_count?: number; comment_count?: number; share_count?: number };
@@ -48,6 +49,8 @@ async function dailyFacts(token: string, businessId: string, req: InsightsReques
 export async function fetchInsights(cred: Credential, ch: ChannelDescriptor, req: InsightsRequest): Promise<InsightsPage> {
   const t = cred.accessToken;
   const facts = ch.capabilities.insights.audience ? await dailyFacts(t, ch.remoteId, req) : await snapshotFacts(t, req.until);
-  facts.push(...(await videoFacts(t, req.postRemoteIds ?? [], req.until)));
+  /* An "Only me" post keeps its publish_id; one in a batch makes TikTok refuse all 20. */
+  const videoIds = (req.postRemoteIds ?? []).filter((id) => !isPublishId(id));
+  facts.push(...(await videoFacts(t, videoIds, req.until)));
   return { facts, timezone: "UTC" };
 }
