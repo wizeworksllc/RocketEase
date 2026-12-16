@@ -10,7 +10,7 @@ import type { InboxAuthor, InboxItem, InboxPage, ModerationRequest, ModerationRe
 import type { ChannelDescriptor, Credential } from "../types";
 import { ProviderError } from "../types";
 import { now, threads } from "./client";
-import { recentPosts } from "./publish";
+import { recentPosts, waitForContainer, type Sleep } from "./publish";
 
 export type ThreadsReply = {
   id?: string;
@@ -69,12 +69,14 @@ export async function fetchInbox(cred: Credential, ch: ChannelDescriptor, opts: 
   return { items: fresh.sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)) };
 }
 
-export async function reply(cred: Credential, ch: ChannelDescriptor, req: ReplyRequest): Promise<ReplyResult> {
+/** Like a post, the container must be FINISHED first: publishing at once gets "resource does not exist". */
+export async function reply(cred: Credential, ch: ChannelDescriptor, req: ReplyRequest, sleep?: Sleep): Promise<ReplyResult> {
   if (req.kind !== "comment") throw new ProviderError("Threads has no direct messages; only replies can be sent.", { category: "validation", providerCode: "kind_unsupported" });
   const t = cred.accessToken;
   const target = req.inReplyToRemoteId ?? req.threadRemoteId;
   const container = await threads<{ id?: string }>(`/${ch.remoteId}/threads`, t, { method: "POST", params: { media_type: "TEXT", text: req.text, reply_to_id: target } });
   if (!container.id) throw new ProviderError("Threads returned no container id", { category: "unknown", ambiguous: true });
+  await waitForContainer(t, container.id, sleep);
   const pub = await threads<{ id?: string }>(`/${ch.remoteId}/threads_publish`, t, { method: "POST", params: { creation_id: container.id } });
   if (!pub.id) throw new ProviderError("Threads returned no reply id", { category: "unknown", ambiguous: true });
   return { remoteId: pub.id, sentAt: now() };

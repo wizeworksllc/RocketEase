@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createThreadsProvider, DEFAULT_SCOPES, threadsIssues } from "./index";
 import { capsFor } from "./client";
 import { containerParams, findPublication, publish } from "./publish";
-import { replyToItem } from "./inbox";
+import { reply, replyToItem } from "./inbox";
 import { postToFacts, userToFacts } from "./insights";
 import type { ChannelDescriptor, Credential, PublishRequest } from "../types";
 
@@ -155,6 +155,19 @@ describe("Threads validation", () => {
 });
 
 describe("Threads inbox and insights mapping", () => {
+  it("waits for the reply container to finish before publishing it", async () => {
+    let polls = 0;
+    const calls = stub({
+      "/threads_publish": () => ({ body: { id: "reply-1" } }),
+      "/17841400000/threads": () => ({ body: { id: "rc-1" } }),
+      "/v1.0/rc-1": () => ({ body: { status: ++polls < 2 ? "IN_PROGRESS" : "FINISHED" } }),
+    });
+    const r = await reply(cred, ch, { idempotencyKey: "k1", kind: "comment", threadRemoteId: "m1", inReplyToRemoteId: "r1", text: "Thanks!" }, async () => undefined);
+    expect(r.remoteId).toBe("reply-1");
+    expect(bodyOf(calls[0])).toMatchObject({ media_type: "TEXT", text: "Thanks!", reply_to_id: "r1" });
+    expect(calls.map((x) => new URL(x.url).pathname)).toEqual(["/v1.0/17841400000/threads", "/v1.0/rc-1", "/v1.0/rc-1", "/v1.0/17841400000/threads_publish"]);
+  });
+
   it("maps a reply, marking our own username outbound", () => {
     const post = { id: "m1", permalink: "https://www.threads.net/@acme/post/C1" };
     const theirs = replyToItem({ id: "r1", text: "Nice", username: "fan", timestamp: "2026-09-05T10:00:00+0000", root_post: { id: "m1" }, replied_to: { id: "m1" } }, post, ch);
