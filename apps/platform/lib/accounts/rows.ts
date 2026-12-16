@@ -19,7 +19,10 @@ const sync = (at: Date | null, tz: string) => ({ syncRelative: at ? agoLabel(at,
 const reconnectHref = (provider: string, workspaceId: string, connectionId: string) =>
   `/api/connect/${provider}/start?workspaceId=${workspaceId}&reconnect=${connectionId}`;
 
-export function socialRow(ch: Channel, conn: ProviderConnection, quota: ChannelQuota | null, tz: string, workspaceId: string, canManage: boolean, surfaces: SurfaceState[] = []): IntegrationRow {
+/** Only TikTok has a second sign-in today (lib/connections/linked.ts). */
+const linkedHref = (workspaceId: string, connectionId: string) => `/api/connect/tiktok-business/start?workspaceId=${workspaceId}&connection=${connectionId}`;
+
+export function socialRow(ch: Channel, conn: ProviderConnection, quota: ChannelQuota | null, tz: string, workspaceId: string, canManage: boolean, surfaces: SurfaceState[] = [], linkedOffer = false): IntegrationRow {
   const st = CHANNEL_STATUS[ch.status] ?? CHANNEL_STATUS.degraded;
   // A dead connection outranks a channel that still looks healthy in its own row.
   const base: StatusTone = conn.status === "expired" || conn.status === "revoked" ? "error" : st.tone;
@@ -40,6 +43,7 @@ export function socialRow(ch: Channel, conn: ProviderConnection, quota: ChannelQ
     action: canManage
       ? { label: tone === "error" ? "Re-authenticate" : "Reconnect", href: reconnectHref(conn.provider, workspaceId, conn.id), emphasis: tone === "error" }
       : null,
+    addOn: canManage && linkedOffer && conn.provider === "tiktok" && !caps.inbox.comments && tone !== "error" ? { label: "Turn on comments", href: linkedHref(workspaceId, conn.id), emphasis: false } : undefined,
     detail: { capabilities: channelCapabilityItems(caps), quota, message: surfaceMessage(ch.health.message, surfaces), scopes: conn.scopes },
     managerUrl: null,
   };

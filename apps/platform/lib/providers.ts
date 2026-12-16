@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { createProviderRegistry, ProviderError, type ChannelDescriptor, type Credential, type ProviderAdapter, type ProviderKey } from "@rocketease/providers";
 import { db } from "@/db";
 import { channel, providerConnection, type Channel, type ProviderConnection } from "@/db/schema/connections";
+import { appUrl } from "./app-url";
 import { decryptJson, encryptJson } from "./crypto";
 import { log } from "./log";
 import { notifyChannelHealth } from "./notifications/health";
@@ -25,7 +26,15 @@ export function providers(): Map<ProviderKey, ProviderAdapter> {
       meta: oauthApp("META_APP_ID", "META_APP_SECRET", { webhookVerifyToken: env("META_WEBHOOK_VERIFY_TOKEN") }),
       linkedin: oauthApp("LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"),
       // TIKTOK_APP_AUDITED=1 once TikTok approves the app; until then every post is SELF_ONLY.
-      tiktok: oauthApp("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", { audited: env("TIKTOK_APP_AUDITED") }),
+      // The TikTok Business app (Accounts API) adds comments and daily insights; off until all three are set.
+      tiktok: oauthApp("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", {
+        audited: env("TIKTOK_APP_AUDITED"),
+        businessAppId: env("TIKTOK_BUSINESS_APP_ID"),
+        businessSecret: env("TIKTOK_BUSINESS_SECRET"),
+        businessAuthUrl: env("TIKTOK_BUSINESS_AUTH_URL"),
+        // TikTok requires the trailing "/" (accounts-api-authorization/v1.3).
+        businessRedirectUri: `${appUrl()}/api/connect/tiktok-business/callback/`,
+      }),
       youtube: oauthApp("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET"),
       pinterest: oauthApp("PINTEREST_APP_ID", "PINTEREST_APP_SECRET"),
       x: oauthApp("X_CLIENT_ID", "X_CLIENT_SECRET"),

@@ -45,6 +45,21 @@ export type Credential = {
   /** Provider-side identity the token belongs to (user id / member urn). */
   providerUserId: string;
   providerUserName?: string;
+  /** A second sign-in that adds features to the same account (TikTok Business: comments, insights). */
+  linked?: LinkedGrant;
+};
+
+/** A token from a network's second program for the same account. Sealed with the credential, never logged. */
+export type LinkedGrant = {
+  accessToken: string;
+  refreshToken?: string;
+  expiresAt?: string;
+  refreshExpiresAt?: string;
+  scopes: string[];
+  /** The account's id in THAT program: TikTok gives each app its own open_id. */
+  remoteId: string;
+  /** Set when the grant stopped working, in the network's words. */
+  error?: string;
 };
 
 export type PublishFormat = "text" | "image" | "carousel" | "video" | "reel" | "story" | "document";

@@ -1,8 +1,8 @@
 /*
  * TikTok adapter. Login Kit OAuth + Display API for identity, Content Posting
- * API for publishing (publish.ts), Business Account API for comments and daily
- * insights (inbox.ts / insights.ts — gated by granted scopes). Unaudited apps
- * can only post to private accounts until TikTok approves video.publish.
+ * API for publishing (publish.ts). A second sign-in, TikTok Business
+ * (business-auth.ts, Credential.linked), adds comments and daily insights
+ * (inbox.ts / insights.ts). Unaudited apps can only post to private accounts.
  */
 import type { AuthorizeParams, ChannelKind, Credential, HealthReport, ProviderAdapter, ProviderConfig, PublishRequest, ValidationIssue } from "../types";
 import { applyDisclosure } from "../disclosure";
@@ -17,6 +17,7 @@ import { findPublication, publicationStatus } from "./reconcile";
 import { fetchInbox, findReply, reply } from "./inbox";
 import { fetchInsights } from "./insights";
 import { parseTikTokWebhook, verifyTikTokWebhook } from "./webhooks";
+import { createBusinessSignIn, refreshLinked, revokeLinked } from "./business-auth";
 
 // /oauth/token/ reports errors as flat strings (error, error_description), unlike the rest of the API.
 type TokenErr = { error?: string | TtError["error"]; error_description?: string; log_id?: string };
@@ -40,8 +41,9 @@ export function createTikTokProvider(cfg: ProviderConfig): ProviderAdapter {
     key: "tiktok",
     displayName: "TikTok",
     networks: ["tiktok"],
-    accessSummary: ["See your TikTok profile and stats", "Publish videos and photo posts to your account", "Read your videos and their performance", "Read and reply to comments (Business accounts)"],
+    accessSummary: ["See your TikTok profile and stats", "Publish videos and photo posts to your account", "Read your videos and their performance", "Read and reply to comments, after a second TikTok Business sign-in"],
     defaultScopes: SCOPES.base,
+    linkedSignIn: createBusinessSignIn(cfg),
 
     authorizationUrl({ state, redirectUri, scopes: extra }: AuthorizeParams) {
       const u = new URL("https://www.tiktok.com/v2/auth/authorize/");
@@ -62,10 +64,12 @@ export function createTikTokProvider(cfg: ProviderConfig): ProviderAdapter {
     async refresh(cred) {
       if (!cred.refreshToken) throw new ProviderError("TikTok access expired; reconnect required.", { category: "permission", providerCode: "no_refresh_token" });
       const t = await tokenCall({ client_key: cfg.clientId, client_secret: cfg.clientSecret, grant_type: "refresh_token", refresh_token: cred.refreshToken });
-      return { ...cred, accessToken: t.access_token!, refreshToken: t.refresh_token ?? cred.refreshToken, expiresAt: expiry(t.expires_in, cred.expiresAt) };
+      const linked = await refreshLinked(cfg, cred.linked);
+      return { ...cred, accessToken: t.access_token!, refreshToken: t.refresh_token ?? cred.refreshToken, expiresAt: expiry(t.expires_in, cred.expiresAt), linked };
     },
 
     async revoke(cred) {
+      await revokeLinked(cfg, cred.linked);
       await httpJson(`${API}/oauth/revoke/`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form({ client_key: cfg.clientId, client_secret: cfg.clientSecret, token: cred.accessToken }) }).catch(() => undefined);
     },
 

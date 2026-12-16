@@ -4,7 +4,7 @@ import type { Credential, ProviderKey } from "@rocketease/providers";
 import { db } from "@/db";
 import { appUrl } from "@/lib/app-url";
 import { channel, oauthState, providerConnection } from "@/db/schema/connections";
-import { sealCredential } from "@/lib/providers";
+import { openCredential, sealCredential } from "@/lib/providers";
 
 export const callbackUrl = (provider: ProviderKey) => `${appUrl()}/api/connect/${provider}/callback`;
 
@@ -62,9 +62,11 @@ export async function persistConnection(input: PersistConnectionInput): Promise<
     if (existing.providerUserId !== cred.providerUserId) return { error: "reconnect_identity" };
     // Live accounts stay live: "selecting" hides them and offers a discard that would delete them.
     const live = await db.select({ id: channel.id }).from(channel).where(and(eq(channel.connectionId, existing.id), ne(channel.status, "disconnected"))).limit(1);
+    // A second sign-in (TikTok Business) is its own grant: reconnecting the first must not drop it.
+    const linked = cred.linked ?? keptLinked(existing);
     await db
       .update(providerConnection)
-      .set({ secret: sealCredential(existing.id, cred), scopes: cred.scopes, expiresAt, status: live.length ? "active" : "selecting", lastError: null, lastRefreshedAt: new Date(), updatedAt: new Date() })
+      .set({ secret: sealCredential(existing.id, linked ? { ...cred, linked } : cred), scopes: cred.scopes, expiresAt, status: live.length ? "active" : "selecting", lastError: null, lastRefreshedAt: new Date(), updatedAt: new Date() })
       .where(eq(providerConnection.id, existing.id));
     return { connectionId: existing.id };
   }
@@ -84,6 +86,14 @@ export async function persistConnection(input: PersistConnectionInput): Promise<
     .returning({ id: providerConnection.id });
   await db.update(providerConnection).set({ secret: sealCredential(row.id, cred) }).where(eq(providerConnection.id, row.id));
   return { connectionId: row.id };
+}
+
+function keptLinked(conn: Parameters<typeof openCredential>[0]) {
+  try {
+    return openCredential(conn).linked;
+  } catch {
+    return undefined; // an unreadable old envelope has nothing worth keeping
+  }
 }
 
 /** Validate + consume the state. Returns null when invalid/expired/used or bound to another user. */

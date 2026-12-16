@@ -26,6 +26,7 @@ export function IntegrationLine({ row, canManage, pending, onSync, onDisconnect 
         <Cell top={row.syncRelative ?? "Not checked yet"} bottom={row.syncAbsolute ?? "No sync has run"} />
         <Cell top={row.access.label} bottom={row.access.detail} />
         <div className="flex items-center gap-1 justify-self-start lg:justify-self-end">
+          {row.addOn?.href && <a href={row.addOn.href} className={buttonClasses({ size: "sm", variant: "outline", color: "neutral" })}>{row.addOn.label}</a>}
           {row.action?.href && <a href={row.action.href} className={buttonClasses({ size: "sm", variant: row.action.emphasis ? "solid" : "outline", color: row.action.emphasis ? "primary" : "neutral" })}>{row.action.label}</a>}
           <RowMenu row={row} canManage={canManage} pending={pending} hasDetail={hasDetail} onSync={onSync} onDisconnect={onDisconnect} onDetails={() => setOpen((v) => !v)} />
         </div>

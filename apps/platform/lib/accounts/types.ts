@@ -32,6 +32,8 @@ export type IntegrationRow = {
   /** "Full access" / "Limited access" / "Read-only", and what that covers. */
   access: { label: string; detail: string };
   action: RowAction | null;
+  /** A second sign-in that adds features, such as TikTok Business for comments. */
+  addOn?: RowAction;
   detail: { capabilities: CapabilityItem[]; quota: ChannelQuota | null; message: string | null; scopes: string[] };
   /** External manager (ad platform), when the provider gives us one. */
   managerUrl: string | null;
