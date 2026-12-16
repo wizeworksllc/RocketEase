@@ -27,11 +27,18 @@ If a step fails, stop. Fix it. Record that provider again from the start.
 | 1 | LinkedIn | **Yes** | Nothing. |
 | 2 | TikTok | **Yes** | A test video file on your PC. The TikTok account set to private. |
 | 3 | Meta (Facebook, Instagram, ads) | **No** | See "Ready first" in section 3. |
-| 4 | Threads | **No** | The Threads app secret in Key Vault. A Threads profile. |
+| 4 | Threads | **Yes** | @wize.works is connected (2026-12-15). A reply from a second account. |
 | 5 | Google (sign-in, YouTube, Business Profile, GA4) | **No** | See "Ready first" in section 5. |
-| — | Pinterest | **Not yet** | Pinterest must grant trial access first. Script in section 6. |
+| 6 | TikTok for Business (comments) | **Yes**, as a prototype | Section 7. Goes on the Accounts API Access Application Form. |
+| — | Pinterest | **No** | Trial access was **denied** (found 2026-12-15). Apply again first. Script in section 6. |
 
 X and Bluesky need no video. X is not set up (it needs a paid plan). Bluesky has no app review.
+
+## One session, many clips
+
+Record every section in one sitting, but **stop and start a new recording for each section**. Each
+form wants its own file. Order: 1 LinkedIn → 4 Threads → 7 TikTok for Business → 2 TikTok → 3 Meta →
+5 Google. The first three need nothing new. Do the "Ready first" lists for 3 and 5 the day before.
 
 ---
 
@@ -198,3 +205,22 @@ access and the app secret is in Key Vault.
 | 3 | Show the account row with name and picture. | "RocketEase shows my Pinterest account." | `user_accounts:read` | |
 | 4 | **Create** → a photo → pick Pinterest → pick a board → **Publish now**. Open the Pin. | "I publish a Pin to one of my boards." | `pins:write`, `boards:read` | |
 | 5 | Open the post. Show the link to the Pin. | "RocketEase finds the Pin and links to it." | `pins:read` | |
+
+---
+
+## 7. TikTok for Business — Accounts API (prototype)
+
+For the *Accounts API Access Application Form* (TikTok API for Business). RocketEase cannot read
+TikTok comments yet — that needs this approval — so TikTok accepts a **prototype**: show the same
+flow on a network that works today, and say so plainly. Never imply TikTok comments already work.
+
+**Ready first:** Threads (or Facebook) connected, with one reply on a post from a second account.
+
+| # | Do | Say | Shows | At |
+|---|---|---|---|---|
+| 1 | Open `https://app.rocketease.com`. Sign in. Open the workspace. | "This is RocketEase. A business manages its own social accounts here." | — | |
+| 2 | **Connected accounts** → point at the TikTok row and its "Comments" line. | "TikTok is connected for posting. Reading comments needs the Accounts API, which is what we are asking for." | — | |
+| 3 | **Inbox** → open the reply on the Threads post. | "This is how comments work today on Threads. TikTok comments will land in the same inbox." | `/business/comment/list/` | |
+| 4 | Type a reply → **Send**. Show it on Threads. | "A person on the team writes and sends every reply. Nothing is posted by itself." | `/business/comment/reply/create/` | |
+| 5 | Click **Hide** on the reply, then **Show again**. | "The team can hide an abusive comment." | `/business/comment/hide/` | |
+| 6 | **Analytics** → the TikTok account. Show the follower and video counts. | "With the Accounts API we also show daily results for the account and its videos." | `/business/get/` | |
