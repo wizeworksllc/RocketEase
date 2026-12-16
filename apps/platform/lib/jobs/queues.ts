@@ -12,7 +12,7 @@ export type JobPayloads = {
   /** Send one transactional email. */
   "mail.send": { to: string; template: string; data: Record<string, unknown>; organizationId?: string; replyTo?: string };
   "publish.execute": { publishJobId: string };
-  "channel.sync": { channelId: string; reason: "initial" | "scheduled" | "reconnect" };
+  "channel.sync": { channelId: string; reason: "initial" | "scheduled" | "reconnect" | "manual" };
   "webhook.process": { receiptId: string };
   "insights.ingest": { channelId: string; since?: string };
   "report.run": { reportRunId: string };

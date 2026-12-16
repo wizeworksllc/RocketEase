@@ -30,8 +30,7 @@ function messagesToItems(ch: ChannelDescriptor, c: Conv, since?: string): InboxI
 
 async function fetchConversations(cfg: ProviderConfig, t: string, ch: ChannelDescriptor, since?: string): Promise<InboxItem[]> {
   const platform = ch.kind === "instagram_business" ? "instagram" : "messenger";
-  const pageId = ch.kind === "instagram_business" ? ch.remoteId : ch.remoteId; // IG DMs are read through the linked Page id set as remoteId by the caller
-  const res = await graph<{ data?: Conv[] }>(`/${pageId}/conversations`, cfg, t, { params: { platform, fields: "id,updated_time,participants,messages.limit(20){id,message,created_time,from,attachments}", limit: "25" } });
+  const res = await graph<{ data?: Conv[] }>(`/${ch.remoteId}/conversations`, cfg, t, { params: { platform, fields: "id,updated_time,participants,messages.limit(20){id,message,created_time,from,attachments}", limit: "25" } });
   return (res.data ?? []).filter((c) => !since || c.updated_time > since).flatMap((c) => messagesToItems(ch, c, since));
 }
 
@@ -72,8 +71,11 @@ async function fetchComments(cfg: ProviderConfig, t: string, ch: ChannelDescript
 export async function fetchInbox(cfg: ProviderConfig, cred: Credential, ch: ChannelDescriptor, opts: { since?: string }): Promise<InboxPage> {
   const t = token(cred, ch);
   const caps = ch.capabilities.inbox;
-  const [dms, comments] = await Promise.all([caps.messages ? fetchConversations(cfg, t, ch, opts.since).catch(() => []) : [], caps.comments ? fetchComments(cfg, t, ch, opts.since) : []]);
-  return { items: [...dms, ...comments].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)) };
+  const problems: string[] = [];
+  // A refused DM read must not cost the comments, nor vanish: it comes back as a problem.
+  const dmsOrProblem = (): Promise<InboxItem[]> => fetchConversations(cfg, t, ch, opts.since).catch((err) => (problems.push(`Messages: ${err instanceof Error ? err.message : String(err)}`), []));
+  const [dms, comments] = await Promise.all([caps.messages ? dmsOrProblem() : [], caps.comments ? fetchComments(cfg, t, ch, opts.since) : []]);
+  return { items: [...dms, ...comments].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)), problems: problems.length ? problems : undefined };
 }
 
 export async function reply(cfg: ProviderConfig, cred: Credential, ch: ChannelDescriptor, req: ReplyRequest): Promise<ReplyResult> {

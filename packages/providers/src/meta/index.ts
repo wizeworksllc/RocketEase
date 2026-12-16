@@ -15,6 +15,7 @@ import { fetchInsights } from "./insights";
 import { answerMetaHandshake, metaInboxItemsFromWebhook, parseMetaWebhook, verifyMetaWebhook } from "./webhooks";
 import { parseMetaSignedRequest } from "./signed-request";
 import { searchInstagramSounds } from "./audio";
+import { subscribePageWebhooks } from "./subscribe";
 import { fetchPaidInsights, fetchPaidObjects, findPromotion, listAdAccounts, promote, setPaidObjectStatus } from "./ads";
 
 const SCOPES = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "pages_manage_metadata", "pages_read_user_content", "pages_manage_engagement", "pages_messaging", "instagram_basic", "instagram_content_publish", "instagram_manage_comments", "instagram_manage_insights", "instagram_manage_messages", "business_management", "read_insights", "ads_read", "ads_management"];
@@ -118,6 +119,7 @@ export function createMetaProvider(cfg: ProviderConfig): ProviderAdapter {
     findPromotion: (cred, account, key) => findPromotion(cfg, cred, account, key),
     setPaidObjectStatus: (cred, _account, remoteId, status) => setPaidObjectStatus(cfg, cred, remoteId, status),
     inboxItemsFromWebhook: metaInboxItemsFromWebhook,
+    subscribeWebhooks: (cred, channel) => subscribePageWebhooks(cfg, cred, channel),
     verifyWebhook: (req) => verifyMetaWebhook(cfg, req),
     answerWebhookHandshake: (query) => answerMetaHandshake(cfg, query),
     parseWebhook: parseMetaWebhook,

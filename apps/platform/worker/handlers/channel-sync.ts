@@ -3,8 +3,10 @@ import { ProviderError } from "@rocketease/providers";
 import { db } from "@/db";
 import { channel } from "@/db/schema/connections";
 import type { JobPayloads } from "@/lib/jobs/queues";
+import { emit } from "@/lib/jobs/outbox";
 import { notifyChannelHealth } from "@/lib/notifications/health";
 import { getAdapter, loadCredential, sealChannelToken } from "@/lib/providers";
+import type { ChannelDescriptor, Credential, ProviderAdapter } from "@rocketease/providers";
 import type { HandlerContext } from "./index";
 
 /**
@@ -41,6 +43,7 @@ export async function channelSync(data: JobPayloads["channel.sync"], ctx: Handle
       })
       .where(eq(channel.id, ch.id));
     l.info("channel synced", { status, missingScopes: probe.missingScopes });
+    if (status !== "action_required") await afterSync(adapter, cred, d, ch, data.reason, l);
     if (await notifyChannelHealth(ch, ch.status, status, message)) l.info("connection health notice sent", { from: ch.status, to: status });
   } catch (err) {
     const pe = err instanceof ProviderError ? err : null;
@@ -58,4 +61,21 @@ export async function channelSync(data: JobPayloads["channel.sync"], ctx: Handle
     if (pe && !pe.retryable) return; // permanent: don't burn retries
     throw err;
   }
+}
+
+type Row = { id: string; organizationId: string; workspaceId: string };
+
+/**
+ * Re-ask for webhooks every sync (idempotent, and a Page can drop the app), then
+ * read the inbox right away when a person pressed "Check now".
+ */
+async function afterSync(adapter: ProviderAdapter, cred: Credential, d: ChannelDescriptor, ch: Row, reason: JobPayloads["channel.sync"]["reason"], l: HandlerContext["log"]) {
+  if (adapter.subscribeWebhooks) {
+    await adapter.subscribeWebhooks(cred, d).then(
+      () => l.info("webhooks subscribed"),
+      (err) => l.warn("webhook subscription failed", { err: err instanceof Error ? err.message : String(err) }),
+    );
+  }
+  if (reason !== "manual") return;
+  await emit(db, "inbox.sync", { channelId: ch.id, workspaceId: ch.workspaceId, organizationId: ch.organizationId, reason: "manual" }, { organizationId: ch.organizationId, workspaceId: ch.workspaceId, dedupeKey: `inbox.sync:manual:${ch.id}:${Date.now()}` });
 }
