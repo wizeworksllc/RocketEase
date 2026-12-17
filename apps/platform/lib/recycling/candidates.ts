@@ -16,6 +16,7 @@ const POOL = 40;
 
 type Row = { id: string; title: string; tagIds: string[]; sharedAssetIds: string[]; publishedAt: Date | null; channelIds: string[] };
 
+/** Posts found in a network's own app are not ours to repost: RocketEase holds none of their media. */
 async function publishedItems(workspaceId: string): Promise<Row[]> {
   return db
     .select({
@@ -28,7 +29,7 @@ async function publishedItems(workspaceId: string): Promise<Row[]> {
     })
     .from(contentItem)
     .innerJoin(postVariant, eq(postVariant.contentItemId, contentItem.id))
-    .where(and(eq(contentItem.workspaceId, workspaceId), isNull(contentItem.deletedAt), isNull(contentItem.recycledFromItemId), eq(postVariant.status, "published")))
+    .where(and(eq(contentItem.workspaceId, workspaceId), isNull(contentItem.deletedAt), isNull(contentItem.recycledFromItemId), eq(postVariant.status, "published"), eq(contentItem.origin, "rocketease")))
     .groupBy(contentItem.id)
     .orderBy(desc(max(postVariant.publishedAt)))
     .limit(POOL);

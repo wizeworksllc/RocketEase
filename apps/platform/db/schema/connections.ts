@@ -83,6 +83,8 @@ export const channel = pgTable(
     /** Per-channel token (e.g. Facebook Page token), encrypted like the connection secret. */
     channelSecret: jsonb("channel_secret").$type<SecretEnvelope>(),
     capabilities: jsonb("capabilities").$type<Capabilities>().notNull(),
+    /** Per-account choices, read through their own module (lib/outside/settings.ts for `outsidePosts`). */
+    settings: jsonb("settings").$type<Record<string, unknown>>().notNull().default({}),
     status: channelStatus("status").notNull().default("connecting"),
     health: jsonb("health").$type<ChannelHealth>().notNull().default({ tokenOk: true, permissionsOk: true }),
     lastSyncAt: timestamp("last_sync_at", { withTimezone: true }),

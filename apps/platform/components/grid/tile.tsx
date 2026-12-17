@@ -23,7 +23,7 @@ const aspect = (l: GridLayout) => ({ aspectRatio: `${l.tile.w} / ${l.tile.h}` })
 
 export function PostTile({ post, layout, selected, canDrop, onSelect, draggable, onDragStart, onDragEnd, onDragOver, onDrop }: TileProps) {
   const pill = stateLabel(post);
-  const label = `${post.title}, ${pill ? pill.label : "live"}${selected ? ", selected" : ""}`;
+  const label = `${post.title}, ${pill ? pill.label : "live"}${post.madeOutside ? ", made in the network's app" : ""}${selected ? ", selected" : ""}`;
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 ${layout.titles ? "" : ""}`} onDragOver={canDrop ? onDragOver : undefined} onDrop={canDrop ? onDrop : undefined}>
       <button
@@ -39,6 +39,7 @@ export function PostTile({ post, layout, selected, canDrop, onSelect, draggable,
       >
         {post.thumbUrl ? <img src={post.thumbUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : <Placeholder />}
         {post.isVideo && <span className="absolute right-2 top-2 flex text-base-100 drop-shadow">{GridIcon.reel}</span>}
+        {post.madeOutside && <span className="absolute left-2 top-2 flex rounded-selector bg-base-content/85 p-1 text-base-100" title="Made in the network's own app">{GridIcon.phone}</span>}
         {pill && <Pill icon={pill.icon} label={pill.label} />}
         {selected && <SelectedRing />}
       </button>

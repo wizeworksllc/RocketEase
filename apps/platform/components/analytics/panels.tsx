@@ -10,6 +10,7 @@ import type { AnalyticsData } from "@/lib/analytics/screen";
 import { workspacePath } from "@/lib/nav";
 import { formatInZone } from "@/lib/time";
 import { NetMark } from "../net-mark";
+import { NETWORK_LABEL } from "@/components/composer/types";
 import { Donut, StackedBars } from "./bars";
 import { Legend, LineChart } from "./charts";
 import { MetricInfo } from "./scorecard";
@@ -126,7 +127,7 @@ export function TopPostsPanel({ data }: { data: AnalyticsData }) {
       <table className="mt-3 w-full table-fixed text-sm">
         <thead className="text-xs text-secondary"><tr><th className="pb-1 text-left font-medium">Post</th><th className="w-16 pb-1 text-right font-medium">Reach</th><th className="w-24 pb-1 text-right font-medium">Engagement</th></tr></thead>
         <tbody className="divide-y divide-base-300">
-          {data.top.map((p, i) => (<tr key={i}><td className="py-2"><Link href={workspacePath(data.workspaceId, `posts/${p.itemId}`)} className="flex min-w-0 items-center gap-2 hover:underline"><NetMark network={p.network} size={14} /><span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.title}</span><span className="block truncate text-xs text-secondary">{formatInZone(p.publishedAt, data.timezone, { month: "short", day: "numeric", year: "numeric" })} · {p.channelName}</span></span></Link></td><td className="py-2 text-right">{formatMetric(METRICS.reach, p.reach)}</td><td className="py-2 text-right font-semibold">{formatMetric(METRICS.engagement, p.engagement)}</td></tr>))}
+          {data.top.map((p, i) => (<tr key={i}><td className="py-2"><Link href={workspacePath(data.workspaceId, `posts/${p.itemId}`)} className="flex min-w-0 items-center gap-2 hover:underline"><NetMark network={p.network} size={14} /><span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.title}</span><span className="block truncate text-xs text-secondary">{formatInZone(p.publishedAt, data.timezone, { month: "short", day: "numeric", year: "numeric" })} · {p.channelName}{p.madeOutside ? ` · Made in the ${NETWORK_LABEL[p.network] ?? p.network} app` : ""}</span></span></Link></td><td className="py-2 text-right">{formatMetric(METRICS.reach, p.reach)}</td><td className="py-2 text-right font-semibold">{formatMetric(METRICS.engagement, p.engagement)}</td></tr>))}
         </tbody>
       </table>
       )}

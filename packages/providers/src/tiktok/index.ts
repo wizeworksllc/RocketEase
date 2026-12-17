@@ -16,6 +16,7 @@ import { tiktokSettingsIssues, type TikTokPostSettings } from "./post-fields";
 import { findPublication, publicationStatus } from "./reconcile";
 import { fetchInbox, findReply, reply } from "./inbox";
 import { fetchInsights } from "./insights";
+import { listRecentPosts } from "./recent";
 import { parseTikTokWebhook, verifyTikTokWebhook } from "./webhooks";
 import { createBusinessSignIn, refreshLinked, revokeLinked } from "./business-auth";
 
@@ -106,6 +107,7 @@ export function createTikTokProvider(cfg: ProviderConfig): ProviderAdapter {
     reply: (cred, channel, req) => reply(cred, channel, req),
     findReply: (cred, channel, lookup) => findReply(cred, channel, lookup),
     fetchInsights: (cred, channel, req) => fetchInsights(cred, channel, req),
+    listRecentPosts: (cred, _channel, req) => listRecentPosts(cred, req),
     inboxItemsFromWebhook: () => null,
 
     verifyWebhook: ({ headers, rawBody }) => verifyTikTokWebhook(cfg, headers, rawBody),

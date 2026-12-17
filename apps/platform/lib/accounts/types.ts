@@ -5,6 +5,7 @@
  */
 import type { ChannelQuota } from "@/lib/channel-quota";
 import type { CapabilityItem } from "@/components/shared/why-not";
+import type { Horizon } from "@/lib/outside/settings";
 
 export type AccountGroup = "social" | "ads" | "analytics";
 export type StatusTone = "success" | "warning" | "error" | "neutral" | "info";
@@ -35,9 +36,13 @@ export type IntegrationRow = {
   /** A second sign-in that adds features, such as TikTok Business for comments. */
   addOn?: RowAction;
   detail: { capabilities: CapabilityItem[]; quota: ChannelQuota | null; message: string | null; scopes: string[] };
+  /** Posts made in the network's own app (lib/outside); only on accounts that can bring them in. */
+  outside?: OutsideRow;
   /** External manager (ad platform), when the provider gives us one. */
   managerUrl: string | null;
 };
+
+export type OutsideRow = { channelId: string; enabled: boolean; horizon: Horizon; lastCheck: string | null; found: number; error: string | null };
 
 export type SummaryCounts = { total: number; healthy: number; warnings: number; errors: number; expiring: number };
 

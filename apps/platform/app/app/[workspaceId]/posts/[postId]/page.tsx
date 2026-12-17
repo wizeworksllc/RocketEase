@@ -9,6 +9,7 @@ import { AppPage, PageHeader } from "@/components/page-frame";
 import { PostActions } from "@/components/post-actions";
 import { PostComments } from "@/components/post-comments";
 import { Destinations } from "@/components/post-detail/destinations";
+import { FoundPostPage } from "@/components/post-detail/found-post";
 import { PostMedia } from "@/components/post-detail/media";
 import { Performance } from "@/components/post-detail/performance";
 import { PublishReceipts } from "@/components/post-detail/publish-receipt";
@@ -39,6 +40,7 @@ export default async function PostPage({ params }: { params: Promise<{ workspace
   if (!item) notFound();
 
   const variants = await db.select({ v: postVariant, ch: channel }).from(postVariant).innerJoin(channel, eq(channel.id, postVariant.channelId)).where(eq(postVariant.contentItemId, item.id));
+  if (item.origin === "network_app" && variants[0]) return <FoundPostPage ctx={ctx} item={item} variant={variants[0].v} ch={variants[0].ch} />;
   const variantIds = variants.map((r) => r.v.id);
   const [jobs, versionRows, pendingReq, comments, content, perf, recs, activity] = await Promise.all([
     variantIds.length ? db.select().from(publishJob).where(inArray(publishJob.variantId, variantIds)).orderBy(desc(publishJob.createdAt)) : Promise.resolve([]),

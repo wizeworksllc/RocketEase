@@ -308,6 +308,12 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   has a definition. `connection.health` fires on the TRANSITION into a broken state only
   (`health-rules.ts`), never on every sync of a channel that is already broken.
 - **Posts** (`/posts`, `lib/posts/`): every post, one click from the sidebar. `lib/posts/groups.ts` puts each status in exactly ONE filter, so All is the sum. **Opening Create saves nothing**: a new post gets an id and `saved: false`, and its first change creates the row through `saveDraft` (`create: true`) under that id, then the address becomes `?item=`. Only a template start saves on open.
+- **Posts made outside RocketEase** (M16, `docs/plans/m16-outside-posts.md`): a post made in a network's
+  own app is a content item with `origin = "network_app"` and one published variant, so every reader
+  sees it with no special path. It is read-only here: no edit, schedule, delete or recycle. Adapters
+  list with `listRecentPosts`; `OUTSIDE_POSTS` cites which networks can and why the rest cannot. The
+  check runs inside `insights.ingest` and records its own `posts.outside` cursor. A post we made but
+  know by another id (TikTok "Only me" `publish_id`) is CLAIMED by caption and time, never imported twice.
 - **Feedback is toasts, not inline alerts.** `useActionFeedback()` (`lib/use-action-feedback.ts`) wraps a server action: error → red toast, ok → green toast, then `router.refresh()`. Server-derived one-shot messages use `<QueryToast>`. Keep `Alert` only for persistent/blocking states (e.g. a connection that must be fixed before continuing).
 - **Explaining something** (`components/shared/hint.tsx`, mockup `images/tooltips.png`): a `Hint` is one or
   two lines on hover and focus — pass plain text, never `text-secondary`/`text-xs` (grey made for white pages

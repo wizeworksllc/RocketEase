@@ -86,14 +86,16 @@ export async function channelMix(workspaceId: string, f: ReportFilters, p: Perio
   return rows.map((r) => ({ channelId: r.channelId, name: r.name, network: r.network, value: Number(r.v) }));
 }
 
-export type TopPost = { itemId: string; title: string; network: string; channelName: string; publishedAt: Date; url: string | null; reach: number; engagement: number; clicks: number; thumbUrl?: string | null };
+/** `madeOutside`: made in the network's own app and found by RocketEase (lib/outside). */
+export type TopPost = { itemId: string; title: string; network: string; channelName: string; publishedAt: Date; url: string | null; reach: number; engagement: number; clicks: number; madeOutside: boolean; thumbUrl?: string | null };
+const TOP_REACH = sql<number>`coalesce(sum(${metricFact.value}) filter (where ${metricFact.metric} = 'reach'), 0)::float`;
+const TOP_ENGAGEMENT = sql<number>`coalesce(sum(${metricFact.value}) filter (where ${metricFact.metric} in ('reactions','comments','shares','saves')), 0)::float`;
+const TOP_CLICKS = sql<number>`coalesce(sum(${metricFact.value}) filter (where ${metricFact.metric} = 'link_clicks'), 0)::float`;
 export async function topPosts(workspaceId: string, f: ReportFilters, p: Period, by: "engagement" | "reach" | "link_clicks" = "engagement", limit = 5): Promise<TopPost[]> {
   const rows = await db
     .select({
-      itemId: contentItem.id, title: contentItem.title, network: channel.network, channelName: channel.name, publishedAt: remotePublication.publishedAt, url: remotePublication.url,
-      reach: sql<number>`coalesce(sum(${metricFact.value}) filter (where ${metricFact.metric} = 'reach'), 0)::float`,
-      engagement: sql<number>`coalesce(sum(${metricFact.value}) filter (where ${metricFact.metric} in ('reactions','comments','shares','saves')), 0)::float`,
-      clicks: sql<number>`coalesce(sum(${metricFact.value}) filter (where ${metricFact.metric} = 'link_clicks'), 0)::float`,
+      itemId: contentItem.id, title: contentItem.title, origin: contentItem.origin, network: channel.network, channelName: channel.name, publishedAt: remotePublication.publishedAt, url: remotePublication.url,
+      reach: TOP_REACH, engagement: TOP_ENGAGEMENT, clicks: TOP_CLICKS,
     })
     .from(metricFact)
     .innerJoin(channel, eq(channel.id, metricFact.channelId))
@@ -101,10 +103,11 @@ export async function topPosts(workspaceId: string, f: ReportFilters, p: Period,
     .innerJoin(postVariant, eq(postVariant.id, remotePublication.variantId))
     .innerJoin(contentItem, eq(contentItem.id, postVariant.contentItemId))
     .where(and(scopeWhere(workspaceId, f, p, "post"), countedFact("metric_fact", p)))
-    .groupBy(contentItem.id, contentItem.title, channel.network, channel.name, remotePublication.publishedAt, remotePublication.url)
-    .orderBy(sql`${sql.raw(by === "reach" ? "3" : by === "link_clicks" ? "5" : "4")} desc`)
+    .groupBy(contentItem.id, contentItem.title, contentItem.origin, channel.network, channel.name, remotePublication.publishedAt, remotePublication.url)
+    // By the measure itself: a column position here once pointed at the channel name.
+    .orderBy(sql`${by === "reach" ? TOP_REACH : by === "link_clicks" ? TOP_CLICKS : TOP_ENGAGEMENT} desc`)
     .limit(limit);
-  return rows.map((r) => ({ ...r, reach: Number(r.reach), engagement: Number(r.engagement), clicks: Number(r.clicks) }));
+  return rows.map(({ origin, ...r }) => ({ ...r, reach: Number(r.reach), engagement: Number(r.engagement), clicks: Number(r.clicks), madeOutside: origin === "network_app" }));
 }
 
 /** Facts inside a period whose value was revised in the last 24h (provider corrections/backfills). */

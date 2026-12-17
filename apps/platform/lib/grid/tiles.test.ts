@@ -8,7 +8,7 @@ import { buildTiles, daysAhead, findGaps, inferCadenceDays, postState, usualTime
 import type { GridPost } from "./types";
 
 const post = (o: Partial<GridPost> & { key: string }): GridPost => ({
-  kind: "post", itemId: o.key, variantId: `v-${o.key}`, title: o.key, text: "", format: "image", state: "live", localDay: null, localTime: null, at: null, thumbUrl: null, isVideo: false, remoteUrl: null, videoAssetId: null, coverOffsetMs: null, ...o,
+  kind: "post", itemId: o.key, variantId: `v-${o.key}`, title: o.key, text: "", format: "image", state: "live", localDay: null, localTime: null, at: null, thumbUrl: null, isVideo: false, remoteUrl: null, videoAssetId: null, coverOffsetMs: null, madeOutside: false, ...o,
 });
 
 describe("postState", () => {

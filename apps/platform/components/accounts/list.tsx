@@ -4,6 +4,7 @@ import { GROUP_LABEL, type AccountGroup, type IntegrationRow } from "@/lib/accou
 import { IntegrationLine } from "./row";
 
 type Props = {
+  workspaceId: string;
   group: AccountGroup;
   rows: IntegrationRow[];
   canManage: boolean;
@@ -14,12 +15,12 @@ type Props = {
   onViewAll: (group: AccountGroup) => void;
 };
 
-export function GroupSection({ group, rows, canManage, pending, showFooter, onSync, onDisconnect, onViewAll }: Props) {
+export function GroupSection({ workspaceId, group, rows, canManage, pending, showFooter, onSync, onDisconnect, onViewAll }: Props) {
   return (
     <section aria-labelledby={`group-${group}`} className="border-b border-base-300 last:border-b-0">
       <h2 id={`group-${group}`} className="px-5 pt-4 text-base font-semibold">{GROUP_LABEL[group]}</h2>
       <ul className="mt-1 divide-y divide-base-300">
-        {rows.map((r) => (<IntegrationLine key={`${r.group}:${r.id}`} row={r} canManage={canManage} pending={pending} onSync={onSync} onDisconnect={onDisconnect} />))}
+        {rows.map((r) => (<IntegrationLine key={`${r.group}:${r.id}`} workspaceId={workspaceId} row={r} canManage={canManage} pending={pending} onSync={onSync} onDisconnect={onDisconnect} />))}
       </ul>
       {showFooter && (
         <div className="px-5 pb-4 pt-1">

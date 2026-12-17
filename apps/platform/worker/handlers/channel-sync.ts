@@ -78,4 +78,6 @@ async function afterSync(adapter: ProviderAdapter, cred: Credential, d: ChannelD
   }
   if (reason !== "manual") return;
   await emit(db, "inbox.sync", { channelId: ch.id, workspaceId: ch.workspaceId, organizationId: ch.organizationId, reason: "manual" }, { organizationId: ch.organizationId, workspaceId: ch.workspaceId, dedupeKey: `inbox.sync:manual:${ch.id}:${Date.now()}` });
+  // Insights also brings in posts made in the network's own app (lib/outside/import.ts).
+  await emit(db, "insights.ingest", { channelId: ch.id }, { organizationId: ch.organizationId, workspaceId: ch.workspaceId, dedupeKey: `insights.ingest:manual:${ch.id}:${Date.now()}` });
 }

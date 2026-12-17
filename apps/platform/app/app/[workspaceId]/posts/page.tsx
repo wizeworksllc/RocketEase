@@ -3,7 +3,7 @@ import Link from "next/link";
 import { and, eq, isNull } from "drizzle-orm";
 import { buttonClasses } from "@wizeworks/silicaui-react/server";
 import { AppPage, PageHeader } from "@/components/page-frame";
-import { PostsFilters, PostsPager, postsHref } from "@/components/posts/posts-filters";
+import { PostsFilters, PostsPager, postsHref, readMadeIn } from "@/components/posts/posts-filters";
 import { PostsList } from "@/components/posts/posts-list";
 import { db } from "@/db";
 import { asset } from "@/db/schema/assets";
@@ -14,7 +14,7 @@ import { listPosts } from "@/lib/posts/list";
 
 export const metadata: Metadata = { title: "Posts" };
 
-type SP = { status?: string; q?: string; page?: string; asset?: string };
+type SP = { status?: string; q?: string; page?: string; asset?: string; made?: string };
 
 /** "Posts with this file", from Media. An id outside this workspace filters nothing. */
 async function fileFilter(workspaceId: string, id: string | undefined) {
@@ -43,21 +43,22 @@ export default async function PostsPage({ params, searchParams }: { params: Prom
   const page = Math.max(1, Math.floor(Number(sp.page) || 1));
   const file = await fileFilter(workspaceId, sp.asset);
   const assetId = file?.id ?? null;
-  const list = await listPosts({ workspaceId, group, q, page, assetId });
-  const emptyText = q ? "No posts match this search. Try other words, or pick All." : file ? "No post uses this file yet." : group ? `No ${GROUP_LABEL[group].toLowerCase()} posts.` : "No posts yet. Create one and it shows here.";
+  const madeIn = readMadeIn(sp.made);
+  const list = await listPosts({ workspaceId, group, q, page, assetId, madeIn });
+  const emptyText = q ? "No posts match this search. Try other words, or pick All." : file ? "No post uses this file yet." : madeIn === "network_app" ? "No posts from network apps yet. Turn it on in Connected accounts, then post from your phone." : group ? `No ${GROUP_LABEL[group].toLowerCase()} posts.` : "No posts yet. Create one and it shows here.";
 
   return (
     <AppPage>
       <PageHeader
         title="Posts"
-        description="Every post in this workspace: drafts, scheduled, published and failed."
+        description="Every post in this workspace: drafts, scheduled, published and failed, and posts made in the networks' own apps."
         actions={hasCapability(ctx.workspace, "content.create") ? <Link href={workspacePath(workspaceId, "create")} className={buttonClasses({ color: "primary" })}>+ Create post</Link> : undefined}
       />
       <div className="mt-6 flex flex-col gap-4">
         {file && <FileBanner workspaceId={workspaceId} fileName={file.fileName} group={group} q={q} />}
-        <PostsFilters workspaceId={workspaceId} group={group} q={q} assetId={assetId} counts={list.counts} />
+        <PostsFilters workspaceId={workspaceId} group={group} q={q} assetId={assetId} madeIn={madeIn} counts={list.counts} outsideCount={list.outsideCount} />
         <PostsList rows={list.rows} workspaceId={workspaceId} tz={ctx.workspace.timezone} emptyText={emptyText} />
-        <PostsPager workspaceId={workspaceId} group={group} q={q} assetId={assetId} page={Math.min(page, list.pages)} pages={list.pages} />
+        <PostsPager workspaceId={workspaceId} group={group} q={q} assetId={assetId} madeIn={madeIn} page={Math.min(page, list.pages)} pages={list.pages} />
       </div>
     </AppPage>
   );

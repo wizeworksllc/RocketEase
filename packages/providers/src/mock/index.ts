@@ -28,6 +28,7 @@ import type { NetworkMusic } from "../music";
 import { searchMockSounds } from "./sounds";
 import { fetchInbox, findReply, hideItem, mockInbox, reply } from "./inbox";
 import { fetchInsights, mockInsights } from "./insights";
+import { listRecentPosts } from "./recent";
 import { fetchPaidInsights, fetchPaidObjects, findPromotion, listAdAccounts, mockAds, promote, setPaidObjectStatus } from "./ads";
 
 export { mockInbox, mockInsights, mockAds };
@@ -199,6 +200,7 @@ export const mockProvider: ProviderAdapter = {
   async findReply(cred, channel, lookup) { assertToken(cred); return findReply(channel.remoteId, lookup); },
   async hideItem(cred, channel, req) { assertToken(cred); return hideItem(channel.remoteId, req); },
   async fetchInsights(cred, channel, req) { assertToken(cred); return fetchInsights(channel.remoteId, req); },
+  async listRecentPosts(cred, channel, req) { assertToken(cred); return listRecentPosts(channel.remoteId, [...store().posts.values()], req); },
   async listAdAccounts(cred) { assertToken(cred); return listAdAccounts(); },
   async fetchPaidObjects(cred, account) { assertToken(cred); return fetchPaidObjects(account); },
   async fetchPaidInsights(cred, account, req) { assertToken(cred); return fetchPaidInsights(account, req); },

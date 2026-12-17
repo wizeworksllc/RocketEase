@@ -48,6 +48,7 @@ export function AccountsScreen({ data }: { data: AccountsData }) {
           {groups.map((g) => (
             <GroupSection
               key={g}
+              workspaceId={data.workspaceId}
               group={g}
               rows={visible.filter((r) => r.group === g)}
               canManage={data.canManage}
