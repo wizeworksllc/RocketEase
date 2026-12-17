@@ -42,7 +42,7 @@ export function SelectedPanel({ data, onClose }: { data: GridData; onClose: () =
         {post.state === "scheduled" && data.canPublish && <MoveControl workspaceId={data.workspaceId} itemId={post.itemId} day={post.localDay!} time={post.localTime ?? "09:00"} />}
       </div>
       <p className="mt-2.5 text-xs leading-relaxed text-secondary">
-        {post.state === "live" ? "Live tiles do not move. The network owns their place." : post.state === "scheduled" ? "Drag this tile onto another scheduled tile to swap dates, or onto a gap to move it. Move… does the same by keyboard." : "Schedule this post to place it; drafts and posts in review show where they are planned."}
+        {post.madeOutside ? `Made in the ${NETWORK_LABEL[data.channel.network]} app. RocketEase found it; it does not move.` : post.state === "live" ? "Live tiles do not move. The network owns their place." : post.state === "scheduled" ? "Drag this tile onto another scheduled tile to swap dates, or onto a gap to move it. Move… does the same by keyboard." : "Schedule this post to place it; drafts and posts in review show where they are planned."}
       </p>
     </section>
   );

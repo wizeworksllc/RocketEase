@@ -35,6 +35,8 @@ export const variantStatus = pgEnum("variant_status", VARIANT_STATUSES);
 export const JOB_STATES = ["queued", "running", "reconciling", "succeeded", "failed", "canceled"] as const;
 export const jobState = pgEnum("publish_job_state", JOB_STATES);
 
+export type ContentOrigin = "rocketease" | "network_app";
+
 /** AI disclosure the author declared for the whole item (trends-2026.md §3, EU AI Act Art. 50). */
 export const SYNTHETIC_FLAGS = ["none", "assisted", "synthetic_media"] as const;
 export type SyntheticFlag = (typeof SYNTHETIC_FLAGS)[number];
@@ -69,6 +71,8 @@ export const contentItem = pgTable(
     currentVersionId: text("current_version_id"),
     /** Set when an evergreen recycle rule cloned this item from a published one (no FK: self-reference). */
     recycledFromItemId: text("recycled_from_item_id"),
+    /** "network_app": found on the network, made in its own app (lib/outside). Never edited, scheduled or deleted here. */
+    origin: text("origin").$type<ContentOrigin>().notNull().default("rocketease"),
     /** CSV import carries `media_urls` here as a note; remote media is never fetched. */
     importNote: text("import_note"),
     /** Idempotency-Key from the public API (docs/api.md); null for items created in the UI. */

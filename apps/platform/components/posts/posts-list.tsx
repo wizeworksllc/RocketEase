@@ -3,6 +3,7 @@ import { NetDot } from "@/components/net-mark";
 import { NETWORK_LABEL } from "@/components/composer/types";
 import { workspacePath } from "@/lib/nav";
 import { mediaSummary, postHref } from "@/lib/posts/groups";
+import { madeInLabel } from "@/lib/outside/found";
 import type { PostRow } from "@/lib/posts/list";
 import { formatInZone } from "@/lib/time";
 import { PostStatusChip } from "./status-chip";
@@ -12,6 +13,7 @@ const COLS = "md:grid md:grid-cols-[56px_minmax(0,1fr)_110px_140px_150px_190px] 
 function when(r: PostRow, tz: string): { line: string; note: string | null; error: boolean } {
   const at = (d: Date) => formatInZone(d, tz, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   if (r.group === "failed") return { line: r.scheduledAt ? at(r.scheduledAt) : at(r.updatedAt), note: r.error ?? "Open it to see what went wrong.", error: true };
+  if (r.found) return { line: r.publishedAt ? at(r.publishedAt) : at(r.updatedAt), note: `Found ${at(r.found.at)}`, error: false };
   if (r.group === "published") return { line: r.publishedAt ? at(r.publishedAt) : at(r.updatedAt), note: `Live on ${r.channels.length} ${r.channels.length === 1 ? "channel" : "channels"}`, error: false };
   if (r.group === "scheduled") return { line: r.scheduledAt ? at(r.scheduledAt) : "Not set", note: null, error: false };
   return { line: `Edited ${at(r.updatedAt)}`, note: null, error: false };
@@ -30,6 +32,13 @@ function Channels({ channels }: { channels: PostRow["channels"] }) {
 /** A title made from the first words of the text says nothing the text does not. */
 const titleIsText = (r: PostRow) => Boolean(r.text) && r.text.startsWith(r.title.replace(/…$/, "").trim());
 
+const PhoneIcon = () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" /></svg>;
+
+/** "Made in the TikTok app": a post RocketEase found, not one it made. */
+export function MadeInChip({ network }: { network: string }) {
+  return <span className="inline-flex w-fit items-center gap-1 rounded-full border border-base-300 px-2 py-0.5 text-xs font-medium"><PhoneIcon />{madeInLabel(NETWORK_LABEL[network] ?? network)}</span>;
+}
+
 const TextIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>;
 
 function Row({ r, workspaceId, tz }: { r: PostRow; workspaceId: string; tz: string }) {
@@ -45,6 +54,7 @@ function Row({ r, workspaceId, tz }: { r: PostRow; workspaceId: string; tz: stri
             <span className="truncate font-semibold">{r.title}</span>
             <span className="truncate text-sm text-secondary">{r.text || "No text yet"}</span>
           </>}
+          {r.found && <MadeInChip network={r.found.network} />}
           <span className="flex flex-wrap items-center gap-2 text-sm md:hidden"><PostStatusChip status={r.status} group={r.group} /><span className="text-secondary">{w.line}</span></span>
         </span>
         <span className="hidden text-sm md:block">{mediaSummary(r.mediaKinds)}</span>

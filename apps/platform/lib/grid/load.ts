@@ -13,6 +13,7 @@ import { presignGet } from "@/lib/storage";
 import { dayKey, utcToZonedInput } from "@/lib/time";
 import { coverSetting, framesForAsset } from "./cover";
 import { GRID_NETWORKS, layoutFor, layoutsFor, type GridLayout, type GridNetwork } from "./layouts";
+import { foundInfo } from "@/lib/outside/found";
 import { tileMedia } from "./load-thumbs";
 import { buildTiles, daysAhead, findGaps, inferCadenceDays, postState, usualTime } from "./tiles";
 import type { GridChannel, GridData, GridPost, GridSelected } from "./types";
@@ -98,17 +99,30 @@ async function toPosts(rows: Row[], tz: string): Promise<GridPost[]> {
     if (c && a) covers.set(a, c.frameId);
   }
   const media = await tileMedia(rows.map(firstAsset).filter((id): id is string => Boolean(id)), covers);
+  const found = await foundThumbs(rows);
   return rows.map((r) => {
     const at = instantOf(r)!;
     const local = utcToZonedInput(at, tz);
-    const m = firstAsset(r) ? media.get(firstAsset(r)!) : undefined;
+    const m = found.get(r.v.id) ?? (firstAsset(r) ? media.get(firstAsset(r)!) : undefined);
     return {
       kind: "post", key: r.v.id, itemId: r.item.id, variantId: r.v.id, title: r.item.title, text: (r.v.textOverride ?? r.item.sharedText).slice(0, 140), format: r.v.format,
       state: postState({ status: r.v.status, approvalState: r.item.approvalState, itemStatus: r.item.status }),
       localDay: local.slice(0, 10), localTime: local.slice(11, 16), at: at.toISOString(),
       thumbUrl: m?.thumbUrl ?? null, isVideo: m?.isVideo ?? false, remoteUrl: r.v.remoteUrl, videoAssetId: m?.videoAssetId ?? null, coverOffsetMs: coverSetting(r.v.settings)?.offsetMs ?? null,
+      madeOutside: r.item.origin === "network_app",
     };
   });
+}
+
+/** A found post has no file of ours; its tile shows the picture copied when it was found. */
+async function foundThumbs(rows: Row[]) {
+  const out = new Map<string, { thumbUrl: string | null; isVideo: boolean; videoAssetId: null }>();
+  for (const r of rows) {
+    if (r.item.origin !== "network_app") continue;
+    const key = foundInfo(r.v.settings)?.coverKey;
+    out.set(r.v.id, { thumbUrl: key ? await presignGet(key) : null, isVideo: r.v.format === "video", videoAssetId: null });
+  }
+  return out;
 }
 
 /** Drafts with a variant on this channel and no date yet: what a gap can be filled with. */

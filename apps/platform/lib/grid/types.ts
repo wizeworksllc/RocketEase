@@ -28,6 +28,8 @@ export type GridPost = {
   /** The video asset a cover frame would come from, when the post has one. */
   videoAssetId: string | null;
   coverOffsetMs: number | null;
+  /** Made in the network's own app and found by RocketEase (lib/outside). Always live; never moves. */
+  madeOutside: boolean;
 };
 
 /** A day the channel's rhythm expects a post and nothing is planned. */

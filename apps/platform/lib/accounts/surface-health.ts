@@ -7,7 +7,7 @@ import type { StatusTone } from "./types";
 
 export type SurfaceState = { resource: string; lastError: string | null };
 
-const LABEL: Record<string, string> = { insights: "Insights", inbox: "Inbox", ads: "Ads" };
+const LABEL: Record<string, string> = { insights: "Insights", inbox: "Inbox", ads: "Ads", "posts.outside": "Outside posts" };
 
 /** Sentences we write ourselves for an expected, handled situation — not a fault. */
 const BENIGN = /no longer reports/i;

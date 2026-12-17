@@ -10,6 +10,7 @@ export const GridIcon = {
   plus: <svg width="20" height="20" {...p} strokeWidth={1.75}><path d="M12 5v14M5 12h14" /></svg>,
   close: <svg width="16" height="16" {...p}><path d="M6 6l12 12M18 6 6 18" /></svg>,
   external: <svg width="12" height="12" {...p}><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></svg>,
+  phone: <svg width="12" height="12" {...p}><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" /></svg>,
   image: <svg width="18" height="18" {...p} strokeWidth={1.5}><rect x="3" y="4" width="18" height="16" rx="2.5" /><circle cx="9" cy="10" r="1.5" /><path d="m21 16-5-5-8 8" /></svg>,
 };
 

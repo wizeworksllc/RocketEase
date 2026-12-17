@@ -7,6 +7,7 @@ import { remotePublication } from "@/db/schema/content";
 import { isBackingOff, rateLimitRetryAt } from "@/lib/analytics/backoff";
 import type { JobPayloads } from "@/lib/jobs/queues";
 import { getAdapter, loadCredential, toDescriptor } from "@/lib/providers";
+import { importOutsidePosts } from "@/lib/outside/import";
 import type { HandlerContext } from "./index";
 
 const RESOURCE = "insights";
@@ -74,14 +75,16 @@ export async function insightsIngest(data: JobPayloads["insights.ingest"], ctx: 
   const since = data.since ? new Date(data.since) : cursor?.freshAt ? new Date(cursor.freshAt.getTime() - LOOKBACK_DAYS * 86_400_000) : new Date(until.getTime() - INITIAL_DAYS * 86_400_000);
   try {
     const cred = await loadCredential(conn);
+    // Posts made in the network's own app join first, so their totals land in this same run.
+    const outside = await importOutsidePosts(adapter, cred, toDescriptor(ch), ch, l);
     const posts = await db.select({ remoteId: remotePublication.remoteId, publishedAt: remotePublication.publishedAt }).from(remotePublication).where(and(eq(remotePublication.channelId, ch.id), eq(remotePublication.state, "published"), gte(remotePublication.publishedAt, new Date(since.getTime() - 30 * 86_400_000))));
     const page = await adapter.fetchInsights(cred, toDescriptor(ch), { since: dayStr(since), until: dayStr(until), postRemoteIds: posts.map((p) => p.remoteId), postsPublishedFrom: oldestDay(posts) });
-    const counts = await upsertFacts(ch, page.facts);
+    const counts = await upsertFacts(ch, [...page.facts, ...outside.facts]);
     // A partial page is a success: name what the network turned down, keep the rest.
     const retired = page.unsupportedMetrics?.length ? `${ch.name}: ${ch.network} rejected these metric names — ${page.unsupportedMetrics.join(", ")}. Every other metric is up to date.` : null;
     await saveCursor(ch.id, { freshAt: until, lastSuccessAt: until, lastError: retired, attempts: 0, retryAt: null });
     if (retired) l.warn("insights metric names rejected by provider", { unsupported: page.unsupportedMetrics });
-    l.info("insights ingested", { facts: page.facts.length, ...counts, posts: posts.length });
+    l.info("insights ingested", { facts: page.facts.length, ...counts, posts: posts.length, outsideFound: outside.found });
   } catch (err) {
     await recordFailure(ch, cursor, err, l);
   }

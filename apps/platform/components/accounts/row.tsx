@@ -6,6 +6,7 @@ import { buttonClasses } from "@wizeworks/silicaui-react/server";
 import { CapabilityList } from "@/components/shared/why-not";
 import type { IntegrationRow, StatusTone } from "@/lib/accounts/types";
 import { NetMark } from "../net-mark";
+import { OutsidePostsPanel } from "./outside-posts";
 import { QuotaGauge } from "./quota-gauge";
 
 const DOT: Record<StatusTone, string> = { success: "bg-success", warning: "bg-warning", error: "bg-error", info: "bg-info", neutral: "bg-base-300" };
@@ -13,11 +14,11 @@ const DOT: Record<StatusTone, string> = { success: "bg-success", warning: "bg-wa
 /** The row grid from the mockup: account · status · last sync · permissions · actions. */
 const GRID = "grid gap-x-4 gap-y-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,1.1fr)_auto] lg:items-center";
 
-type Props = { row: IntegrationRow; canManage: boolean; pending: boolean; onSync: (row: IntegrationRow) => void; onDisconnect: (row: IntegrationRow) => void };
+type Props = { workspaceId: string; row: IntegrationRow; canManage: boolean; pending: boolean; onSync: (row: IntegrationRow) => void; onDisconnect: (row: IntegrationRow) => void };
 
-export function IntegrationLine({ row, canManage, pending, onSync, onDisconnect }: Props) {
+export function IntegrationLine({ workspaceId, row, canManage, pending, onSync, onDisconnect }: Props) {
   const [open, setOpen] = useState(false);
-  const hasDetail = row.detail.capabilities.length > 0 || !!row.detail.quota || !!row.detail.message;
+  const hasDetail = row.detail.capabilities.length > 0 || !!row.detail.quota || !!row.detail.message || !!row.outside;
   return (
     <li className="px-5 py-3.5">
       <div className={GRID}>
@@ -37,6 +38,7 @@ export function IntegrationLine({ row, canManage, pending, onSync, onDisconnect 
           {row.detail.capabilities.length > 0 && <CapabilityList items={row.detail.capabilities} className="mt-1" />}
           {row.detail.quota && <QuotaGauge quota={row.detail.quota} />}
           {row.detail.scopes.length > 0 && <p className="mt-2 font-mono text-xs text-secondary">{row.detail.scopes.join(" · ")}</p>}
+          {row.outside && row.network && <OutsidePostsPanel workspaceId={workspaceId} network={row.network} row={row.outside} canManage={canManage} />}
         </div>
       )}
     </li>
@@ -70,7 +72,7 @@ function Cell({ top, bottom }: { top: React.ReactNode; bottom: string }) {
   );
 }
 
-type MenuProps = Props & { hasDetail: boolean; onDetails: () => void };
+type MenuProps = Omit<Props, "workspaceId"> & { hasDetail: boolean; onDetails: () => void };
 
 function RowMenu({ row, canManage, pending, hasDetail, onSync, onDisconnect, onDetails }: MenuProps) {
   return (

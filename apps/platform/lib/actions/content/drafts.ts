@@ -14,6 +14,7 @@ import { createContentItem, ownedAssetIds } from "@/lib/authoring";
 import { TITLE_REQUIRED, isAutoTitle, nextTitle, titleKind, titleProblem } from "@/lib/content-title";
 import { requireCapability } from "@/lib/session";
 import { workspacePath } from "@/lib/nav";
+import { withoutFound } from "@/lib/outside/found";
 import { fail, guard, type ActionState } from "./shared";
 
 const FORMATS = ["text", "image", "carousel", "video", "reel", "story", "document"] as const satisfies readonly PublishFormat[];
@@ -137,7 +138,7 @@ export async function duplicateItem(workspaceId: string, itemId: string): Promis
     const vs = await db.select().from(postVariant).where(eq(postVariant.contentItemId, item.id));
     const newId = await db.transaction(async (tx) => {
       const [row] = await tx.insert(contentItem).values({ organizationId: item.organizationId, workspaceId, title: isAutoTitle(item.title, item.sharedText) ? item.title : `${item.title} (copy)`, sharedText: item.sharedText, sharedAssetIds: item.sharedAssetIds, link: item.link, tagIds: item.tagIds, ownerUserId: ctx.session.user.id, createdByUserId: ctx.session.user.id }).returning({ id: contentItem.id });
-      for (const v of vs) await tx.insert(postVariant).values({ organizationId: item.organizationId, workspaceId, contentItemId: row.id, channelId: v.channelId, format: v.format, textOverride: v.textOverride, assetIdsOverride: v.assetIdsOverride, firstComment: v.firstComment, linkOverride: v.linkOverride, settings: v.settings });
+      for (const v of vs) await tx.insert(postVariant).values({ organizationId: item.organizationId, workspaceId, contentItemId: row.id, channelId: v.channelId, format: v.format, textOverride: v.textOverride, assetIdsOverride: v.assetIdsOverride, firstComment: v.firstComment, linkOverride: v.linkOverride, settings: withoutFound(v.settings) });
       return row.id;
     });
     await audit({ action: "content.duplicate", actorUserId: ctx.session.user.id, organizationId: item.organizationId, workspaceId, targetType: "content_item", targetId: newId, summary: { note: `from ${item.id}` } });

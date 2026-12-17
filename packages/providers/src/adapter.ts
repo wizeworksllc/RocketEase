@@ -7,6 +7,7 @@ import type { DisclosureInput } from "./disclosure";
 import type { NetworkSound } from "./music";
 import type { InboxItem, InboxPage, ModerationRequest, ModerationResult, ReplyLookup, ReplyRequest, ReplyResult } from "./inbox-types";
 import type { InsightsPage, InsightsRequest } from "./insights-types";
+import type { RecentPost, RecentPostsRequest } from "./outside/types";
 import type { AdAccountDescriptor, PaidInsightsPage, PaidInsightsRequest, PaidObjects, PromotionRequest, PromotionResult } from "./ads-types";
 import type { ChannelDescriptor, ChannelKind, Credential, HealthReport, LinkedGrant, Network, ProviderKey, PublicationStatus, PublishRequest, PublishResult, ValidationIssue, WebhookEvent } from "./types";
 
@@ -87,6 +88,8 @@ export interface ProviderAdapter {
   hideItem?(cred: Credential, channel: ChannelDescriptor, request: ModerationRequest): Promise<ModerationResult>;
   /** Organic insights as daily facts (channel + post level). Optional. */
   fetchInsights?(cred: Credential, channel: ChannelDescriptor, req: InsightsRequest): Promise<InsightsPage>;
+  /** Posts the account made in the network's own app, newest first, back to `since` (outside/coverage.ts says which networks). Read-only. */
+  listRecentPosts?(cred: Credential, channel: ChannelDescriptor, req: RecentPostsRequest): Promise<RecentPost[]>;
   /** Turn a parsed webhook event into inbox items (null = not an inbox event). */
   inboxItemsFromWebhook?(event: WebhookEvent): InboxItem[] | null;
   /** Ask the network to send this channel's events to our webhook (idempotent). Optional. */

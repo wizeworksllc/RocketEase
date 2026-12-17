@@ -10,6 +10,7 @@ import { trackingKindEnabled } from "@/lib/tracking/sources";
 import type { WorkspaceContext } from "@/lib/session";
 import { hasCapability } from "@/lib/session";
 import { adsRow, connectionManagesAds, socialRow, trackingRow } from "./rows";
+import { outsideRows } from "./outside";
 import { railLists } from "./rail";
 import type { SurfaceState } from "./surface-health";
 import type { AccountsData, IntegrationRow } from "./types";
@@ -40,11 +41,13 @@ export async function accountsData(ctx: WorkspaceContext): Promise<AccountsData>
 
   const byConnection = new Map(conns.map((c) => [c.id, c]));
   const live = chans.filter((ch) => ch.status !== "disconnected");
+  const outside = await outsideRows(live, tz);
   const rows: IntegrationRow[] = live.flatMap((ch) => {
     const conn = byConnection.get(ch.connectionId);
     if (!conn || conn.status === "selecting") return [];
     const linkedOffer = Boolean(providers().get(conn.provider)?.linkedSignIn);
-    return [socialRow(ch, conn, quotas.find((q) => q.channelId === ch.id) ?? null, tz, workspaceId, canManage, surfacesByChannel.get(ch.id) ?? [], linkedOffer)];
+    const row = socialRow(ch, conn, quotas.find((q) => q.channelId === ch.id) ?? null, tz, workspaceId, canManage, surfacesByChannel.get(ch.id) ?? [], linkedOffer);
+    return [{ ...row, outside: outside.get(ch.id) }];
   });
 
   for (const { a, network } of ads) {

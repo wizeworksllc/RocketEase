@@ -379,6 +379,17 @@ beta grant (`music.library`) until a paid plan allows going live. See `docs/plan
 | 15.3 | Instagram sounds (`audio_configuration`) + TikTok `auto_add_music` | Planned |
 | 15.4 | Photos → short video with music | Planned |
 
+## Milestone 16 — Posts made outside RocketEase (approved 2026-12-16)
+
+Posts made in a network's own app, brought in read-only so their numbers count. See
+`docs/plans/m16-outside-posts.md` and `images/outside-posts.png`.
+
+| # | Item | Status |
+|---|---|---|
+| 16.1 | **TikTok** — `video.list` import inside `insights.ingest`, per-account switch (Connected accounts), "Made in" filter in Posts, found-post page, Grid badge, Top posts note | ✅ 2026-12-16, tests + local mock loop |
+| 16.2 | Instagram, Facebook Page, Threads | Next |
+| 16.3 | LinkedIn Page, YouTube, Pinterest, Bluesky, Business Profile | Next |
+
 ---
 
 ## Continuous tracks (every milestone)
