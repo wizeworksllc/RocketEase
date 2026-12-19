@@ -82,7 +82,6 @@ export const DATA_SOURCES = [
   { name: "Google Analytics 4", what: "Site-reported conversions and revenue, attributed to your marketing.", status: "built" as const },
   { name: "Shopify", what: "Order and revenue events for ecommerce attribution.", status: "built" as const },
   { name: "Signed webhook", what: "Your own system posts conversion events to a signed endpoint. No vendor required.", status: "built" as const },
-  { name: "Google Business Profile", what: "Reviews and posts for multi-location businesses.", status: "built" as const },
 ];
 
 export const CAPABILITY_NOTE = [

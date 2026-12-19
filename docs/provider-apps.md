@@ -18,7 +18,7 @@ them out; `/api/webhooks/{provider}` now answers:
 | Result | Providers | Meaning |
 |---|---|---|
 | `200` + echoed challenge | meta | verify token matches; **ready for Meta to subscribe** |
-| `403` | meta (wrong token), tiktok, linkedin, youtube, google_business | provider is configured; rejecting on token/signature, which is correct |
+| `403` | meta (wrong token), tiktok, linkedin, youtube | provider is configured; rejecting on token/signature, which is correct |
 | `404 unknown provider` | pinterest, x | genuinely not configured — no credentials yet |
 
 A `404` here always means "no credentials in this deployment" (`lib/providers.ts` only registers a
@@ -75,7 +75,7 @@ only — **LinkedIn Community Management came back granted**.
 | LinkedIn (unused) | RocketEase — client `86fk181ipt6rb5` (app `263549053`) | — | Company-verified, *Sign In with OpenID Connect* only. **Not the app RocketEase uses.** LinkedIn is not a sign-in provider here, and this app can never gain the Community Management API. |
 | **LinkedIn** | RocketEase Community Management — client `86jcpr1hj2u7hi` (app `263545132`) | ✅ `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` (local `.env` updated 2026-09-16; Key Vault updated 2026-11-28) | **Development Tier GRANTED** (2026-09-16). Twelve organization scopes on the Auth tab; redirect URLs added for production and `localhost:5001`. This is the real LinkedIn app — not a throwaway. Standard Tier needs a screencast. |
 | TikTok | RocketEase — app `7679511401195653138`, client key `aw0hmw00gt9blqwz` | ✅ `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` | **Production draft is EMPTY** — see the TikTok gotcha below. Domain `rocketease.com` verified. Sandbox `rocketease-dev` (id `7686179673482758151`) created and fully configured 2026-09-16. |
-| YouTube / Google Business / GA4 | Google Cloud project `rocketease` (`920126186446`), OAuth client `rocketease-providers` | ✅ `YOUTUBE_*`, `GOOGLE_BUSINESS_*`, `GA4_*` (one client serves all three) | APIs enabled. Consent screen in **Testing**. |
+| YouTube / GA4 | Google Cloud project `rocketease` (`920126186446`), OAuth client `rocketease-providers` | ✅ `YOUTUBE_*`, `GA4_*` (shared client) | APIs enabled. Consent screen in **Testing**. |
 | Pinterest | WizeWorks RocketEase — App id `1606292` | ❌ none until approved | **Trial access pending**, re-checked 2026-09-17. Redirect URI `https://app.rocketease.com/api/connect/pinterest/callback` is saved and verified; the app secret still reads "Unavailable while trial access pending". |
 | X | — | ❌ | **Deferred**: `tweet.write` needs a paid tier (~$100/mo). Not worth it before traction. |
 | Bluesky | — | `PROVIDERS_ENABLE_BLUESKY=1` (no secret) | **Adapter built 2026-09-05** (`packages/providers/src/bluesky`). No developer console: a person signs in with an app password from bsky.app → Settings → Privacy and security → App passwords. OAuth (hosted `client_metadata.json`, DPoP) deferred. |
@@ -206,15 +206,15 @@ goes anywhere near a submission.
 
 #### Verification submission (started 2026-09-17)
 
-Data Access now carries all six scopes the adapters send. Google classifies them as **4 sensitive**
-(`analytics.readonly`, `youtube.readonly`, `youtube.force-ssl`, `youtube.upload`) and **0 restricted**,
-so this is a brand review, not a CASA security assessment.
+On 2026-12-19 the live Data Access list was saved and rechecked. The web client uses
+`openid`, `userinfo.email` and `userinfo.profile`. The providers client uses
+`youtube.readonly`, `youtube.upload`, `youtube.force-ssl`, `yt-analytics.readonly` and
+`analytics.readonly`. The four sensitive scopes need justification and the form needs a video link.
+Each provider requests its own scopes with incremental authorization off. Check the actual
+consent list on a returning account before filming. Changing the project's scope list does
+not revoke previous grants.
 
-**The form saves all-or-nothing, exactly like TikTok's.** The justification below is typed into
-*How will the scopes be used?* but **Save is refused** — "Please review and update the invalid fields"
-— because *YouTube link* is required. Do not reload that tab expecting the text to still be there.
-
-Justification, 980 / 1000 characters:
+Suggested justification:
 
 > RocketEase is a social marketing platform. A business connects its own YouTube channel and its own
 > GA4 property; only the workspace that connected an account can see its data.
@@ -255,12 +255,11 @@ note says it is expected and must be in the video.
 4. `youtube.upload` — Create a post with a video and publish it to that channel.
 5. `youtube.force-ssl` — Inbox → a comment on that video → type a reply and send it.
 6. `yt-analytics.readonly` — the channel's Analytics screen.
-7. **Google Business Profile** — Connected accounts → connect → pick a location (`business.manage`).
-8. **GA4** — Settings → Tracking → connect → pick a property, then a report that reads GA4
-   (`analytics.readonly`).
+7. **GA4** — Settings → Tracking → enter the property ID. Show the Google read-only grant
+   (`analytics.readonly`), import status and a report with GA4 attribution and conversions.
 
-**This cannot be recorded until production is deployed**, and it needs a real YouTube channel, a real
-Business Profile location and a real GA4 property on the test account.
+Keep the sign-in, YouTube and GA4 consent screens in English. Use real data and keep
+credentials, authorization codes and other accounts out of the recording.
 
 ## Blockers, and who can clear them
 
@@ -271,8 +270,8 @@ Business Profile location and a real GA4 property on the test account.
 | B3 | TikTok "explain each product and scope" write-up (1000 chars) | us — an 892-char draft is kept below, unreviewed | TikTok app review |
 | ~~B4~~ | ~~LinkedIn Community Management review~~ — **granted at Development Tier**, seen 2026-09-16 | — | — |
 | B5 | Pinterest access review | Pinterest | Pinterest entirely |
-| B6 | Google app verification — **prepared 2026-09-17, one click short of submitted.** Branding was already complete (logo, home/privacy/terms on `rocketease.com`, authorized domain, `support@`/`hello@`); the app name read `rocketease` and is now `RocketEase`, because that string is what the consent screen shows a customer. Data Access carried **only** `openid`/`email`/`profile` — none of the six scopes the adapters actually send — so all six were added and saved. **The header on this blocker was wrong: not every scope is sensitive.** Google classifies `business.manage` and `yt-analytics.readonly` as non-sensitive, `analytics.readonly` and the three `youtube.*` as sensitive, and **none as restricted** — so this needs a brand review, not a CASA third-party security assessment. Remaining: press **Publish app** on the Audience page (that is what starts the review), then answer the per-scope justification and supply a demo video. | us to press Publish, then Google | anyone outside the test-user list |
-| B7 | Google Business Profile API access request — the three APIs ship with **quota 0** even when enabled. Confirmed 2026-09-17 on `mybusinessbusinessinformation`: *Requests per minute* = **0**, while Create/Update/Search Location per-day quotas are non-zero. Google's own console note points at <https://developers.google.com/my-business/content/prereqs#request-access>. | Google | Business Profile entirely |
+| B6 | Google app verification. Data Access updated for sign-in, YouTube and GA4. Check the video against the shot list, then supply an unlisted link and the scope justification. | us | Google review |
+| B7 | Deferred separately. Business Profile requires [API approval](https://developers.google.com/my-business/content/prereqs). After approval, restore `business.manage` in Data Access, configure both `GOOGLE_BUSINESS_*` credentials and set `PROVIDERS_ENABLE_GOOGLE_BUSINESS=1` for platform and workers. Restart both and test before advertising support. | Google and us | Business Profile only |
 | B8 | DMCA designated agent not registered with the U.S. Copyright Office | us | §512(c) safe harbour (not a provider gate) |
 | ~~B9~~ | ~~Meta access verification~~ — **CLEARED 2026-09-18.** Submitted 09-16 7:54 PM, and the console now reads *"Your business was verified as a Tech Provider."* Two days, not five. | — | — |
 

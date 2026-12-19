@@ -1,7 +1,7 @@
 /*
  * Provider registry + credential access for the platform.
- * Adapters are configured from env; a provider without credentials is not
- * offered (that IS the feature flag for M1.11 at the provider level).
+ * Adapters are configured from env. Business Profile needs project approval
+ * separately from the OAuth credentials it can share with YouTube and GA4.
  */
 import { eq } from "drizzle-orm";
 import { createProviderRegistry, ProviderError, type ChannelDescriptor, type Credential, type ProviderAdapter, type ProviderKey } from "@rocketease/providers";
@@ -37,7 +37,9 @@ export function providers(): Map<ProviderKey, ProviderAdapter> {
       youtube: oauthApp("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET"),
       pinterest: oauthApp("PINTEREST_APP_ID", "PINTEREST_APP_SECRET"),
       x: oauthApp("X_CLIENT_ID", "X_CLIENT_SECRET"),
-      google_business: oauthApp("GOOGLE_BUSINESS_CLIENT_ID", "GOOGLE_BUSINESS_CLIENT_SECRET"),
+      google_business: process.env.PROVIDERS_ENABLE_GOOGLE_BUSINESS === "1" && env("GOOGLE_BUSINESS_CLIENT_SECRET")
+        ? oauthApp("GOOGLE_BUSINESS_CLIENT_ID", "GOOGLE_BUSINESS_CLIENT_SECRET")
+        : undefined,
       threads: oauthApp("THREADS_APP_ID", "THREADS_APP_SECRET"),
       // App passwords, not OAuth: nothing to configure but the switch (and, optionally, a self-hosted PDS).
       bluesky: process.env.PROVIDERS_ENABLE_BLUESKY === "1" ? { clientId: "bluesky", clientSecret: "", extra: { service: process.env.BLUESKY_SERVICE ?? "https://bsky.social" } } : undefined,
@@ -53,6 +55,9 @@ export function getAdapter(key: string): ProviderAdapter {
 }
 
 export const isProviderKey = (k: string): k is ProviderKey => providers().has(k as ProviderKey);
+
+// Keep historical records intact. Stale selections must not offer a disabled integration.
+export const providerVisible = ({ provider }: { provider: string }) => provider !== "google_business" || isProviderKey(provider);
 
 /** Credentials are bound to the connection id (AAD) so an envelope can't be moved between rows. */
 export const sealCredential = (connectionId: string, cred: Credential) => encryptJson(cred, `conn:${connectionId}`);

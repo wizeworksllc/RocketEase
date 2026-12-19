@@ -106,7 +106,9 @@ export function googleAuthorizeUrl(input: { clientId: string; redirectUri: strin
   u.searchParams.set("scope", [...new Set(input.scopes)].join(" "));
   u.searchParams.set("access_type", "offline");
   u.searchParams.set("prompt", "consent");
-  u.searchParams.set("include_granted_scopes", "true");
+  // Each integration requests its complete scope set. Incremental authorization
+  // would also include old grants from other integrations on the same project.
+  u.searchParams.set("include_granted_scopes", "false");
   return u.toString();
 }
 

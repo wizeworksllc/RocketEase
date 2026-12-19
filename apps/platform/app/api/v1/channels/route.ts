@@ -4,6 +4,7 @@ import { channel } from "@/db/schema/connections";
 import { authenticateApi } from "@/lib/api/auth";
 import { apiHandler, apiJson } from "@/lib/api/errors";
 import { channelView } from "@/lib/api/serialize";
+import { providerVisible } from "@/lib/providers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,6 +21,6 @@ export async function GET(req: Request) {
       .from(channel)
       .where(includeAll ? eq(channel.workspaceId, ctx.workspaceId) : and(eq(channel.workspaceId, ctx.workspaceId), inArray(channel.status, [...POSTABLE])))
       .orderBy(channel.name);
-    return apiJson({ channels: rows.map(channelView) });
+    return apiJson({ channels: rows.filter(providerVisible).map(channelView) });
   });
 }

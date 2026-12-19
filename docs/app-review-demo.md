@@ -28,7 +28,7 @@ If a step fails, stop. Fix it. Record that provider again from the start.
 | 2 | TikTok | **Yes** | A test video file on your PC. The TikTok account set to private. |
 | 3 | Meta (Facebook, Instagram, ads) | **No** | See "Ready first" in section 3. |
 | 4 | Threads | **No** | The Threads app secret in Key Vault. A Threads profile. |
-| 5 | Google (sign-in, YouTube, Business Profile, GA4) | **No** | See "Ready first" in section 5. |
+| 5 | Google (sign-in, YouTube, GA4) | **No** | See "Ready first" in section 5. |
 | — | Pinterest | **Not yet** | Pinterest must grant trial access first. Script in section 6. |
 
 X and Bluesky need no video. X is not set up (it needs a paid plan). Bluesky has no app review.
@@ -154,16 +154,15 @@ post that has a reply from a second account.
 ## 5. Google — verification (project `rocketease`)
 
 Google wants **both** of its sign-in clients in the video: `rocketease-web` (sign in with Google)
-and `rocketease-providers` (YouTube, Business Profile, GA4). Upload the video to YouTube as
+and `rocketease-providers` (YouTube, GA4). Upload the video to YouTube as
 **Unlisted**. Paste that link in the *YouTube link* box on the verification form.
 
 **Ready first:**
 
 - Record as `brandon@wize.works`. It is the only test user Google allows right now.
 - A YouTube channel with one video that has a comment.
-- A Business Profile location. Check the Business Profile API quota first. It has been 0 before.
 - A GA4 property with some data.
-- Connect all three once to check they work. Then disconnect them, so you can connect again on camera.
+- Use an authorized test account for consent. Keep existing production connections intact.
 
 **Do not skip the "Google hasn't verified this app" screen.** Google says it must be in the video.
 
@@ -177,10 +176,8 @@ and `rocketease-providers` (YouTube, Business Profile, GA4). Upload the video to
 | 6 | **Create** → add a video → pick YouTube → **Publish now**. Open it on YouTube. | "I publish a video to my channel." | `youtube.upload` | |
 | 7 | **Inbox** → the comment on the video → type a reply → **Send**. Show it on YouTube. | "Comments come into the inbox. I reply from here." | `youtube.force-ssl` | |
 | 8 | **Analytics** → the YouTube channel. Show views. | "RocketEase shows how my videos did." | `yt-analytics.readonly` | |
-| 9 | **Connected accounts** → **Connect account** → Google Business Profile. Allow. Pick the location. | "I connect my business's Google listing." | `business.manage` | |
-| 10 | **Create** → a short update → pick the location → **Publish now**. Show it on Google. | "I post an update to my business listing." | `business.manage` | |
-| 11 | **Settings** → **Tracking** → connect Google Analytics. Allow. Pick the property. | "I connect my website's Google Analytics, read only." | `analytics.readonly` | |
-| 12 | **Analytics** → show a report with site conversions from GA4. | "RocketEase shows which posts sent people to my site." | `analytics.readonly` | |
+| 9 | **Settings** → **Tracking** → enter the property ID. Connect Google Analytics and show the read-only permission and approval. | "I connect my website's Google Analytics, read only." | `analytics.readonly` | |
+| 10 | **Analytics** → show the GA4 attribution window, sessions and conversions for the selected dates. | "RocketEase shows which posts sent people to my site." | `analytics.readonly` | |
 
 ---
 

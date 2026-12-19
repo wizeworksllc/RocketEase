@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { adAccount } from "@/db/schema/campaigns";
 import { channel, providerConnection, syncCursor } from "@/db/schema/connections";
 import { channelQuotas } from "@/lib/channel-quota";
-import { providers } from "@/lib/providers";
+import { providers, providerVisible } from "@/lib/providers";
 import { conversionState } from "@/lib/tracking/conversions";
 import { trackingKindEnabled } from "@/lib/tracking/sources";
 import type { WorkspaceContext } from "@/lib/session";
@@ -21,7 +21,7 @@ export async function accountsData(ctx: WorkspaceContext): Promise<AccountsData>
   const tz = ctx.workspace.timezone;
   const canManage = hasCapability(ctx.workspace, "channels.manage");
 
-  const [conns, chans, ads, tracking] = await Promise.all([
+  const [allConnections, allChannels, ads, tracking] = await Promise.all([
     db.select().from(providerConnection).where(eq(providerConnection.workspaceId, workspaceId)).orderBy(desc(providerConnection.createdAt)),
     db.select().from(channel).where(eq(channel.workspaceId, workspaceId)).orderBy(channel.name),
     db
@@ -31,6 +31,8 @@ export async function accountsData(ctx: WorkspaceContext): Promise<AccountsData>
       .where(and(eq(adAccount.workspaceId, workspaceId), isNull(adAccount.disconnectedAt))),
     conversionState(workspaceId),
   ]);
+  const conns = allConnections.filter(providerVisible);
+  const chans = allChannels.filter(providerVisible);
   const quotas = await channelQuotas(workspaceId, tz, chans);
   // Per-surface sync state, so a channel that cannot ingest stops claiming "All systems go".
   const cursorRows = chans.length

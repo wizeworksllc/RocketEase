@@ -86,7 +86,7 @@ export const SOLUTIONS: Record<string, Solution> = {
       { title: "A workspace per location", body: "Each location is its own workspace with its own channels, calendar and inbox — inside one organization with one bill and one overview." },
       { title: "Brand hub sets the rules", body: "Identity, voice, approved messaging with dated offers and compliance rules live at the brand level. A location works within them rather than guessing at them." },
       { title: "Approvals where they matter", body: "Route location posts to a regional approver, or let a trusted location publish directly. Set per workspace, not globally." },
-      { title: "Google Business Profile", body: "Reviews and posts per location, in the same inbox as everything else, so a review does not sit for a week." },
+      { title: "Local inboxes", body: "Each location can answer comments on its connected social channels from its own workspace." },
       { title: "Compare across locations", body: "The overview ranks every location on the same definitions, so a comparison is a screen rather than a quarterly exercise." },
       { title: "Roles that fit a franchise", body: "Eight workspace roles, so a franchisee sees their location, a regional manager sees their region, and neither sees the other's numbers." },
     ],
