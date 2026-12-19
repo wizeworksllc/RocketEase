@@ -15,7 +15,7 @@ import { brandLintIssues } from "./brand/lint";
 import { readBrandKit } from "./brand/read";
 import { disclosureGap, readRequireAiDisclosure, toDisclosureInput, undeclaredSyntheticGap } from "./disclosure";
 import { credentialIssue, deliveredCredential } from "./media/credential";
-import { getAdapter, toDescriptor } from "./providers";
+import { getAdapter, providerVisible, toDescriptor } from "./providers";
 import { grantsForUse, rightsAssets } from "./rights/queries";
 import { rightsProblemsForPublish } from "./rights/rules";
 import { presignGet } from "./storage";
@@ -100,7 +100,7 @@ async function publishRightsIssues(workspaceId: string, channelId: string, asset
 export async function validateVariant(item: ContentItem, v: PostVariant): Promise<VariantValidation> {
   const ch = await db.query.channel.findFirst({ where: (c, { eq }) => eq(c.id, v.channelId) });
   const issues: ValidationIssue[] = [];
-  if (!ch) issues.push({ severity: "error", code: "channel_missing", message: "This channel no longer exists.", field: "settings" });
+  if (!ch || !providerVisible(ch)) issues.push({ severity: "error", code: "channel_missing", message: "This channel is unavailable.", field: "settings" });
   else {
     if (ch.status === "disconnected" || ch.status === "revoked") issues.push({ severity: "error", code: "channel_disconnected", message: `${ch.name} is disconnected. Reconnect it in Connected accounts.`, field: "settings" });
     else if (ch.status === "action_required") issues.push({ severity: "error", code: "channel_action_required", message: `${ch.name} needs to be reconnected (${ch.health.message ?? "permissions changed"}).`, field: "settings" });
@@ -165,5 +165,6 @@ export async function summarizeItem(itemId: string) {
 
 /** Channels in a workspace that can currently accept posts. */
 export async function publishableChannels(workspaceId: string) {
-  return db.select().from(channel).where(and(eq(channel.workspaceId, workspaceId), inArray(channel.status, ["healthy", "degraded", "syncing", "action_required"])));
+  const channels = await db.select().from(channel).where(and(eq(channel.workspaceId, workspaceId), inArray(channel.status, ["healthy", "degraded", "syncing", "action_required"])));
+  return channels.filter(providerVisible);
 }

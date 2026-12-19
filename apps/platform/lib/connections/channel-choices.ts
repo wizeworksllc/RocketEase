@@ -1,12 +1,12 @@
 import "server-only";
 import { db } from "@/db";
-import { getAdapter, loadCredential } from "@/lib/providers";
+import { getAdapter, isProviderKey, loadCredential } from "@/lib/providers";
 import type { SelectableChannel } from "@/components/channel-select-form";
 
 /** The accounts a fresh connection offers, for the in-app and the onboarding "Choose accounts" pages. */
 export async function channelChoices(workspaceId: string, connectionId: string) {
   const conn = await db.query.providerConnection.findFirst({ where: (c, { and, eq }) => and(eq(c.id, connectionId), eq(c.workspaceId, workspaceId)) });
-  if (!conn) return null;
+  if (!conn || !isProviderKey(conn.provider)) return null;
   const adapter = getAdapter(conn.provider);
   let available: Awaited<ReturnType<typeof adapter.listChannels>> = [];
   let error: string | null = null;

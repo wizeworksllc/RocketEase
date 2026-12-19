@@ -49,6 +49,7 @@ configMapGenerator:
       - CLIENT_IP_HEADER=x-client-ip
       # Bluesky signs in with app passwords, so there is no secret to hold; this flag is the whole switch.
       - PROVIDERS_ENABLE_BLUESKY=1
+      - PROVIDERS_ENABLE_GOOGLE_BUSINESS=0
       - AZURE_STORAGE_CONTAINER=media
       # Upload malware scan (deploy/k8s/base/clamav.yaml). REQUIRE_ASSET_SCAN makes a
       # missing CLAMAV_HOST fail closed instead of passing uploads unscanned.

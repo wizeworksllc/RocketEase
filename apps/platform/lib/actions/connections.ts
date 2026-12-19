@@ -11,7 +11,7 @@ import { audit } from "@/lib/audit";
 import { track } from "@/lib/telemetry";
 import { AuthorizationError } from "@/lib/authz";
 import { emit } from "@/lib/jobs/outbox";
-import { getAdapter, loadCredential, sealChannelToken } from "@/lib/providers";
+import { getAdapter, isProviderKey, loadCredential, sealChannelToken } from "@/lib/providers";
 import { requireCapability } from "@/lib/session";
 import { workspacePath } from "@/lib/nav";
 
@@ -69,7 +69,7 @@ export async function selectChannels(_prev: ActionState, formData: FormData): Pr
   const res = await guard(async () => {
     const ctx = await requireCapability(workspaceId, "channels.manage");
     const conn = await db.query.providerConnection.findFirst({ where: (c, { and, eq }) => and(eq(c.id, connectionId), eq(c.workspaceId, workspaceId)) });
-    if (!conn) return fail("Connection not found.");
+    if (!conn || !isProviderKey(conn.provider)) return fail("Connection not found.");
     const live = await liveKeys(conn.id, workspaceId);
     if (selected.length === 0 && live.size === 0) return fail("Choose at least one account");
     const available = await getAdapter(conn.provider).listChannels(await loadCredential(conn));
