@@ -83,6 +83,7 @@ export async function syncTrackingSourceNow(input: z.input<typeof idSchema>): Pr
     await requireCapability(workspaceId, "workspace.settings");
     const source = await loadSource(workspaceId, sourceId);
     if (!source || source.disconnectedAt) return fail("Tracking source not found.");
+    if (source.status === "connecting") return fail("Finish authorization before checking for new data.");
     await enqueue("tracking.sync", { sourceId: source.id }, { singletonKey: `tracking.sync:${source.id}`, singletonSeconds: 30 });
     return { ok: `Checking ${source.name} now. Results appear once the import finishes.` };
   });

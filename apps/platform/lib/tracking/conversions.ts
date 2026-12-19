@@ -15,6 +15,7 @@ import { conversionFact, trackingSource, type TrackingSource } from "@/db/schema
 import type { ReportFilters } from "@/db/schema/analytics";
 import { PAID_MEDIUMS, sourceTokensForNetwork } from "./normalize";
 import { KIND_LABEL, windowLabel } from "./labels";
+import { pendingAuthorization } from "./pending";
 
 export type ConversionTotals = { conversions?: number; revenue?: number; sessions?: number };
 export type Period = { from: string; to: string };
@@ -66,7 +67,7 @@ export async function conversionTotals(workspaceId: string, f: ReportFilters, p:
   return out;
 }
 
-export type ConversionSourceView = { id: string; kind: TrackingSource["kind"]; kindLabel: string; name: string; status: TrackingSource["status"]; lastSyncAt: Date | null; window: string; message: string | null };
+export type ConversionSourceView = { id: string; kind: TrackingSource["kind"]; kindLabel: string; name: string; status: TrackingSource["status"]; lastSyncAt: Date | null; window: string; message: string | null; authorization?: ReturnType<typeof pendingAuthorization> };
 export type ConversionState = {
   sources: ConversionSourceView[];
   healthy: number;
@@ -80,7 +81,7 @@ export type ConversionState = {
 const EMPTY_STATE: ConversionState = { sources: [], healthy: 0, total: 0, hasRevenue: false, currencies: [], lastSyncAt: null };
 
 /** Which tracking sources this workspace has and how healthy they are (shown next to every conversion number). */
-export async function conversionState(workspaceId: string): Promise<ConversionState> {
+export async function conversionState(workspaceId: string, options?: { includeAuthorization: boolean }): Promise<ConversionState> {
   const rows = await db.select().from(trackingSource).where(and(eq(trackingSource.workspaceId, workspaceId), isNull(trackingSource.disconnectedAt))).orderBy(trackingSource.createdAt);
   if (!rows.length) return EMPTY_STATE;
   const currencyRows = await db
@@ -93,6 +94,7 @@ export async function conversionState(workspaceId: string): Promise<ConversionSt
     kindLabel: KIND_LABEL[s.kind],
     name: s.name,
     status: s.status,
+    ...(options?.includeAuthorization ? { authorization: pendingAuthorization(s) } : {}),
     lastSyncAt: s.lastSyncAt,
     window: s.config.windowLabel ?? windowLabel(s.kind),
     message: s.status === "healthy" ? null : (s.health.message ?? s.lastError),
