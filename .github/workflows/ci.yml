@@ -73,6 +73,8 @@ jobs:
       MAIL_FROM: RocketEase <no-reply@rocketease.local>
       TOKEN_MASTER_KEY: Y2ktb25seS10b2tlbi1tYXN0ZXIta2V5LTMyYnl0ZXM=
       PROVIDERS_ENABLE_MOCK: 1
+      # Enable the GA4 form for the intercepted consent redirect in csp.spec.ts.
+      GA4_CLIENT_ID: e2e-placeholder
       STORAGE_DRIVER: s3
       STORAGE_ENDPOINT: http://localhost:5090
       STORAGE_PUBLIC_ENDPOINT: http://localhost:5090

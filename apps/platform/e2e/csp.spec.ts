@@ -36,6 +36,30 @@ test.describe("content security policy", () => {
     expect(seen).toEqual([]);
   });
 
+  test("GA4 Connect can follow an external redirect with form-action self", async ({ browser }) => {
+    test.skip(!process.env.GA4_CLIENT_ID, "Set GA4_CLIENT_ID to a placeholder to enable the GA4 card.");
+    const { userA } = loadState();
+    const page = await pageAs(browser, userA);
+    try {
+      await gotoReady(page, `/app/${userA.workspaceId}/settings/tracking`);
+      // Same test server, different origin. Never create a source or visit Google.
+      const destination = new URL("/api/health", page.url());
+      destination.hostname = destination.hostname === "localhost" ? "127.0.0.1" : "localhost";
+      const starts: URL[] = [];
+      await page.route("**/api/tracking/ga4/start**", async (route) => {
+        starts.push(new URL(route.request().url()));
+        await route.fulfill({ status: 307, headers: { location: destination.href } });
+      });
+      await page.locator("#ga4-field").fill("401234567");
+      await page.locator('form[action="/api/tracking/ga4/start"] button[type="submit"]').click();
+      await expect(page).toHaveURL(destination.href);
+      expect(starts).toHaveLength(1);
+      expect(Object.fromEntries(starts[0].searchParams)).toEqual({ workspaceId: userA.workspaceId, propertyId: "401234567" });
+    } finally {
+      await page.context().close();
+    }
+  });
+
   test("no workspace screen breaks", async ({ browser }) => {
     const { userA } = loadState();
     const page = await pageAs(browser, userA);
