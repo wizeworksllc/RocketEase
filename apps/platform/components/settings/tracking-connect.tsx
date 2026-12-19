@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Button, Input, Label } from "@wizeworks/silicaui-react";
 import { createWebhookSource } from "@/lib/actions/settings/tracking-sources";
 import { useActionFeedback } from "@/lib/use-action-feedback";
@@ -36,17 +36,35 @@ const CARD = "flex flex-col gap-2 rounded-box border border-base-300 p-4";
 
 type OAuthProps = { kind: "ga4" | "shopify"; title: string; blurb: string; field: { name: string; label: string; placeholder: string; hint: string }; workspaceId: string; enabled: boolean };
 
-/** A plain GET form: the start route validates, creates the pending row, and redirects to consent. */
+/** Chrome applies form-action 'self' to redirects too. Navigate to our start
+ * route normally so it can redirect to consent without relaxing the policy. */
 function OAuthCard({ kind, title, blurb, field, workspaceId, enabled }: OAuthProps) {
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    // Back from consent can restore this page from the browser cache.
+    const reset = () => setLeaving(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  function connect(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!enabled || leaving) return;
+    const value = String(new FormData(event.currentTarget).get(field.name) ?? "").trim();
+    const query = new URLSearchParams({ workspaceId, [field.name]: value });
+    setLeaving(true);
+    window.location.assign(`/api/tracking/${kind}/start?${query}`);
+  }
+
   return (
-    <form action={`/api/tracking/${kind}/start`} method="get" className={CARD}>
+    <form action={`/api/tracking/${kind}/start`} method="get" onSubmit={connect} className={CARD}>
       <h4 className="text-sm font-semibold">{title}</h4>
       <p className="text-xs leading-relaxed text-secondary">{blurb}</p>
       <input type="hidden" name="workspaceId" value={workspaceId} />
       <Label htmlFor={`${kind}-field`}>{field.label}</Label>
       <Input id={`${kind}-field`} name={field.name} placeholder={field.placeholder} required disabled={!enabled} />
       <span className="text-xs text-secondary">{enabled ? field.hint : `${title} is not configured in this deployment.`}</span>
-      <div className="mt-auto pt-2"><Button type="submit" size="sm" color="primary" disabled={!enabled}>Connect</Button></div>
+      <div className="mt-auto pt-2"><Button type="submit" size="sm" color="primary" disabled={!enabled || leaving}>{leaving ? "Connecting…" : "Connect"}</Button></div>
     </form>
   );
 }
