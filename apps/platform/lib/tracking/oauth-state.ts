@@ -8,19 +8,18 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { trackingSource, type TrackingKind, type TrackingSource } from "@/db/schema/tracking";
+import { AUTHORIZATION_TTL_MS } from "./pending";
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:5001";
 export const trackingCallbackUrl = (kind: TrackingKind) => `${appUrl()}/api/tracking/${kind}/callback`;
 export const trackingWebhookUrl = (sourceId: string) => `${appUrl()}/api/webhooks/tracking/${sourceId}`;
-
-const STATE_TTL_MS = 10 * 60_000;
 
 /** Attach a fresh nonce to a source that is mid-connect and return the opaque state. */
 export async function createTrackingState(source: TrackingSource): Promise<string> {
   const nonce = randomBytes(24).toString("base64url");
   await db
     .update(trackingSource)
-    .set({ config: { ...source.config, oauthNonce: nonce, oauthExpiresAt: new Date(Date.now() + STATE_TTL_MS).toISOString() }, updatedAt: new Date() })
+    .set({ config: { ...source.config, oauthNonce: nonce, oauthExpiresAt: new Date(Date.now() + AUTHORIZATION_TTL_MS).toISOString() }, updatedAt: new Date() })
     .where(eq(trackingSource.id, source.id));
   return `${source.id}.${nonce}`;
 }

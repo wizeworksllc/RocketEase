@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { pendingAuthorization } from "@/lib/tracking/pending";
 import { Badge, Button } from "@wizeworks/silicaui-react";
 import { disconnectTrackingSource, rotateWebhookSecret, syncTrackingSourceNow } from "@/lib/actions/settings/tracking-sources";
 import { useActionFeedback } from "@/lib/use-action-feedback";
@@ -15,6 +16,7 @@ export type TrackingSourceRow = {
   status: "connecting" | "healthy" | "action_required" | "disconnected";
   window: string;
   lastSyncLabel: string | null;
+  authorization: ReturnType<typeof pendingAuthorization>;
   message: string | null;
   endpoint: string | null;
 };
@@ -48,6 +50,7 @@ export function TrackingSources({ workspaceId, sources, canEdit, enabled }: Trac
               key={s.id}
               s={s}
               canEdit={canEdit}
+              enabled={s.kind === "webhook" || enabled[s.kind]}
               pending={pending}
               onSync={() => run(() => syncTrackingSourceNow({ workspaceId, sourceId: s.id }))}
               onDisconnect={() => run(() => disconnectTrackingSource({ workspaceId, sourceId: s.id }))}
@@ -64,10 +67,28 @@ export function TrackingSources({ workspaceId, sources, canEdit, enabled }: Trac
   );
 }
 
-type LineProps = { s: TrackingSourceRow; canEdit: boolean; pending: boolean; onSync: () => void; onDisconnect: () => void; onRotate: () => void };
+type LineProps = { s: TrackingSourceRow; canEdit: boolean; enabled: boolean; pending: boolean; onSync: () => void; onDisconnect: () => void; onRotate: () => void };
 
-function SourceLine({ s, canEdit, pending, onSync, onDisconnect, onRotate }: LineProps) {
-  const st = STATUS[s.status];
+function SourceLine({ s, canEdit, enabled, pending, onSync, onDisconnect, onRotate }: LineProps) {
+  const auth = s.authorization;
+  const [elapsed, setElapsed] = useState<number | null>(null);
+  useEffect(() => {
+    if (!auth || auth.expired) return;
+    const timer = window.setTimeout(() => setElapsed(auth.expiresAt), Math.max(0, auth.expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [auth]);
+  const expired = auth && (auth.expired || elapsed === auth.expiresAt);
+  const st = expired ? { label: "Authorization expired", color: "warning" as const, glyph: "!" } : STATUS[s.status];
+  const provider = s.kind === "ga4" ? "Google" : "Shopify";
+  function retry() {
+    // Let the user verify the property or shop before starting another attempt.
+    const field = document.getElementById(`${s.kind}-field`);
+    if (!(field instanceof HTMLInputElement) || !auth) return;
+    if (!field.value) field.value = auth.value;
+    field.focus();
+    field.select();
+    field.scrollIntoView({ block: "center" });
+  }
   return (
     <li className="flex flex-wrap items-start gap-4 px-4 py-3">
       <div className="min-w-0 flex-1">
@@ -82,14 +103,22 @@ function SourceLine({ s, canEdit, pending, onSync, onDisconnect, onRotate }: Lin
           <span>Window: {s.window}</span>
           <span className="text-secondary">· {s.lastSyncLabel ? `Last import ${s.lastSyncLabel}` : "Not imported yet"}</span>
         </div>
-        {s.message && <p className="mt-1 text-sm text-secondary">{s.message}</p>}
+        {auth ? (
+          <p className="mt-1 text-sm text-secondary" role="status">
+            {expired
+              ? `${provider} authorization did not finish within 10 minutes. ${canEdit && enabled ? "Review the details below and select Connect to try again." : "Ask a workspace admin to reconnect."}`
+              : `Waiting for ${provider} authorization. Finish approval in ${provider} within 10 minutes, then refresh this page.`}
+          </p>
+        ) : s.message && <p className="mt-1 text-sm text-secondary">{s.message}</p>}
         {s.endpoint && <p className="mt-1 break-all font-mono text-xs text-secondary">{s.endpoint}</p>}
       </div>
       {canEdit && (
         <div className="flex items-center gap-1">
-          <Button size="sm" variant="ghost" color="neutral" disabled={pending} onClick={onSync}>Check now</Button>
+          {auth ? (
+            expired && enabled && <Button size="sm" variant="outline" color="primary" disabled={pending} onClick={retry}>Review and retry</Button>
+          ) : <Button size="sm" variant="ghost" color="neutral" disabled={pending} onClick={onSync}>Check now</Button>}
           {s.kind === "webhook" && <Button size="sm" variant="ghost" color="neutral" disabled={pending} onClick={onRotate}>Rotate secret</Button>}
-          <Button size="sm" variant="ghost" color="error" disabled={pending} onClick={onDisconnect}>Disconnect</Button>
+          <Button size="sm" variant="ghost" color="error" disabled={pending} onClick={onDisconnect}>{expired ? "Dismiss" : "Disconnect"}</Button>
         </div>
       )}
     </li>

@@ -53,13 +53,14 @@ const EMPTY: SectionData = { policies: [], channels: [], sessions: [], inbox: { 
 
 /** Conversion sources as the settings list renders them (freshness in the workspace timezone). */
 async function trackingSourceRows(workspaceId: string, tz: string): Promise<SectionData["sources"]> {
-  const state = await conversionState(workspaceId);
+  const state = await conversionState(workspaceId, { includeAuthorization: true });
   return state.sources.map((s) => ({
     id: s.id,
     kind: s.kind,
     kindLabel: s.kindLabel,
     name: s.name,
     status: s.status,
+    authorization: s.authorization ?? null,
     window: s.window,
     lastSyncLabel: s.lastSyncAt ? formatInZone(s.lastSyncAt, tz) : null,
     message: s.message,
