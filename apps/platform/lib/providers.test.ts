@@ -32,7 +32,14 @@ describe("Google Business Profile availability", () => {
     const yt = await getAdapter("youtube").authorizationUrl({ state: "test", redirectUri });
     const scopes = (url: string) => new URL(url).searchParams.get("scope")?.split(" ").map((s) => s.split("/").pop()).sort();
     expect(scopes(yt)).toEqual(["youtube.force-ssl", "youtube.readonly", "youtube.upload", "yt-analytics.readonly"]);
-    expect(scopes(ga4AuthorizeUrl("shared-id", redirectUri, "test"))).toEqual(["analytics.readonly"]);
+    const ga4 = ga4AuthorizeUrl("shared-id", redirectUri, "test");
+    expect(scopes(ga4)).toEqual(["analytics.readonly"]);
+    for (const url of [yt, ga4]) {
+      const params = new URL(url).searchParams;
+      expect(params.get("include_granted_scopes")).toBe("false");
+      expect(params.get("prompt")).toBe("consent");
+      expect(params.get("access_type")).toBe("offline");
+    }
   });
 
   it.each(["CLIENT_ID", "CLIENT_SECRET"])("requires a nonblank %s", (key) => {

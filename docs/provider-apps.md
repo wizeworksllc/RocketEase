@@ -210,6 +210,9 @@ On 2026-12-19 the live Data Access list was saved and rechecked. The web client 
 `openid`, `userinfo.email` and `userinfo.profile`. The providers client uses
 `youtube.readonly`, `youtube.upload`, `youtube.force-ssl`, `yt-analytics.readonly` and
 `analytics.readonly`. The four sensitive scopes need justification and the form needs a video link.
+Each provider requests its own scopes with incremental authorization off. Check the actual
+consent list on a returning account before filming. Changing the project's scope list does
+not revoke previous grants.
 
 Suggested justification:
 
