@@ -43,8 +43,14 @@ export function parseMetaWebhook(rawBody: string): WebhookEvent[] {
   const out: WebhookEvent[] = [];
   for (const entry of body.entry ?? []) {
     const at = secs(entry.time, new Date().toISOString());
-    for (const [i, ch] of (entry.changes ?? []).entries()) out.push({ eventId: `${entry.id}:${entry.time}:${i}:${ch.field}`, channelRemoteId: entry.id, kind: `${body.object}.${ch.field}`, occurredAt: at, payload: ch.value });
-    for (const [i, m] of (entry.messaging ?? []).entries()) {
+    const messages = [...(entry.messaging ?? [])];
+    for (const [i, ch] of (entry.changes ?? []).entries()) {
+      // Normalize Instagram's messages field to the same receipt key as the messaging envelope.
+      if (body.object === "instagram" && ch.field === "messages") messages.push(ch.value);
+      else if (ch.field !== "unsend") out.push({ eventId: `${entry.id}:${entry.time}:${i}:${ch.field}`, channelRemoteId: entry.id, kind: `${body.object}.${ch.field}`, occurredAt: at, payload: ch.value });
+    }
+    for (const [i, m] of messages.entries()) {
+      if (!m || typeof m !== "object") continue;
       const mid = (m as Messaging).message?.mid;
       // An unsend has the same mid as the original delivery. Never retain its content.
       if (body.object === "instagram" && (m as Messaging).message?.is_deleted === true) {
@@ -85,7 +91,7 @@ function pageMention(e: WebhookEvent): InboxItem[] | null {
 function messagingItems(e: WebhookEvent): InboxItem[] | null {
   const m = e.payload as Messaging | undefined;
   const msg = m?.message;
-  if (!msg?.mid || !m?.sender?.id) return null;
+  if (!msg?.mid || msg.is_deleted || !m?.sender?.id) return null;
   const echo = msg.is_echo === true || m.sender.id === e.channelRemoteId;
   const customer = echo ? m.recipient?.id : m.sender.id;
   if (!customer) return null;

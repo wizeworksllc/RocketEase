@@ -19,7 +19,7 @@ Before rollout, check that Meta reviewers can still complete the submitted instr
 
 Apply migration `0050_instagram_dm_removal` before updating the platform and worker. It adds a nullable removal marker. No historic connection or message is rewritten by the migration.
 
-- A teammate with permission to handle conversations can select **Delete from workspace** and confirm. The workspace loses its message text and attachments. Other workspaces and Instagram retain their own copies.
+- A teammate with permission to handle conversations can select **Delete from workspace** and confirm. The workspace loses its message text and attachments. Other workspaces and Instagram retain their own copies. The [Graph message endpoint](https://developers.facebook.com/docs/graph-api/reference/message/) does not offer remote deletion.
 - When Instagram sends a signed [message deletion event](https://developers.facebook.com/docs/graph-api/webhooks/reference/instagram/), RocketEase removes the text, attachments, moderation details and saved rule evaluation results in every matching workspace, including disconnected copies. Minimal identifiers and delivery metadata remain for deduplication and send limits.
 - The removal marker prevents future imports from restoring a message. Keep the unsend receipt when changing webhook retention. A missing item in a [limited conversation result](https://developers.facebook.com/docs/graph-api/reference/message/) does not prove deletion.
 - If delivery is uncertain, check the original thread before sending another reply. Instagram DMs with uncertain outcomes are reconciled against the same participant, timestamp and content. An unresolved send is not automatically repeated.

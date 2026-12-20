@@ -49,4 +49,7 @@ it("separates Instagram delivery from unsend, including repeated and malformed e
   expect(events.map(e => e.eventId)).toEqual(["ig:msg:m", "ig:unsend:m", "ig:unsend:m"]);
   expect(events[1]).toMatchObject({ kind: "instagram.unsend", payload: { mid: "m" }, occurredAt: "2023-11-14T22:13:20.000Z" });
   expect(JSON.stringify(events.slice(1))).not.toContain("private");
+  const changes = parseMetaWebhook(JSON.stringify({ object: "instagram", entry: [{ id: "ig", time: 1700000000,
+    changes: [{ field: "messages", value: delivery }, { field: "messages", value: deleted }] }] }));
+  expect(changes).toEqual(events.slice(0, 2));
 });
