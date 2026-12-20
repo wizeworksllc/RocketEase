@@ -41,29 +41,58 @@ async function recentVideos(a: Auth): Promise<Video[]> {
   return (r.videos ?? []).flatMap((v) => (v.item_id ? [{ id: v.item_id, share_url: v.share_url }] : []));
 }
 
-async function commentsFor(a: Auth, video: Video, ch: ChannelDescriptor, since?: string): Promise<InboxItem[]> {
+// Limit the cursor to the current page of threads. Recheck periodically because
+// a deletion and a new reply can leave the count unchanged.
+const RECHECK_MS = 15 * 60_000;
+type Threads = Record<string, { count: number; checkedAt: number; latest?: string }>;
+function previousThreads(cursor?: string): Threads {
+  if (!cursor) return {};
+  try {
+    const threads = JSON.parse(cursor);
+    return threads && typeof threads === "object" && !Array.isArray(threads) ? threads : {};
+  } catch {
+    return {};
+  }
+}
+
+async function commentsFor(a: Auth, video: Video, ch: ChannelDescriptor, previous: Threads, next: Threads, since?: string): Promise<InboxItem[]> {
   const page = await biz<{ comments?: BizComment[] }>("/business/comment/list/", a.token, { query: { business_id: a.businessId, video_id: video.id, ...LIST } });
   const out: InboxItem[] = [];
   for (const c of page.comments ?? []) {
     const item = commentToItem(c, ch, video);
-    if (since && item.occurredAt <= since) continue;
-    out.push(item);
+    if (!since || item.occurredAt > since) out.push(item);
     if (!c.replies) continue;
-    const replies = await biz<{ comments?: BizComment[] }>("/business/comment/reply/list/", a.token, { query: { business_id: a.businessId, video_id: video.id, comment_id: c.comment_id, max_count: "30" } }).catch(() => ({ comments: [] as BizComment[] }));
+    const key = `${video.id}:${c.comment_id}`;
+    const prior = since ? previous[key] : undefined;
+    if (prior?.count === c.replies && Date.now() - prior.checkedAt < RECHECK_MS) {
+      next[key] = prior;
+      continue;
+    }
+    // Propagate failures: the worker only commits the new cursor on success.
+    const replies = await biz<{ comments?: BizComment[] }>("/business/comment/reply/list/", a.token, {
+      query: { business_id: a.businessId, video_id: video.id, comment_id: c.comment_id, max_count: "30" },
+    });
+    // Other threads may have advanced the channel timestamp during a skipped poll.
+    const cutoff = prior?.latest ?? since;
+    let latest = cutoff;
     for (const r of replies.comments ?? []) {
       const ri = commentToItem(r, ch, video, c.comment_id);
-      if (!since || ri.occurredAt > since) out.push(ri);
+      if (!cutoff || ri.occurredAt > cutoff) out.push(ri);
+      if (!latest || ri.occurredAt > latest) latest = ri.occurredAt;
     }
+    next[key] = { count: c.replies, checkedAt: Date.now(), latest };
   }
   return out;
 }
 
-export async function fetchInbox(cred: Credential, ch: ChannelDescriptor, opts: { since?: string }): Promise<InboxPage> {
+export async function fetchInbox(cred: Credential, ch: ChannelDescriptor, opts: { since?: string; cursor?: string }): Promise<InboxPage> {
   if (!ch.capabilities.inbox.comments) return { items: [] };
   const a = bizAuth(cred);
   const out: InboxItem[] = [];
-  for (const v of await recentVideos(a)) out.push(...(await commentsFor(a, v, ch, opts.since)));
-  return { items: out.sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)) };
+  const previous = previousThreads(opts.cursor);
+  const next: Threads = {};
+  for (const v of await recentVideos(a)) out.push(...(await commentsFor(a, v, ch, previous, next, opts.since)));
+  return { items: out.sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)), cursor: JSON.stringify(next) };
 }
 
 /** The reply endpoint is video-scoped; when the caller has no post id, locate the root comment on recent videos. */

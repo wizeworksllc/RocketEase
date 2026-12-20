@@ -56,6 +56,57 @@ describe("TikTok inbox", () => {
     expect(page.items[1]).toMatchObject({ remoteId: "c2", threadRemoteId: "c1", inReplyToRemoteId: "c1", direction: "outbound", author: { name: "Brand" } });
   });
 
+  it("syncs a new inbound reply after its root comment was already imported", async () => {
+    const root = { ...COMMENTS.data.comments[0], replies: 0 };
+    const incoming = { ...REPLIES.data.comments[0], owner: false, username: "ada", text: "Another question" };
+    const calls = stub({
+      "/business/video/list/": () => ({ body: VIDEOS }),
+      "/business/comment/list/": () => ({ body: { code: 0, data: { comments: [root] } } }),
+      "/business/comment/reply/list/": () => ({ body: { code: 0, data: { comments: [incoming] } } }),
+    });
+    const ch = chFor(full);
+    const first = await tiktok.fetchInbox!(full, ch, {});
+    expect(first.items.map(i => i.remoteId)).toEqual(["c1"]);
+    root.replies++;
+    const next = await tiktok.fetchInbox!(full, ch, { since: first.items[0].occurredAt, cursor: first.cursor });
+    expect(next.items).toMatchObject([{ remoteId: "c2", direction: "inbound", threadRemoteId: "c1", postRemoteId: "v1" }]);
+    const unchanged = await tiktok.fetchInbox!(full, ch, { since: next.items[0].occurredAt, cursor: next.cursor });
+    expect(unchanged.items).toEqual([]);
+    expect(calls.filter(c => c.url.includes("/business/comment/reply/list/"))).toHaveLength(1);
+  });
+
+  it("rechecks an unchanged count after a reply was replaced, even if a newer thread synced", async () => {
+    const reply = { ...REPLIES.data.comments[0] };
+    stub({
+      "/business/video/list/": () => ({ body: VIDEOS }),
+      "/business/comment/list/": () => ({ body: COMMENTS }),
+      "/business/comment/reply/list/": () => ({ body: { code: 0, data: { comments: [reply] } } }),
+    });
+    const clock = vi.spyOn(Date, "now");
+    try {
+      clock.mockReturnValue(1700000200000);
+      const first = await tiktok.fetchInbox!(full, chFor(full), {});
+      reply.comment_id = "replacement";
+      reply.create_time = "1700000300";
+      clock.mockReturnValue(1700001200000);
+      const next = await tiktok.fetchInbox!(full, chFor(full), {
+        since: new Date(1700000400000).toISOString(), cursor: first.cursor,
+      });
+      expect(next.items.map(i => i.remoteId)).toEqual(["replacement"]);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("surfaces a failed reply read so the worker cannot advance past missing replies", async () => {
+    stub({
+      "/business/video/list/": () => ({ body: VIDEOS }),
+      "/business/comment/list/": () => ({ body: COMMENTS }),
+      "/business/comment/reply/list/": () => ({ body: { code: 40100, message: "Access token expired" } }),
+    });
+    await expect(tiktok.fetchInbox!(full, chFor(full), {})).rejects.toMatchObject({ category: "permission", providerCode: "40100" });
+  });
+
   it("calls the Accounts API with the Business token and business_id, never the Login Kit ones", async () => {
     const calls = stub({ "/business/video/list/": () => ({ body: VIDEOS }), "/business/comment/list/": () => ({ body: { code: 0, data: { comments: [] } } }) });
     await tiktok.fetchInbox!(full, chFor(full), {});
