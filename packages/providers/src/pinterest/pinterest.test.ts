@@ -7,7 +7,7 @@ import { INBOX } from "./inbox";
 import type { ChannelDescriptor, Credential, PublishRequest } from "../types";
 
 const pinterest = createPinterestProvider({ clientId: "id", clientSecret: "secret" });
-const SCOPES = ["boards:read", "pins:read", "pins:write", "user_accounts:read"];
+const SCOPES = ["boards:read", "boards:write", "pins:read", "pins:write", "user_accounts:read"];
 const cred: Credential = { accessToken: "tok", scopes: SCOPES, providerUserId: "acct-1" };
 const board: ChannelDescriptor = { remoteId: "board-1", kind: "pinterest_board", network: "pinterest", name: "Recipes", capabilities: boardCaps(cred) };
 const acct: ChannelDescriptor = { remoteId: "acct-1", kind: "pinterest_account", network: "pinterest", name: "Acme", capabilities: accountCaps(cred) };
@@ -49,6 +49,24 @@ describe("mapPinterestError", () => {
   });
 });
 
+describe("Pinterest permissions", () => {
+  it("requests both write permissions once for a public-board Pin", () => {
+    const url = new URL(pinterest.authorizationUrl({ state: "test", redirectUri: "https://example.com/callback", scopes: ["pins:write"] }));
+    expect(url.searchParams.get("scope")?.split(",")).toEqual(SCOPES);
+  });
+
+  it("keeps analytics available but stops old board grants before sending a Pin", async () => {
+    const old = { ...cred, scopes: SCOPES.filter((s) => s !== "boards:write") };
+    const calls = stub({ "/user_account": () => ({ body: { id: "acct-1" } }) });
+    expect(boardCaps(old).formats).toEqual([]);
+    expect(accountCaps(old).insights.audience).toBe(true);
+    expect(await pinterest.healthCheck!(old, board)).toMatchObject({ tokenOk: true, permissionsOk: false, missingScopes: ["boards:write"] });
+    expect((await pinterest.healthCheck!(old, acct)).permissionsOk).toBe(true);
+    await expect(pinterest.publish(old, board, req())).rejects.toThrow(/Reconnect Pinterest.*boards:write/);
+    expect(calls).toHaveLength(2);
+  });
+});
+
 describe("Pinterest pin shaping", () => {
   it("splits the title off the first line and carries alt text, link and description", () => {
     expect(titleFor(req())).toBe("Winter soup");
@@ -84,7 +102,7 @@ const ANALYTICS = {
   all: {
     summary_metrics: { IMPRESSION: 900 },
     daily_metrics: [
-      { date: "2026-08-20", metrics: { IMPRESSION: 500, SAVE: 20, PIN_CLICK: 40, OUTBOUND_CLICK: 12, ENGAGEMENT: 72, FOLLOW: 3 } },
+      { date: "2026-08-20", metrics: { IMPRESSION: 500, SAVE: 20, PIN_CLICK: 40, OUTBOUND_CLICK: 12, ENGAGEMENT: 72 } },
       { date: "2026-08-21", metrics: { IMPRESSION: 400, SAVE: 15, OUTBOUND_CLICK: -1 } },
     ],
   },
@@ -93,7 +111,7 @@ const ANALYTICS = {
 describe("Pinterest insights parsing", () => {
   it("maps the documented metric types and skips Pinterest's -1 no-data marker", () => {
     const facts = analyticsToFacts(ANALYTICS, "channel", undefined);
-    expect(facts.filter((f) => f.day === "2026-08-20").map((f) => f.metric).sort()).toEqual(["engagement", "follower_gain", "impressions", "link_clicks", "saves"]);
+    expect(facts.filter((f) => f.day === "2026-08-20").map((f) => f.metric).sort()).toEqual(["engagement", "impressions", "link_clicks", "saves"]);
     expect(facts).toContainEqual({ entity: "channel", remoteId: undefined, metric: "link_clicks", day: "2026-08-20", value: 12, source: "pinterest.OUTBOUND_CLICK" });
     // -1 means "not available yet", never a real value.
     expect(facts.some((f) => f.day === "2026-08-21" && f.metric === "link_clicks")).toBe(false);
@@ -107,7 +125,7 @@ describe("Pinterest insights parsing", () => {
   });
 
   it("imports account series once on the account channel, never per board", async () => {
-    stub({
+    const calls = stub({
       "/user_account/analytics": () => ({ body: ANALYTICS }),
       "/user_account": () => ({ body: { follower_count: 4210 } }),
       "/pins/pin-1/analytics": () => ({ body: ANALYTICS }),
@@ -116,6 +134,8 @@ describe("Pinterest insights parsing", () => {
     expect(onBoard.facts.every((f) => f.entity === "post")).toBe(true);
 
     const onAccount = await pinterest.fetchInsights!(cred, acct, { since: "2026-08-20", until: "2026-08-21" });
+    const metrics = calls.map(({ url }) => new URL(url).searchParams.get("metric_types")).filter(Boolean);
+    expect(metrics).toEqual(["IMPRESSION,SAVE,OUTBOUND_CLICK", "IMPRESSION,SAVE,OUTBOUND_CLICK,ENGAGEMENT"]);
     expect(onAccount.facts.some((f) => f.entity === "channel" && f.metric === "impressions")).toBe(true);
     expect(onAccount.facts).toContainEqual({ entity: "channel", metric: "followers", day: "2026-08-21", value: 4210, source: "pinterest.user_account.follower_count" });
   });

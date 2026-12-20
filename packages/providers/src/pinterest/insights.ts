@@ -1,7 +1,7 @@
 /*
  * Pinterest insights → canonical daily facts.
  *   GET /v5/user_account/analytics   → daily ACCOUNT series (impressions, saves,
- *                                      outbound clicks, engagement, follows)
+ *                                      outbound clicks, engagement)
  *   GET /v5/pins/{pin_id}/analytics  → daily PIN series
  *   GET /v5/user_account             → follower_count snapshot
  *
@@ -28,11 +28,11 @@ export const METRIC_MAP: Record<string, CanonicalMetric> = {
   SAVE: "saves",
   OUTBOUND_CLICK: "link_clicks",
   ENGAGEMENT: "engagement",
-  FOLLOW: "follower_gain",
 };
 
-const ACCOUNT_TYPES = ["IMPRESSION", "SAVE", "PIN_CLICK", "OUTBOUND_CLICK", "ENGAGEMENT", "FOLLOW"];
-const PIN_TYPES = ["IMPRESSION", "SAVE", "PIN_CLICK", "OUTBOUND_CLICK"];
+// An unsupported type rejects the entire report. Followers come from /user_account.
+const PIN_TYPES = ["IMPRESSION", "SAVE", "OUTBOUND_CLICK"];
+const ACCOUNT_TYPES = [...PIN_TYPES, "ENGAGEMENT"];
 
 /**
  * The response is keyed by the split/app-type value ("all", "ALL", …), so take
