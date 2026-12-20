@@ -103,6 +103,21 @@ describe("YouTube publish request shaping", () => {
     expect(calls[2].init?.method).toBe("PUT");
   });
 
+  it("asks YouTube not to alert subscribers only when the post says so", async () => {
+    const routes = {
+      "upload/youtube/v3/videos": () => ({ headers: { location: "https://upload.test/session-1" } }),
+      "media.test/clip.mp4": () => ({ text: "binary" }),
+      "upload.test/session-1": () => ({ body: { id: "vid_1" } }),
+    };
+    const quiet = stub(routes);
+    await yt.publish(cred, ch, req({ settings: { notifySubscribers: false } }));
+    expect(quiet[0].url).toContain("&notifySubscribers=false");
+    vi.unstubAllGlobals();
+    const loud = stub(routes);
+    await yt.publish(cred, ch, req());
+    expect(loud[0].url).not.toContain("notifySubscribers");
+  });
+
   it("treats a 5xx on the byte upload as ambiguous so the worker reconciles first", async () => {
     stub({
       "upload/youtube/v3/videos": () => ({ headers: { location: "https://upload.test/session-2" } }),
