@@ -7,7 +7,7 @@ import { INBOX } from "./inbox";
 import type { ChannelDescriptor, Credential, PublishRequest } from "../types";
 
 const pinterest = createPinterestProvider({ clientId: "id", clientSecret: "secret" });
-const SCOPES = ["boards:read", "pins:read", "pins:write", "user_accounts:read"];
+const SCOPES = ["boards:read", "boards:write", "pins:read", "pins:write", "user_accounts:read"];
 const cred: Credential = { accessToken: "tok", scopes: SCOPES, providerUserId: "acct-1" };
 const board: ChannelDescriptor = { remoteId: "board-1", kind: "pinterest_board", network: "pinterest", name: "Recipes", capabilities: boardCaps(cred) };
 const acct: ChannelDescriptor = { remoteId: "acct-1", kind: "pinterest_account", network: "pinterest", name: "Acme", capabilities: accountCaps(cred) };
@@ -46,6 +46,24 @@ describe("mapPinterestError", () => {
     const e = mapPinterestError(429, { code: 8, message: "Rate limited" }, { headers: new Headers({ "x-ratelimit-reset": "45" }) });
     expect(e).toMatchObject({ category: "rate_limit", retryable: true, retryAfterSeconds: 45 });
     expect(mapPinterestError(429, null).retryAfterSeconds).toBe(60);
+  });
+});
+
+describe("Pinterest permissions", () => {
+  it("requests both write permissions once for a public-board Pin", () => {
+    const url = new URL(pinterest.authorizationUrl({ state: "test", redirectUri: "https://example.com/callback", scopes: ["pins:write"] }));
+    expect(url.searchParams.get("scope")?.split(",")).toEqual(SCOPES);
+  });
+
+  it("keeps analytics available but stops old board grants before sending a Pin", async () => {
+    const old = { ...cred, scopes: SCOPES.filter((s) => s !== "boards:write") };
+    const calls = stub({ "/user_account": () => ({ body: { id: "acct-1" } }) });
+    expect(boardCaps(old).formats).toEqual([]);
+    expect(accountCaps(old).insights.audience).toBe(true);
+    expect(await pinterest.healthCheck!(old, board)).toMatchObject({ tokenOk: true, permissionsOk: false, missingScopes: ["boards:write"] });
+    expect((await pinterest.healthCheck!(old, acct)).permissionsOk).toBe(true);
+    await expect(pinterest.publish(old, board, req())).rejects.toThrow(/Reconnect Pinterest.*boards:write/);
+    expect(calls).toHaveLength(2);
   });
 });
 

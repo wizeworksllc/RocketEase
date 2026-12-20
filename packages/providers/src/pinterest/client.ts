@@ -16,7 +16,8 @@ export const now = () => new Date().toISOString();
 export const pinUrl = (id: string) => `https://www.pinterest.com/pin/${id}/`;
 
 export const SCOPES = {
-  boards: ["boards:read"],
+  // POST /pins requires boards:write even for an existing public board.
+  boards: ["boards:read", "boards:write"],
   pins: ["pins:read", "pins:write"],
   account: ["user_accounts:read"],
 };
@@ -51,14 +52,14 @@ const LIMIT_BLOCK = {
  * they are counted once instead of once per board.
  */
 export function boardCaps(cred: Credential): Capabilities {
-  const has = (list: string[]) => list.every((s) => cred.scopes.includes(s));
+  const missing = [...SCOPES.boards, ...SCOPES.pins].filter((s) => !cred.scopes.includes(s));
   const reasons: Record<string, string> = {
     ...BASE_REASONS,
     audience: "Pinterest reports impressions, saves and clicks for the whole account, not per board; account-level series are imported once on the account channel.",
   };
-  if (!has(SCOPES.pins)) reasons.formats = "Creating pins needs the pins:write scope.";
+  if (missing.length) reasons.formats = `Reconnect Pinterest to publish Pins. Missing permissions: ${missing.join(", ")}.`;
   return {
-    formats: has(SCOPES.pins) ? ["image", "video", "carousel"] : [],
+    formats: missing.length ? [] : ["image", "video", "carousel"],
     scheduling: "internal",
     limits: LIMIT_BLOCK,
     inbox: INBOX,

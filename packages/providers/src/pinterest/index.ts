@@ -113,8 +113,9 @@ export function createPinterestProvider(cfg: ProviderConfig): ProviderAdapter {
       return c;
     },
 
-    healthCheck(cred): Promise<HealthReport> {
-      return probe([...SCOPES.account, ...SCOPES.pins], cred.scopes, () => account(cred.accessToken));
+    healthCheck(cred, channel): Promise<HealthReport> {
+      const required = channel.kind === "pinterest_account" ? SCOPES.account : DEFAULT_SCOPES;
+      return probe(required, cred.scopes, () => account(cred.accessToken));
     },
 
     validate(channel, req): ValidationIssue[] {
@@ -122,6 +123,11 @@ export function createPinterestProvider(cfg: ProviderConfig): ProviderAdapter {
     },
 
     async publish(cred, channel, req: PublishRequest) {
+      // Queued jobs may still carry capabilities from before a scope change.
+      const missing = boardCaps(cred).reasons?.formats;
+      if (channel.kind === "pinterest_board" && missing) {
+        throw new ProviderError(missing, { category: "permission", providerCode: "missing_scope" });
+      }
       const errors = provider.validate(channel, req).filter((i) => i.severity === "error");
       if (errors.length) throw new ProviderError(errors[0].message, { category: "validation", providerCode: errors[0].code });
       const { request, emitted: disclosure } = applyDisclosure(channel, req);

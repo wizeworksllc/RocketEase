@@ -193,5 +193,5 @@ access and the app secret is in Key Vault.
 | 1 | Open `https://app.rocketease.com`. Sign in. Open the workspace. | "This is RocketEase." | — | |
 | 2 | **Connected accounts** → **Connect account** → Pinterest. Stop on the consent screen. Allow. | "I connect my Pinterest account." | `user_accounts:read` | |
 | 3 | Show the account row with name and picture. | "RocketEase shows my Pinterest account." | `user_accounts:read` | |
-| 4 | **Create** → a photo → pick Pinterest → pick a board → **Publish now**. Open the Pin. | "I publish a Pin to one of my boards." | `pins:write`, `boards:read` | |
+| 4 | **Create** → a photo → pick Pinterest → pick a board → **Publish now**. Open the Pin. | "I publish a Pin to one of my boards." | `pins:write`, `boards:read`, `boards:write` | |
 | 5 | Open the post. Show the link to the Pin. | "RocketEase finds the Pin and links to it." | `pins:read` | |
