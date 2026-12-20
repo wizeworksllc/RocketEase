@@ -40,6 +40,7 @@ function expiringRows({ workspaceId, conns, connectable }: Input): ExpiringRow[]
   const out: ExpiringRow[] = [];
   for (const c of conns) {
     if (c.status === "disconnected" || c.status === "selecting") continue;
+    if ((c.provider === "meta" || c.provider === "threads") && !connectable.some(p => p.key === c.provider)) continue;
     const days = daysUntil(c.expiresAt);
     const expired = c.status === "expired" || c.status === "revoked" || (days !== null && days <= 0);
     if (!expired && (days === null || days > EXPIRY_WARNING_DAYS)) continue;

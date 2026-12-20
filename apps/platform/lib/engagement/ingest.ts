@@ -5,6 +5,7 @@ import type { InboxItem } from "@rocketease/providers";
 import { db, type Db } from "@/db";
 import type { Channel } from "@/db/schema/connections";
 import { contact, contactIdentity, conversation, conversationEvent, message } from "@/db/schema/engagement";
+import { suppressInstagramDelivery } from "./instagram-removal";
 import { emit } from "@/lib/jobs/outbox";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -41,8 +42,12 @@ async function upsertConversation(tx: Tx, ch: Channel, item: InboxItem, contactI
 
 /** Insert one item; returns true when it was new. */
 async function ingestOne(tx: Tx, ch: Channel, item: InboxItem): Promise<boolean> {
+  if (ch.provider === "meta" && ch.network === "instagram" && item.kind === "message" && await suppressInstagramDelivery(tx, ch, item.remoteId)) return false;
   const inbound = item.direction === "inbound";
-  const contactId = await upsertContact(tx, ch, item);
+  // An outbound echo may arrive before the first inbound poll. The contact is always the other participant.
+  const contactId = await upsertContact(tx, ch, !inbound && ch.network === "instagram" && item.kind === "message"
+    ? { ...item, author: { remoteId: item.threadRemoteId, name: "Instagram user" } }
+    : item);
   const conv = await upsertConversation(tx, ch, item, contactId);
   const [inserted] = await tx
     .insert(message)
@@ -58,7 +63,7 @@ async function ingestOne(tx: Tx, ch: Channel, item: InboxItem): Promise<boolean>
     .set({
       preview: newer ? item.text.slice(0, 200) : conv.preview,
       lastMessageAt: newer ? at : conv.lastMessageAt,
-      lastInboundAt: inbound ? at : conv.lastInboundAt,
+      lastInboundAt: inbound && (!conv.lastInboundAt || at > conv.lastInboundAt) ? at : conv.lastInboundAt,
       lastOutboundAt: !inbound ? at : conv.lastOutboundAt,
       unreadCount: inbound ? sql`${conversation.unreadCount} + 1` : conversation.unreadCount,
       messageCount: sql`${conversation.messageCount} + 1`,

@@ -29,7 +29,7 @@ export async function recomputeModeratedAt(tx: Tx | Db, conversationId: string) 
 
 async function loadTarget(messageId: string) {
   const m = await db.query.message.findFirst({ where: (x, { eq }) => eq(x.id, messageId) });
-  if (!m || m.direction !== "inbound") return null;
+  if (!m || m.removal || m.direction !== "inbound") return null;
   const conv = await db.query.conversation.findFirst({ where: (c, { eq }) => eq(c.id, m.conversationId) });
   const ch = conv && (await db.query.channel.findFirst({ where: (c, { eq }) => eq(c.id, conv.channelId) }));
   return conv && ch ? { m, conv, ch } : null;

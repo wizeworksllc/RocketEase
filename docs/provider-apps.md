@@ -84,6 +84,8 @@ only — **LinkedIn Community Management came back granted**.
 ## What is configured, per platform
 
 ### Meta
+
+See [Meta connections and Instagram direct messages](meta-messaging.md) for the current review status, server-side permission settings and release checks. The original test configuration below describes development access only.
 - **Tech Provider**, accepted 2026-09-16. This cannot be undone, and it is what a multi-tenant social
   tool has to be. It adds *access verification* and data-handling questions to App Review.
 - Business verification: **Verified**, WizeWork LLC, portfolio `1675983323508921`.

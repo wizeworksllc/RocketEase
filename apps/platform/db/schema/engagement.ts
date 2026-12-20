@@ -151,6 +151,8 @@ export const message = pgTable(
     idempotencyKey: text("idempotency_key"),
     attempts: integer("attempts").notNull().default(0),
     error: text("error"),
+    /** Instagram DM tombstone. Keep the unique remote ID to defeat replay, never the content. */
+    removal: text("removal").$type<"unsent" | "deleted">(),
     moderation: jsonb("moderation").$type<MessageModeration>(),
     /** The automation rule that wrote this outbound message; null when a person did. No FK: the record outlives the rule. */
     ruleId: text("rule_id"),

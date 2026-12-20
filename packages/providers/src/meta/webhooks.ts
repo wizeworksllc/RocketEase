@@ -9,7 +9,7 @@ import type { ProviderConfig, WebhookEvent } from "../types";
 
 type From = { id: string; name?: string; username?: string };
 type Feed = { item?: string; verb?: string; comment_id?: string; post_id?: string; parent_id?: string; message?: string; from?: From; created_time?: number; sender_id?: string; sender_name?: string };
-type Messaging = { sender?: { id: string }; recipient?: { id: string }; timestamp?: number; message?: { mid?: string; text?: string; is_echo?: boolean; attachments?: { type?: string; payload?: { url?: string } }[] } };
+type Messaging = { sender?: { id: string }; recipient?: { id: string }; timestamp?: number; message?: { mid?: string; text?: string; is_deleted?: boolean; is_echo?: boolean; attachments?: { type?: string; payload?: { url?: string } }[] } };
 type IgComment = { id?: string; text?: string; from?: From; media?: { id?: string }; parent_id?: string };
 type IgMention = { media_id?: string; comment_id?: string };
 
@@ -36,14 +36,23 @@ export function verifyMetaWebhook(cfg: ProviderConfig, req: { headers: Record<st
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+export const instagramUnsendId = (account: string, mid: string) => `${account}:unsend:${mid}`;
+
 export function parseMetaWebhook(rawBody: string): WebhookEvent[] {
   const body = JSON.parse(rawBody) as { object?: string; entry?: { id: string; time: number; changes?: { field: string; value: unknown }[]; messaging?: unknown[] }[] };
   const out: WebhookEvent[] = [];
   for (const entry of body.entry ?? []) {
-    const at = new Date(entry.time * 1000).toISOString();
+    const at = secs(entry.time, new Date().toISOString());
     for (const [i, ch] of (entry.changes ?? []).entries()) out.push({ eventId: `${entry.id}:${entry.time}:${i}:${ch.field}`, channelRemoteId: entry.id, kind: `${body.object}.${ch.field}`, occurredAt: at, payload: ch.value });
     for (const [i, m] of (entry.messaging ?? []).entries()) {
       const mid = (m as Messaging).message?.mid;
+      // An unsend has the same mid as the original delivery. Never retain its content.
+      if (body.object === "instagram" && (m as Messaging).message?.is_deleted === true) {
+        if (typeof mid === "string" && mid && entry.id) {
+          out.push({ eventId: instagramUnsendId(entry.id, mid), channelRemoteId: entry.id, kind: "instagram.unsend", occurredAt: at, payload: { mid } });
+        }
+        continue;
+      }
       out.push({ eventId: mid ? `${entry.id}:msg:${mid}` : `${entry.id}:${entry.time}:m${i}`, channelRemoteId: entry.id, kind: `${body.object}.messaging`, occurredAt: at, payload: m });
     }
   }

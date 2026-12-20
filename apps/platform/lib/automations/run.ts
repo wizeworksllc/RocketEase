@@ -28,6 +28,9 @@ async function enabledRules(workspaceId: string, trigger: TriggerKind): Promise<
 
 /** Insert the run, or null when this (rule, subject) pair already produced one. */
 async function claimRun(rule: AutomationRule, subject: Subject, evaluation: ReturnType<typeof evaluateConditions>) {
+  if (rule.trigger === "inbox.message_received" && subject.facts.network === "instagram" && subject.facts.kind === "message") {
+    evaluation = { ...evaluation, explanation: "Instagram message matched the rule.", results: [] };
+  }
   const [row] = await db
     .insert(automationRun)
     .values({ organizationId: subject.organizationId, workspaceId: subject.workspaceId, ruleId: rule.id, triggerType: rule.trigger, triggerRefId: subject.refId, status: "matched", evaluation })

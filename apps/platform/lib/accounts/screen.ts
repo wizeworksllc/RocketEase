@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { adAccount } from "@/db/schema/campaigns";
 import { channel, providerConnection, syncCursor } from "@/db/schema/connections";
 import { channelQuotas } from "@/lib/channel-quota";
-import { providers, providerVisible } from "@/lib/providers";
+import { canConnect, connectableProviders, providers, providerVisible } from "@/lib/providers";
 import { conversionState } from "@/lib/tracking/conversions";
 import { trackingKindEnabled } from "@/lib/tracking/sources";
 import type { WorkspaceContext } from "@/lib/session";
@@ -48,7 +48,7 @@ export async function accountsData(ctx: WorkspaceContext): Promise<AccountsData>
     const conn = byConnection.get(ch.connectionId);
     if (!conn || conn.status === "selecting") return [];
     const linkedOffer = Boolean(providers().get(conn.provider)?.linkedSignIn);
-    const row = socialRow(ch, conn, quotas.find((q) => q.channelId === ch.id) ?? null, tz, workspaceId, canManage, surfacesByChannel.get(ch.id) ?? [], linkedOffer);
+    const row = socialRow(ch, conn, quotas.find((q) => q.channelId === ch.id) ?? null, tz, workspaceId, canManage && canConnect(conn.provider), surfacesByChannel.get(ch.id) ?? [], linkedOffer);
     return [{ ...row, outside: outside.get(ch.id) }];
   });
 
@@ -63,7 +63,7 @@ export async function accountsData(ctx: WorkspaceContext): Promise<AccountsData>
 
   // A network with any live connection is not "available" — reconnecting it is the Expiring card's job.
   const connectedProviders = new Set(conns.filter((c) => c.status !== "disconnected").map((c) => c.provider));
-  const connectable = [...providers().values()].map((p) => ({ key: p.key, displayName: p.displayName, networks: p.networks, accessSummary: p.accessSummary }));
+  const connectable = connectableProviders().map((p) => ({ key: p.key, displayName: p.displayName, networks: p.networks, accessSummary: p.accessSummary }));
   const connectedKinds = new Set(tracking.sources.filter((s) => s.status !== "disconnected").map((s) => s.kind));
 
   return {

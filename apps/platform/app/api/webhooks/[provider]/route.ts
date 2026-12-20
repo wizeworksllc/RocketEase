@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { webhookReceipt } from "@/db/schema/connections";
+import { unsendInstagramDm } from "@/lib/engagement/instagram-removal";
 import { enqueue } from "@/lib/jobs/boss";
 import { getAdapter, isProviderKey } from "@/lib/providers";
 
@@ -33,6 +34,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
   }
   let queued = 0;
   for (const e of events) {
+    if (provider === "meta" && e.kind === "instagram.unsend" && e.channelRemoteId) {
+      const mid = (e.payload as { mid?: unknown })?.mid;
+      if (typeof mid === "string" && mid) await unsendInstagramDm(e.channelRemoteId, mid);
+      continue;
+    }
     const [row] = await db.insert(webhookReceipt).values({ provider, eventId: e.eventId, channelRemoteId: e.channelRemoteId ?? null, payload: e }).onConflictDoNothing().returning({ id: webhookReceipt.id });
     if (!row) continue;
     await enqueue("webhook.process", { receiptId: row.id });

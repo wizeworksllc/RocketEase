@@ -17,10 +17,12 @@ const token = (cred: Credential, ch: ChannelDescriptor) => ch.channelToken ?? cr
 const author = (p: Person | undefined, fallback: string) => ({ remoteId: p?.id ?? fallback, name: p?.name ?? p?.username ?? "Unknown", handle: p?.username ? `@${p.username}` : undefined, avatarUrl: p?.profile_pic });
 
 function messagesToItems(ch: ChannelDescriptor, c: Conv, since?: string): InboxItem[] {
-  const customer = c.participants?.data?.find((p) => p.id !== ch.remoteId);
+  const customer = c.participants?.data?.find((p) => p.id !== ch.remoteId)
+    ?? c.messages?.data?.find(m => m.from?.id && m.from.id !== ch.remoteId)?.from;
+  if (!customer && ch.kind === "instagram_business") return [];
   const thread = customer?.id ?? c.id;
   return (c.messages?.data ?? [])
-    .filter((m) => !since || m.created_time > since)
+    .filter((m) => !since || Date.parse(m.created_time) >= Date.parse(since))
     .map((m) => ({
       remoteId: m.id, threadRemoteId: thread, kind: "message" as const, direction: m.from?.id === ch.remoteId ? ("outbound" as const) : ("inbound" as const),
       author: m.from?.id === ch.remoteId ? { remoteId: ch.remoteId, name: ch.name } : author(m.from ?? customer, c.id), text: m.message ?? "", occurredAt: m.created_time,
@@ -31,7 +33,7 @@ function messagesToItems(ch: ChannelDescriptor, c: Conv, since?: string): InboxI
 async function fetchConversations(cfg: ProviderConfig, t: string, ch: ChannelDescriptor, since?: string): Promise<InboxItem[]> {
   const platform = ch.kind === "instagram_business" ? "instagram" : "messenger";
   const res = await graph<{ data?: Conv[] }>(`/${ch.remoteId}/conversations`, cfg, t, { params: { platform, fields: "id,updated_time,participants,messages.limit(20){id,message,created_time,from,attachments}", limit: "25" } });
-  return (res.data ?? []).filter((c) => !since || c.updated_time > since).flatMap((c) => messagesToItems(ch, c, since));
+  return (res.data ?? []).filter((c) => !since || !c.updated_time || Date.parse(c.updated_time) >= Date.parse(since)).flatMap((c) => messagesToItems(ch, c, since));
 }
 
 type Replies = { data?: Comment[] };
@@ -81,6 +83,7 @@ export async function fetchInbox(cfg: ProviderConfig, cred: Credential, ch: Chan
 export async function reply(cfg: ProviderConfig, cred: Credential, ch: ChannelDescriptor, req: ReplyRequest): Promise<ReplyResult> {
   const t = token(cred, ch);
   if (req.kind === "message") {
+    if (!ch.capabilities.inbox.messages) throw new ProviderError("Direct messaging is unavailable.", { category: "permission" });
     if (!req.recipientRemoteId) throw new ProviderError("No recipient for this conversation.", { category: "validation" });
     const r = await graph<{ message_id?: string; recipient_id?: string }>(`/${ch.remoteId}/messages`, cfg, t, { method: "POST", params: { recipient: JSON.stringify({ id: req.recipientRemoteId }), messaging_type: "RESPONSE", message: JSON.stringify({ text: req.text, metadata: req.idempotencyKey }) } });
     if (!r.message_id) throw new ProviderError("Meta returned no message id", { category: "unknown", ambiguous: true });
@@ -117,6 +120,12 @@ async function findCommentReply(cfg: ProviderConfig, t: string, ch: ChannelDescr
 export async function findReply(cfg: ProviderConfig, cred: Credential, ch: ChannelDescriptor, lookup: ReplyLookup): Promise<ReplyResult | null> {
   const t = token(cred, ch);
   if (lookup.kind !== "message") return findCommentReply(cfg, t, ch, lookup);
+  if (ch.kind === "instagram_business") {
+    // Provider-assigned message IDs do not contain our idempotency key.
+    const rows = await fetchConversations(cfg, t, ch, lookup.sentAfter);
+    const hit = rows.find(m => m.direction === "outbound" && m.threadRemoteId === lookup.threadRemoteId && m.text === lookup.text);
+    return hit ? { remoteId: hit.remoteId, sentAt: hit.occurredAt } : null;
+  }
   const res = await graph<{ data?: Conv[] }>(`/${ch.remoteId}/conversations`, cfg, t, { params: { fields: "id,messages.limit(10){id,created_time,from}", limit: "10" } }).catch(() => ({ data: [] as Conv[] }));
   for (const c of res.data ?? []) for (const m of c.messages?.data ?? []) if (m.from?.id === ch.remoteId && m.id.includes(lookup.idempotencyKey.slice(0, 8))) return { remoteId: m.id, sentAt: m.created_time };
   return null;

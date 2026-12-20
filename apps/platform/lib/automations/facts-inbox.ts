@@ -33,7 +33,7 @@ async function contactHistory(workspaceId: string, contactId: string, m: { id: s
 
 export async function inboxSubject(messageId: string): Promise<Subject[]> {
   const m = await db.query.message.findFirst({ where: (x, { eq }) => eq(x.id, messageId) });
-  if (!m || m.direction !== "inbound") return [];
+  if (!m || m.removal || m.direction !== "inbound") return [];
   const conv = await db.query.conversation.findFirst({ where: (c, { eq }) => eq(c.id, m.conversationId) });
   if (!conv) return [];
   const [ch, contact, tz, history] = await Promise.all([

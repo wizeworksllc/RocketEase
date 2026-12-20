@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/db";
+import { deleteWorkspaceDm } from "@/lib/engagement/instagram-removal";
 import { audit } from "@/lib/audit";
 import { canHideAt } from "@/lib/engagement/moderation/decide";
 import { clearModeration, moderateMessage } from "@/lib/engagement/moderation/write";
@@ -10,10 +11,21 @@ import { fail, guard, type ActionState } from "../content/shared";
 /** The inbound message, in this workspace, with its thread and channel. */
 async function target(workspaceId: string, messageId: string) {
   const m = await db.query.message.findFirst({ where: (x, { and, eq }) => and(eq(x.id, messageId), eq(x.workspaceId, workspaceId)) });
-  if (!m || m.direction !== "inbound") return null;
+  if (!m || m.removal || m.direction !== "inbound") return null;
   const conv = await db.query.conversation.findFirst({ where: (c, { eq }) => eq(c.id, m.conversationId) });
   const ch = conv && (await db.query.channel.findFirst({ where: (c, { eq }) => eq(c.id, conv.channelId) }));
   return conv && ch ? { m, conv, ch } : null;
+}
+
+export async function deleteInstagramMessage(workspaceId: string, messageId: string): Promise<ActionState> {
+  return guard(async () => {
+    const ctx = await requireCapability(workspaceId, "conversations.handle");
+    const removed = await deleteWorkspaceDm(workspaceId, messageId);
+    if (!removed) return fail("This Instagram message is no longer available to delete.");
+    await audit({ action: "conversation.delete_message", actorUserId: ctx.session.user.id, organizationId: ctx.workspace.organizationId,
+      workspaceId, targetType: "message", targetId: messageId });
+    return { ok: "Message deleted from this workspace." };
+  });
 }
 
 /** Hide a comment at the network. Refused, with the reason, where the network cannot. */

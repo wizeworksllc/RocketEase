@@ -23,7 +23,7 @@ export function providers(): Map<ProviderKey, ProviderAdapter> {
   if (!g.__misProviders) {
     g.__misProviders = createProviderRegistry({
       enableMock: process.env.PROVIDERS_ENABLE_MOCK === "1",
-      meta: oauthApp("META_APP_ID", "META_APP_SECRET", { webhookVerifyToken: env("META_WEBHOOK_VERIFY_TOKEN") }),
+      meta: oauthApp("META_APP_ID", "META_APP_SECRET", { webhookVerifyToken: env("META_WEBHOOK_VERIFY_TOKEN"), approvedScopes: env("META_APPROVED_SCOPES") }),
       linkedin: oauthApp("LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"),
       // TIKTOK_APP_AUDITED=1 once TikTok approves the app; until then every post is SELF_ONLY.
       // The TikTok Business app (Accounts API) adds comments and daily insights; off until both are set.
@@ -40,13 +40,21 @@ export function providers(): Map<ProviderKey, ProviderAdapter> {
       google_business: process.env.PROVIDERS_ENABLE_GOOGLE_BUSINESS === "1" && env("GOOGLE_BUSINESS_CLIENT_SECRET")
         ? oauthApp("GOOGLE_BUSINESS_CLIENT_ID", "GOOGLE_BUSINESS_CLIENT_SECRET")
         : undefined,
-      threads: oauthApp("THREADS_APP_ID", "THREADS_APP_SECRET"),
+      threads: oauthApp("THREADS_APP_ID", "THREADS_APP_SECRET", { approvedScopes: env("THREADS_APPROVED_SCOPES") }),
       // App passwords, not OAuth: nothing to configure but the switch (and, optionally, a self-hosted PDS).
       bluesky: process.env.PROVIDERS_ENABLE_BLUESKY === "1" ? { clientId: "bluesky", clientSecret: "", extra: { service: process.env.BLUESKY_SERVICE ?? "https://bsky.social" } } : undefined,
     });
   }
   return g.__misProviders;
 }
+
+// Keep existing grants, webhook verification and data deletion available during review.
+export function canConnect(key: string) {
+  const adapter = providers().get(key as ProviderKey);
+  return Boolean(adapter && ((key !== "meta" && key !== "threads") || adapter.defaultScopes.length));
+}
+
+export const connectableProviders = () => [...providers().values()].filter(p => canConnect(p.key));
 
 export function getAdapter(key: string): ProviderAdapter {
   const a = providers().get(key as ProviderKey);

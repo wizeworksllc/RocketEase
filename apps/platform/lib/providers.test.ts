@@ -1,9 +1,36 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getAdapter, isProviderKey, providers, providerVisible } from "./providers";
+import { canConnect, connectableProviders, getAdapter, isProviderKey, providers, providerVisible } from "./providers";
 import { ga4AuthorizeUrl } from "./tracking/ga4";
 
 vi.mock("@/db", () => ({ db: {} }));
 vi.mock("./notifications/health", () => ({ notifyChannelHealth: vi.fn() }));
+
+describe("Meta connection approval", () => {
+  beforeEach(() => {
+    vi.stubGlobal("__misProviders", undefined);
+    for (const key of ["META", "THREADS"]) {
+      vi.stubEnv(key + "_APP_ID", "fixture");
+      vi.stubEnv(key + "_APP_SECRET", "fixture");
+      vi.stubEnv(key + "_APPROVED_SCOPES", "");
+    }
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+  it("keeps existing adapters active but blocks new connections during review", () => {
+    for (const key of ["meta", "threads"]) {
+      expect(getAdapter(key).key).toBe(key);
+      expect(canConnect(key)).toBe(false);
+      expect(connectableProviders().some(p => p.key === key)).toBe(false);
+    }
+  });
+  it("offers only networks with a configured approval", () => {
+    vi.stubEnv("META_APPROVED_SCOPES", "pages_show_list, pages_messaging");
+    expect(canConnect("meta")).toBe(true);
+    expect(canConnect("threads")).toBe(false);
+    expect(getAdapter("meta").networks).toEqual(["facebook"]);
+    expect(getAdapter("meta").defaultScopes).toEqual(["pages_show_list", "pages_messaging"]);
+  });
+});
 
 describe("Google Business Profile availability", () => {
   beforeEach(() => {

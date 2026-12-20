@@ -11,6 +11,7 @@ import { applyDisclosure } from "../disclosure";
 import { ProviderError } from "../types";
 import { probe } from "../health";
 import { validateAgainstCapabilities } from "../validate";
+import { approved, consentScope } from "../meta/permissions";
 import { parseMetaSignedRequest } from "../meta/signed-request";
 import { capsFor, expiry, LIMITS, OAUTH_AUTH, SCOPES, threads, tokenCall } from "./client";
 import { findPublication, publicationStatus, publish, type ThreadsSettings } from "./publish";
@@ -44,18 +45,27 @@ export function threadsIssues(req: Omit<PublishRequest, "idempotencyKey">): Vali
 }
 
 export function createThreadsProvider(cfg: ProviderConfig): ProviderAdapter {
+  const allowed = approved(cfg, DEFAULT_SCOPES, "threads_basic");
+  const scopes = allowed.filter(s => s !== "threads_manage_replies" || allowed.includes("threads_read_replies"));
   const provider: ProviderAdapter = {
     key: "threads",
     displayName: "Threads",
     networks: ["threads"],
-    accessSummary: ["See your Threads profile", "Publish posts and carousels as your profile", "Read replies to your posts and answer them", "Read views, likes and follower counts"],
-    defaultScopes: DEFAULT_SCOPES,
+    accessSummary: [
+      ...(scopes.includes("threads_basic") ? ["See your Threads profile"] : []),
+      ...(scopes.includes("threads_content_publish") ? ["Publish Threads posts and carousels"] : []),
+      ...(scopes.includes("threads_read_replies") ? ["Read replies to your posts"] : []),
+      ...(scopes.includes("threads_manage_replies") ? ["Respond to and moderate replies"] : []),
+      ...(scopes.includes("threads_manage_insights") ? ["Read Threads insights"] : []),
+      ...(scopes.includes("threads_keyword_search") ? ["Search public Threads posts"] : []),
+    ],
+    defaultScopes: [...scopes],
 
-    authorizationUrl({ state, redirectUri, scopes }: AuthorizeParams) {
+    authorizationUrl({ state, redirectUri }: AuthorizeParams) {
       const u = new URL(OAUTH_AUTH);
       u.searchParams.set("client_id", cfg.clientId);
       u.searchParams.set("redirect_uri", redirectUri);
-      u.searchParams.set("scope", [...new Set([...DEFAULT_SCOPES, ...(scopes ?? [])])].join(","));
+      u.searchParams.set("scope", consentScope(scopes));
       u.searchParams.set("response_type", "code");
       u.searchParams.set("state", state);
       return u.toString();
@@ -65,7 +75,7 @@ export function createThreadsProvider(cfg: ProviderConfig): ProviderAdapter {
     async exchangeCode(code, redirectUri): Promise<Credential> {
       const short = await tokenCall<ShortToken>("/oauth/access_token", { client_id: cfg.clientId, client_secret: cfg.clientSecret, grant_type: "authorization_code", redirect_uri: redirectUri, code }, "POST");
       const long = await tokenCall<LongToken>("/access_token", { grant_type: "th_exchange_token", client_secret: cfg.clientSecret, access_token: short.access_token! });
-      const cred: Credential = { accessToken: long.access_token!, expiresAt: expiry(long.expires_in), scopes: DEFAULT_SCOPES, providerUserId: String(short.user_id ?? "unknown") };
+      const cred: Credential = { accessToken: long.access_token!, expiresAt: expiry(long.expires_in), scopes: [...scopes], providerUserId: String(short.user_id ?? "unknown") };
       const u = await me(cred.accessToken).catch(() => ({}) as Me);
       return { ...cred, providerUserId: u.id ?? cred.providerUserId, providerUserName: u.username ? `@${u.username}` : u.name };
     },

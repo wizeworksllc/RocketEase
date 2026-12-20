@@ -12,7 +12,7 @@ import { canHideAt } from "./moderation/decide";
 import type { HideDecision } from "./moderation/support";
 import { moderatedBy, moderationView, type ModerationView } from "./moderation/view";
 
-export type MessageRow = { id: string; direction: "inbound" | "outbound"; body: string; attachments: { url: string; mimeType: string; name?: string; sizeBytes?: number }[]; at: string; dayKey: string; by: string | null; state: string; error: string | null; rating: number | null; moderation: ModerationView | null };
+export type MessageRow = { id: string; removal: Message["removal"]; canDelete: boolean; direction: "inbound" | "outbound"; body: string; attachments: { url: string; mimeType: string; name?: string; sizeBytes?: number }[]; at: string; dayKey: string; by: string | null; state: string; error: string | null; rating: number | null; moderation: ModerationView | null };
 /** The DM decision for a person replying now, with its times already formatted for the composer. */
 export type SendableView = { ok: true; closesAt: string | null; rule: string | null } | { ok: false; why: string; retryAt: string | null };
 export type NoteRow = { id: string; by: string; at: string; body: string };
@@ -74,7 +74,7 @@ export async function conversationDetail(workspaceId: string, id: string, tz: st
     channel: { id: ch.id, name: ch.name, network: ch.network, provider: ch.provider },
     contact: { id: contact.id, name: contact.displayName, avatarUrl: contact.avatarUrl, handle: identity?.handle ?? null, profileUrl: identity?.profileUrl ?? null, network: identity?.network ?? ch.network, email: contact.email, location: contact.location, tags: contact.tags, since: formatInZone(contact.firstSeenAt, tz, { dateStyle: "medium" }), moderations: moderated[0]?.n ?? 0 },
     messages: msgs.map(({ m, by, rule }) => ({
-      id: m.id, direction: m.direction, body: m.body, attachments: m.attachments, at: fmt(m.occurredAt), dayKey: formatInZone(m.occurredAt, tz, { dateStyle: "medium" }), by: rule ? `rule “${rule}”` : by, state: m.deliveryState, error: m.error, rating: m.rating,
+      id: m.id, removal: m.removal, canDelete: Boolean(m.remoteId && !m.removal && (m.deliveryState === "received" || m.deliveryState === "sent") && conv.kind === "message" && ch.provider === "meta" && ch.network === "instagram"), direction: m.direction, body: m.body, attachments: m.attachments, at: fmt(m.occurredAt), dayKey: formatInZone(m.occurredAt, tz, { dateStyle: "medium" }), by: rule ? `rule “${rule}”` : by, state: m.deliveryState, error: m.error, rating: m.rating,
       moderation: m.moderation ? moderationView(m.moderation, network, moderatedBy(m.moderation, names), fmt(new Date(m.moderation.at))) : null,
     })),
     notes: notes.map(({ n, by }) => ({ id: n.id, by, at: formatInZone(n.createdAt, tz, { dateStyle: "medium" }), body: n.body })),
@@ -82,6 +82,8 @@ export async function conversationDetail(workspaceId: string, id: string, tz: st
     savedReplies: replies,
     textMax: conv.kind === "message" ? 2000 : (ch.capabilities.limits.textMaxChars ?? 2000),
     hideable: canHideAt(ch, conv.kind),
-    sendable: sendableView(sendable, fmt),
+    sendable: conv.kind === "message" && !ch.capabilities.inbox.messages
+      ? { ok: false, why: "Direct messaging is unavailable for this account.", retryAt: null }
+      : sendableView(sendable, fmt),
   };
 }

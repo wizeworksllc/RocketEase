@@ -4,7 +4,7 @@ import { absoluteUrl } from "@/lib/app-url";
 import { audit } from "@/lib/audit";
 import { callbackUrl, codeVerifierFor, consumeOAuthState, persistConnection } from "@/lib/connections";
 import { log } from "@/lib/log";
-import { getAdapter, isProviderKey } from "@/lib/providers";
+import { canConnect, getAdapter, isProviderKey } from "@/lib/providers";
 import { requireUser } from "@/lib/session";
 import { workspacePath } from "@/lib/nav";
 
@@ -23,13 +23,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
 
   const state = q.get("state") ?? "";
   const st = await consumeOAuthState(state, session.user.id);
-  if (!st) return NextResponse.redirect(absoluteUrl("/?error=oauth_state"));
+  if (!st || st.provider !== provider) return NextResponse.redirect(absoluteUrl("/?error=oauth_state"));
   const back = (err?: string) => NextResponse.redirect(absoluteUrl(`${st.redirectTo ?? workspacePath(st.workspaceId, "accounts")}${err ? `?error=${encodeURIComponent(err)}` : ""}`));
 
   if (q.get("error")) {
     await audit({ action: "connection.cancelled", actorUserId: session.user.id, organizationId: st.organizationId, workspaceId: st.workspaceId, targetType: "provider", targetId: provider, summary: { note: q.get("error_description") ?? q.get("error") ?? undefined }, result: "denied" });
     return back("cancelled");
   }
+  if (!canConnect(provider)) return back("awaiting_approval");
   const code = q.get("code");
   if (!code) return back("missing_code");
 

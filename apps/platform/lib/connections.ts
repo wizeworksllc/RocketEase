@@ -58,7 +58,7 @@ export async function persistConnection(input: PersistConnectionInput): Promise<
   const expiresAt = cred.expiresAt ? new Date(cred.expiresAt) : null;
   if (reconnectConnectionId) {
     const existing = await db.query.providerConnection.findFirst({ where: (c, { eq }) => eq(c.id, reconnectConnectionId) });
-    if (!existing || existing.workspaceId !== workspaceId) return { error: "reconnect_mismatch" };
+    if (!existing || existing.workspaceId !== workspaceId || existing.provider !== provider) return { error: "reconnect_mismatch" };
     if (existing.providerUserId !== cred.providerUserId) return { error: "reconnect_identity" };
     // Live accounts stay live: "selecting" hides them and offers a discard that would delete them.
     const live = await db.select({ id: channel.id }).from(channel).where(and(eq(channel.connectionId, existing.id), ne(channel.status, "disconnected"))).limit(1);

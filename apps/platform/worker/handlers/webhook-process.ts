@@ -23,12 +23,18 @@ export async function webhookProcess(data: JobPayloads["webhook.process"], ctx: 
     if (items?.length && receipt.channelRemoteId) {
       const channels = await db.query.channel.findMany({ where: (c, { and, eq }) => and(eq(c.provider, receipt.provider), eq(c.remoteId, receipt.channelRemoteId!)) });
       let created = 0;
-      for (const ch of channels) if (ch.status !== "disconnected") created += await ingestItems(ch, items);
+      for (const ch of channels) {
+        if (ch.status === "disconnected") continue;
+        if (receipt.provider === "meta" && event.kind === "instagram.messaging" && !ch.capabilities.inbox.messages) continue;
+        created += await ingestItems(ch, items);
+      }
       l.info("webhook ingested", { channels: channels.length, created });
     } else {
       l.info("webhook ignored (not an inbox event)");
     }
-    await db.update(webhookReceipt).set({ processedAt: new Date(), error: null }).where(eq(webhookReceipt.id, receipt.id));
+    await db.update(webhookReceipt).set({ processedAt: new Date(), error: null,
+      ...(receipt.provider === "meta" && event.kind === "instagram.messaging" ? { payload: {} } : {}),
+    }).where(eq(webhookReceipt.id, receipt.id));
   } catch (err) {
     await db.update(webhookReceipt).set({ error: String(err) }).where(eq(webhookReceipt.id, receipt.id));
     throw err;

@@ -6,7 +6,7 @@ import { reply, replyToItem } from "./inbox";
 import { postToFacts, userToFacts } from "./insights";
 import type { ChannelDescriptor, Credential, PublishRequest } from "../types";
 
-const cfg = { clientId: "th-app", clientSecret: "th-secret" };
+const cfg = { clientId: "th-app", clientSecret: "th-secret", extra: { approvedScopes: DEFAULT_SCOPES.join(",") } };
 const threads = createThreadsProvider(cfg);
 const cred: Credential = { accessToken: "tok", scopes: DEFAULT_SCOPES, providerUserId: "17841400000" };
 const ch: ChannelDescriptor = { remoteId: "17841400000", kind: "threads_profile", network: "threads", name: "Acme", handle: "@acme", capabilities: capsFor(cred) };

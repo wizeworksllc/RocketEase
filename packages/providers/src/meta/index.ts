@@ -18,7 +18,7 @@ import { searchInstagramSounds } from "./audio";
 import { subscribePageWebhooks } from "./subscribe";
 import { fetchPaidInsights, fetchPaidObjects, findPromotion, listAdAccounts, promote, setPaidObjectStatus } from "./ads";
 
-const SCOPES = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "pages_manage_metadata", "pages_read_user_content", "pages_manage_engagement", "pages_messaging", "instagram_basic", "instagram_content_publish", "instagram_manage_comments", "instagram_manage_insights", "instagram_manage_messages", "business_management", "read_insights", "ads_read", "ads_management"];
+import { consentScope, metaScopes, metaSummary } from "./permissions";
 
 type TokenRes = { access_token?: string; expires_in?: number } & GraphError;
 type PageNode = { id: string; name: string; access_token: string; picture?: { data?: { url?: string } }; instagram_business_account?: { id: string; username?: string; profile_picture_url?: string; name?: string } };
@@ -33,28 +33,45 @@ async function exchangeLongLived(cfg: ProviderConfig, shortToken: string) {
   return { token: r.body.access_token, expiresAt: r.body.expires_in ? new Date(Date.now() + r.body.expires_in * 1000).toISOString() : undefined };
 }
 
-function pageToChannels(p: PageNode): ChannelDescriptor[] {
+function pageToChannels(p: PageNode, scopes: string[]): ChannelDescriptor[] {
   const out: ChannelDescriptor[] = [{ remoteId: p.id, kind: "facebook_page", network: "facebook", name: p.name, avatarUrl: p.picture?.data?.url, channelToken: p.access_token, capabilities: FB_CAPS() }];
   const ig = p.instagram_business_account;
-  if (ig) out.push({ remoteId: ig.id, kind: "instagram_business", network: "instagram", name: ig.name ?? ig.username ?? "Instagram", handle: ig.username ? `@${ig.username}` : undefined, avatarUrl: ig.profile_picture_url, channelToken: p.access_token, capabilities: IG_CAPS() });
+  if (ig && scopes.includes("instagram_basic")) out.push({ remoteId: ig.id, kind: "instagram_business", network: "instagram", name: ig.name ?? ig.username ?? "Instagram", handle: ig.username ? `@${ig.username}` : undefined, avatarUrl: ig.profile_picture_url, channelToken: p.access_token, capabilities: IG_CAPS() });
+  for (const ch of out) {
+    const ig = ch.network === "instagram";
+    const caps = ch.capabilities;
+    const has = (s: string) => scopes.includes(s);
+    if (!has(ig ? "instagram_content_publish" : "pages_manage_posts")) caps.formats = [];
+    caps.inbox.messages = has(ig ? "instagram_manage_messages" : "pages_messaging");
+    caps.inbox.comments = has(ig ? "instagram_manage_comments" : "pages_read_user_content");
+    caps.inbox.mentions = ig ? caps.inbox.comments : has("pages_read_engagement");
+    caps.inbox.hide = caps.inbox.comments && has(ig ? "instagram_manage_comments" : "pages_manage_engagement");
+    caps.inbox.reply = caps.inbox.hide || caps.inbox.messages;
+    caps.insights.organic = caps.insights.audience = has(ig ? "instagram_manage_insights" : "read_insights");
+    caps.ads.import = has("ads_read") || has("ads_management");
+    caps.ads.manage = !ig && has("ads_management");
+    caps.ingestion.webhooks = has("pages_manage_metadata");
+  }
   return out;
 }
 
 export function createMetaProvider(cfg: ProviderConfig): ProviderAdapter {
+  const scopes = metaScopes(cfg);
+  const instagram = scopes.includes("instagram_basic");
   const provider: ProviderAdapter = {
     key: "meta",
-    displayName: "Meta (Facebook & Instagram)",
-    networks: ["facebook", "instagram"],
-    accessSummary: ["See the Facebook Pages and Instagram business accounts you manage", "Publish posts, reels, and stories on the accounts you choose", "Read and reply to comments and messages", "Read post and audience insights", "Read ad account performance (never spend without confirmation)"],
-    defaultScopes: SCOPES,
+    displayName: instagram ? "Meta (Facebook & Instagram)" : "Facebook Pages",
+    networks: instagram ? ["facebook", "instagram"] : ["facebook"],
+    accessSummary: metaSummary(scopes),
+    defaultScopes: [...scopes],
 
-    authorizationUrl({ state, redirectUri, scopes }: AuthorizeParams) {
+    authorizationUrl({ state, redirectUri }: AuthorizeParams) {
       const u = new URL("https://www.facebook.com/v21.0/dialog/oauth");
       u.searchParams.set("client_id", cfg.clientId);
       u.searchParams.set("redirect_uri", redirectUri);
       u.searchParams.set("state", state);
       u.searchParams.set("response_type", "code");
-      u.searchParams.set("scope", [...new Set([...SCOPES, ...(scopes ?? [])])].join(","));
+      u.searchParams.set("scope", consentScope(scopes));
       return u.toString();
     },
 
@@ -64,7 +81,7 @@ export function createMetaProvider(cfg: ProviderConfig): ProviderAdapter {
       const { token, expiresAt } = await exchangeLongLived(cfg, short.body.access_token);
       const me = await graph<{ id: string; name?: string }>("/me", cfg, token, { params: { fields: "id,name" } });
       const granted = await graph<{ data?: { permission: string; status: string }[] }>("/me/permissions", cfg, token);
-      return { accessToken: token, expiresAt, scopes: (granted.data ?? []).filter((p) => p.status === "granted").map((p) => p.permission), providerUserId: me.id, providerUserName: me.name };
+      return { accessToken: token, expiresAt, scopes: (granted.data ?? []).filter((p) => p.status === "granted").map((p) => p.permission).filter(s => scopes.includes(s)), providerUserId: me.id, providerUserName: me.name };
     },
 
     async refresh(cred) {
@@ -77,8 +94,8 @@ export function createMetaProvider(cfg: ProviderConfig): ProviderAdapter {
     },
 
     async listChannels(cred) {
-      const pages = await graph<{ data?: PageNode[] }>("/me/accounts", cfg, cred.accessToken, { params: { fields: "id,name,access_token,picture{url},instagram_business_account{id,username,name,profile_picture_url}", limit: "100" } });
-      return (pages.data ?? []).flatMap(pageToChannels);
+      const pages = await graph<{ data?: PageNode[] }>("/me/accounts", cfg, cred.accessToken, { params: { fields: "id,name,access_token,picture{url}" + (cred.scopes.includes("instagram_basic") ? ",instagram_business_account{id,username,name,profile_picture_url}" : ""), limit: "100" } });
+      return (pages.data ?? []).flatMap(p => pageToChannels(p, cred.scopes));
     },
 
     async describeChannel(cred, remoteId, kind: ChannelKind) {
@@ -112,7 +129,7 @@ export function createMetaProvider(cfg: ProviderConfig): ProviderAdapter {
     findReply: (cred, channel, lookup) => findReply(cfg, cred, channel, lookup),
     hideItem: (cred, channel, req) => hideItem(cfg, cred, channel, req),
     fetchInsights: (cred, channel, req) => fetchInsights(cfg, cred, channel, req),
-    listAdAccounts: (cred) => listAdAccounts(cfg, cred),
+    listAdAccounts: (cred) => cred.scopes.some(s => s === "ads_read" || s === "ads_management") ? listAdAccounts(cfg, cred) : Promise.resolve([]),
     fetchPaidObjects: (cred, account) => fetchPaidObjects(cfg, cred, account),
     fetchPaidInsights: (cred, account, req) => fetchPaidInsights(cfg, cred, account, req),
     promote: (cred, account, req) => promote(cfg, cred, account, req),
@@ -127,7 +144,7 @@ export function createMetaProvider(cfg: ProviderConfig): ProviderAdapter {
 
     /** Cheap probe: the channel node with its own token, plus granted vs required user permissions. */
     async healthCheck(cred, channel): Promise<HealthReport> {
-      const required = channel.kind === "instagram_business" ? ["instagram_basic", "instagram_content_publish"] : ["pages_show_list", "pages_manage_posts"];
+      const required = channel.kind === "instagram_business" ? ["instagram_basic"] : ["pages_show_list"];
       const granted = await graph<{ data?: { permission: string; status: string }[] }>("/me/permissions", cfg, cred.accessToken).then((r) => (r.data ?? []).filter((p) => p.status === "granted").map((p) => p.permission)).catch(() => cred.scopes);
       return probe(required, granted, () => graph(`/${channel.remoteId}`, cfg, channel.channelToken ?? cred.accessToken, { params: { fields: "id" } }));
     },

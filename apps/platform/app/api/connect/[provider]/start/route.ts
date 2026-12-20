@@ -3,7 +3,7 @@ import { AuthorizationError } from "@/lib/authz";
 import { absoluteUrl } from "@/lib/app-url";
 import { audit } from "@/lib/audit";
 import { callbackUrl, codeChallengeFor, createOAuthState } from "@/lib/connections";
-import { getAdapter, isProviderKey } from "@/lib/providers";
+import { canConnect, getAdapter, isProviderKey } from "@/lib/providers";
 import { requireCapability } from "@/lib/session";
 import { workspacePath } from "@/lib/nav";
 
@@ -25,6 +25,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
 
   try {
     const ctx = await requireCapability(workspaceId, "channels.manage");
+    if (!canConnect(provider)) return NextResponse.redirect(absoluteUrl(`${workspacePath(workspaceId, "accounts")}?error=awaiting_approval`));
     if (getAdapter(provider).signIn) {
       const q = new URLSearchParams();
       if (reconnect) q.set("reconnect", reconnect);

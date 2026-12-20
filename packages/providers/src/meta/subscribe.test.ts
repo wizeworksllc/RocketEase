@@ -5,7 +5,7 @@ import { fakeGraph } from "./fake-graph";
 import type { ChannelDescriptor, Credential } from "../types";
 
 const meta = createMetaProvider({ clientId: "app", clientSecret: "shh" });
-const cred: Credential = { accessToken: "user-tok", scopes: [], providerUserId: "me" };
+const cred: Credential = { accessToken: "user-tok", scopes: ["pages_manage_metadata", "pages_messaging"], providerUserId: "me" };
 const page: ChannelDescriptor = { remoteId: "page1", kind: "facebook_page", network: "facebook", name: "Acme", channelToken: "page-tok", capabilities: FB_CAPS() };
 const ig: ChannelDescriptor = { remoteId: "ig1", kind: "instagram_business", network: "instagram", name: "Acme", channelToken: "page-tok", capabilities: IG_CAPS() };
 

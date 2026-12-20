@@ -7,6 +7,7 @@ import { requireWorkspace } from "@/lib/session";
 export const metadata: Metadata = { title: "Connected accounts" };
 
 const ERRORS: Record<string, string> = {
+  awaiting_approval: "New connections and reconnections are paused until the network approves access. Existing accounts are unchanged.",
   cancelled: "You cancelled at the network. Nothing was connected.",
   forbidden: "Only workspace owners and admins can connect accounts.",
   oauth_state: "That sign-in link expired or was already used. Start again.",

@@ -2,6 +2,8 @@ import { eq, sql } from "drizzle-orm";
 import { ProviderError, type ReplyResult } from "@rocketease/providers";
 import { db } from "@/db";
 import { conversation, conversationEvent, message, type Message } from "@/db/schema/engagement";
+import type { Channel } from "@/db/schema/connections";
+import { reconcileInstagramEcho } from "@/lib/engagement/instagram-removal";
 import { replyDecision } from "@/lib/engagement/messaging/decide";
 import type { JobPayloads } from "@/lib/jobs/queues";
 import { emit } from "@/lib/jobs/outbox";
@@ -12,10 +14,11 @@ import type { HandlerContext } from "./index";
 
 const RETRYABLE = new Set(["temporary", "rate_limit"]);
 
-async function markSent(m: Message, r: ReplyResult) {
+async function markSent(m: Message, r: ReplyResult, instagram?: Channel) {
   await db.transaction(async (tx) => {
-    await tx.update(message).set({ deliveryState: "sent", remoteId: r.remoteId, occurredAt: new Date(r.sentAt), error: null }).where(eq(message.id, m.id));
-    await tx.update(conversation).set({ lastOutboundAt: new Date(r.sentAt), firstResponseAt: sql`coalesce(${conversation.firstResponseAt}, ${new Date(r.sentAt).toISOString()}::timestamptz)`, lastMessageAt: new Date(r.sentAt), preview: m.body.slice(0, 200), updatedAt: new Date() }).where(eq(conversation.id, m.conversationId));
+    const removal = instagram ? await reconcileInstagramEcho(tx, instagram, m, r.remoteId) : null;
+    await tx.update(message).set({ ...(removal ? { removal, body: "", attachments: [] } : {}), deliveryState: "sent", remoteId: r.remoteId, occurredAt: new Date(r.sentAt), error: null }).where(eq(message.id, m.id));
+    if (!removal) await tx.update(conversation).set({ lastOutboundAt: new Date(r.sentAt), firstResponseAt: sql`coalesce(${conversation.firstResponseAt}, ${new Date(r.sentAt).toISOString()}::timestamptz)`, lastMessageAt: new Date(r.sentAt), preview: m.body.slice(0, 200), updatedAt: new Date() }).where(eq(conversation.id, m.conversationId));
     await tx.insert(conversationEvent).values({ workspaceId: m.workspaceId, conversationId: m.conversationId, kind: "replied", actorUserId: m.authorUserId, data: { messageId: m.id, remoteId: r.remoteId, ruleId: m.ruleId ?? undefined } });
   });
 }
@@ -57,6 +60,8 @@ export async function inboxReply(data: JobPayloads["inbox.reply"], ctx: HandlerC
   if (!loaded) return;
   const { m, conv, ch, conn } = loaded;
   if (!conv || !ch || !conn) return markFailed(m, "The channel is no longer connected.");
+  const instagram = ch.provider === "meta" && ch.network === "instagram" && conv.kind === "message" ? ch : undefined;
+  if (instagram && !ch.capabilities.inbox.messages) return markFailed(m, "Instagram messaging is unavailable.");
   const adapter = getAdapter(conn.provider);
   if (!adapter.reply) return markFailed(m, "This network does not support replies from RocketEase.");
   const l = ctx.log.child({ messageId: m.id, conversationId: conv.id });
@@ -69,25 +74,33 @@ export async function inboxReply(data: JobPayloads["inbox.reply"], ctx: HandlerC
 
   if (m.deliveryState === "ambiguous") {
     const found = await adapter.findReply?.(cred, desc, lookup());
-    if (found) { l.info("ambiguous reply reconciled as sent"); return markSent(m, found); }
+    if (found) { l.info("ambiguous reply reconciled as sent"); return markSent(m, found, instagram); }
+    if (instagram) {
+      l.warn("Instagram delivery is still uncertain. No automatic resend.");
+      return;
+    }
     l.info("ambiguous reply not found remotely; sending again");
   }
   const gate = await replyDecision(conv, ch, { automated: Boolean(m.ruleId), excludeMessageId: m.id });
   if (!gate.ok) { l.info("reply held", { why: gate.why, retryAt: gate.retryAt }); return gate.retryAt ? waitUntil(m, gate.why, gate.retryAt) : markFailed(m, gate.why); }
 
   const identity = await db.query.contactIdentity.findFirst({ where: (i, { and, eq }) => and(eq(i.contactId, conv.contactId), eq(i.network, ch.network)) });
-  const request = { kind: conv.kind, threadRemoteId: conv.remoteThreadId, inReplyToRemoteId: m.inReplyToRemoteId ?? undefined, recipientRemoteId: identity?.remoteId, postRemoteId: conv.postRemoteId ?? undefined, text: m.body, idempotencyKey: key };
+  const request = { kind: conv.kind, threadRemoteId: conv.remoteThreadId, inReplyToRemoteId: m.inReplyToRemoteId ?? undefined, recipientRemoteId: instagram ? conv.remoteThreadId : identity?.remoteId, postRemoteId: conv.postRemoteId ?? undefined, text: m.body, idempotencyKey: key };
   await db.update(message).set({ deliveryState: "sending", attempts: sql`${message.attempts} + 1` }).where(eq(message.id, m.id));
   try {
     const r = await adapter.reply(cred, desc, request);
-    await markSent(m, r);
+    await markSent(m, r, instagram);
     l.info("reply sent", { remoteId: r.remoteId });
   } catch (err) {
+    if (instagram && !(err instanceof ProviderError)) {
+      await db.update(message).set({ deliveryState: "ambiguous", error: "Check Instagram before sending again." }).where(eq(message.id, m.id));
+      throw err;
+    }
     if (!(err instanceof ProviderError)) { await db.update(message).set({ deliveryState: "queued", error: String(err) }).where(eq(message.id, m.id)); throw err; }
     if (err.ambiguous) {
       await db.update(message).set({ deliveryState: "ambiguous", error: err.message }).where(eq(message.id, m.id));
       const found = await adapter.findReply?.(cred, desc, { ...request, sentAfter });
-      if (found) { l.info("reply reconciled after ambiguous error"); return markSent(m, found); }
+      if (found) { l.info("reply reconciled after ambiguous error"); return markSent(m, found, instagram); }
       throw err; // retry → reconcile first
     }
     if (RETRYABLE.has(err.category) && m.attempts < 3) { await db.update(message).set({ deliveryState: "queued", error: err.message }).where(eq(message.id, m.id)); throw err; }

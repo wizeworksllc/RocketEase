@@ -15,7 +15,7 @@ import { GoalsForm } from "./goals/goals-form";
 import { readGoals } from "@/lib/actions/settings/catalog";
 import { isSelfHosted } from "@/lib/deployment";
 import { workspacePath } from "@/lib/nav";
-import { providers } from "@/lib/providers";
+import { connectableProviders } from "@/lib/providers";
 import { installOrganization } from "@/lib/self-hosted/install";
 import { listUserWorkspaces, requireUser } from "@/lib/session";
 
@@ -55,7 +55,7 @@ async function stepBody(step: OnboardingStep, ws: string, wsName: string, userNa
   const channels = () => db.select({ id: channel.id, name: channel.name, network: channel.network }).from(channel).where(and(eq(channel.workspaceId, ws), inArray(channel.status, ["healthy", "degraded", "syncing", "connecting"])));
   switch (step) {
     case "connect": {
-      const opts = [...providers().values()].map((p) => ({ key: p.key, displayName: p.displayName, networks: p.networks as string[] }));
+      const opts = connectableProviders().map((p) => ({ key: p.key, displayName: p.displayName, networks: p.networks as string[] }));
       return <ConnectStep workspaceId={ws} providers={opts} channels={await channels()} nextHref={href("invite", ws)} />;
     }
     case "invite": {

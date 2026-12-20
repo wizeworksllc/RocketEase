@@ -10,6 +10,18 @@ const cred: Credential = { accessToken: "tok", scopes: ["pages_manage_engagement
 const page: ChannelDescriptor = { remoteId: "page1", kind: "facebook_page", network: "facebook", name: "Acme", capabilities: FB_CAPS() };
 const ig: ChannelDescriptor = { remoteId: "ig1", kind: "instagram_business", network: "instagram", name: "Acme", handle: "@acme", capabilities: IG_CAPS() };
 
+it("reconciles an Instagram send only in the intended customer thread", async () => {
+  const at = "2026-01-04T10:00:00+0000";
+  const calls = stub({ "/ig1/conversations": () => ({ data: ["other", "right"].map(id => ({
+    id, participants: { data: [{ id: "ig1" }, { id }] }, updated_time: at,
+    messages: { data: [{ id: "dm-" + id, created_time: at, from: { id: "ig1" }, message: "reply" }] },
+  })) }) });
+  const result = await meta.findReply!(cred, ig, { kind: "message", threadRemoteId: "right", text: "reply",
+    idempotencyKey: "client", sentAfter: "2026-01-04T10:00:00.000Z" });
+  expect(result?.remoteId).toBe("dm-right");
+  expect(calls[0].url).toContain("platform=instagram");
+});
+
 /* Response shapes follow the Graph API comment/replies edge reference. */
 function stub(routes: Record<string, () => unknown>) {
   const calls = fakeGraph(({ url }) => {
