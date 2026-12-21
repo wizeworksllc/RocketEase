@@ -351,6 +351,13 @@
       "when": 1797477464452,
       "tag": "0049_outside_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797837839981,
+      "tag": "0050_mcp_oauth",
+      "breakpoints": true
     }
   ]
 }

@@ -8,6 +8,7 @@
 import type { PgBoss } from "pg-boss";
 import { relayOutbox, pruneOutbox } from "@/lib/jobs/outbox";
 import { log } from "@/lib/log";
+import { pruneOAuthClients } from "@/lib/oauth/grants";
 import type { JobPayloads } from "@/lib/jobs/queues";
 import { enqueueInboxSyncs } from "@/lib/engagement/schedule";
 import { enqueueInsightsIngests } from "@/lib/analytics/schedule";
@@ -53,6 +54,8 @@ export async function startGeneralSchedules(boss: PgBoss): Promise<void> {
   every(15_000, 5_000, "media poll enqueue", enqueueMediaPolls);
   // Listening: each query is searched every 30 minutes on the networks it lists (lib/listening/coverage.ts).
   every(5 * 60_000, 60_000, "listening check enqueue", enqueueListeningChecks);
+  // AI apps that registered but nobody connected (lib/oauth/grants.ts).
+  every(6 * 3_600_000, 120_000, "oauth client prune", pruneOAuthClients);
   // Self-hosted update check: once a day, and only when UPDATE_FEED_URL is set (lib/updates/check.ts).
   every(24 * 3_600_000, 90_000, "update check", checkForUpdates);
 

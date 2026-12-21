@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Alert, AlertContent } from "@wizeworks/silicaui-react";
+import { withNext } from "@/lib/go-next";
 
 /** `note` replaces the subtitle — a self-hosted install has no trial to offer. */
 export function AuthHeading({ mode, note }: { mode: "login" | "signup"; note?: string }) {
@@ -14,10 +16,11 @@ export function AuthHeading({ mode, note }: { mode: "login" | "signup"; note?: s
 }
 
 export function AuthSwitch({ mode }: { mode: "login" | "signup" }) {
+  const next = useSearchParams().get("next");
   return (
     <p className="text-center text-sm text-secondary">
       {mode === "signup" ? "Already have an account? " : "Don't have an account? "}
-      <Link href={mode === "signup" ? "/login" : "/signup"} className="inline-block py-1 font-semibold text-base-content underline-offset-2 hover:underline">{mode === "signup" ? "Log in" : "Sign up"}</Link>
+      <Link href={withNext(mode === "signup" ? "/login" : "/signup", next)} className="inline-block py-1 font-semibold text-base-content underline-offset-2 hover:underline">{mode === "signup" ? "Log in" : "Sign up"}</Link>
     </p>
   );
 }

@@ -41,7 +41,7 @@ Require reauthentication or strong confirmation for ownership transfer, organiza
 
 ## Audit requirements
 
-Record actor, effective user, organization, workspace, action, target, before/after summary, request ID, IP/device metadata where lawful, timestamp, and result. Include login, membership, permission, token, connection, publish, approval, report export, data export/deletion, and ad-budget events. Audit records are append-only with restricted access and documented retention.
+Record actor, effective user, organization, workspace, action, target, before/after summary, request ID, IP/device metadata where lawful, timestamp, and result. Include login, membership, permission, token, AI app connect and disconnect, connection, publish, approval, report export, data export/deletion, and ad-budget events. Audit records are append-only with restricted access and documented retention.
 
 ## Service accounts and automation
 

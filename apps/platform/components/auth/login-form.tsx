@@ -10,6 +10,7 @@ import { AuthError, AuthHeading, AuthSwitch } from "./shell";
 import { SocialButtons } from "./social-buttons";
 import { QueryToast } from "@/components/query-toast";
 import { safeNext } from "@/lib/safe-next";
+import { goNext } from "@/lib/go-next";
 
 /**
  * Sign-in card (auth mockup). The address still decides the route: a domain
@@ -44,8 +45,7 @@ export function LoginForm() {
     const res = await authClient.signIn.email({ email, password, rememberMe: remember });
     setPending(false);
     if (res.error) return setError(res.error.message ?? "Something went wrong. Try again.");
-    router.replace(next);
-    router.refresh();
+    goNext(router, next);
   }
 
   return (

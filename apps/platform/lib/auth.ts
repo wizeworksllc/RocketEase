@@ -8,6 +8,8 @@ import { sendMail } from "./mail-queue";
 import { refuseSignupWhenClaimed } from "./self-hosted/signup-hook";
 import { blockPasswordWhenSsoEnforced } from "./sso/enforce-hook";
 import { CLIENT_IP_HEADER } from "./client-ip";
+import { cutOffAfterReset } from "./oauth/after-reset";
+import { cimdPlugin, grantPlugin, OAUTH_DISABLED_PATHS, oauthPlugin } from "./oauth/plugin";
 
 /**
  * Extra column on the SSO provider row: "password sign-in is not allowed for
@@ -31,12 +33,16 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg", schema }),
+  disabledPaths: OAUTH_DISABLED_PATHS,
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 10,
     // Sign-up stays unblocked (onboarding.md: never block exploration); the
     // Home checklist nags until verified and publishing requires it (M2).
     requireEmailVerification: false,
+    // A reset is how someone takes a stolen account back: nothing the thief holds may survive it.
+    revokeSessionsOnPasswordReset: true,
+    onPasswordReset: async ({ user }) => cutOffAfterReset(user.id),
     sendResetPassword: async ({ user, url }) => {
       await sendMail(user.email, "auth.reset", { name: user.name, url });
     },
@@ -77,6 +83,10 @@ export const auth = betterAuth({
     // Enterprise SSO (OIDC + SAML), configured per organization in
     // Settings → Single sign-on. Providers are org-scoped rows in `sso_provider`.
     sso({ schema: { ssoProvider: { additionalFields: SSO_PROVIDER_FIELDS } } }),
+    // Sign-in for AI apps over MCP (docs/api.md): the WizeLens standard.
+    oauthPlugin(),
+    cimdPlugin(),
+    grantPlugin(),
     nextCookies(), // must stay last
   ],
 });

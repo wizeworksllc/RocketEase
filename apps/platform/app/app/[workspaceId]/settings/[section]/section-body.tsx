@@ -3,6 +3,7 @@ import { buttonClasses } from "@wizeworks/silicaui-react/server";
 import { ApprovalPolicies } from "@/components/approval-policies";
 import { SecurityPanel } from "@/components/security-panel";
 import { ApiKeys } from "@/components/settings/api-keys";
+import { AiApps } from "@/components/settings/apps/ai-apps";
 import { AuditLog } from "@/components/settings/audit-log";
 import { BillingSettings } from "@/components/settings/billing";
 import { AutomationsSettings } from "@/components/settings/automations";
@@ -56,7 +57,9 @@ export function SectionBody({ section, label, ctx, data }: Props) {
     case "rights":
       return <RightsGrants workspaceId={workspace.id} grants={data.grants} channels={data.channels} canEdit={hasCapability(workspace, "content.edit")} />;
     case "api":
-      return <ApiKeys workspaceId={workspace.id} data={data.apiKeys} />;
+      return <ApiKeys workspaceId={workspace.id} data={data.apiKeys} aiAppsHref={workspacePath(workspace.id, "settings/ai-apps")} />;
+    case "ai-apps":
+      return <AiApps workspaceId={workspace.id} workspaceName={workspace.name} apiKeysHref={workspacePath(workspace.id, "settings/api")} data={data.aiApps} />;
     case "billing":
       return <BillingSettings workspaceId={workspace.id} timezone={workspace.timezone} data={data.billing} />;
     case "sso":

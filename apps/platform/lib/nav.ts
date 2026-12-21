@@ -56,6 +56,7 @@ export const SETTINGS_SECTIONS = [
   { slug: "rights", label: "Rights and authorisations" },
   { slug: "accounts", label: "Connected accounts" },
   { slug: "api", label: "API keys" },
+  { slug: "ai-apps", label: "AI apps" },
   { slug: "billing", label: "Billing" },
   { slug: "security", label: "Security" },
   { slug: "sso", label: "Single sign-on" },

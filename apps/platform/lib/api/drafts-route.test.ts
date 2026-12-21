@@ -30,6 +30,7 @@ vi.mock("@/lib/authoring", () => ({
   createContentItem: async () => state.created,
 }));
 vi.mock("@/lib/approvals", () => ({ matchPolicy: async () => ({ name: "Client sign-off" }) }));
+vi.mock("@/lib/oauth/access", () => ({ grantOfToken: async () => null }));
 vi.mock("@/db", () => ({ db: { select: () => ({ from: () => ({ where: async () => [] }) }) } }));
 
 const { POST } = await import("@/app/api/v1/drafts/route");

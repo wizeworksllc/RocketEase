@@ -75,6 +75,12 @@ Tests: `pnpm exec vitest run` in `apps/platform` and `packages/providers`; Playw
   change against the TARGET organization with the operator's email (`feature_grant.granted_by_operator`).
   Each charged Epidemic call is a `music_vendor_call` row, because the free credits do not renew.
   There is no in-app operator surface (`/staff` was removed 2026-12-02); never add one back.
+- **AI apps** (`docs/api.md` › AI apps, mockups `images/connect-app.png`, `images/ai-apps.png`): the MCP server is
+  `mcp.rocketease.com` (Caddy → `/api/mcp`), signed in with Better Auth's OAuth provider + CIMD (`lib/oauth/`).
+  **The grant is the permission** (`oauth_grant`: workspaces + API scopes), read on every call with the person's
+  live role; the token only names it. Ending a grant deletes its tokens AND consent; a password reset ends every
+  grant and API key. `lib/api/caller.ts` is the one place a key or app token becomes a caller, and
+  `pickWorkspace` never guesses between several workspaces.
 - **AI drafting**: `lib/ai/` builds prompts that call nothing (`prompts.ts` is testable on its
   own), `lib/ai/client.ts` owns POLICY — configured, budget, metering, and never throwing —
   and `lib/ai/transport/` owns WHICH VENDOR. Two transports, selected from configuration

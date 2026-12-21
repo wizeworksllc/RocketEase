@@ -13,12 +13,12 @@ import { storageOrigins } from "@/lib/storage/origins";
 // "/api/scim" carries its own per-organization bearer token (lib/scim/auth.ts), never a session cookie.
 // "/internal/operator" is the WizeWorks console: a shared token, in-cluster only (docs/operator-api.md).
 // "/api/v1" is the public API: a workspace-scoped bearer key, never a session cookie (lib/api/auth.ts).
-// "/api/mcp" is the hosted MCP server: the same bearer key as /api/v1, checked in the route.
+// "/api/mcp" is the MCP server (mcp.rocketease.com): a connected app's token or an API key, checked in the route. "/.well-known/oauth-" is how apps find its sign-in.
 // "/capabilities" is the public capability contract (app/(public)/capabilities): no tenant data, readable signed out.
 // "/data-deletion" is the status page a provider hands the requester; the code in the URL is the only credential.
 // "/l/" is the public link-in-bio page (M14.5): a live page is meant to be opened by anyone; an unknown or hidden one is a 404.
 // "/m/" serves publish media from our own domain to a network that pulls it (TikTok); a signed, expiring token is the credential.
-const PUBLIC = ["/login", "/signup", "/reset-password", "/api/auth", "/api/health", "/api/webhooks", "/api/connect/mock/authorize", "/invite", "/r/", "/l/", "/m/", "/api/scim", "/api/v1", "/api/mcp", "/capabilities", "/data-deletion", "/internal/operator"];
+const PUBLIC = ["/login", "/signup", "/reset-password", "/api/auth", "/api/health", "/api/webhooks", "/api/connect/mock/authorize", "/invite", "/r/", "/l/", "/m/", "/api/scim", "/api/v1", "/api/mcp", "/.well-known/oauth-", "/capabilities", "/data-deletion", "/internal/operator"];
 
 /* Provider-signed callbacks: verified by app-secret HMAC in the route, never by a cookie. */
 const PROVIDER_CALLBACK = /^\/api\/connect\/[^/]+\/(deauthorize|data-deletion)$/;

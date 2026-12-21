@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Alert, AlertContent, Button } from "@wizeworks/silicaui-react";
 import { revokeApiKey } from "@/lib/actions/settings/api-keys";
 import type { ApiKeysData } from "@/lib/api/queries";
@@ -8,11 +9,10 @@ import { scopeLabel } from "@/lib/api/scopes";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { ConfirmDialog } from "../confirm-dialog";
 import { CreateKey } from "./api/create-key";
-import { ConnectAgent } from "./api/connect-agent";
 import { EmptyNote } from "@/components/shared/empty-note";
 
 /** Settings → API keys. Keys act inside this workspace only, as the person who made them. */
-export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiKeysData }) {
+export function ApiKeys({ workspaceId, data, aiAppsHref }: { workspaceId: string; data: ApiKeysData; aiAppsHref: string }) {
   const { run, pending, toast } = useActionFeedback();
   const [minted, setMinted] = useState<string | null>(null);
   const copy = async (value: string) => {
@@ -25,8 +25,8 @@ export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiK
       <section aria-labelledby="api-h">
         <h3 id="api-h" className="text-base font-semibold">Keys</h3>
         <p className="mt-1 text-sm leading-relaxed text-secondary">
-          A key lets an agent or script work in this workspace through <span className="font-mono text-xs">{data.baseUrl}</span> and the hosted
-          RocketEase MCP server. The same gates apply as in the app: drafts stay drafts, approvals are decided by people, replies wait to be sent.
+          A key lets a script work in this workspace through <span className="font-mono text-xs">{data.baseUrl}</span>. For Claude, ChatGPT or
+          VS Code, use <Link href={aiAppsHref} className="font-medium text-base-content underline underline-offset-2">AI apps</Link> instead: no key to copy. The same gates apply as in the app: drafts stay drafts, approvals are decided by people, replies wait to be sent.
           A key can never do more than the person who created it, and loses access the moment their role does.
         </p>
 
@@ -72,8 +72,6 @@ export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiK
 
         {data.canManage ? <CreateKey workspaceId={workspaceId} offered={data.offered} onMinted={setMinted} /> : <p className="mt-3 text-xs text-secondary">Only owners and admins can create or revoke API keys.</p>}
       </section>
-
-      <ConnectAgent mcpUrl={data.mcpUrl} />
     </div>
   );
 }

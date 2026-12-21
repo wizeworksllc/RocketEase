@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { organization, twoFactor } from "better-auth/plugins";
 import { sso } from "@better-auth/sso";
+import { oauthProvider } from "@better-auth/oauth-provider";
 
 // Keep in sync with SSO_PROVIDER_FIELDS in lib/auth.ts.
 const ssoProviderFields = {
@@ -12,5 +13,5 @@ const ssoProviderFields = {
 export const auth = betterAuth({
   database: drizzleAdapter({} as never, { provider: "pg" }),
   emailAndPassword: { enabled: true },
-  plugins: [organization(), twoFactor(), sso({ schema: { ssoProvider: { additionalFields: ssoProviderFields } } })],
+  plugins: [organization(), twoFactor(), sso({ schema: { ssoProvider: { additionalFields: ssoProviderFields } } }), oauthProvider({ loginPage: "/login", consentPage: "/connect-app", disableJwtPlugin: true })],
 });

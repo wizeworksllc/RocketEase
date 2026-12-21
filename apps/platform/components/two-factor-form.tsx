@@ -5,11 +5,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button, Checkbox, Input, Label } from "@wizeworks/silicaui-react";
 import { AuthError } from "@/components/auth/shell";
 import { authClient } from "@/lib/auth-client";
+import { goNext } from "@/lib/go-next";
 
 export function TwoFactorForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get("next") ?? "/";
   const [mode, setMode] = useState<"totp" | "backup">("totp");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -25,8 +25,7 @@ export function TwoFactorForm() {
       mode === "totp" ? await authClient.twoFactor.verifyTotp({ code, trustDevice }) : await authClient.twoFactor.verifyBackupCode({ code, trustDevice });
     setPending(false);
     if (res.error) return setError(mode === "totp" ? "That code didn't match. Try the next one." : "That backup code isn't valid.");
-    router.replace(next);
-    router.refresh();
+    goNext(router, params.get("next"));
   }
 
   return (

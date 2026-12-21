@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@wizeworks/silicaui-react";
 import { authClient } from "@/lib/auth-client";
+import { safeNext } from "@/lib/safe-next";
 import { OrDivider } from "./shell";
 
 /** Social sign-in appears only for providers configured on the server (NEXT_PUBLIC_AUTH_SOCIAL="google,apple"). */
@@ -24,10 +26,11 @@ function AppleMark() {
 
 export function SocialButtons({ mode }: { mode: "login" | "signup" }) {
   const [pending, setPending] = useState<string | null>(null);
+  const next = safeNext(useSearchParams().get("next"));
   if (ENABLED.length === 0) return null;
   const go = async (provider: "google" | "apple") => {
     setPending(provider);
-    const res = await authClient.signIn.social({ provider, callbackURL: "/" });
+    const res = await authClient.signIn.social({ provider, callbackURL: next });
     if (res.error) setPending(null);
   };
   return (
