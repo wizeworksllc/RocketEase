@@ -41,6 +41,8 @@ configMapGenerator:
     literals:
       - BETTER_AUTH_URL=https://app.rocketease.com
       - NEXT_PUBLIC_APP_URL=https://app.rocketease.com
+      # The MCP server's own name. Caddy (wize-infrastructure) sends it to /api/mcp on the platform.
+      - MCP_URL=https://mcp.rocketease.com
       - MAIL_FROM=RocketEase <hello@rocketease.com>
       - LOG_LEVEL=info
       - STORAGE_DRIVER=azure

@@ -7,6 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import { AuthError, AuthHeading, AuthSwitch } from "./shell";
 import { SocialButtons } from "./social-buttons";
 import { safeNext } from "@/lib/safe-next";
+import { goNext } from "@/lib/go-next";
 
 /** Legal pages live on the marketing site; a new tab keeps the form filled in. */
 const LEGAL = "https://rocketease.com";
@@ -35,8 +36,7 @@ export function SignupForm({ note }: { note?: string }) {
     setPending(false);
     if (res.error) return setError(res.error.message ?? "Something went wrong. Try again.");
     if (fd.get("updates") === "on") window.localStorage?.setItem("rke:product-updates", "1");
-    router.replace(next);
-    router.refresh();
+    goNext(router, next);
   }
 
   return (

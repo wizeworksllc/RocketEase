@@ -65,7 +65,7 @@ The switcher shows organization, client/brand name, avatar/mark, role, and conne
 ## Contextual navigation
 
 - Campaign detail: Overview, Content, Ads, Audience, Conversations, Performance, Activity.
-- Settings: General, Team and roles, Notifications, Connected accounts, Billing, Security, Audit log.
+- Settings: General, Team and roles, Notifications, Connected accounts, API keys, AI apps, Billing, Security, Audit log.
 - Brand: Overview, Identity, Voice, Visual identity, Messaging, Audiences, Rules, Assets, Channel presence.
 - Analytics: Overview, Content, Engagement, Audience, Paid, Reports.
 - Composer: Content, Channels, Preview, Settings; use progressive sections rather than nested app navigation.

@@ -10,7 +10,8 @@ approval policy, idempotency, and the audit log. A draft is a proposal; a person
 
 | Tool | What it does | Human gate |
 | --- | --- | --- |
-| `get_capabilities` | What the key may do, and the gates that always apply | — |
+| `list_workspaces` | The workspaces this connection covers | — |
+| `get_capabilities` | What the connection may do, and the gates that always apply | — |
 | `list_channels` | Connected accounts + live capabilities and health | — |
 | `create_draft` | Creates a draft post with a variant per channel | Creates a draft; a person approves and publishes |
 | `submit_for_approval` | Opens an approval request (or schedules where no policy applies) | A person decides; the requested time is applied on approval |
@@ -23,18 +24,25 @@ An unavailable metric comes back with a reason and a `null` value. It is never r
 
 ## Hosted (use this)
 
-The platform serves this server at **`https://app.rocketease.com/api/mcp`** (streamable HTTP,
-stateless; locally `http://localhost:5001/api/mcp`). Nothing to install: send a key from
-**Settings → API keys** as `Authorization: Bearer rke_…`. A bad key is refused with a 401 before
-any MCP work. The route (`apps/platform/app/api/mcp/route.ts`) builds a fresh server per request
-with the caller's key and calls `/api/v1` on its own process, so every API gate still applies.
+**Add `https://mcp.rocketease.com` as a connector and sign in.** Nothing to install and no key to
+copy: the app opens RocketEase, you sign in and pick the workspaces and what it may do. End it at any
+time in **Settings › AI apps**.
 
 ```bash
-claude mcp add --transport http rocketease https://app.rocketease.com/api/mcp \
-  --header "Authorization: Bearer rke_…"
+claude mcp add --transport http rocketease https://mcp.rocketease.com
 ```
 
-Settings → API keys shows the address and this command.
+Locally the address is `http://localhost:5001/api/mcp`. The platform serves it
+(`apps/platform/app/api/mcp/route.ts`, streamable HTTP, stateless): a fresh server per request with
+the caller's own token, calling `/api/v1` on its own process, so every API gate still applies. When a
+connection covers several workspaces, every tool takes `workspace` (an id or a name).
+
+A script with no browser sends an API key from **Settings › API keys** instead:
+
+```bash
+claude mcp add --transport http rocketease https://mcp.rocketease.com \
+  --header "Authorization: Bearer rke_…"
+```
 
 ## Local (stdio)
 

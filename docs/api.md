@@ -6,7 +6,8 @@ approval policy, idempotency, and the audit log. Nothing publishes, spends, or r
 person.
 
 Base URL: `{APP_URL}/api/v1` (locally `http://localhost:5001/api/v1`).
-The MCP server in `packages/mcp` wraps exactly these endpoints; it is hosted at `{APP_URL}/api/mcp` with the same key.
+The MCP server in `packages/mcp` wraps exactly these endpoints. People connect AI apps to it at
+`https://mcp.rocketease.com`; see [AI apps](#ai-apps-mcp).
 
 ## Authentication
 
@@ -24,7 +25,9 @@ their SHA-256 is stored. A key is:
 - **never wider than its creator** — requested scopes are intersected with the creator's own
   capabilities at creation time, and re-checked on every request. Deny wins twice.
 
-Writes are audited as the creator (`content.create`, `approval.request`, `content.schedule`,
+A connected AI app sends its own token (`rke_at_…`) the same way; [AI apps](#ai-apps-mcp) says what it may do.
+
+Writes are audited as the creator, or as the person who connected the app (`content.create`, `approval.request`, `content.schedule`,
 `conversation.reply_draft`, plus `api_key.create` / `api_key.revoke`).
 
 ### Scopes
@@ -40,7 +43,41 @@ among them: an agent may ask for approval, never grant it.
 | `conversations.handle` | `GET /conversations`, `POST /conversations/{id}/reply-draft` |
 | `analytics.view_scoped` | `GET /metrics` |
 
-`GET /workspace`, `GET /channels` and `GET /items/{id}` need only a valid key.
+`GET /workspaces`, `GET /workspace`, `GET /channels` and `GET /items/{id}` need only a valid key.
+
+## AI apps (MCP)
+
+**Add `https://mcp.rocketease.com` as a connector and sign in.** (`/mcp` on that host works too;
+locally and on installs without `MCP_URL` it is `{APP_URL}/api/mcp`.) There is no key to copy.
+
+1. The app calls the address, gets a `401` that names our sign-in metadata (RFC 9728, RFC 8414), and
+   opens the browser.
+2. The person signs in and picks the workspaces and the five things above (`/connect-app`).
+3. Better Auth (`@better-auth/oauth-provider`, `@better-auth/cimd`) gives the app a one-hour token and
+   a refresh token. Apps register themselves (DCR) or by an HTTPS address (CIMD).
+
+**The grant is the permission** (`oauth_grant`), not the token. There is one OAuth scope,
+`rocketease:mcp`; workspaces and scopes live on the grant and are read again on every call, together
+with the person's live role. So:
+
+- ending an app in **Settings › AI apps** stops it at once: its tokens and its consent are deleted;
+- the person who allowed an app ends it everywhere; an admin (`workspace.settings`) takes someone
+  else's app out of their own workspace only, and never learns which other workspaces it covers;
+- connecting the same app again replaces its older grant;
+- a password reset ends every app and every API key of that person, and signs them out everywhere.
+
+**Several workspaces.** An app may cover more than one. Name it on each request with
+`X-RocketEase-Workspace: <id or name, URI-encoded>` (the MCP tools take `workspace`). With several and
+no header the answer is a `400` that lists them; it never guesses. `GET /workspaces` lists them too.
+
+Connecting and ending are audited (`app.connect`, `app.disconnect`) in every workspace they touch.
+
+A script or a CI job with no browser can send an API key to the same address:
+
+```bash
+claude mcp add --transport http rocketease https://mcp.rocketease.com \
+  --header "Authorization: Bearer rke_…"
+```
 
 ## Errors
 
@@ -52,12 +89,12 @@ Every failure uses one envelope:
 
 | Code | Status | When |
 | --- | --- | --- |
-| `unauthorized` | 401 | Missing, unknown, or revoked key |
+| `unauthorized` | 401 | Missing, unknown, or revoked key; an app that was ended |
 | `forbidden` | 403 | Scope missing, capability lost, workspace archived |
 | `not_found` | 404 | No such item or conversation in this workspace |
 | `invalid_request` | 400 | Body or query failed validation |
 | `conflict` | 409 | Impossible in the current state (already in review, validation error, disconnected channel) |
-| `rate_limited` | 429 | 120 requests per key per minute; `Retry-After` in seconds |
+| `rate_limited` | 429 | 120 requests per key or connected app per minute; `Retry-After` in seconds |
 | `internal` | 500 | Unexpected — nothing internal is leaked |
 
 Rate limiting is per key, per process, in memory (`lib/reports/rate-limit.ts`). It is a courtesy

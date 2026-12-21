@@ -2,14 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const ctx = { keyId: "k1", keyName: "Agent", organizationId: "org1", workspaceId: "ws1", workspaceName: "Acme", timezone: "UTC", actorUserId: "u1", role: "admin", grants: [], scopes: [] };
+const caller = { id: "k1", name: "Agent", userId: "u1", scopes: [], workspaces: [] };
 
-vi.mock("@/lib/api/auth", async () => {
+vi.mock("@/lib/api/caller", async () => {
   const { unauthorized } = await import("./errors");
   return {
-    authenticateApi: async (req: Request) => {
+    authenticateCaller: async (req: Request) => {
       if (req.headers.get("authorization") !== "Bearer rke_good") throw unauthorized("Invalid or revoked API key.");
-      return ctx;
+      return caller;
     },
   };
 });
@@ -24,10 +24,18 @@ const init = { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { na
 afterEach(() => vi.unstubAllGlobals());
 
 describe("POST /api/mcp", () => {
-  it("refuses a bad key before any MCP work, with a Bearer challenge", async () => {
+  it("refuses a bad key before any MCP work, and says where to sign in", async () => {
     const res = await rpc("initialize", init, "Bearer rke_bad");
     expect(res.status).toBe(401);
-    expect(res.headers.get("www-authenticate")).toContain("Bearer");
+    expect(res.headers.get("www-authenticate")).toBe(`Bearer error="invalid_token", resource_metadata="http://localhost:5001/.well-known/oauth-protected-resource/api/mcp", scope="rocketease:mcp"`);
+    expect(res.headers.get("access-control-expose-headers")).toContain("www-authenticate");
+  });
+
+  it("sends the workspace a tool names", async () => {
+    const fetchMock = vi.fn(async (_url: URL, _init: RequestInit) => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await rpc("tools/call", { name: "list_channels", arguments: { workspace: "Café 東京" } });
+    expect((fetchMock.mock.calls[0][1].headers as Record<string, string>)["x-rocketease-workspace"]).toBe(encodeURIComponent("Café 東京"));
   });
 
   it("answers initialize as the rocketease server", async () => {
@@ -40,7 +48,7 @@ describe("POST /api/mcp", () => {
   it("lists the same tools as the stdio server", async () => {
     const body = await (await rpc("tools/list", {})).json();
     const names = body.result.tools.map((t: { name: string }) => t.name);
-    expect(names).toEqual(expect.arrayContaining(["get_capabilities", "create_draft", "submit_for_approval", "draft_reply", "get_metrics"]));
+    expect(names).toEqual(expect.arrayContaining(["list_workspaces", "get_capabilities", "create_draft", "submit_for_approval", "draft_reply", "get_metrics"]));
     expect(names).not.toContain("publish");
   });
 

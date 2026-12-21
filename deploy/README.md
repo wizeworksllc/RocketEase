@@ -53,6 +53,7 @@ Two consequences worth knowing before debugging a "routing" problem:
 | `rocketease.com` | `web` (marketing site) |
 | `www.rocketease.com` | 301 to the apex, in Caddy |
 | `app.rocketease.com` | `platform` (the product) |
+| `mcp.rocketease.com` | `platform`, `/` and `/mcp` → `/api/mcp`; `/.well-known/oauth-*` pass through; anything else is a 404 |
 
 Cloudflare-proxied, like every other first-party brand. Cloudflare's SSL mode
 must be **Full** or **Full (strict)** — never Flexible, which speaks plain HTTP

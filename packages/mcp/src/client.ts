@@ -1,6 +1,6 @@
 /*
  * Thin REST client for the RocketEase public API. Every call carries the
- * workspace-scoped key; the server decides what that key may do.
+ * caller's key or sign-in token; the server decides what it may do.
  */
 export type ClientOptions = { baseUrl: string; apiKey: string };
 
@@ -21,6 +21,8 @@ type RequestInput = {
   query?: Record<string, string | number | undefined>;
   body?: unknown;
   idempotencyKey?: string;
+  /** Id or name, when the caller covers several workspaces. */
+  workspace?: string;
 };
 
 export class RkeClient {
@@ -32,12 +34,14 @@ export class RkeClient {
     this.apiKey = opts.apiKey;
   }
 
-  async request<T = unknown>({ method = "GET", path, query, body, idempotencyKey }: RequestInput): Promise<T> {
+  async request<T = unknown>({ method = "GET", path, query, body, idempotencyKey, workspace }: RequestInput): Promise<T> {
     const url = new URL(`${this.baseUrl}${path}`);
     for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
     const headers: Record<string, string> = { authorization: `Bearer ${this.apiKey}`, accept: "application/json" };
     if (body !== undefined) headers["content-type"] = "application/json";
     if (idempotencyKey) headers["idempotency-key"] = idempotencyKey;
+    // Encoded: a header carries Latin-1 only, and a workspace may be called "Café 東京".
+    if (workspace) headers["x-rocketease-workspace"] = encodeURIComponent(workspace);
 
     const res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     const text = await res.text();

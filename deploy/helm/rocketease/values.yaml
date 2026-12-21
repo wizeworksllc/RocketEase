@@ -30,6 +30,8 @@ app:
   # The one header your proxy SETS (replacing any client value) to the visitor address, such as
   # cf-connecting-ip behind Cloudflare. Empty = the first X-Forwarded-For entry, which a client can forge.
   clientIpHeader: ""
+  # Give the MCP server its own host name with MCP_URL here (your proxy must send that host to /api/mcp
+  # and /.well-known/oauth-*). Without it, AI apps connect to {url}/api/mcp.
   # Extra non-secret env (string values). NEXT_PUBLIC_* does NOT work here: it is baked at image build.
   extraConfig: {}
 

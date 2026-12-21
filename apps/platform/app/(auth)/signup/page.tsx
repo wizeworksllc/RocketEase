@@ -5,6 +5,7 @@ import { getSession } from "@/lib/session";
 import { isSelfHosted } from "@/lib/deployment";
 import { installOrganization } from "@/lib/self-hosted/install";
 import { AuthForm } from "@/components/auth-form";
+import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = { title: "Create account" };
 
@@ -15,8 +16,9 @@ async function selfHostedNote(): Promise<string | undefined> {
   return org ? `This install belongs to ${org.name}. Sign up with the address that was invited.` : "This is a self-hosted RocketEase. The first account you create claims the install.";
 }
 
-export default async function Page() {
-  if (await getSession()) redirect("/");
+export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+  const { next } = await searchParams;
+  if (await getSession()) redirect(safeNext(typeof next === "string" ? next : null));
   const note = await selfHostedNote();
   return (
     <Suspense>
