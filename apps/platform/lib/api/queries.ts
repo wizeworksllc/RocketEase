@@ -13,12 +13,14 @@ export type ApiKeyRow = { id: string; name: string; prefix: string; scopes: stri
 export type ApiKeysData = {
   canManage: boolean;
   baseUrl: string;
+  /** The hosted MCP server: streamable HTTP, the same bearer key. */
+  mcpUrl: string;
   keys: ApiKeyRow[];
   /** Scopes this member may hand to a key: the API's own list ∩ their capabilities. */
   offered: typeof API_SCOPES;
 };
 
-export const EMPTY_API_KEYS: ApiKeysData = { canManage: false, baseUrl: "", keys: [], offered: [] };
+export const EMPTY_API_KEYS: ApiKeysData = { canManage: false, baseUrl: "", mcpUrl: "", keys: [], offered: [] };
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:5001";
 
@@ -35,6 +37,7 @@ export async function apiKeysData(ctx: WorkspaceContext): Promise<ApiKeysData> {
   return {
     canManage: hasCapability(ctx.workspace, "workspace.settings"),
     baseUrl: `${appUrl()}/api/v1`,
+    mcpUrl: `${appUrl()}/api/mcp`,
     offered: API_SCOPES.filter((s) => mine.has(s.scope)),
     keys: rows.map(({ k, by }) => ({
       id: k.id,

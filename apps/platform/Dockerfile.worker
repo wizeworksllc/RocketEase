@@ -19,6 +19,7 @@ COPY apps/platform/package.json apps/platform/
 COPY packages/ui/package.json packages/ui/
 COPY packages/providers/package.json packages/providers/
 COPY packages/media/package.json packages/media/
+COPY packages/mcp/package.json packages/mcp/
 RUN pnpm install --frozen-lockfile --filter @rocketease/platform...
 
 FROM deps AS runner

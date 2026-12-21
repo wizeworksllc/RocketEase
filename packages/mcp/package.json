@@ -3,11 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Model Context Protocol server for RocketEase \u00e2\u20ac\u201d the trusted publishing layer under any AI agent.",
+  "description": "Model Context Protocol server for RocketEase — the trusted publishing layer under any AI agent.",
   "bin": {
     "rocketease-mcp": "./dist/index.js"
   },
   "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./client": "./src/client.ts",
+    "./web": "./src/web.ts"
+  },
   "files": [
     "dist"
   ],
