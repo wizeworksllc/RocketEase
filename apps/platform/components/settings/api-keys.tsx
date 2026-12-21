@@ -8,6 +8,7 @@ import { scopeLabel } from "@/lib/api/scopes";
 import { useActionFeedback } from "@/lib/use-action-feedback";
 import { ConfirmDialog } from "../confirm-dialog";
 import { CreateKey } from "./api/create-key";
+import { ConnectAgent } from "./api/connect-agent";
 import { EmptyNote } from "@/components/shared/empty-note";
 
 /** Settings → API keys. Keys act inside this workspace only, as the person who made them. */
@@ -24,7 +25,7 @@ export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiK
       <section aria-labelledby="api-h">
         <h3 id="api-h" className="text-base font-semibold">Keys</h3>
         <p className="mt-1 text-sm leading-relaxed text-secondary">
-          A key lets an agent or script work in this workspace through <span className="font-mono text-xs">{data.baseUrl}</span> and the
+          A key lets an agent or script work in this workspace through <span className="font-mono text-xs">{data.baseUrl}</span> and the hosted
           RocketEase MCP server. The same gates apply as in the app: drafts stay drafts, approvals are decided by people, replies wait to be sent.
           A key can never do more than the person who created it, and loses access the moment their role does.
         </p>
@@ -71,6 +72,8 @@ export function ApiKeys({ workspaceId, data }: { workspaceId: string; data: ApiK
 
         {data.canManage ? <CreateKey workspaceId={workspaceId} offered={data.offered} onMinted={setMinted} /> : <p className="mt-3 text-xs text-secondary">Only owners and admins can create or revoke API keys.</p>}
       </section>
+
+      <ConnectAgent mcpUrl={data.mcpUrl} />
     </div>
   );
 }

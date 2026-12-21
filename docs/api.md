@@ -6,7 +6,7 @@ approval policy, idempotency, and the audit log. Nothing publishes, spends, or r
 person.
 
 Base URL: `{APP_URL}/api/v1` (locally `http://localhost:5001/api/v1`).
-The MCP server in `packages/mcp` wraps exactly these endpoints.
+The MCP server in `packages/mcp` wraps exactly these endpoints; it is hosted at `{APP_URL}/api/mcp` with the same key.
 
 ## Authentication
 

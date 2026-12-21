@@ -21,7 +21,24 @@ approval policy, idempotency, and the audit log. A draft is a proposal; a person
 
 An unavailable metric comes back with a reason and a `null` value. It is never reported as `0`.
 
-## Setup
+## Hosted (use this)
+
+The platform serves this server at **`https://app.rocketease.com/api/mcp`** (streamable HTTP,
+stateless; locally `http://localhost:5001/api/mcp`). Nothing to install: send a key from
+**Settings → API keys** as `Authorization: Bearer rke_…`. A bad key is refused with a 401 before
+any MCP work. The route (`apps/platform/app/api/mcp/route.ts`) builds a fresh server per request
+with the caller's key and calls `/api/v1` on its own process, so every API gate still applies.
+
+```bash
+claude mcp add --transport http rocketease https://app.rocketease.com/api/mcp \
+  --header "Authorization: Bearer rke_…"
+```
+
+Settings → API keys shows the address and this command.
+
+## Local (stdio)
+
+For a client that only speaks stdio, or to run against another install:
 
 1. In RocketEase: **Settings → API keys → New API key**. Name it after the agent, tick only the
    scopes it needs, and copy the key — it is shown once.

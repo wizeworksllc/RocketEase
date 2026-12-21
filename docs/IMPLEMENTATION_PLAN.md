@@ -159,7 +159,7 @@ Positioning: **the honest social OS** — never a duplicate or phantom failure, 
 | 8.4 | Rights & authorisation clocks — UGC licence windows, Spark codes, Partnership Ads grants; block/warn on publish or boost past expiry | ✅ |
 | 8.5 | Publish cost & quota preview — per-network cost/quota in the composer before queuing; quota gauge on Connected accounts | ✅ |
 | 8.6 | AI disclosure per destination — one synthetic-media flag → YouTube/TikTok/Meta declarations, audited (EU AI Act Art. 50, 2 Aug 2026) | ✅ |
-| 8.7 | Public API + MCP server — API keys, draft/approve/schedule/report endpoints with approval gates intact | ✅ |
+| 8.7 | Public API + MCP server — API keys, draft/approve/schedule/report endpoints with approval gates intact; MCP hosted at `/api/mcp` (2026-12-20) | ✅ |
 | 8.8 | AI that drafts, never publishes — caption variants, repurposing, inbox reply drafts grounded in brand voice; always lands as a draft | ✅ |
 | 8.9 | Table stakes — evergreen recycling, hashtag sets, CSV import | ✅ |
 | 8.10 | Review management — Google Business Profile adapter feeding the inbox `review` kind (human-only reply gate) | ✅ |
