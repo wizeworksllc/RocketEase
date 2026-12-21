@@ -1,12 +1,6 @@
 /*
- * Transactional email (onboarding.md "Lifecycle communication"): verification,
- * reset, invitations, approval requests, publish failures, security events,
- * scheduled reports. Nothing else — no marketing from this path.
- *
- * Templates live in lib/mail/templates/*; this file is transport only.
- * Delivery is SMTP (any provider; Mailpit locally). `sendMail` enqueues via
- * the outbox/worker when a DB tx is available; `deliverMail` does the actual
- * SMTP call and is what the worker runs.
+ * Transactional email only (onboarding.md "Lifecycle communication"): transport, never marketing.
+ * Templates live in lib/mail/templates/*. The worker calls `deliverMail`, which does the SMTP call.
  */
 import nodemailer, { type Mail } from "nodemailer";
 import { log } from "./log";
@@ -20,6 +14,9 @@ const FROM = process.env.MAIL_FROM ?? "RocketEase <no-reply@rocketease.local>";
 export function renderMail<T extends MailTemplate>(template: T, data: Parameters<(typeof TEMPLATES)[T]>[0]): Rendered {
   return (TEMPLATES[template] as (d: unknown) => Rendered)(data);
 }
+
+/** The name we greet the mail server with. In a pod nodemailer says [127.0.0.1], and Google's relay closes on that. */
+export const helloName = (from: string = FROM) => /@([^\s>@]+)>?\s*$/.exec(from)?.[1];
 
 let transport: Mail | null | undefined;
 
@@ -35,7 +32,7 @@ function getTransport() {
     log.warn("SMTP_URL not set — emails are logged, not sent");
     return transport;
   }
-  transport = nodemailer.createTransport(url);
+  transport = nodemailer.createTransport({ url, name: helloName() });
   return transport;
 }
 

@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { afterEach, describe, expect, it } from "vitest";
-import { deliverMail, setMailTransport } from "./mail";
+import { deliverMail, helloName, setMailTransport } from "./mail";
 
 const stream = () => nodemailer.createTransport({ streamTransport: true, buffer: true, newline: "unix" });
 const data = { name: "Ada", url: "https://app.rocketease.com/verify?t=abc" };
@@ -25,6 +25,14 @@ describe("deliverMail through nodemailer", () => {
     expect(raw).toContain("Content-Type: text/plain");
     expect(raw).toContain("Content-Type: text/html");
     expect(raw).toContain("app.rocketease.com/verify");
+  });
+
+  it("greets the mail server with the domain it sends from", () => {
+    expect(helloName("RocketEase <hello@rocketease.com>")).toBe("rocketease.com");
+    expect(helloName("hello@rocketease.com")).toBe("rocketease.com");
+    expect(helloName("no address")).toBeUndefined();
+    const t = nodemailer.createTransport({ url: "smtp://relay.example:587", name: helloName("A <a@rocketease.com>") });
+    expect(t.options).toMatchObject({ name: "rocketease.com", host: "relay.example", port: 587 });
   });
 
   it("logs and skips when no transport is configured", async () => {

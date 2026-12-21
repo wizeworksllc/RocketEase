@@ -9,6 +9,7 @@ import { organization } from "@/db/schema/auth";
 import { workspace, workspaceMembership, type WorkspaceRole } from "@/db/schema/app";
 import { AuthorizationError, can, type Capability } from "./authz";
 import { audit } from "./audit";
+import { needsOpenedStamp } from "./workspace-recency";
 
 /** Current session or null. Cached per request. */
 export const getSession = cache(async () => auth.api.getSession({ headers: await headers() }));
@@ -30,6 +31,7 @@ export type WorkspaceSummary = {
   role: WorkspaceRole;
   grants: string[];
   pinned: boolean;
+  lastOpenedAt: Date | null;
 };
 
 /** Every non-archived workspace the user is a member of, most recently opened first. */
@@ -45,6 +47,7 @@ export const listUserWorkspaces = cache(async (userId: string): Promise<Workspac
       role: workspaceMembership.role,
       grants: workspaceMembership.grants,
       pinned: workspaceMembership.pinned,
+      lastOpenedAt: workspaceMembership.lastOpenedAt,
     })
     .from(workspaceMembership)
     .innerJoin(workspace, eq(workspace.id, workspaceMembership.workspaceId))
@@ -61,10 +64,18 @@ export type WorkspaceContext = {
   workspaces: WorkspaceSummary[];
 };
 
+/** Recency for the switcher. Fire-and-forget: never awaited on the render path. */
+function recordOpened(workspaceId: string, userId: string) {
+  void db
+    .update(workspaceMembership)
+    .set({ lastOpenedAt: new Date() })
+    .where(and(eq(workspaceMembership.workspaceId, workspaceId), eq(workspaceMembership.userId, userId)))
+    .catch(() => {});
+}
+
 /**
- * Tenant gate for every /app/:workspaceId route. Membership is checked
- * server-side on each request; a non-member gets a 404-shaped redirect rather
- * than a hint that the workspace exists (agency safety, permissions.md).
+ * Tenant gate for every /app/:workspaceId route, checked on each request. A non-member is
+ * redirected without a hint that the workspace exists (agency safety, permissions.md).
  */
 export async function requireWorkspace(workspaceId: string): Promise<WorkspaceContext> {
   const session = await requireUser();
@@ -72,12 +83,7 @@ export async function requireWorkspace(workspaceId: string): Promise<WorkspaceCo
   const current = workspaces.find((w) => w.id === workspaceId);
   if (!current) redirect(workspaces.length ? "/" : "/onboarding");
 
-  // Fire-and-forget: recency for the switcher. Not awaited on the render path.
-  void db
-    .update(workspaceMembership)
-    .set({ lastOpenedAt: new Date() })
-    .where(and(eq(workspaceMembership.workspaceId, workspaceId), eq(workspaceMembership.userId, session.user.id)))
-    .catch(() => {});
+  if (needsOpenedStamp(current, workspaces, Date.now())) recordOpened(workspaceId, session.user.id);
 
   return { session, workspace: current, workspaces };
 }
