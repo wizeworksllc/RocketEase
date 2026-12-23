@@ -56,6 +56,19 @@ the Threads app secret into `THREADS_APP_ID` / `THREADS_APP_SECRET` and connect 
 Bluesky account with an app password; Shopify for conversion tracking. Waiting on a reviewer: Pinterest
 only — **LinkedIn Community Management came back granted**.
 
+## Status check, 2026-12-22 (read in each console)
+
+Where this disagrees with a line below, this is newer.
+
+| Platform | Console says |
+|---|---|
+| TikTok Login Kit app `7679511401195653138` | **Live in production** since 2026-12-21, six scopes. The **Direct Post audit is a separate application** and was not submitted from this check: until it passes, posts are `SELF_ONLY` and `TIKTOK_APP_AUDITED` stays unset. |
+| TikTok Business app `7719840996904828934` | Approved, but sign-in fails with `client_key`. TikTok support: the app description is over its 500-word limit, so the app never synced. They replace the text and resubmit. |
+| Pinterest app `1658665` | **Trial access active**, Standard access pending. Keys in Key Vault since 2026-12-20. Trial Pins are visible only to their creator. |
+| Meta and Threads | App Review **in progress** (most take up to 20 days). App still Unpublished. |
+| LinkedIn app `263545132` | Development Tier; **review in progress**. |
+| Google | Not checked (needs a passkey sign-in). |
+
 ## Entities
 
 | Where | Name | Note |
@@ -74,9 +87,9 @@ only — **LinkedIn Community Management came back granted**.
 | Threads | separate App ID `1558790839312850` | ⚠ `THREADS_APP_ID` set in local `.env` 2026-09-18; `THREADS_APP_SECRET` still empty (and neither is in Key Vault) | **Configured 2026-09-18.** Display name, redirect callback, uninstall callback and delete callback are all saved and verified after a reload. All six scopes the adapter sends are on the use case; the four it does not send were removed. Only the secret is left. |
 | LinkedIn (unused) | RocketEase — client `86fk181ipt6rb5` (app `263549053`) | — | Company-verified, *Sign In with OpenID Connect* only. **Not the app RocketEase uses.** LinkedIn is not a sign-in provider here, and this app can never gain the Community Management API. |
 | **LinkedIn** | RocketEase Community Management — client `86jcpr1hj2u7hi` (app `263545132`) | ✅ `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` (local `.env` updated 2026-09-16; Key Vault updated 2026-11-28) | **Development Tier GRANTED** (2026-09-16). Twelve organization scopes on the Auth tab; redirect URLs added for production and `localhost:5001`. This is the real LinkedIn app — not a throwaway. Standard Tier needs a screencast. |
-| TikTok | RocketEase — app `7679511401195653138`, client key `aw0hmw00gt9blqwz` | ✅ `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` | **Production draft is EMPTY** — see the TikTok gotcha below. Domain `rocketease.com` verified. Sandbox `rocketease-dev` (id `7686179673482758151`) created and fully configured 2026-09-16. |
+| TikTok | RocketEase — app `7679511401195653138`, client key `aw0hmw00gt9blqwz` | ✅ `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` (Key Vault moved from the sandbox pair to the live pair with this change) | **Live** since 2026-12-21. Public posting still needs the Direct Post audit. Domain `rocketease.com` verified. Sandbox `rocketease-dev` (id `7686179673482758151`) kept for tests. |
 | YouTube / GA4 | Google Cloud project `rocketease` (`920126186446`), OAuth client `rocketease-providers` | ✅ `YOUTUBE_*`, `GA4_*` (shared client) | APIs enabled. Consent screen in **Testing**. |
-| Pinterest | WizeWorks RocketEase — App id `1606292` | ❌ none until approved | **Trial access pending**, re-checked 2026-09-17. Redirect URI `https://app.rocketease.com/api/connect/pinterest/callback` is saved and verified; the app secret still reads "Unavailable while trial access pending". |
+| Pinterest | RocketEase — App id `1658665` (the first app, `1606292`, was denied) | ✅ in Key Vault | **Trial access active**, Standard access pending (2026-12-22). Redirect URI saved. |
 | X | — | ❌ | **Deferred**: `tweet.write` needs a paid tier (~$100/mo). Not worth it before traction. |
 | Bluesky | — | `PROVIDERS_ENABLE_BLUESKY=1` (no secret) | **Adapter built 2026-09-05** (`packages/providers/src/bluesky`). No developer console: a person signs in with an app password from bsky.app → Settings → Privacy and security → App passwords. OAuth (hosted `client_metadata.json`, DPoP) deferred. |
 | Shopify (tracking) | — | ❌ `SHOPIFY_CLIENT_ID/SECRET` | Not started. |
@@ -266,10 +279,10 @@ credentials, authorization codes and other accounts out of the recording.
 | # | Blocker | Owner | Blocks |
 |---|---|---|---|
 | ~~B1~~ | ~~Provider env vars not in the running container~~ — **resolved 2026-08-30.** Two causes: the six Google secrets were absent from Key Vault, and `envFrom.secretRef` is read once at pod start so a rebuilt Secret was never picked up. Fixed by adding the secrets and by hashing `platform-env` into a `rocketease.works/env-hash` pod-template annotation (`fc9eded`) | — | — |
-| B2 | TikTok demo video showing the real integration | us — the sandbox is ready; it needs a target TikTok account added and connected | TikTok app review, **and the production draft saving at all** |
-| B3 | TikTok "explain each product and scope" write-up (1000 chars) | us — an 892-char draft is kept below, unreviewed | TikTok app review |
+| ~~B2~~ | ~~TikTok demo video~~ — accepted; app live 2026-12-21 | — | — |
+| B3 | TikTok **Direct Post audit** (developers.tiktok.com/application/content-posting-api) | us to apply, then TikTok | public TikTok posts; until then five users a day, private accounts, *Only me* |
 | ~~B4~~ | ~~LinkedIn Community Management review~~ — **granted at Development Tier**, seen 2026-09-16 | — | — |
-| B5 | Pinterest access review | Pinterest | Pinterest entirely |
+| B5 | Pinterest Standard access review | Pinterest | Pins other people can see |
 | B6 | Google app verification. Data Access updated for sign-in, YouTube and GA4. Check the video against the shot list, then supply an unlisted link and the scope justification. | us | Google review |
 | B7 | Deferred separately. Business Profile requires [API approval](https://developers.google.com/my-business/content/prereqs). After approval, restore `business.manage` in Data Access, configure both `GOOGLE_BUSINESS_*` credentials and set `PROVIDERS_ENABLE_GOOGLE_BUSINESS=1` for platform and workers. Restart both and test before advertising support. | Google and us | Business Profile only |
 | B8 | DMCA designated agent not registered with the U.S. Copyright Office | us | §512(c) safe harbour (not a provider gate) |
@@ -316,8 +329,12 @@ Still to do:
 - Standard Tier on `263545132`: form plus a screencast of each use case.
 - Then request *Share on LinkedIn* if member posting ever needs more than `w_member_social`.
 
-**TikTok approved.** Credentials are already in `.env`; nothing to copy. Confirm the granted scope set
-against `SCOPES` in `packages/providers/src/tiktok/client.ts` — see the gap below.
+**TikTok app approved — happened 2026-12-21.** Production held the sandbox pair, so the live pair replaced it
+in Key Vault. TikTok gives each app its own `open_id`: a reconnect after the swap returns an unknown id for a
+known account. `lib/connections/moved.ts` matches it by username and moves the channel, so its posts stay with it.
+Every TikTok account must be reconnected once.
+
+**TikTok Direct Post audit passed.** Set `TIKTOK_APP_AUDITED=1` for platform and worker, then deploy.
 
 **Pinterest approved.** Copy App ID and secret into `PINTEREST_APP_ID` / `PINTEREST_APP_SECRET`, then
 add the redirect URI `https://app.rocketease.com/api/connect/pinterest/callback`.

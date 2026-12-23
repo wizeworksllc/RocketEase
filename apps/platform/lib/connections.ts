@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { appUrl } from "@/lib/app-url";
 import { channel, oauthState, providerConnection } from "@/db/schema/connections";
 import { openCredential, sealCredential } from "@/lib/providers";
+import { findMovedChannel } from "./connections/moved";
 
 export const callbackUrl = (provider: ProviderKey) => `${appUrl()}/api/connect/${provider}/callback`;
 
@@ -59,15 +60,19 @@ export async function persistConnection(input: PersistConnectionInput): Promise<
   if (reconnectConnectionId) {
     const existing = await db.query.providerConnection.findFirst({ where: (c, { eq }) => eq(c.id, reconnectConnectionId) });
     if (!existing || existing.workspaceId !== workspaceId) return { error: "reconnect_mismatch" };
-    if (existing.providerUserId !== cred.providerUserId) return { error: "reconnect_identity" };
+    const moved = existing.providerUserId === cred.providerUserId ? null : await findMovedChannel(existing, cred);
+    if (existing.providerUserId !== cred.providerUserId && !moved) return { error: "reconnect_identity" };
     // Live accounts stay live: "selecting" hides them and offers a discard that would delete them.
     const live = await db.select({ id: channel.id }).from(channel).where(and(eq(channel.connectionId, existing.id), ne(channel.status, "disconnected"))).limit(1);
     // A second sign-in (TikTok Business) is its own grant: reconnecting the first must not drop it.
     const linked = cred.linked ?? keptLinked(existing);
-    await db
-      .update(providerConnection)
-      .set({ secret: sealCredential(existing.id, linked ? { ...cred, linked } : cred), scopes: cred.scopes, expiresAt, status: live.length ? "active" : "selecting", lastError: null, lastRefreshedAt: new Date(), updatedAt: new Date() })
-      .where(eq(providerConnection.id, existing.id));
+    await db.transaction(async (tx) => {
+      await tx
+        .update(providerConnection)
+        .set({ providerUserId: cred.providerUserId, secret: sealCredential(existing.id, linked ? { ...cred, linked } : cred), scopes: cred.scopes, expiresAt, status: live.length ? "active" : "selecting", lastError: null, lastRefreshedAt: new Date(), updatedAt: new Date() })
+        .where(eq(providerConnection.id, existing.id));
+      if (moved) await tx.update(channel).set({ remoteId: moved.remoteId, updatedAt: new Date() }).where(eq(channel.id, moved.channelId));
+    });
     return { connectionId: existing.id };
   }
   const [row] = await db
